@@ -4,6 +4,35 @@ Bu dosya **AI Handoff Ready** standardında tutulmaktadır.
 
 ---
 
+## [2026-10-25 21:40] — Sosyal Medya Entegrasyonu, Saha Medya Merkezi (#medya) ve Kapsamlı Yönetim/Devralma Stratejisi
+
+### Görev ve Amaç
+- Kullanıcının talebi doğrultusunda resmi sosyal medya kanallarının (`Instagram: @nmgsondaj`, `YouTube: @nmgsondajankara2888`, `Facebook: nmgsondajj`) web platformuna entegre edilmesi, sahadan anlık delgi ve teknik eğitim akışını sergileyen interaktif Medya Merkezi (`#medya`) modülünün devreye alınması ve kanalların devralınması & profesyonelce yönetilmesi için kapsamlı strateji kılavuzunun oluşturulması.
+
+### Teknik Kararlar ve Mimari Değişiklikler
+1. **Sosyal Medya Veri Modeli (`src/lib/drillingEngine.js`)**:
+   - `COMPANY_PROFILE.socialLinks`, `SOCIAL_MEDIA_CHANNELS`, `FIELD_MEDIA_FEED` ve dinamik `filterMediaFeed()` metotları eklendi.
+2. **Korumalı Medya Merkezi (`#medya`, `public/index.html`)**:
+   - 3 resmi kanal için doğrudan güvenli (`noopener, noreferrer`) bağlantı kartları eklendi.
+   - Filtrelenebilir (YouTube, Instagram, Facebook) interaktif medya kartları ve telemetri loglayıcıları bağlandı.
+   - Üst çubuk (top contact bar) ve ana navigasyon menüsüne doğrudan erişim bağlantıları yerleştirildi.
+3. **Kapsamlı Yönetim & Devralma Stratejisi (`docs/SOSYAL_MEDYA_YONETIM_STRATEJISI.md`)**:
+   - Meta Business Suite, YouTube Marka Hesabı ve 2FA güvenlik devir protokolü yazıldı.
+   - Haftalık içerik takvimi (Pazartesi: Ürün / Çarşamba: Şantiye / Cuma: Mühendislik / Pazar: Sevkiyat) hazırlandı.
+   - B2B RFQ dönüşüm hunisi ve telifsiz müzik/içerik (Rule 11) güvenlik yönergeleri tanımlandı.
+4. **Kalite & Test Güvencesi (`tests/nmgSondaj.test.js`)**:
+   - Test paketi 11/11 birim testine çıkarıldı; sosyal medya kanalları ve medya merkezi bütünlüğü otomatik teste bağlandı.
+
+### Etkilenen Dosyalar ve Bileşenler
+- [drillingEngine.js](file:///Users/umut/mycodespaces/nmg-sondaj/src/lib/drillingEngine.js)
+- [index.html](file:///Users/umut/mycodespaces/nmg-sondaj/public/index.html)
+- [style.css](file:///Users/umut/mycodespaces/nmg-sondaj/public/style.css)
+- [app.js](file:///Users/umut/mycodespaces/nmg-sondaj/public/app.js)
+- [SOSYAL_MEDYA_YONETIM_STRATEJISI.md](file:///Users/umut/mycodespaces/nmg-sondaj/docs/SOSYAL_MEDYA_YONETIM_STRATEJISI.md)
+- [nmgSondaj.test.js](file:///Users/umut/mycodespaces/nmg-sondaj/tests/nmgSondaj.test.js)
+
+---
+
 ## [2026-10-25 21:25] — NMG Sondaj Platformunun Sıfırdan Modernizasyonu, İnteraktif Mühendislik Simülatörü & Canlıya Dağıtım
 
 ### Görev ve Amaç

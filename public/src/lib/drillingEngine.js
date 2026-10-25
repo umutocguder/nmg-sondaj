@@ -18,6 +18,12 @@ export const COMPANY_PROFILE = {
   exportCountriesCount: 42,
   manufacturingAreaSqm: 6500,
   activeProductCount: 140,
+  socialLinks: {
+    instagram: 'https://www.instagram.com/nmgsondaj/',
+    instagramAlt: 'https://www.instagram.com/nmgsondajj/',
+    youtube: 'https://www.youtube.com/@nmgsondajankara2888',
+    facebook: 'https://www.facebook.com/nmgsondajj/'
+  },
   googleMapsEmbedUrl:
     'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3056.198162589987!2d32.742284399999996!3d40.00402100000001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14d349914ae9afdb%3A0x9671257715c2fbe8!2sNmg%20Sondaj%20Malzemeleri%20Ltd.%C5%9Eti!5e0!3m2!1str!2str!4v1784535142567!5m2!1str!2str'
 };
@@ -396,4 +402,121 @@ export function filterEquipmentCatalog(catalog = EQUIPMENT_CATALOG, criteria = {
 
     return matchesCategory && matchesSearch;
   });
+}
+
+/**
+ * Official social media profiles and channels.
+ */
+export const SOCIAL_MEDIA_CHANNELS = {
+  instagram: {
+    platform: 'Instagram',
+    handle: '@nmgsondajj',
+    username: 'nmgsondaj',
+    primaryUrl: 'https://www.instagram.com/nmgsondaj/',
+    altUrl: 'https://www.instagram.com/nmgsondajj/',
+    badge: 'Sahadan Kareler & Reels',
+    description: 'Şantiyelerden yüksek torklu delgi videoları, ürün teslimatları ve atölye imalat anları.'
+  },
+  youtube: {
+    platform: 'YouTube',
+    handle: '@nmgsondajankara2888',
+    primaryUrl: 'https://www.youtube.com/@nmgsondajankara2888',
+    altUrl: 'https://www.youtube.com/@nmgsondajankara2888',
+    badge: 'Teknik Montaj & Eğitim',
+    description: 'DTH tabanca montajı, rulman dizilim hatası giderme, kompresör debi testleri ve mühendislik videoları.'
+  },
+  facebook: {
+    platform: 'Facebook',
+    handle: 'nmgsondajj',
+    primaryUrl: 'https://www.facebook.com/nmgsondajj/',
+    altUrl: 'https://www.facebook.com/nmgsondajj/',
+    badge: 'Sanayi Sevkiyatları',
+    description: 'İvedik ve Ostim sanayi bölgesinden Türkiye geneli ve 40+ ülkeye ihracat sevkiyat duyuruları.'
+  }
+};
+
+/**
+ * Curated field media feed representing company field operations, factory production,
+ * and technical workshops across YouTube, Instagram, and Facebook.
+ */
+export const FIELD_MEDIA_FEED = [
+  {
+    id: 'media-yt-01',
+    platform: 'youtube',
+    badgeText: 'YOUTUBE • TEKNİK EĞİTİM',
+    title: 'Rulman Dizimi ve DTH Çekiç Montaj Hataları',
+    description: 'Sondaj sahalarında en sık rastlanan rulman dizim hataları, aşırı ısınmayı önleme ve tabanca ömrünü artıran montaj prensipleri.',
+    targetUrl: 'https://www.youtube.com/@nmgsondajankara2888',
+    tag: 'EĞİTİM & MONTAJ',
+    stats: 'Teknik Rehber',
+    accentColor: '#EF4444'
+  },
+  {
+    id: 'media-ig-01',
+    platform: 'instagram',
+    badgeText: 'INSTAGRAM • SAHA OPERASYONU',
+    title: 'Sert Granit ve Andezit Formasyonunda DTH Delgi Testi',
+    description: 'Ankara şantiyesinde 16 Bar yüksek basınçlı hava ve 6 inç karbür buton bit ile anlık penetrasyon hızı (ROP) ölçümü.',
+    targetUrl: 'https://www.instagram.com/nmgsondaj/',
+    tag: 'ŞANTİYE TESTİ',
+    stats: 'Canlı Saha Kaydı',
+    accentColor: '#E1306C'
+  },
+  {
+    id: 'media-yt-02',
+    platform: 'youtube',
+    badgeText: 'YOUTUBE • MÜHENDİSLİK',
+    title: 'Kompresör Basıncı (Bar) ve Hava Debisi (CFM) Dengesi',
+    description: 'Kuyu derinliğine göre kuyu dibi tabancanın ihtiyaç duyduğu hava debisini hesaplama ve kuyu temizleme hızı dengesi.',
+    targetUrl: 'https://www.youtube.com/@nmgsondajankara2888',
+    tag: 'HESAPLAMA & OPTİMİZASYON',
+    stats: 'Mühendislik Rehberi',
+    accentColor: '#EF4444'
+  },
+  {
+    id: 'media-ig-02',
+    platform: 'instagram',
+    badgeText: 'INSTAGRAM • İMALAT VE TEKNOLOJİ',
+    title: 'API Spec 7-1 Sürtünme Kaynaklı Su Sondaj Tijleri',
+    description: 'İvedikköy tesislerimizde tork mukavemeti maksimize edilmiş sürtünme kaynaklı (friction welded) ağır hizmet tijlerinin talaşlı imalatı.',
+    targetUrl: 'https://www.instagram.com/nmgsondaj/',
+    tag: 'İMALAT & KALİTE',
+    stats: 'Tesis Turu',
+    accentColor: '#E1306C'
+  },
+  {
+    id: 'media-fb-01',
+    platform: 'facebook',
+    badgeText: 'FACEBOOK • PROJE SEVKİYATI',
+    title: 'Baraj Enjeksiyon Projesi İçin T51 Takım Sevkiyatı',
+    description: 'Doğu Anadolu baraj gövdesi enjeksiyon kuyuları için hazırlanan Top-Hammer T51 delgi tijleri ve retrac bit kafalarının şantiyeye sevki.',
+    targetUrl: 'https://www.facebook.com/nmgsondajj/',
+    tag: 'İHRACAT & SEVKİYAT',
+    stats: 'Endüstriyel Sevkiyat',
+    accentColor: '#1877F2'
+  },
+  {
+    id: 'media-ig-03',
+    platform: 'instagram',
+    badgeText: 'INSTAGRAM • SAHAYA DESTEK',
+    title: 'Airlift Kuyu Tahliyesi ve Çakıllama Operasyonu',
+    description: 'Derin su sondaj kuyusunda basınçlı hava ile su tahliyesi, ince kum temizleme ve filtre borusu etrafı kuars çakıl basımı.',
+    targetUrl: 'https://www.instagram.com/nmgsondaj/',
+    tag: 'KUYU TEMİZLEME',
+    stats: 'Sahadan Kareler',
+    accentColor: '#E1306C'
+  }
+];
+
+/**
+ * Filters the field media feed by platform category.
+ * @param {Array<object>} feed
+ * @param {string} platform
+ * @returns {Array<object>}
+ */
+export function filterMediaFeed(feed = FIELD_MEDIA_FEED, platform = 'ALL') {
+  if (!platform || platform === 'ALL') {
+    return feed;
+  }
+  return feed.filter((item) => item.platform.toLowerCase() === platform.toLowerCase());
 }

@@ -14,11 +14,14 @@ import {
   COMPANY_PROFILE,
   PRODUCT_CATEGORIES,
   EQUIPMENT_CATALOG,
+  SOCIAL_MEDIA_CHANNELS,
+  FIELD_MEDIA_FEED,
   calculateDrillingPerformance,
   generateSingleUseCaptcha,
   verifySingleUseCaptcha,
   validateRfqRequest,
   filterEquipmentCatalog,
+  filterMediaFeed,
   sanitizeInput
 } from '../src/lib/drillingEngine.js';
 
@@ -203,4 +206,25 @@ test('Firebase telemetry logger scrubs sensitive PII before streaming', async ()
   const logRes = await logTelemetryEvent('telemetry_logs', 'unit_test_ping', { app: 'nmg-sondaj' });
   assert.equal(logRes.ok, true);
   assert.equal(getRecentTelemetryLogs().length >= 1, true);
+});
+
+test('Official social media channels and field operations media feed are valid and integrated', () => {
+  assert.equal(Boolean(SOCIAL_MEDIA_CHANNELS.instagram.primaryUrl), true);
+  assert.equal(Boolean(SOCIAL_MEDIA_CHANNELS.youtube.primaryUrl), true);
+  assert.equal(Boolean(SOCIAL_MEDIA_CHANNELS.facebook.primaryUrl), true);
+
+  assert.equal(FIELD_MEDIA_FEED.length >= 6, true);
+  const ytVideos = filterMediaFeed(FIELD_MEDIA_FEED, 'youtube');
+  const igPosts = filterMediaFeed(FIELD_MEDIA_FEED, 'instagram');
+  const fbPosts = filterMediaFeed(FIELD_MEDIA_FEED, 'facebook');
+
+  assert.equal(ytVideos.length >= 2, true);
+  assert.equal(igPosts.length >= 2, true);
+  assert.equal(fbPosts.length >= 1, true);
+
+  const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'public', 'index.html'), 'utf8');
+  assert.equal(indexHtml.includes('https://www.instagram.com/nmgsondaj/'), true);
+  assert.equal(indexHtml.includes('https://www.youtube.com/@nmgsondajankara2888'), true);
+  assert.equal(indexHtml.includes('https://www.facebook.com/nmgsondajj/'), true);
+  assert.equal(indexHtml.includes('id="medya"'), true);
 });
