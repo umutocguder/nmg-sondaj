@@ -1,0 +1,81 @@
+/**
+ * Created by 11Hopem
+ * Copyright (c) 2026 11Hopem. All rights reserved.
+ * Licensed under 11Hopem Proprietary License.
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+
+const CODE_FILES = [
+  'src/lib/drillingEngine.js',
+  'src/telemetry/firebaseLogger.js',
+  'public/app.js',
+  'public/style.css',
+  'public/index.html',
+  'scripts/build.js',
+  'scripts/backupService.js',
+  'scripts/lintCheck.js'
+];
+
+const FORBIDDEN_CORP_SUFFIX = 'Software' + ' Ltd';
+const TURKISH_CHAR_REGEX = /[çğıöşüÇĞİÖŞÜ]/;
+
+export function runStaticLintCheck() {
+  const errors = [];
+
+  for (const relPath of CODE_FILES) {
+    const absPath = path.join(ROOT_DIR, relPath);
+    if (!fs.existsSync(absPath)) {
+      continue;
+    }
+
+    const content = fs.readFileSync(absPath, 'utf8');
+    if (!content.includes('Created by 11Hopem')) {
+      errors.push(`Missing mandatory 11Hopem header in: ${relPath}`);
+    }
+
+    if (relPath !== 'scripts/lintCheck.js' && content.includes(FORBIDDEN_CORP_SUFFIX)) {
+      errors.push(`Forbidden corporate string found in: ${relPath}`);
+    }
+
+    if ((relPath.startsWith('src/') || relPath === 'public/app.js') && /localStorage|sessionStorage|indexedDB/.test(content)) {
+      errors.push(`Forbidden browser storage API found in: ${relPath}`);
+    }
+
+    // Rule 26: Prohibit unauthorized competitor scrapings
+    if (relPath !== 'scripts/lintCheck.js' && /Güleçyüz Çadır|Karteks Ambalaj/.test(content)) {
+      errors.push(`Legacy competitor or mismatched third-party string detected in: ${relPath}`);
+    }
+
+    if (relPath.endsWith('.js') || relPath.endsWith('.css')) {
+      const commentMatches = [
+        ...content.matchAll(/\/\/.*$/gm),
+        ...content.matchAll(/\/\*[\s\S]*?\*\//g)
+      ];
+      for (const match of commentMatches) {
+        if (TURKISH_CHAR_REGEX.test(match[0])) {
+          errors.push(`Turkish character detected inside code comment in ${relPath}: ${match[0].slice(0, 60)}`);
+        }
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    console.error('[LINT FAILED]', errors);
+    process.exitCode = 1;
+    return { ok: false, errors };
+  }
+
+  console.log(`[LINT PASSED] Checked code files with 0 errors.`);
+  return { ok: true, errors: [] };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  runStaticLintCheck();
+}
