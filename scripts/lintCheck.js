@@ -16,7 +16,11 @@ const CODE_FILES = [
   'src/lib/drillingEngine.js',
   'src/telemetry/firebaseLogger.js',
   'public/app.js',
+  'public/theme.js',
   'public/style.css',
+  'public/themes/hud.css',
+  'public/themes/brutal.css',
+  'public/themes/katman.css',
   'public/index.html',
   'scripts/build.js',
   'scripts/backupService.js',
@@ -44,7 +48,7 @@ export function runStaticLintCheck() {
       errors.push(`Forbidden corporate string found in: ${relPath}`);
     }
 
-    if ((relPath.startsWith('src/') || relPath === 'public/app.js') && /localStorage|sessionStorage|indexedDB/.test(content)) {
+    if ((relPath.startsWith('src/') || relPath === 'public/app.js' || relPath === 'public/theme.js') && /localStorage|sessionStorage|indexedDB/.test(content)) {
       errors.push(`Forbidden browser storage API found in: ${relPath}`);
     }
 

@@ -78,3 +78,22 @@ Bu dosya **AI Handoff Ready** standardında tutulmaktadır.
 
 ### Sıradaki Adımlar
 - Müşteriden gelecek ilave CAD teknik çizimlerinin katalog ürünlerine PDF indirme bağlantısı olarak eklenmesi.
+
+---
+
+## 26.10.2026 — Yeniden tasarım: üç yön karşılaştırması (dev)
+
+### Yapılanlar
+- Antigravity'nin yazdığı ilk arayüz, aynı içerik ve işlevlerle üç farklı tasarım yönüne çevrildi. Tema `?tema=` URL parametresiyle seçiliyor, sayfanın altında A/B/C geçiş çubuğu var:
+  - **A · Derinlik HUD** (`?tema=hud`, varsayılan): siyah zemin, limon yeşili telemetri, nişangâh içinde canlı DTH matkap, köşe braketli paneller.
+  - **B · Endüstriyel brütalist** (`?tema=brutal`): beton grisi zemin, dev Anton başlıklar, emniyet turuncusu, sert ofset gölgeler.
+  - **C · Yer katmanları** (`?tema=katman`): her bölüm bir kaya katmanı; kaydırdıkça matkap hero'daki katmanlara iniyor, yanda derinlik göstergesi.
+- Yapı: `public/style.css` ortak iskelet ve token'lar, `public/themes/{hud,brutal,katman}.css` tema kimlikleri, `public/theme.js` tema seçici + derinlik göstergesi + kaydırma animasyonları. Tarayıcı depolaması kullanılmıyor (tema yalnız URL'de).
+- Hesaplayıcı girdileri kaydırıcıya çevrildi; sonuçlar hero'daki canlı göstergelere de yansıyor (`data-live`).
+- Hata düzeltmeleri: medya sekmesine tıklamak katalog filtresini bozuyordu (seçici `.catalog-tab-btn` ile daraltıldı); mobil menü inline stil yerine sınıfla açılıyor.
+- Emojiler kaldırıldı, yerine çizgi SVG ikonlar geldi.
+
+### Açık noktalar
+- Yön seçildikten sonra diğer iki tema dosyası, `.v-*` başlık varyantları ve tema seçici kaldırılacak.
+- Hero'dan "42+ ülke" ve "6.500 m²" çıkarıldı; bu rakamlar fabrika bölümünde duruyor ve müşteriye teyit ettirilmeli.
+- Firestore telemetri isteği 403 dönüyor (önceden de böyleydi; güvenlik kuralları yazmaya izin vermiyor).

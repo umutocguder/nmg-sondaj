@@ -1,0 +1,448 @@
+/**
+ * Created by 11Hopem
+ * Copyright (c) 2026 11Hopem. All rights reserved.
+ * Licensed under 11Hopem Proprietary License.
+ */
+
+/* Direction C: Earth strata. Each section is a deeper rock layer; scrolling drills downward. */
+
+:root {
+  --bg: #0d0f13;
+  --bg-alt: #0d0f13;
+  --surface: rgba(10, 8, 6, 0.32);
+  --surface-2: rgba(10, 8, 6, 0.48);
+  --line: rgba(255, 236, 214, 0.1);
+  --line-strong: rgba(255, 236, 214, 0.22);
+  --text: #f4ece2;
+  --text-dim: #c7b8a6;
+  --text-faint: #8d7d6c;
+  --accent: #f0a45a;
+  --accent-ink: #1a0f05;
+  --accent-soft: rgba(240, 164, 90, 0.12);
+  --ok: #9fd48a;
+  --warn: #f0c75a;
+
+  --drill-dark: #545a61;
+  --drill-light: #e4e7ea;
+  --drill-bit: #f0a45a;
+  --drill-button: #1a1410;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+
+  --radius: 10px;
+  --radius-lg: 18px;
+  --title-weight: 300;
+  --title-tracking: -0.025em;
+  --title-leading: 0.95;
+  --hero-size: clamp(3.2rem, 8vw, 7.4rem);
+  --h2-size: clamp(2.4rem, 5vw, 4.4rem);
+}
+
+body {
+  background: #0b0a09;
+}
+
+/* Sediment striations shared by every layer */
+.section,
+.hero {
+  background-image:
+    repeating-linear-gradient(174deg, transparent 0 34px, rgba(255, 236, 214, 0.022) 34px 35px),
+    repeating-linear-gradient(178deg, transparent 0 90px, rgba(0, 0, 0, 0.12) 90px 92px);
+}
+
+/* Layer palette from surface to bedrock */
+.hero { background-color: #10131a; }
+#kategoriler { background-color: #2a1f17; }
+#hesaplayici { background-color: #3a281b; }
+#katalog { background-color: #322d27; }
+#fabrikamiz { background-color: #25272a; }
+#medya { background-color: #1d1b20; }
+#teklif-al { background-color: #161418; }
+#iletisim { background-color: #100e0f; }
+
+/* Irregular rock boundary at the top of every layer */
+.section::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -22px;
+  height: 24px;
+  background: inherit;
+  background-image: none;
+  clip-path: polygon(0 60%, 6% 30%, 13% 55%, 21% 20%, 29% 48%, 37% 25%, 46% 60%, 55% 18%, 63% 45%, 72% 22%, 80% 55%, 88% 28%, 95% 50%, 100% 30%, 100% 100%, 0 100%);
+  z-index: 1;
+}
+
+/* Layer stamp with depth range */
+.section::after {
+  content: attr(data-layer);
+  position: absolute;
+  top: 36px;
+  left: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.top-bar {
+  background: #0a0c10;
+}
+
+.main-header {
+  background: rgba(13, 15, 19, 0.6);
+}
+
+.brand-name {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
+.nav-index {
+  color: var(--text-faint);
+}
+
+.btn-primary,
+.btn-ghost {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 10px 30px rgba(240, 164, 90, 0.3);
+}
+
+.btn-ghost {
+  background: rgba(255, 236, 214, 0.04);
+}
+
+/* HERO: sky-to-ground transition and drillable strata column */
+.hero {
+  background-image:
+    radial-gradient(900px 400px at 20% 0%, rgba(120, 150, 200, 0.12), transparent 60%),
+    linear-gradient(to bottom, #10131a 0%, #10131a 70%, #1c1712 100%);
+}
+
+.hero-title {
+  font-variation-settings: 'opsz' 144;
+}
+
+.hero-title em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.kicker-tag {
+  border-radius: 999px;
+}
+
+.stat dd {
+  font-weight: 300;
+}
+
+.hero-visual {
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.45);
+}
+
+.hv-strata {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  inset: 0;
+}
+
+.hv-strata span {
+  flex: 0 0 var(--h);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  color: rgba(244, 236, 226, 0.6);
+  background-image: repeating-linear-gradient(172deg, transparent 0 12px, rgba(0, 0, 0, 0.12) 12px 13px);
+}
+
+.hv-strata span:nth-child(1) { background-color: #6b5137; }
+.hv-strata span:nth-child(2) { background-color: #8a5a35; }
+.hv-strata span:nth-child(3) { background-color: #7b7166; }
+.hv-strata span:nth-child(4) { background-color: #4a4c50; }
+.hv-strata span:nth-child(5) {
+  background-color: #2c2a2f;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1.5px), radial-gradient(rgba(240, 164, 90, 0.18) 1px, transparent 1.5px);
+  background-size: 9px 9px, 13px 13px;
+  background-position: 0 0, 4px 6px;
+}
+
+.hv-strata span::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -6px;
+  height: 7px;
+  background: inherit;
+  clip-path: polygon(0 50%, 10% 10%, 22% 60%, 35% 20%, 48% 70%, 60% 15%, 74% 55%, 86% 20%, 100% 50%, 100% 100%, 0 100%);
+}
+
+.hv-strata span:first-child::before {
+  display: none;
+}
+
+/* Bore hole that opens as the drill goes down */
+.hv-strata::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 13%;
+  height: calc(28% + var(--hero-progress, 0) * 50%);
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.55));
+  box-shadow: inset 4px 0 8px rgba(0, 0, 0, 0.6), inset -4px 0 8px rgba(0, 0, 0, 0.6);
+}
+
+.hv-drill-wrap {
+  inset: auto 0 auto 0;
+  top: calc(-30% + var(--hero-progress, 0) * 50%);
+  height: 64%;
+  z-index: 1;
+}
+
+.drill-cuttings circle {
+  fill: #c9a27a;
+}
+
+.hv-readouts {
+  display: flex;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  gap: 6px;
+  font-size: 0.58rem;
+  color: rgba(244, 236, 226, 0.65);
+}
+
+.hv-readouts div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(10, 8, 6, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.hv-readouts strong {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.25rem;
+  color: var(--accent);
+  line-height: 1.1;
+}
+
+.hv-readouts small {
+  font-size: 0.56rem;
+}
+
+.hero-scroll i {
+  background: linear-gradient(var(--accent), transparent);
+}
+
+/* TICKER as the soil surface line */
+.ticker {
+  background: #1c1712;
+  border-block: 1px solid rgba(240, 164, 90, 0.2);
+}
+
+.ticker-track span {
+  color: var(--text-faint);
+}
+
+/* SECTIONS */
+.section-title {
+  font-variation-settings: 'opsz' 144;
+}
+
+.section-kicker b {
+  color: var(--accent);
+}
+
+.categories-grid {
+  gap: 16px;
+  background: none;
+  border: 0;
+  overflow: visible;
+}
+
+.category-card {
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: transform 0.5s var(--ease), border-color 0.3s;
+}
+
+.category-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(240, 164, 90, 0.4);
+  background: var(--surface-2);
+}
+
+.card-index {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-style: italic;
+  line-height: 1;
+}
+
+.category-card h3,
+.equip-title,
+.factory-item h3,
+.channel-title,
+.media-card-title {
+  font-weight: 500;
+}
+
+.feature-list li::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  top: 0.55em;
+}
+
+.calculator,
+.rfq-card,
+.contact-card,
+.equipment-card,
+.channel-card,
+.media-card {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.calc-results {
+  background: rgba(10, 8, 6, 0.3);
+}
+
+.result-big {
+  background: rgba(10, 8, 6, 0.35);
+  border-radius: var(--radius);
+}
+
+.result-big strong {
+  font-weight: 400;
+}
+
+.form-control {
+  background: rgba(10, 8, 6, 0.45);
+}
+
+.meter {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.meter i {
+  background: linear-gradient(90deg, #8a5a35, var(--accent));
+}
+
+.factory-item {
+  padding: 28px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.factory-item::before {
+  left: 24px;
+  top: 0;
+  width: 32px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+}
+
+.factory-item:hover::before {
+  width: calc(100% - 48px);
+}
+
+.media-card {
+  border-top: 1px solid var(--line-strong);
+  box-shadow: inset 0 3px 0 var(--platform);
+}
+
+.map-frame {
+  border-radius: var(--radius-lg);
+}
+
+.map-frame iframe {
+  filter: sepia(0.35) saturate(0.8) brightness(0.9);
+}
+
+/* FOOTER: bedrock with magma glow */
+.main-footer {
+  background:
+    radial-gradient(800px 260px at 50% 110%, rgba(240, 100, 40, 0.28), transparent 70%),
+    #0b0909;
+}
+
+.footer-mega {
+  font-weight: 300;
+  font-style: italic;
+  -webkit-text-stroke: 1px rgba(240, 164, 90, 0.3);
+}
+
+.depth-gauge-track {
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #6b5137, #8a5a35, #7b7166, #4a4c50, #2c2a2f, #100e0f);
+}
+
+.depth-gauge-fill {
+  display: none;
+}
+
+.depth-gauge-head {
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+.depth-gauge-layer {
+  color: var(--text-dim);
+}
+
+.modal-content {
+  background: #1a1612;
+}
+
+@media (max-width: 960px) {
+  .section::after {
+    top: 16px;
+    font-size: 0.58rem;
+  }
+
+  .hero-visual {
+    aspect-ratio: 4 / 5;
+    max-width: 440px;
+  }
+}

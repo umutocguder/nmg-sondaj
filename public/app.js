@@ -67,7 +67,48 @@ function initDrillingCalculator() {
     document.getElementById('resHours').textContent = `${result.estimatedDrillHours} Saat`;
     document.getElementById('resHammer').textContent = result.recommendedHammer;
     document.getElementById('resBit').textContent = result.recommendedBitGeometry;
-    document.getElementById('resFlushing').textContent = result.annularFlushingStatus;
+
+    const flushingEl = document.getElementById('resFlushing');
+    flushingEl.textContent = result.annularFlushingStatus;
+    flushingEl.classList.toggle('status-ok', result.annularFlushingStatus === 'OPTIMAL');
+    flushingEl.classList.toggle('status-warn', result.annularFlushingStatus !== 'OPTIMAL');
+
+    syncRangeOutputs();
+    publishLiveReadouts(result);
+  }
+
+  function syncRangeOutputs() {
+    document.querySelectorAll('output[for]').forEach((output) => {
+      const source = document.getElementById(output.getAttribute('for'));
+      if (!source) return;
+      output.textContent = `${source.value} ${output.dataset.unit || ''}`.trim();
+      if (source.type === 'range') {
+        const min = Number(source.min) || 0;
+        const max = Number(source.max) || 100;
+        const fill = ((Number(source.value) - min) / (max - min)) * 100;
+        source.style.setProperty('--fill', `${fill}%`);
+      }
+    });
+  }
+
+  function publishLiveReadouts(result) {
+    const calcBox = document.getElementById('calculatorBox');
+    if (calcBox) {
+      calcBox.style.setProperty('--rop-ratio', Math.min(result.estimatedRopMeterPerHour / 40, 1).toFixed(3));
+      calcBox.style.setProperty('--cfm-ratio', Math.min(result.requiredAirFlowCfm / 3000, 1).toFixed(3));
+    }
+
+    const hammerSeries = (result.recommendedHammer.match(/DTH\s+([\d\s/]+)/) || [])[1];
+    const liveValues = {
+      rop: result.estimatedRopMeterPerHour.toFixed(1),
+      cfm: String(result.requiredAirFlowCfm),
+      bar: String(result.compressorPressureBar),
+      hammer: hammerSeries ? `${hammerSeries.trim()} SERİSİ` : result.recommendedHammer
+    };
+    document.querySelectorAll('[data-live]').forEach((el) => {
+      const value = liveValues[el.dataset.live];
+      if (value !== undefined) el.textContent = value;
+    });
   }
 
   const inputs = [formationSelect, diameterInput, pressureInput, depthInput];
@@ -87,7 +128,7 @@ function initDrillingCalculator() {
 function initEquipmentCatalog() {
   const gridContainer = document.getElementById('equipmentGrid');
   const searchInput = document.getElementById('catalogSearchInput');
-  const tabButtons = document.querySelectorAll('.filter-tab-btn');
+  const tabButtons = document.querySelectorAll('.catalog-tab-btn');
 
   function renderGrid() {
     if (!gridContainer) return;
@@ -100,7 +141,7 @@ function initEquipmentCatalog() {
 
     if (filtered.length === 0) {
       gridContainer.innerHTML = `
-        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--steel-muted);">
+        <div class="grid-empty">
           Arama kriterinize uygun ekipman bulunamadı. Lütfen filtreleri güncelleyiniz.
         </div>
       `;
@@ -112,9 +153,10 @@ function initEquipmentCatalog() {
         (item) => `
         <article class="equipment-card">
           <div class="equip-header">
-            <h4>${item.modelName}</h4>
-            <span class="equip-badge">${item.sizeInches}</span>
+            <span class="equip-code mono">${item.id.toUpperCase()}</span>
+            <span class="equip-badge mono">${item.sizeInches}</span>
           </div>
+          <h4 class="equip-title">${item.modelName}</h4>
           <table class="equip-spec-table">
             <tbody>
               <tr>
@@ -145,8 +187,8 @@ function initEquipmentCatalog() {
           </table>
           <div class="equip-footer">
             <span class="equip-highlight">${item.highlight}</span>
-            <button class="btn-primary" style="padding: 6px 14px; font-size: 0.8rem;" onclick="prefillRfq('${item.modelName}')">
-              Teklif Al
+            <button class="btn-primary btn-sm" onclick="prefillRfq('${item.modelName}')">
+              <span>Teklif Al</span>
             </button>
           </div>
         </article>
@@ -206,7 +248,7 @@ function initMediaFeed() {
 
     if (filtered.length === 0) {
       gridContainer.innerHTML = `
-        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--steel-muted);">
+        <div class="grid-empty">
           Bu kategori için henüz yayınlanmış kayıt bulunmamaktadır.
         </div>
       `;
@@ -217,12 +259,12 @@ function initMediaFeed() {
       .map((item) => {
         const iconSvg = getPlatformIcon(item.platform);
         return `
-          <article class="media-card" data-platform="${item.platform}">
+          <article class="media-card" data-platform="${item.platform}" style="--platform: ${item.accentColor};">
             <div class="media-card-top">
-              <span class="media-badge" style="border-left: 3px solid ${item.accentColor};">
+              <span class="media-badge mono">
                 ${item.badgeText}
               </span>
-              <span class="media-platform-tag">${item.tag}</span>
+              <span class="media-platform-tag mono">${item.tag}</span>
             </div>
             <div class="media-card-body">
               <h4 class="media-card-title">${item.title}</h4>
@@ -384,20 +426,20 @@ function initMobileMenu() {
   const toggleBtn = document.getElementById('mobileMenuBtn');
   const navMenu = document.getElementById('navMenu');
 
-  if (toggleBtn && navMenu) {
+  const header = document.getElementById('header');
+
+  if (toggleBtn && navMenu && header) {
+    const setOpen = (open) => {
+      header.classList.toggle('nav-open', open);
+      toggleBtn.setAttribute('aria-expanded', String(open));
+    };
+
     toggleBtn.addEventListener('click', () => {
-      const isVisible = navMenu.style.display === 'flex';
-      navMenu.style.display = isVisible ? 'none' : 'flex';
-      if (!isVisible) {
-        navMenu.style.flexDirection = 'column';
-        navMenu.style.position = 'absolute';
-        navMenu.style.top = '80px';
-        navMenu.style.left = '0';
-        navMenu.style.width = '100%';
-        navMenu.style.background = '#090B10';
-        navMenu.style.padding = '20px';
-        navMenu.style.borderBottom = '1px solid var(--border-color)';
-      }
+      setOpen(!header.classList.contains('nav-open'));
+    });
+
+    navMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
     });
   }
 }
