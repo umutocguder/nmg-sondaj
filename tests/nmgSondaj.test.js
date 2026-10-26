@@ -63,7 +63,7 @@ test('Mandatory 11Hopem Project Blueprint files exist and are non-empty', () => 
   }
 });
 
-test('Animated Brand Logo is 1:1 synchronized across assets, public, and favicons', () => {
+test('Brand Logo is 1:1 synchronized across assets, public, and favicons', () => {
   const assetLogo = fs.readFileSync(path.join(ROOT_DIR, 'assets', 'images', 'logo.svg'), 'utf8');
   const pubLogo = fs.readFileSync(path.join(ROOT_DIR, 'public', 'logo.svg'), 'utf8');
   const pubFavSvg = fs.readFileSync(path.join(ROOT_DIR, 'public', 'favicon.svg'), 'utf8');
@@ -73,7 +73,7 @@ test('Animated Brand Logo is 1:1 synchronized across assets, public, and favicon
   assert.equal(pubFavSvg, assetLogo, 'public/favicon.svg must be 1:1 identical to assets/images/logo.svg');
   assert.equal(pubFavIco, assetLogo, 'public/favicon.ico must be 1:1 identical to assets/images/logo.svg');
   assert.equal(assetLogo.includes('Created by 11Hopem'), true);
-  assert.equal(assetLogo.includes('nmg-spin-slow'), true);
+  assert.equal(assetLogo.includes('nmg-logo-mark'), true);
 });
 
 test('HTML contains SEO metadata, JSON-LD Schema, TBB/KVKK notice, and 11Hopem attribution', () => {

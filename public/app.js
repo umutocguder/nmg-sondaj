@@ -19,12 +19,21 @@ import {
 } from './src/lib/drillingEngine.js';
 
 import { logTelemetryEvent } from './src/telemetry/firebaseLogger.js';
+import {
+  applyStaticTranslations,
+  getLanguage,
+  localizeCatalogItem,
+  localizeMediaItem,
+  t,
+  translateEngineText
+} from './i18n.js';
 
 let currentCaptchaNonce = null;
 let currentFilterCategory = 'ALL';
 let currentMediaPlatform = 'ALL';
 
 document.addEventListener('DOMContentLoaded', () => {
+  applyStaticTranslations();
   initDrillingCalculator();
   initEquipmentCatalog();
   initMediaFeed();
@@ -36,7 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
   logTelemetryEvent('visitor_logs', 'page_view_home', {
     referrer: document.referrer || 'direct',
     screenWidth: window.innerWidth,
-    language: navigator.language
+    language: navigator.language,
+    siteLanguage: getLanguage()
   });
 });
 
@@ -62,14 +72,14 @@ function initDrillingCalculator() {
       targetDepthMeters
     });
 
-    document.getElementById('resRop').textContent = `${result.estimatedRopMeterPerHour} m/saat`;
+    document.getElementById('resRop').textContent = `${result.estimatedRopMeterPerHour} ${t('unit.mph')}`;
     document.getElementById('resAirCfm').textContent = `${result.requiredAirFlowCfm} CFM`;
-    document.getElementById('resHours').textContent = `${result.estimatedDrillHours} Saat`;
-    document.getElementById('resHammer').textContent = result.recommendedHammer;
-    document.getElementById('resBit').textContent = result.recommendedBitGeometry;
+    document.getElementById('resHours').textContent = `${result.estimatedDrillHours} ${t('unit.hours')}`;
+    document.getElementById('resHammer').textContent = result.recommendedHammer.replace('Serisi', t('calc.series'));
+    document.getElementById('resBit').textContent = translateEngineText(result.recommendedBitGeometry);
 
     const flushingEl = document.getElementById('resFlushing');
-    flushingEl.textContent = result.annularFlushingStatus;
+    flushingEl.textContent = t(`flush.${result.annularFlushingStatus}`);
     flushingEl.classList.toggle('status-ok', result.annularFlushingStatus === 'OPTIMAL');
     flushingEl.classList.toggle('status-warn', result.annularFlushingStatus !== 'OPTIMAL');
 
@@ -81,7 +91,8 @@ function initDrillingCalculator() {
     document.querySelectorAll('output[for]').forEach((output) => {
       const source = document.getElementById(output.getAttribute('for'));
       if (!source) return;
-      output.textContent = `${source.value} ${output.dataset.unit || ''}`.trim();
+      const unit = output.dataset.unit ? t(`unit.${output.dataset.unit}`) : '';
+      output.textContent = `${source.value} ${unit}`.trim();
       if (source.type === 'range') {
         const min = Number(source.min) || 0;
         const max = Number(source.max) || 100;
@@ -100,10 +111,7 @@ function initDrillingCalculator() {
 
     const hammerSeries = (result.recommendedHammer.match(/DTH\s+([\d\s/]+)/) || [])[1];
     const liveValues = {
-      rop: result.estimatedRopMeterPerHour.toFixed(1),
-      cfm: String(result.requiredAirFlowCfm),
-      bar: String(result.compressorPressureBar),
-      hammer: hammerSeries ? `${hammerSeries.trim()} SERİSİ` : result.recommendedHammer
+      hammer: hammerSeries ? `${hammerSeries.trim()} ${t('calc.seriesUpper')}` : result.recommendedHammer
     };
     document.querySelectorAll('[data-live]').forEach((el) => {
       const value = liveValues[el.dataset.live];
@@ -134,7 +142,7 @@ function initEquipmentCatalog() {
     if (!gridContainer) return;
 
     const query = searchInput ? searchInput.value : '';
-    const filtered = filterEquipmentCatalog(EQUIPMENT_CATALOG, {
+    const filtered = filterEquipmentCatalog(EQUIPMENT_CATALOG.map(localizeCatalogItem), {
       categoryId: currentFilterCategory,
       searchQuery: query
     });
@@ -142,7 +150,7 @@ function initEquipmentCatalog() {
     if (filtered.length === 0) {
       gridContainer.innerHTML = `
         <div class="grid-empty">
-          Arama kriterinize uygun ekipman bulunamadı. Lütfen filtreleri güncelleyiniz.
+          ${t('card.empty')}
         </div>
       `;
       return;
@@ -160,35 +168,35 @@ function initEquipmentCatalog() {
           <table class="equip-spec-table">
             <tbody>
               <tr>
-                <td>Şaft / Diş Standardı:</td>
+                <td>${t('card.shank')}</td>
                 <td>${item.shankType}</td>
               </tr>
               <tr>
-                <td>Önerilen Delgi Çapı:</td>
+                <td>${t('card.hole')}</td>
                 <td>${item.recommendedHoleMm}</td>
               </tr>
               <tr>
-                <td>Çalışma Basıncı:</td>
+                <td>${t('card.pressure')}</td>
                 <td>${item.operatingPressureBar}</td>
               </tr>
               <tr>
-                <td>Hava Tüketimi:</td>
+                <td>${t('card.air')}</td>
                 <td>${item.airConsumptionCfm}</td>
               </tr>
               <tr>
-                <td>Net Ağırlık:</td>
+                <td>${t('card.weight')}</td>
                 <td>${item.weightKg} kg</td>
               </tr>
               <tr>
-                <td>Bağlantı Pini (Top Sub):</td>
+                <td>${t('card.topSub')}</td>
                 <td>${item.topSubThread}</td>
               </tr>
             </tbody>
           </table>
           <div class="equip-footer">
             <span class="equip-highlight">${item.highlight}</span>
-            <button class="btn-primary btn-sm" onclick="prefillRfq('${item.modelName}')">
-              <span>Teklif Al</span>
+            <button class="btn-primary btn-sm" onclick="prefillRfq('${item.id}')">
+              <span>${t('card.quote')}</span>
             </button>
           </div>
         </article>
@@ -244,12 +252,12 @@ function initMediaFeed() {
   function renderFeed() {
     if (!gridContainer) return;
 
-    const filtered = filterMediaFeed(FIELD_MEDIA_FEED, currentMediaPlatform);
+    const filtered = filterMediaFeed(FIELD_MEDIA_FEED, currentMediaPlatform).map(localizeMediaItem);
 
     if (filtered.length === 0) {
       gridContainer.innerHTML = `
         <div class="grid-empty">
-          Bu kategori için henüz yayınlanmış kayıt bulunmamaktadır.
+          ${t('media.empty')}
         </div>
       `;
       return;
@@ -276,7 +284,7 @@ function initMediaFeed() {
                 <span>${item.stats}</span>
               </span>
               <a href="${item.targetUrl}" target="_blank" rel="noopener noreferrer" class="media-action-btn" data-title="${encodeURIComponent(item.title)}" data-platform="${item.platform}">
-                <span>Kaydı İncele</span>
+                <span>${t('media.view')}</span>
                 <span aria-hidden="true">↗</span>
               </a>
             </div>
@@ -314,13 +322,14 @@ function initMediaFeed() {
 }
 
 /**
- * Pre-fills RFQ form notes with specific product name.
- * @param {string} productName
+ * Pre-fills RFQ form notes with the selected catalog item in the active language.
+ * @param {string} itemId
  */
-window.prefillRfq = function (productName) {
+window.prefillRfq = function (itemId) {
+  const item = EQUIPMENT_CATALOG.find((entry) => entry.id === itemId);
   const notesField = document.getElementById('rfqNotes');
-  if (notesField) {
-    notesField.value = `İlgilenilen Ürün: ${productName}. Teknik detay ve fiyat teklifi talep ediyorum.`;
+  if (notesField && item) {
+    notesField.value = t('rfq.prefill', { name: localizeCatalogItem(item).modelName });
   }
   const rfqSection = document.getElementById('teklif-al');
   if (rfqSection) {
@@ -376,7 +385,7 @@ function initRfqForm() {
 
       const captchaCheck = verifySingleUseCaptcha(currentCaptchaNonce, captchaAnswer);
       if (!captchaCheck.ok) {
-        alert(captchaCheck.error || 'CAPTCHA doğrulaması başarısız oldu. Lütfen tekrar deneyin.');
+        alert(captchaCheck.error ? translateEngineText(captchaCheck.error) : t('rfq.captchaFailed'));
         refreshCaptcha();
         return;
       }
@@ -395,7 +404,7 @@ function initRfqForm() {
       });
 
       if (!rfqValidation.ok) {
-        alert(rfqValidation.error);
+        alert(translateEngineText(rfqValidation.error));
         refreshCaptcha();
         return;
       }

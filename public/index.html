@@ -2,16 +2,16 @@
 <!-- Copyright (c) 2026 11Hopem. All rights reserved. -->
 <!-- Licensed under 11Hopem Proprietary License. -->
 <!DOCTYPE html>
-<html lang="tr" data-theme="hud">
+<html lang="tr" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NMG Sondaj — Sondaj Ekipmanları, Kaya Delgi &amp; DTH Teknolojileri</title>
-  <meta name="description" content="NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti. — 1995'ten beri kaya delgi ve tünel ekipmanları, su sondaj tijleri, kuyu tahliyesi ve DTH tabanca/bit grupları imalat ve ihracatı." />
-  <meta name="keywords" content="NMG Sondaj, sondaj ekipmanları, kaya delgi, DTH tabanca, DTH bit, su sondaj tiji, kuyu tahliyesi, Ankara sondaj" />
+  <title data-i18n="meta.title">NMG Sondaj — Sondaj Ekipmanları, Kaya Delgi &amp; DTH Teknolojileri</title>
+  <meta name="description" data-i18n-attr="content=meta.description" content="NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti. — 1995'ten beri kaya delgi ve tünel ekipmanları, su sondaj tijleri, kuyu tahliyesi ve DTH tabanca/bit grupları imalat ve ihracatı." />
+  <meta name="keywords" content="NMG Sondaj, sondaj ekipmanları, kaya delgi, DTH tabanca, DTH bit, su sondaj tiji, kuyu tahliyesi, Ankara sondaj, drilling equipment, DTH hammer, буровое оборудование" />
   <meta name="author" content="11Hopem <umutocgdr@gmail.com>" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#05070A" />
+  <meta name="theme-color" content="#F1EFEA" />
 
   <!-- Open Graph / Meta -->
   <meta property="og:title" content="NMG Sondaj — Endüstriyel Sondaj Ekipmanları &amp; DTH Teknolojileri" />
@@ -20,34 +20,42 @@
   <meta property="og:url" content="https://nmg-sondaj.vercel.app" />
   <meta property="og:image" content="https://nmg-sondaj.vercel.app/logo.svg" />
 
+  <!-- Language alternates -->
+  <link rel="alternate" hreflang="tr" href="https://nmg-sondaj.vercel.app/" />
+  <link rel="alternate" hreflang="en" href="https://nmg-sondaj.vercel.app/?lang=en" />
+  <link rel="alternate" hreflang="ru" href="https://nmg-sondaj.vercel.app/?lang=ru" />
+
   <!-- Favicon & Touch Icons -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/logo.svg" />
 
-  <!-- Fonts: one family set per design direction, unused sets are dropped before first paint -->
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" data-theme-asset="hud" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
-  <link rel="stylesheet" data-theme-asset="brutal" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" data-theme-asset="katman" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Manrope:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 
-  <!-- Stylesheets: shared structure + one design direction -->
+  <!-- Stylesheets: shared structure + NMG brand layer -->
   <link rel="stylesheet" href="/style.css" />
-  <link rel="stylesheet" data-theme-asset="hud" href="/themes/hud.css" />
-  <link rel="stylesheet" data-theme-asset="brutal" href="/themes/brutal.css" />
-  <link rel="stylesheet" data-theme-asset="katman" href="/themes/katman.css" />
+  <link rel="stylesheet" href="/brand.css" />
+
+  <!-- Resolve color mode and language before first paint. State lives only in the URL. -->
   <script>
     (function () {
-      var allowed = ['hud', 'brutal', 'katman'];
-      var requested = new URLSearchParams(window.location.search).get('tema');
-      var theme = allowed.indexOf(requested) >= 0 ? requested : 'hud';
-      document.documentElement.setAttribute('data-theme', theme);
-      var assets = document.querySelectorAll('link[data-theme-asset]');
-      for (var i = 0; i < assets.length; i++) {
-        if (assets[i].getAttribute('data-theme-asset') !== theme) {
-          assets[i].parentNode.removeChild(assets[i]);
-        }
+      var root = document.documentElement;
+      var params = new URLSearchParams(window.location.search);
+      var mode = params.get('mod');
+      if (mode !== 'koyu' && mode !== 'acik') {
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        mode = prefersDark ? 'koyu' : 'acik';
+      }
+      root.setAttribute('data-mode', mode === 'koyu' ? 'dark' : 'light');
+
+      var lang = params.get('lang');
+      if (lang === 'en' || lang === 'ru') {
+        root.setAttribute('lang', lang);
+        root.classList.add('i18n-pending');
+        window.setTimeout(function () { root.classList.remove('i18n-pending'); }, 1500);
       }
     })();
   </script>
@@ -90,22 +98,20 @@
 </head>
 <body>
 
-  <a class="skip-link" href="#mainContent">İçeriğe geç</a>
+  <a class="skip-link" href="#mainContent" data-i18n="nav.skip">İçeriğe geç</a>
 
-  <!-- TOP SYSTEM STRIP -->
-  <aside class="top-bar" aria-label="Hızlı İletişim Bilgileri">
+  <!-- TOP BAR -->
+  <aside class="top-bar" aria-label="Hızlı İletişim Bilgileri" data-i18n-attr="aria-label=top.aria">
     <div class="container top-bar-inner">
       <div class="top-bar-status">
         <span class="status-dot" aria-hidden="true"></span>
-        <span class="mono">NMG//SONDAJ</span>
-        <span class="mono top-bar-coords">39.97°N 32.74°E · ANKARA</span>
-        <span class="mono top-bar-clock" id="systemClock" aria-hidden="true">--:--:--</span>
+        <span class="mono" data-i18n="top.location">ANKARA · 1995'TEN BERİ</span>
       </div>
       <div class="top-bar-links">
-        <a href="tel:4444889" class="mono">Çağrı Merkezi 444 4 889</a>
-        <a href="tel:+903123545824" class="mono">Santral +90 (312) 354 58 24</a>
+        <a href="tel:4444889" class="mono"><span data-i18n="top.callCenter">Çağrı Merkezi</span> 444 4 889</a>
+        <a href="tel:+903123545824" class="mono"><span data-i18n="top.switchboard">Santral</span> +90 (312) 354 58 24</a>
         <a href="mailto:info@nmgsondaj.com.tr" class="mono">info@nmgsondaj.com.tr</a>
-        <span class="top-social" aria-label="Sosyal Medya Kanalları">
+        <span class="top-social" aria-label="Sosyal Medya Kanalları" data-i18n-attr="aria-label=top.social">
           <a href="https://www.instagram.com/nmgsondaj/" target="_blank" rel="noopener noreferrer" title="Instagram: @nmgsondaj" aria-label="Instagram">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>
           </a>
@@ -123,92 +129,86 @@
   <!-- NAVIGATION HEADER -->
   <header class="main-header" id="header">
     <div class="container header-inner">
-      <a href="/" class="brand-link" title="NMG Sondaj Ana Sayfa">
-        <img src="/logo.svg" alt="NMG Sondaj Logo" class="brand-logo" width="44" height="44" />
+      <a href="/" class="brand-link" title="NMG Sondaj Ana Sayfa" data-i18n-attr="title=nav.home">
+        <img src="/logo.svg" alt="NMG Sondaj Logo" class="brand-logo" width="93" height="30" />
         <span class="brand-titles">
-          <span class="brand-name">NMG <b>SONDAJ</b></span>
-          <span class="brand-sub mono">EST. 1995 · DTH &amp; KAYA DELGİ</span>
+          <span class="brand-name">SONDAJ</span>
+          <span class="brand-sub mono" data-i18n="brand.sub">DTH &amp; KAYA DELGİ</span>
         </span>
       </a>
 
-      <nav class="nav-menu" id="navMenu" aria-label="Ana Menü">
-        <a href="#kategoriler" class="nav-link"><span class="nav-index mono">01</span>Ürün Grupları</a>
-        <a href="#hesaplayici" class="nav-link"><span class="nav-index mono">02</span>Simülatör</a>
-        <a href="#katalog" class="nav-link"><span class="nav-index mono">03</span>Katalog</a>
-        <a href="#fabrikamiz" class="nav-link"><span class="nav-index mono">04</span>Üretim</a>
-        <a href="#medya" class="nav-link"><span class="nav-index mono">05</span>Saha</a>
-        <a href="#iletisim" class="nav-link"><span class="nav-index mono">06</span>İletişim</a>
+      <nav class="nav-menu" id="navMenu" aria-label="Ana Menü" data-i18n-attr="aria-label=nav.aria">
+        <a href="#kategoriler" class="nav-link"><span class="nav-index mono">01</span><span data-i18n="nav.products">Ürün Grupları</span></a>
+        <a href="#hesaplayici" class="nav-link"><span class="nav-index mono">02</span><span data-i18n="nav.simulator">Simülatör</span></a>
+        <a href="#katalog" class="nav-link"><span class="nav-index mono">03</span><span data-i18n="nav.catalog">Katalog</span></a>
+        <a href="#fabrikamiz" class="nav-link"><span class="nav-index mono">04</span><span data-i18n="nav.factory">Üretim</span></a>
+        <a href="#medya" class="nav-link"><span class="nav-index mono">05</span><span data-i18n="nav.field">Saha</span></a>
+        <a href="#iletisim" class="nav-link"><span class="nav-index mono">06</span><span data-i18n="nav.contact">İletişim</span></a>
       </nav>
 
       <div class="header-cta">
+        <nav class="lang-switch mono" aria-label="Dil seçimi" data-i18n-attr="aria-label=nav.language">
+          <a href="?lang=tr" hreflang="tr" data-lang="tr">TR</a>
+          <a href="?lang=en" hreflang="en" data-lang="en">EN</a>
+          <a href="?lang=ru" hreflang="ru" data-lang="ru">RU</a>
+        </nav>
+        <button class="mode-toggle" id="modeToggle" type="button" aria-label="Koyu moda geç" data-label-dark="Koyu moda geç" data-label-light="Açık moda geç">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
         <a href="#teklif-al" class="btn-primary btn-sm">
-          <span>Teklif Al</span>
+          <span data-i18n="nav.quote">Teklif Al</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menüyü Aç/Kapat" aria-expanded="false" aria-controls="navMenu">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menüyü Aç/Kapat" data-i18n-attr="aria-label=nav.menu" aria-expanded="false" aria-controls="navMenu">
           <span></span><span></span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- SCROLL DEPTH GAUGE -->
-  <div class="depth-gauge" aria-hidden="true">
-    <span class="depth-gauge-label mono">DERİNLİK</span>
-    <div class="depth-gauge-track"><div class="depth-gauge-fill"></div><div class="depth-gauge-head"></div></div>
-    <span class="depth-gauge-value mono" id="depthValue">-0000 m</span>
-    <span class="depth-gauge-layer mono" id="depthLayer">YÜZEY</span>
-  </div>
-
   <main id="mainContent">
 
     <!-- HERO SECTION -->
-    <section class="hero" id="hero" data-depth="0" data-layer="YÜZEY · 0 m">
-      <div class="hero-backdrop" aria-hidden="true">
-        <div class="hero-grid-lines"></div>
-        <div class="hero-scanline"></div>
-      </div>
-
+    <section class="hero" id="hero">
       <div class="container hero-inner">
         <div class="hero-copy">
           <p class="hero-kicker mono" data-reveal>
-            <span class="kicker-tag">YERLİ İMALAT</span>
-            <span>Kaya delgi · DTH tabanca · Su sondajı</span>
+            <span class="kicker-tag" data-i18n="hero.tag">YERLİ İMALAT</span>
+            <span data-i18n="hero.kicker">Kaya delgi · DTH tabanca · Su sondajı</span>
           </p>
           <h1 class="hero-title" data-reveal>
-            <span class="v v-hud">Kayanın derinliğine <em>hükmeden</em> çelik.</span>
-            <span class="v v-brutal">Deler.<br />Geçer.<br /><em>Durmaz.</em></span>
-            <span class="v v-katman">Yerin altında <em>30 yıl.</em></span>
-            <span class="sr-only">NMG Sondaj: kaya delgi, DTH tabancalar ve sondaj ekipmanları</span>
+            <span aria-hidden="true" data-i18n-html="hero.title">Deler.<br />Geçer.<br /><em>Durmaz.</em></span>
+            <span class="sr-only" data-i18n="hero.titleSr">NMG Sondaj: kaya delgi, DTH tabancalar ve sondaj ekipmanları</span>
           </h1>
-          <p class="hero-desc" data-reveal>
+          <p class="hero-desc" data-reveal data-i18n="hero.desc">
             NMG Sondaj; madencilik, tünel delgi, derin su kuyuları ve jeotermal projeler için en zorlu jeolojik formasyonlarda maksimum penetrasyon ve sıfır duruş süresi sağlayan yüksek mukavemetli ekipmanlar üretir.
           </p>
           <div class="hero-actions" data-reveal>
             <a href="#katalog" class="btn-primary">
-              <span>Ekipman kataloğu</span>
+              <span data-i18n="hero.ctaCatalog">Ekipman kataloğu</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
             <a href="#hesaplayici" class="btn-ghost">
-              <span>Delgi simülatörü</span>
+              <span data-i18n="hero.ctaSimulator">Delgi simülatörü</span>
             </a>
           </div>
 
           <dl class="hero-stats" data-reveal>
             <div class="stat">
-              <dt class="mono">KURULUŞ</dt>
+              <dt class="mono" data-i18n="hero.statFounded">KURULUŞ</dt>
               <dd>1995</dd>
             </div>
             <div class="stat">
-              <dt class="mono">DTH ÇAP ARALIĞI</dt>
+              <dt class="mono" data-i18n="hero.statRange">DTH ÇAP ARALIĞI</dt>
               <dd>3″–12″</dd>
             </div>
             <div class="stat">
-              <dt class="mono">EKİPMAN GRUBU</dt>
+              <dt class="mono" data-i18n="hero.statGroups">EKİPMAN GRUBU</dt>
               <dd>04</dd>
             </div>
             <div class="stat">
-              <dt class="mono">STANDART</dt>
+              <dt class="mono" data-i18n="hero.statStandard">STANDART</dt>
               <dd>API 7-1</dd>
             </div>
           </dl>
@@ -216,16 +216,7 @@
 
         <!-- HERO VISUAL: animated DTH hammer -->
         <div class="hero-visual" aria-hidden="true">
-          <div class="hv-strata">
-            <span style="--h: 18%">ALÜVYON</span>
-            <span style="--h: 20%">KUMTAŞI</span>
-            <span style="--h: 22%">KİREÇTAŞI</span>
-            <span style="--h: 18%">ANDEZİT</span>
-            <span style="--h: 22%">GRANİT</span>
-          </div>
-          <div class="hv-reticle"><i></i><i></i><i></i></div>
           <div class="hv-disc"></div>
-
           <div class="hv-drill-wrap">
             <svg class="hv-drill" viewBox="0 0 120 560" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -272,37 +263,26 @@
               </g>
             </svg>
           </div>
-
-          <div class="hv-readouts mono">
-            <div><span>ROP</span><strong data-live="rop">—</strong><small>m/sa</small></div>
-            <div><span>HAVA</span><strong data-live="cfm">—</strong><small>CFM</small></div>
-            <div><span>BASINÇ</span><strong data-live="bar">—</strong><small>bar</small></div>
-          </div>
           <div class="hv-tag mono"><span>NMG-DTH</span><span data-live="hammer">600 SERİSİ</span></div>
         </div>
-      </div>
-
-      <div class="hero-scroll mono" aria-hidden="true">
-        <span>KAYDIR</span>
-        <i></i>
       </div>
     </section>
 
     <!-- TICKER -->
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track mono">
-        <span>DTH TABANCA</span><span>KARBÜR BUTON BİT</span><span>R32 · T38 · T45 · T51</span><span>API REG PIN</span><span>DRILL COLLAR</span><span>TRICONE</span><span>AIRLIFT</span><span>SHANK ADAPTÖR</span><span>ISO 9001</span>
-        <span>DTH TABANCA</span><span>KARBÜR BUTON BİT</span><span>R32 · T38 · T45 · T51</span><span>API REG PIN</span><span>DRILL COLLAR</span><span>TRICONE</span><span>AIRLIFT</span><span>SHANK ADAPTÖR</span><span>ISO 9001</span>
+        <span data-i18n="ticker.1">DTH TABANCA</span><span data-i18n="ticker.2">KARBÜR BUTON BİT</span><span>R32 · T38 · T45 · T51</span><span>API REG PIN</span><span>DRILL COLLAR</span><span>TRICONE</span><span>AIRLIFT</span><span data-i18n="ticker.3">SHANK ADAPTÖR</span><span>ISO 9001</span>
+        <span data-i18n="ticker.1">DTH TABANCA</span><span data-i18n="ticker.2">KARBÜR BUTON BİT</span><span>R32 · T38 · T45 · T51</span><span>API REG PIN</span><span>DRILL COLLAR</span><span>TRICONE</span><span>AIRLIFT</span><span data-i18n="ticker.3">SHANK ADAPTÖR</span><span>ISO 9001</span>
       </div>
     </div>
 
     <!-- SECTION: 4 CORE CATEGORIES -->
-    <section class="section" id="kategoriler" data-depth="12" data-layer="ALÜVYON · 0–12 m">
+    <section class="section" id="kategoriler">
       <div class="container">
         <header class="section-head" data-reveal>
-          <span class="section-kicker mono"><b>01</b> UZMANLIK ALANLARIMIZ</span>
-          <h2 class="section-title">4 temel sondaj ekipman grubu</h2>
-          <p class="section-desc">
+          <span class="section-kicker mono"><b>01</b> <span data-i18n="cat.kicker">UZMANLIK ALANLARIMIZ</span></span>
+          <h2 class="section-title" data-i18n="cat.title">4 temel sondaj ekipman grubu</h2>
+          <p class="section-desc" data-i18n="cat.desc">
             Sahadaki ihtiyaçlarınıza özel olarak tasarlanan, dünya standartlarında alaşımlı çelikten üretilen ağır hizmet tipi sondaj takımları.
           </p>
         </header>
@@ -313,12 +293,12 @@
               <span class="card-index mono">01</span>
               <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 21h18M5 21V11a7 7 0 0 1 14 0v10"/><path d="M9 21v-6a3 3 0 0 1 6 0v6"/></svg>
             </div>
-            <h3>Kaya Delgi ve Tünel Ekipmanları</h3>
-            <p>Tünel açma (NATM / TBM), baraj enjeksiyonu, zemin ankrajı ve açık ocak madenciliği için yüksek tork aktarımlı delgi takımları.</p>
+            <h3 data-i18n="cat.1.title">Kaya Delgi ve Tünel Ekipmanları</h3>
+            <p data-i18n="cat.1.desc">Tünel açma (NATM / TBM), baraj enjeksiyonu, zemin ankrajı ve açık ocak madenciliği için yüksek tork aktarımlı delgi takımları.</p>
             <ul class="feature-list">
-              <li>R32, T38, T45 ve T51 diş profilli delgi tijleri</li>
-              <li>Ağır hizmet shank adaptörleri ve coupling manşonları</li>
-              <li>Kaya sıkışmasını önleyen Retrac karbür buton bitler</li>
+              <li data-i18n="cat.1.f1">R32, T38, T45 ve T51 diş profilli delgi tijleri</li>
+              <li data-i18n="cat.1.f2">Ağır hizmet shank adaptörleri ve coupling manşonları</li>
+              <li data-i18n="cat.1.f3">Kaya sıkışmasını önleyen Retrac karbür buton bitler</li>
             </ul>
           </article>
 
@@ -327,12 +307,12 @@
               <span class="card-index mono">02</span>
               <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></svg>
             </div>
-            <h3>Su Sondaj Ekipmanları</h3>
-            <p>Derin hidrojeolojik su kuyuları, tarımsal sulama ve jeotermal keşif projeleri için rotary sondaj tijleri ve ağır baskı takımları.</p>
+            <h3 data-i18n="cat.2.title">Su Sondaj Ekipmanları</h3>
+            <p data-i18n="cat.2.desc">Derin hidrojeolojik su kuyuları, tarımsal sulama ve jeotermal keşif projeleri için rotary sondaj tijleri ve ağır baskı takımları.</p>
             <ul class="feature-list">
-              <li>API Regular sürtünme kaynaklı (friction-welded) tijler</li>
-              <li>Ağır baskı tijleri (drill collars) ve dengeleyiciler</li>
-              <li>Tricone 3-konili rulolu ve PDC kesici matkaplar</li>
+              <li data-i18n="cat.2.f1">API Regular sürtünme kaynaklı (friction-welded) tijler</li>
+              <li data-i18n="cat.2.f2">Ağır baskı tijleri (drill collars) ve dengeleyiciler</li>
+              <li data-i18n="cat.2.f3">Tricone 3-konili rulolu ve PDC kesici matkaplar</li>
             </ul>
           </article>
 
@@ -341,12 +321,12 @@
               <span class="card-index mono">03</span>
               <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M5 16h6"/></svg>
             </div>
-            <h3>Kuyu Tahliyesi ve Ekipmanları</h3>
-            <p>Açılan kuyu cidarının formasyon çamurundan arındırılması, kuyu inkişafı ve akifer debi testleri için ters dolaşımlı airlift sistemleri.</p>
+            <h3 data-i18n="cat.3.title">Kuyu Tahliyesi ve Ekipmanları</h3>
+            <p data-i18n="cat.3.desc">Açılan kuyu cidarının formasyon çamurundan arındırılması, kuyu inkişafı ve akifer debi testleri için ters dolaşımlı airlift sistemleri.</p>
             <ul class="feature-list">
-              <li>Çift hatlı yüksek debili hava tahliye manifoldu</li>
-              <li>Bentonit yıkama ve çakıllama aparatları</li>
-              <li>Kalibre diyaframlı debi ve basınç ölçüm panosu</li>
+              <li data-i18n="cat.3.f1">Çift hatlı yüksek debili hava tahliye manifoldu</li>
+              <li data-i18n="cat.3.f2">Bentonit yıkama ve çakıllama aparatları</li>
+              <li data-i18n="cat.3.f3">Kalibre diyaframlı debi ve basınç ölçüm panosu</li>
             </ul>
           </article>
 
@@ -355,12 +335,12 @@
               <span class="card-index mono">04</span>
               <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="1"/><path d="M7 14h10l-2 5H9z"/><path d="M10 22h4"/></svg>
             </div>
-            <h3>Kuyu Dibi Tabanca ve Bit Grupları</h3>
-            <p>3 inçten 12 inçe kadar yüksek ve orta basınçlı DTH çekiçler ile sert granit ve kuarsit formasyonlarında yüksek penetrasyonlu buton bitler.</p>
+            <h3 data-i18n="cat.4.title">Kuyu Dibi Tabanca ve Bit Grupları</h3>
+            <p data-i18n="cat.4.desc">3 inçten 12 inçe kadar yüksek ve orta basınçlı DTH çekiçler ile sert granit ve kuarsit formasyonlarında yüksek penetrasyonlu buton bitler.</p>
             <ul class="feature-list">
-              <li>DHD, Mission, QL ve SD şaft uyumlu tabancalar</li>
-              <li>Konkav, konveks ve düz ayna tungsten karbür buton bitler</li>
-              <li>Vakumlu ısıl işlemle 3 kat artırılmış metal yorulma ömrü</li>
+              <li data-i18n="cat.4.f1">DHD, Mission, QL ve SD şaft uyumlu tabancalar</li>
+              <li data-i18n="cat.4.f2">Konkav, konveks ve düz ayna tungsten karbür buton bitler</li>
+              <li data-i18n="cat.4.f3">Vakumlu ısıl işlemle 3 kat artırılmış metal yorulma ömrü</li>
             </ul>
           </article>
         </div>
@@ -368,42 +348,42 @@
     </section>
 
     <!-- SECTION: DRILLING & PERFORMANCE ENGINEERING CALCULATOR -->
-    <section class="section section-alt" id="hesaplayici" data-depth="48" data-layer="KUMTAŞI · 12–48 m">
+    <section class="section section-alt" id="hesaplayici">
       <div class="container">
         <header class="section-head" data-reveal>
-          <span class="section-kicker mono"><b>02</b> MÜHENDİSLİK HESAPLAMA ARAÇLARI</span>
-          <h2 class="section-title">Sondaj penetrasyon ve hava simülatörü</h2>
-          <p class="section-desc">
+          <span class="section-kicker mono"><b>02</b> <span data-i18n="calc.kicker">MÜHENDİSLİK HESAPLAMA ARAÇLARI</span></span>
+          <h2 class="section-title" data-i18n="calc.title">Sondaj penetrasyon ve hava simülatörü</h2>
+          <p class="section-desc" data-i18n="calc.desc">
             Sahanızdaki jeolojik formasyonu, kuyu çapını ve kompresör parametrelerini girerek tahmini penetrasyon hızını (ROP), CFM hava ihtiyacını ve ideal DTH tabancayı anında hesaplayın.
           </p>
         </header>
 
         <div class="calculator" id="calculatorBox" data-reveal>
           <div class="calc-controls">
-            <div class="calc-panel-head mono"><span>GİRDİ PARAMETRELERİ</span><span class="blink">● CANLI</span></div>
+            <div class="calc-panel-head mono"><span data-i18n="calc.inputs">GİRDİ PARAMETRELERİ</span><span class="blink" data-i18n="calc.live">● CANLI</span></div>
 
             <div class="form-group">
-              <label for="calcFormation">Jeolojik formasyon sertliği</label>
+              <label for="calcFormation" data-i18n="calc.formation">Jeolojik formasyon sertliği</label>
               <select id="calcFormation" class="form-control">
-                <option value="SOFT">Yumuşak (Kalker, Marn, Killi Şeyl)</option>
-                <option value="MEDIUM" selected>Orta Sert (Kireçtaşı, Kumtaşı, Dolomit)</option>
-                <option value="HARD">Sert (Granit, Andezit, Gnays)</option>
-                <option value="VERY_HARD">Çok Sert &amp; Aşındırıcı (Kuvarsit, Bazalt, Diyabaz)</option>
+                <option value="SOFT" data-i18n="calc.soft">Yumuşak (Kalker, Marn, Killi Şeyl)</option>
+                <option value="MEDIUM" selected data-i18n="calc.medium">Orta Sert (Kireçtaşı, Kumtaşı, Dolomit)</option>
+                <option value="HARD" data-i18n="calc.hard">Sert (Granit, Andezit, Gnays)</option>
+                <option value="VERY_HARD" data-i18n="calc.veryHard">Çok Sert &amp; Aşındırıcı (Kuvarsit, Bazalt, Diyabaz)</option>
               </select>
             </div>
 
             <div class="form-group range-group">
               <div class="range-label">
-                <label for="calcDiameter">Hedef kuyu delgi çapı</label>
+                <label for="calcDiameter" data-i18n="calc.diameter">Hedef kuyu delgi çapı</label>
                 <output class="mono" for="calcDiameter" data-unit="mm">152 mm</output>
               </div>
               <input type="range" id="calcDiameter" value="152" min="89" max="450" step="1" />
-              <small class="form-hint mono">STANDART: 115 mm (4.5″) · 152 mm (6″) · 203 mm (8″)</small>
+              <small class="form-hint mono" data-i18n="calc.diameterHint">STANDART: 115 mm (4.5″) · 152 mm (6″) · 203 mm (8″)</small>
             </div>
 
             <div class="form-group range-group">
               <div class="range-label">
-                <label for="calcPressure">Kompresör çalışma basıncı</label>
+                <label for="calcPressure" data-i18n="calc.pressure">Kompresör çalışma basıncı</label>
                 <output class="mono" for="calcPressure" data-unit="bar">18 bar</output>
               </div>
               <input type="range" id="calcPressure" value="18" min="8" max="30" step="1" />
@@ -411,7 +391,7 @@
 
             <div class="form-group range-group">
               <div class="range-label">
-                <label for="calcDepth">Hedef toplam delgi derinliği</label>
+                <label for="calcDepth" data-i18n="calc.depth">Hedef toplam delgi derinliği</label>
                 <output class="mono" for="calcDepth" data-unit="m">140 m</output>
               </div>
               <input type="range" id="calcDepth" value="140" min="10" max="1200" step="10" />
@@ -419,16 +399,16 @@
           </div>
 
           <div class="calc-results">
-            <div class="calc-panel-head mono"><span>HESAPLANAN TEKNİK DEĞERLER</span><span>NMG-SIM v2</span></div>
+            <div class="calc-panel-head mono"><span data-i18n="calc.results">HESAPLANAN TEKNİK DEĞERLER</span><span>NMG-SIM v2</span></div>
 
             <div class="result-primary">
               <div class="result-big">
-                <span class="mono">TAHMİNİ PENETRASYON HIZI (ROP)</span>
+                <span class="mono" data-i18n="calc.rop">TAHMİNİ PENETRASYON HIZI (ROP)</span>
                 <strong id="resRop">11.2 m/saat</strong>
                 <div class="meter" aria-hidden="true"><i style="width: calc(var(--rop-ratio, 0.3) * 100%)"></i></div>
               </div>
               <div class="result-big">
-                <span class="mono">GEREKLİ MİNİMUM KOMPRESÖR DEBİSİ</span>
+                <span class="mono" data-i18n="calc.air">GEREKLİ MİNİMUM KOMPRESÖR DEBİSİ</span>
                 <strong id="resAirCfm">780 CFM</strong>
                 <div class="meter" aria-hidden="true"><i style="width: calc(var(--cfm-ratio, 0.3) * 100%)"></i></div>
               </div>
@@ -436,26 +416,26 @@
 
             <dl class="result-list">
               <div class="result-row">
-                <dt>Tahmini toplam kuyu delgi süresi</dt>
+                <dt data-i18n="calc.hours">Tahmini toplam kuyu delgi süresi</dt>
                 <dd id="resHours">16.8 Saat</dd>
               </div>
               <div class="result-row">
-                <dt>Önerilen DTH tabanca modeli</dt>
+                <dt data-i18n="calc.hammer">Önerilen DTH tabanca modeli</dt>
                 <dd id="resHammer">NMG-DTH 600 Serisi (6")</dd>
               </div>
               <div class="result-row">
-                <dt>Önerilen matkap uç geometrisi</dt>
+                <dt data-i18n="calc.bit">Önerilen matkap uç geometrisi</dt>
                 <dd id="resBit">Konveks Ayna &amp; Buton</dd>
               </div>
               <div class="result-row">
-                <dt>Halka açıklığı kırıntı tahliyesi</dt>
+                <dt data-i18n="calc.flushing">Halka açıklığı kırıntı tahliyesi</dt>
                 <dd id="resFlushing" class="status-ok">OPTIMAL</dd>
               </div>
             </dl>
 
             <div class="calc-note">
-              <span class="mono">MÜHENDİSLİK NOTU</span>
-              <p>Yüksek kırıntı tahliye hızı kuyu dibinde tekrar delmeyi engeller ve karbür butonların ömrünü ortalama %40 uzatır.</p>
+              <span class="mono" data-i18n="calc.noteTitle">MÜHENDİSLİK NOTU</span>
+              <p data-i18n="calc.note">Yüksek kırıntı tahliye hızı kuyu dibinde tekrar delmeyi engeller ve karbür butonların ömrünü ortalama %40 uzatır.</p>
             </div>
           </div>
         </div>
@@ -463,28 +443,28 @@
     </section>
 
     <!-- SECTION: EQUIPMENT CATALOG SEARCH & SPECS -->
-    <section class="section" id="katalog" data-depth="96" data-layer="KİREÇTAŞI · 48–96 m">
+    <section class="section" id="katalog">
       <div class="container">
         <header class="section-head" data-reveal>
-          <span class="section-kicker mono"><b>03</b> ÜRÜN PORTFÖYÜ</span>
-          <h2 class="section-title">Teknik ekipman kataloğu</h2>
-          <p class="section-desc">
+          <span class="section-kicker mono"><b>03</b> <span data-i18n="catalog.kicker">ÜRÜN PORTFÖYÜ</span></span>
+          <h2 class="section-title" data-i18n="catalog.title">Teknik ekipman kataloğu</h2>
+          <p class="section-desc" data-i18n="catalog.desc">
             İhtiyacınız olan ekipmanın modelini arayın, çalışma parametrelerini karşılaştırın ve doğrudan mühendislik teklifi isteyin.
           </p>
         </header>
 
         <div class="catalog-toolbar" data-reveal>
-          <div class="filter-tabs" role="tablist" aria-label="Ekipman kategorisi">
-            <button class="filter-tab-btn catalog-tab-btn active" data-category="ALL">Tümü</button>
-            <button class="filter-tab-btn catalog-tab-btn" data-category="kuyu-dibi-tabanca-bit">DTH Tabanca &amp; Bit</button>
-            <button class="filter-tab-btn catalog-tab-btn" data-category="kaya-delgi-tunel">Kaya Delgi &amp; Tünel</button>
-            <button class="filter-tab-btn catalog-tab-btn" data-category="su-sondaj-ekipmanlari">Su Sondaj Tijleri</button>
-            <button class="filter-tab-btn catalog-tab-btn" data-category="kuyu-tahliyesi-ekipmanlari">Kuyu Tahliye</button>
+          <div class="filter-tabs" role="tablist" aria-label="Ekipman kategorisi" data-i18n-attr="aria-label=catalog.filterAria">
+            <button class="filter-tab-btn catalog-tab-btn active" data-category="ALL" data-i18n="catalog.all">Tümü</button>
+            <button class="filter-tab-btn catalog-tab-btn" data-category="kuyu-dibi-tabanca-bit" data-i18n="catalog.dth">DTH Tabanca &amp; Bit</button>
+            <button class="filter-tab-btn catalog-tab-btn" data-category="kaya-delgi-tunel" data-i18n="catalog.rock">Kaya Delgi &amp; Tünel</button>
+            <button class="filter-tab-btn catalog-tab-btn" data-category="su-sondaj-ekipmanlari" data-i18n="catalog.water">Su Sondaj Tijleri</button>
+            <button class="filter-tab-btn catalog-tab-btn" data-category="kuyu-tahliyesi-ekipmanlari" data-i18n="catalog.discharge">Kuyu Tahliye</button>
           </div>
           <label class="search-box">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <span class="sr-only">Katalogda ara</span>
-            <input type="text" id="catalogSearchInput" class="form-control" placeholder="Model, şaft veya çap ara..." />
+            <span class="sr-only" data-i18n="catalog.searchLabel">Katalogda ara</span>
+            <input type="text" id="catalogSearchInput" class="form-control" placeholder="Model, şaft veya çap ara..." data-i18n-attr="placeholder=catalog.searchPlaceholder" />
           </label>
         </div>
 
@@ -495,75 +475,75 @@
     </section>
 
     <!-- SECTION: FACTORY & PRODUCTION SHOWCASE -->
-    <section class="section section-alt" id="fabrikamiz" data-depth="210" data-layer="ANDEZİT · 96–210 m">
+    <section class="section section-alt" id="fabrikamiz">
       <div class="container">
         <header class="section-head" data-reveal>
-          <span class="section-kicker mono"><b>04</b> ÜRETİM GÜCÜMÜZ</span>
-          <h2 class="section-title">Ankara İvedik entegre üretim tesisimiz</h2>
-          <p class="section-desc">
+          <span class="section-kicker mono"><b>04</b> <span data-i18n="factory.kicker">ÜRETİM GÜCÜMÜZ</span></span>
+          <h2 class="section-title" data-i18n="factory.title">Ankara İvedik entegre üretim tesisimiz</h2>
+          <p class="section-desc" data-i18n="factory.desc">
             6.500 m² kapalı alanda son teknoloji CNC işleme merkezleri, vakumlu ısıl işlem fırınları ve metalurjik test laboratuvarımızla her aşamada tavizsiz kalite güvencesi sunuyoruz.
           </p>
         </header>
 
         <div class="factory-grid">
           <div class="factory-item" data-reveal>
-            <span class="factory-step mono">AŞAMA 01</span>
-            <h3>Gelişmiş CNC Parkuru</h3>
-            <p>Mikron hassasiyetinde işleme yapan 5 eksenli CNC torna ve frezelerimizle API standardında diş bağlantıları ve kusursuz yüzey pürüzsüzlüğü elde edilir.</p>
+            <span class="factory-step mono">01</span>
+            <h3 data-i18n="factory.1.title">Gelişmiş CNC Parkuru</h3>
+            <p data-i18n="factory.1.desc">Mikron hassasiyetinde işleme yapan 5 eksenli CNC torna ve frezelerimizle API standardında diş bağlantıları ve kusursuz yüzey pürüzsüzlüğü elde edilir.</p>
           </div>
           <div class="factory-item" data-reveal>
-            <span class="factory-step mono">AŞAMA 02</span>
-            <h3>Bilgisayarlı Isıl İşlem</h3>
-            <p>Özel atmosfer kontrollü fırınlarda kademeli menevişleme ve indüksiyonla yüzey sertleştirme; aşırı darbe altında bile kırılmayı ve çatlamayı sıfıra indirir.</p>
+            <span class="factory-step mono">02</span>
+            <h3 data-i18n="factory.2.title">Bilgisayarlı Isıl İşlem</h3>
+            <p data-i18n="factory.2.desc">Özel atmosfer kontrollü fırınlarda kademeli menevişleme ve indüksiyonla yüzey sertleştirme; aşırı darbe altında bile kırılmayı ve çatlamayı sıfıra indirir.</p>
           </div>
           <div class="factory-item" data-reveal>
-            <span class="factory-step mono">AŞAMA 03</span>
-            <h3>Metalurji &amp; Tork Test Laboratuvarı</h3>
-            <p>Her üretim lotu Spektrometre, Sertlik (HRC) ve Ultrasonik Çatlak Testi'nden geçirilir; 3.1 Üretici Kalite Sertifikası ile belgelendirilir.</p>
+            <span class="factory-step mono">03</span>
+            <h3 data-i18n="factory.3.title">Metalurji &amp; Tork Test Laboratuvarı</h3>
+            <p data-i18n="factory.3.desc">Her üretim lotu Spektrometre, Sertlik (HRC) ve Ultrasonik Çatlak Testi'nden geçirilir; 3.1 Üretici Kalite Sertifikası ile belgelendirilir.</p>
           </div>
           <div class="factory-item" data-reveal>
-            <span class="factory-step mono">AŞAMA 04</span>
-            <h3>Küresel İhracat &amp; Lojistik</h3>
-            <p>Orta Asya, Orta Doğu, Balkanlar, Afrika ve Avrupa'daki 42 ülkeye ahşap ihracat sandıkları ve nem bariyeriyle güvenli deniz ve karayolu sevkiyatı.</p>
+            <span class="factory-step mono">04</span>
+            <h3 data-i18n="factory.4.title">Küresel İhracat &amp; Lojistik</h3>
+            <p data-i18n="factory.4.desc">Orta Asya, Orta Doğu, Balkanlar, Afrika ve Avrupa'daki 42 ülkeye ahşap ihracat sandıkları ve nem bariyeriyle güvenli deniz ve karayolu sevkiyatı.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- SECTION: FIELD MEDIA & SOCIAL CHANNELS -->
-    <section class="section" id="medya" data-depth="380" data-layer="GRANİT · 210–380 m">
+    <section class="section" id="medya">
       <div class="container">
         <header class="section-head" data-reveal>
-          <span class="section-kicker mono"><b>05</b> SAHA OPERASYONLARI &amp; SOSYAL MEDYA</span>
-          <h2 class="section-title">Sahadan canlı kayıtlar</h2>
-          <p class="section-desc">
+          <span class="section-kicker mono"><b>05</b> <span data-i18n="media.kicker">SAHA OPERASYONLARI &amp; SOSYAL MEDYA</span></span>
+          <h2 class="section-title" data-i18n="media.title">Sahadan canlı kayıtlar</h2>
+          <p class="section-desc" data-i18n="media.desc">
             Atölye üretim süreçlerimizi, şantiye delgi operasyonlarımızı ve teknik rulman/çekiç montaj eğitimlerimizi sosyal medya kanallarımızdan takip edin.
           </p>
         </header>
 
         <div class="channels-grid">
-          <a class="channel-card" style="--platform: #E1306C" href="https://www.instagram.com/nmgsondaj/" target="_blank" rel="noopener noreferrer" data-reveal>
+          <a class="channel-card" style="--platform: #C13584" href="https://www.instagram.com/nmgsondaj/" target="_blank" rel="noopener noreferrer" data-reveal>
             <span class="channel-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>
             </span>
             <span class="channel-text">
               <span class="channel-title">Instagram</span>
               <span class="channel-handle mono">@nmgsondaj</span>
-              <span class="channel-desc">Sahadan anlık delgi görüntüleri, şantiye teslimatları ve dinamik Reels paylaşımları.</span>
+              <span class="channel-desc" data-i18n="media.igDesc">Sahadan anlık delgi görüntüleri, şantiye teslimatları ve dinamik Reels paylaşımları.</span>
             </span>
-            <span class="channel-cta mono">Takip et ↗</span>
+            <span class="channel-cta mono" data-i18n="media.igCta">Takip et ↗</span>
           </a>
 
-          <a class="channel-card" style="--platform: #EF4444" href="https://www.youtube.com/@nmgsondajankara2888" target="_blank" rel="noopener noreferrer" data-reveal>
+          <a class="channel-card" style="--platform: #CC2B2B" href="https://www.youtube.com/@nmgsondajankara2888" target="_blank" rel="noopener noreferrer" data-reveal>
             <span class="channel-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>
             </span>
             <span class="channel-text">
-              <span class="channel-title">YouTube Kanalı</span>
+              <span class="channel-title" data-i18n="media.ytTitle">YouTube Kanalı</span>
               <span class="channel-handle mono">@nmgsondajankara2888</span>
-              <span class="channel-desc">DTH çekiç montajı, rulman dizilim hatası çözümleri ve derin kuyu delgi teknik eğitimleri.</span>
+              <span class="channel-desc" data-i18n="media.ytDesc">DTH çekiç montajı, rulman dizilim hatası çözümleri ve derin kuyu delgi teknik eğitimleri.</span>
             </span>
-            <span class="channel-cta mono">Abone ol ↗</span>
+            <span class="channel-cta mono" data-i18n="media.ytCta">Abone ol ↗</span>
           </a>
 
           <a class="channel-card" style="--platform: #1877F2" href="https://www.facebook.com/nmgsondajj/" target="_blank" rel="noopener noreferrer" data-reveal>
@@ -573,14 +553,14 @@
             <span class="channel-text">
               <span class="channel-title">Facebook</span>
               <span class="channel-handle mono">nmgsondajj</span>
-              <span class="channel-desc">İvedik OSB fabrikamızdan şantiyelere sevkiyatlar, fuar duyuruları ve kurumsal haberler.</span>
+              <span class="channel-desc" data-i18n="media.fbDesc">İvedik OSB fabrikamızdan şantiyelere sevkiyatlar, fuar duyuruları ve kurumsal haberler.</span>
             </span>
-            <span class="channel-cta mono">Sayfayı beğen ↗</span>
+            <span class="channel-cta mono" data-i18n="media.fbCta">Sayfayı beğen ↗</span>
           </a>
         </div>
 
-        <div class="filter-tabs media-tabs" role="tablist" aria-label="Platform filtresi">
-          <button class="filter-tab-btn media-tab-btn active" data-platform="ALL">Tümü</button>
+        <div class="filter-tabs media-tabs" role="tablist" aria-label="Platform filtresi" data-i18n-attr="aria-label=media.filterAria">
+          <button class="filter-tab-btn media-tab-btn active" data-platform="ALL" data-i18n="media.all">Tümü</button>
           <button class="filter-tab-btn media-tab-btn" data-platform="youtube">YouTube</button>
           <button class="filter-tab-btn media-tab-btn" data-platform="instagram">Instagram</button>
           <button class="filter-tab-btn media-tab-btn" data-platform="facebook">Facebook</button>
@@ -593,18 +573,18 @@
     </section>
 
     <!-- SECTION: RFQ PROPOSAL FORM -->
-    <section class="section section-alt rfq-section" id="teklif-al" data-depth="640" data-layer="KUVARSİT · 380–640 m">
+    <section class="section section-alt rfq-section" id="teklif-al">
       <div class="container rfq-layout">
         <header class="section-head" data-reveal>
-          <span class="section-kicker mono"><b>06</b> PROJE TALEBİ</span>
-          <h2 class="section-title">Teknik teklif talebi (RFQ)</h2>
-          <p class="section-desc">
+          <span class="section-kicker mono"><b>06</b> <span data-i18n="rfq.kicker">PROJE TALEBİ</span></span>
+          <h2 class="section-title" data-i18n="rfq.title">Teknik teklif talebi (RFQ)</h2>
+          <p class="section-desc" data-i18n="rfq.desc">
             Saha ve delgi gereksinimlerinizi belirtin; mühendislik ekibimiz 24 saat içinde teknik çizim ve proforma teklif hazırlasın.
           </p>
           <ol class="rfq-steps mono">
-            <li><b>01</b> Talebi gönderin</li>
-            <li><b>02</b> Resmi RFQ kodunuzu alın</li>
-            <li><b>03</b> 24 saatte proforma teklif</li>
+            <li><b>01</b> <span data-i18n="rfq.step1">Talebi gönderin</span></li>
+            <li><b>02</b> <span data-i18n="rfq.step2">Resmi RFQ kodunuzu alın</span></li>
+            <li><b>03</b> <span data-i18n="rfq.step3">24 saatte proforma teklif</span></li>
           </ol>
         </header>
 
@@ -615,61 +595,61 @@
 
             <div class="rfq-form-grid">
               <div class="form-group">
-                <label for="rfqName">Adınız soyadınız *</label>
+                <label for="rfqName" data-i18n="rfq.name">Adınız soyadınız *</label>
                 <input type="text" id="rfqName" class="form-control" placeholder="Ahmet Yılmaz" autocomplete="name" required />
               </div>
 
               <div class="form-group">
-                <label for="rfqCompany">Firma / kurum ünvanı</label>
+                <label for="rfqCompany" data-i18n="rfq.company">Firma / kurum ünvanı</label>
                 <input type="text" id="rfqCompany" class="form-control" placeholder="Atlas Madencilik Ltd. Şti." autocomplete="organization" />
               </div>
 
               <div class="form-group">
-                <label for="rfqEmail">Kurumsal e-posta *</label>
-                <input type="email" id="rfqEmail" class="form-control" placeholder="ornek@sirketiniz.com" autocomplete="email" required />
+                <label for="rfqEmail" data-i18n="rfq.email">Kurumsal e-posta *</label>
+                <input type="email" id="rfqEmail" class="form-control" placeholder="ornek@sirketiniz.com" data-i18n-attr="placeholder=rfq.emailPlaceholder" autocomplete="email" required />
               </div>
 
               <div class="form-group">
-                <label for="rfqPhone">Telefon / WhatsApp *</label>
+                <label for="rfqPhone" data-i18n="rfq.phone">Telefon / WhatsApp *</label>
                 <input type="tel" id="rfqPhone" class="form-control" placeholder="+90 532 000 00 00" autocomplete="tel" required />
               </div>
 
               <div class="form-group">
-                <label for="rfqCategory">İlgilenilen ürün grubu *</label>
+                <label for="rfqCategory" data-i18n="rfq.category">İlgilenilen ürün grubu *</label>
                 <select id="rfqCategory" class="form-control">
-                  <option value="DTH_HAMMER_BIT">Kuyu Dibi Tabanca ve Buton Bit Grubu</option>
-                  <option value="ROCK_DRILL">Kaya Delgi ve Tünel Ekipmanları</option>
-                  <option value="WATER_WELL">Su Sondaj Tijleri ve Ağır Baskı Takımları</option>
-                  <option value="WELL_DISCHARGE">Kuyu Tahliyesi ve Airlift Sistemleri</option>
-                  <option value="SPECIAL_CUSTOM">Özel Proje / Fason İmalat Talebi</option>
+                  <option value="DTH_HAMMER_BIT" data-i18n="rfq.optDth">Kuyu Dibi Tabanca ve Buton Bit Grubu</option>
+                  <option value="ROCK_DRILL" data-i18n="rfq.optRock">Kaya Delgi ve Tünel Ekipmanları</option>
+                  <option value="WATER_WELL" data-i18n="rfq.optWater">Su Sondaj Tijleri ve Ağır Baskı Takımları</option>
+                  <option value="WELL_DISCHARGE" data-i18n="rfq.optDischarge">Kuyu Tahliyesi ve Airlift Sistemleri</option>
+                  <option value="SPECIAL_CUSTOM" data-i18n="rfq.optCustom">Özel Proje / Fason İmalat Talebi</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label for="rfqDiameter">Öngörülen kuyu çapı (mm)</label>
+                <label for="rfqDiameter" data-i18n="rfq.diameter">Öngörülen kuyu çapı (mm)</label>
                 <input type="number" id="rfqDiameter" class="form-control" placeholder="152" inputmode="numeric" />
               </div>
 
               <div class="form-group full-width">
-                <label for="rfqNotes">Proje notları, saha jeolojisi ve adet bilgisi</label>
-                <textarea id="rfqNotes" class="form-control" rows="4" placeholder="Kuyu derinliği, formasyon sertliği, teslim süresi gibi detayları yazabilirsiniz..."></textarea>
+                <label for="rfqNotes" data-i18n="rfq.notes">Proje notları, saha jeolojisi ve adet bilgisi</label>
+                <textarea id="rfqNotes" class="form-control" rows="4" placeholder="Kuyu derinliği, formasyon sertliği, teslim süresi gibi detayları yazabilirsiniz..." data-i18n-attr="placeholder=rfq.notesPlaceholder"></textarea>
               </div>
 
               <div class="form-group">
-                <label for="rfqCaptchaAnswer">Güvenlik doğrulaması *</label>
+                <label for="rfqCaptchaAnswer" data-i18n="rfq.captcha">Güvenlik doğrulaması *</label>
                 <div class="captcha-row">
                   <span class="captcha-badge mono" id="captchaQuestion">? + ? = ?</span>
-                  <button type="button" class="btn-icon" id="captchaRefreshBtn" title="Yeni Kod İste" aria-label="Yeni doğrulama sorusu">
+                  <button type="button" class="btn-icon" id="captchaRefreshBtn" title="Yeni Kod İste" aria-label="Yeni doğrulama sorusu" data-i18n-attr="title=rfq.captchaRefresh,aria-label=rfq.captchaRefresh">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
                   </button>
-                  <input type="text" id="rfqCaptchaAnswer" class="form-control captcha-input" placeholder="Cevap" inputmode="numeric" required />
+                  <input type="text" id="rfqCaptchaAnswer" class="form-control captcha-input" placeholder="Cevap" data-i18n-attr="placeholder=rfq.captchaPlaceholder" inputmode="numeric" required />
                 </div>
               </div>
 
               <div class="form-group full-width">
                 <label class="checkbox-label">
                   <input type="checkbox" id="rfqKvkk" required />
-                  <span>
+                  <span data-i18n-html="rfq.kvkk">
                     <button type="button" class="link-btn" onclick="openKvkkModal()">KVKK Aydınlatma Metni</button>'ni okudum, kişisel verilerimin teklif süreçleri kapsamında işlenmesini onaylıyorum.
                   </span>
                 </label>
@@ -677,7 +657,7 @@
 
               <div class="form-group full-width form-submit">
                 <button type="submit" class="btn-primary btn-lg">
-                  <span>Teklif talebini gönder</span>
+                  <span data-i18n="rfq.submit">Teklif talebini gönder</span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </button>
               </div>
@@ -688,12 +668,12 @@
     </section>
 
     <!-- SECTION: CONTACT & MAPS -->
-    <section class="section" id="iletisim" data-depth="1200" data-layer="ANA KAYA · 640+ m">
+    <section class="section" id="iletisim">
       <div class="container">
         <header class="section-head" data-reveal>
-          <span class="section-kicker mono"><b>07</b> BİZE ULAŞIN</span>
-          <h2 class="section-title">Genel merkez ve fabrika</h2>
-          <p class="section-desc">
+          <span class="section-kicker mono"><b>07</b> <span data-i18n="contact.kicker">BİZE ULAŞIN</span></span>
+          <h2 class="section-title" data-i18n="contact.title">Genel merkez ve fabrika</h2>
+          <p class="section-desc" data-i18n="contact.desc">
             Ankara İvedikköy sanayi bölgesindeki tesisimizi ziyaret edebilir, teknik sorularınız ve acil yedek parça talepleriniz için doğrudan iletişime geçebilirsiniz.
           </p>
         </header>
@@ -701,24 +681,24 @@
         <div class="contact-grid">
           <div class="contact-card" data-reveal>
             <div class="contact-block">
-              <span class="mono">ADRES</span>
+              <span class="mono" data-i18n="contact.address">ADRES</span>
               <p>Yuvaköy Mah, İvedikköy, 3703. Sk. No:8, 06370 Yenimahalle / Ankara, Türkiye</p>
             </div>
             <div class="contact-block">
-              <span class="mono">TELEFON &amp; SANTRAL</span>
+              <span class="mono" data-i18n="contact.phone">TELEFON &amp; SANTRAL</span>
               <p>
                 <a href="tel:+903123545824">+90 (312) 354 58 24 (PBX)</a><br />
                 <a href="tel:+903123956968">+90 (312) 395 69 68</a><br />
-                <a href="tel:4444889">Çağrı Merkezi: 444 4 889</a>
+                <a href="tel:4444889"><span data-i18n="top.callCenter">Çağrı Merkezi</span>: 444 4 889</a>
               </p>
             </div>
             <div class="contact-block">
-              <span class="mono">E-POSTA</span>
+              <span class="mono" data-i18n="contact.email">E-POSTA</span>
               <p><a href="mailto:info@nmgsondaj.com.tr">info@nmgsondaj.com.tr</a></p>
             </div>
             <div class="contact-block">
-              <span class="mono">ÇALIŞMA SAATLERİ</span>
-              <p>Pazartesi – Cuma: 08:00 – 18:30<br />Cumartesi: 08:30 – 14:00 (Nöbetçi Sevkiyat)</p>
+              <span class="mono" data-i18n="contact.hours">ÇALIŞMA SAATLERİ</span>
+              <p data-i18n-html="contact.hoursText">Pazartesi – Cuma: 08:00 – 18:30<br />Cumartesi: 08:30 – 14:00 (Nöbetçi Sevkiyat)</p>
             </div>
           </div>
 
@@ -726,6 +706,7 @@
             <iframe
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3056.198162589987!2d32.742284399999996!3d40.00402100000001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14d349914ae9afdb%3A0x9671257715c2fbe8!2sNmg%20Sondaj%20Malzemeleri%20Ltd.%C5%9Eti!5e0!3m2!1str!2str!4v1784535142567!5m2!1str!2str"
               title="NMG Sondaj Fabrika Konumu"
+              data-i18n-attr="title=contact.mapTitle"
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
             ></iframe>
@@ -744,37 +725,36 @@
       <div class="footer-grid">
         <div class="footer-about">
           <a href="/" class="brand-link">
-            <img src="/logo.svg" alt="NMG Sondaj Logo" width="40" height="40" />
-            <span class="brand-name">NMG <b>SONDAJ</b></span>
+            <img src="/logo.svg" alt="NMG Sondaj Logo" width="93" height="30" />
           </a>
-          <p>
+          <p data-i18n="footer.about">
             NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti. — 1995 yılından bu yana yüksek kaliteli sondaj ekipmanları, kaya delgi takımları ve DTH tabanca imalatında güvenilir çözüm ortağı.
           </p>
         </div>
 
         <div class="footer-col">
-          <h5 class="mono">Ekipmanlar</h5>
+          <h5 class="mono" data-i18n="footer.equipment">Ekipmanlar</h5>
           <ul class="footer-links">
-            <li><a href="#katalog">DTH Tabancalar</a></li>
-            <li><a href="#katalog">Karbür Buton Bitler</a></li>
-            <li><a href="#katalog">Su Sondaj Tijleri</a></li>
-            <li><a href="#katalog">Kuyu Tahliye Sistemleri</a></li>
+            <li><a href="#katalog" data-i18n="footer.dth">DTH Tabancalar</a></li>
+            <li><a href="#katalog" data-i18n="footer.bits">Karbür Buton Bitler</a></li>
+            <li><a href="#katalog" data-i18n="footer.rods">Su Sondaj Tijleri</a></li>
+            <li><a href="#katalog" data-i18n="footer.discharge">Kuyu Tahliye Sistemleri</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h5 class="mono">Kurumsal</h5>
+          <h5 class="mono" data-i18n="footer.corporate">Kurumsal</h5>
           <ul class="footer-links">
-            <li><a href="#hero">Hakkımızda</a></li>
-            <li><a href="#fabrikamiz">Üretim Tesisimiz</a></li>
-            <li><a href="#medya">Saha &amp; Medya</a></li>
-            <li><button type="button" class="link-btn" onclick="openKvkkModal()">KVKK Politikası</button></li>
-            <li><a href="#iletisim">İletişim</a></li>
+            <li><a href="#hero" data-i18n="footer.about2">Hakkımızda</a></li>
+            <li><a href="#fabrikamiz" data-i18n="footer.factory">Üretim Tesisimiz</a></li>
+            <li><a href="#medya" data-i18n="footer.media">Saha &amp; Medya</a></li>
+            <li><button type="button" class="link-btn" onclick="openKvkkModal()" data-i18n="footer.kvkk">KVKK Politikası</button></li>
+            <li><a href="#iletisim" data-i18n="footer.contact">İletişim</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h5 class="mono">Sosyal Medya</h5>
+          <h5 class="mono" data-i18n="footer.social">Sosyal Medya</h5>
           <ul class="footer-links">
             <li><a href="https://www.instagram.com/nmgsondaj/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li>
             <li><a href="https://www.youtube.com/@nmgsondajankara2888" target="_blank" rel="noopener noreferrer">YouTube ↗</a></li>
@@ -783,17 +763,17 @@
         </div>
 
         <div class="footer-col">
-          <h5 class="mono">İletişim</h5>
+          <h5 class="mono" data-i18n="footer.contactTitle">İletişim</h5>
           <p class="footer-contact">
             İvedikköy 3703. Sk. No:8 Yenimahalle / Ankara<br />
             Tel: +90 (312) 354 58 24<br />
-            Çağrı Merkezi: 444 4 889
+            <span data-i18n="top.callCenter">Çağrı Merkezi</span>: 444 4 889
           </p>
         </div>
       </div>
 
       <div class="footer-bottom mono">
-        <div>© 2026 NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti. Tüm hakları saklıdır.</div>
+        <div>© 2026 NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti. <span data-i18n="footer.rights">Tüm hakları saklıdır.</span></div>
         <div>Created by <a href="https://11hopem.com" target="_blank" rel="noopener noreferrer" class="attribution-link">11Hopem</a></div>
       </div>
     </div>
@@ -802,23 +782,23 @@
   <!-- MODAL: RFQ RECEIPT CONFIRMATION -->
   <div class="modal-overlay" id="rfqSuccessModal" role="dialog" aria-modal="true" aria-labelledby="rfqSuccessTitle">
     <div class="modal-content">
-      <button class="modal-close-btn" onclick="closeModal('rfqSuccessModal')" aria-label="Kapat">✕</button>
+      <button class="modal-close-btn" onclick="closeModal('rfqSuccessModal')" aria-label="Kapat" data-i18n-attr="aria-label=modal.close">✕</button>
       <div class="modal-hero">
         <div class="modal-check" aria-hidden="true">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5L20 7"/></svg>
         </div>
-        <h3 id="rfqSuccessTitle">Teklif talebiniz alındı</h3>
-        <p>Talebiniz mühendislik departmanımıza iletildi.</p>
+        <h3 id="rfqSuccessTitle" data-i18n="modal.successTitle">Teklif talebiniz alındı</h3>
+        <p data-i18n="modal.successText">Talebiniz mühendislik departmanımıza iletildi.</p>
       </div>
       <div class="modal-code">
-        <span class="mono">RESMİ RFQ REFERANS NUMARANIZ</span>
+        <span class="mono" data-i18n="modal.codeLabel">RESMİ RFQ REFERANS NUMARANIZ</span>
         <div id="modalRfqCode" class="mono">NMG-RFQ-2026-000000</div>
       </div>
-      <p class="modal-text">
+      <p class="modal-text" data-i18n="modal.followUp">
         Müşteri temsilcimiz teknik spesifikasyonları inceleyerek kayıtlı iletişim bilgileriniz üzerinden proforma teklif ve stok durumuyla geri dönüş yapacaktır.
       </p>
       <div class="modal-actions">
-        <button class="btn-primary" onclick="closeModal('rfqSuccessModal')">Anladım, kapat</button>
+        <button class="btn-primary" onclick="closeModal('rfqSuccessModal')" data-i18n="modal.ok">Anladım, kapat</button>
       </div>
     </div>
   </div>
@@ -826,21 +806,21 @@
   <!-- MODAL: KVKK & PRIVACY POLICY -->
   <div class="modal-overlay" id="kvkkModal" role="dialog" aria-modal="true" aria-labelledby="kvkkTitle">
     <div class="modal-content">
-      <button class="modal-close-btn" onclick="closeModal('kvkkModal')" aria-label="Kapat">✕</button>
-      <h3 id="kvkkTitle" class="modal-title">KVKK ve Gizlilik Aydınlatma Metni</h3>
+      <button class="modal-close-btn" onclick="closeModal('kvkkModal')" aria-label="Kapat" data-i18n-attr="aria-label=modal.close">✕</button>
+      <h3 id="kvkkTitle" class="modal-title" data-i18n="kvkk.title">KVKK ve Gizlilik Aydınlatma Metni</h3>
       <div class="modal-text modal-stack">
-        <p>
+        <p data-i18n="kvkk.p1">
           6698 Sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti. veri sorumlusu sıfatıyla hareket etmektedir.
         </p>
-        <p>
+        <p data-i18n="kvkk.p2">
           Web sitemiz üzerinden paylaştığınız ad, soyad, firma bilgisi, e-posta ve telefon numarası gibi kişisel verileriniz; yalnızca teknik teklif hazırlanması, sipariş takibi ve kurumsal iletişim süreçlerinin yürütülmesi amacıyla işlenmektedir.
         </p>
-        <p>
+        <p data-i18n-html="kvkk.p3">
           Verileriniz üçüncü taraflarla paylaşılmaz ve yetkisiz erişimlere karşı endüstri standardı güvenlik önlemleriyle korunur. KVKK m. 11 kapsamındaki haklarınız için <a href="mailto:info@nmgsondaj.com.tr">info@nmgsondaj.com.tr</a> adresinden başvurabilirsiniz.
         </p>
       </div>
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal('kvkkModal')">Kapat</button>
+        <button class="btn-ghost" onclick="closeModal('kvkkModal')" data-i18n="modal.closeText">Kapat</button>
       </div>
     </div>
   </div>

@@ -4,91 +4,94 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-const THEMES = [
-  { id: 'hud', code: 'A', label: 'Derinlik HUD' },
-  { id: 'brutal', code: 'B', label: 'Brütalist' },
-  { id: 'katman', code: 'C', label: 'Katmanlar' }
-];
+import { getLanguage, t } from './i18n.js';
 
-const MAX_DEPTH_METERS = 1200;
+const MODE_PARAM = 'mod';
+const MODE_VALUES = { dark: 'koyu', light: 'acik' };
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 document.addEventListener('DOMContentLoaded', () => {
-  initThemeSwitcher();
-  initDepthGauge();
+  initModeToggle();
+  initLanguageLinks();
+  initScrollProgress();
   initRevealOnScroll();
-  initSystemClock();
 });
 
 /**
- * Renders the design direction switcher. The active theme lives only in the URL (?tema=).
+ * Light/dark toggle. The choice is kept only in the URL (?mod=), never in browser storage.
  */
-function initThemeSwitcher() {
-  const activeTheme = document.documentElement.getAttribute('data-theme');
-  const switcher = document.createElement('nav');
-  switcher.className = 'theme-switcher';
-  switcher.setAttribute('aria-label', 'Tasarım yönü seçici');
+function initModeToggle() {
+  const root = document.documentElement;
+  const button = document.getElementById('modeToggle');
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
-  const label = document.createElement('span');
-  label.className = 'theme-switcher-label mono';
-  label.textContent = 'TASARIM';
-  switcher.appendChild(label);
-
-  THEMES.forEach((theme) => {
-    const link = document.createElement('a');
-    const params = new URLSearchParams(window.location.search);
-    params.set('tema', theme.id);
-    link.href = `?${params.toString()}${window.location.hash}`;
-    link.className = 'theme-switcher-item';
-    if (theme.id === activeTheme) {
-      link.classList.add('active');
-      link.setAttribute('aria-current', 'true');
+  function applyMode(mode) {
+    root.setAttribute('data-mode', mode);
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
     }
-    link.innerHTML = `<b class="mono">${theme.code}</b><span>${theme.label}</span>`;
-    link.addEventListener('click', () => {
-      link.href = `?${params.toString()}${window.location.hash}`;
-    });
-    switcher.appendChild(link);
-  });
+    if (button) {
+      button.setAttribute('aria-label', mode === 'dark' ? t('mode.toLight') : t('mode.toDark'));
+      button.setAttribute('aria-pressed', String(mode === 'dark'));
+    }
+  }
 
-  document.body.appendChild(switcher);
+  applyMode(root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light');
+
+  if (button) {
+    button.addEventListener('click', () => {
+      const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+      applyMode(next);
+      const params = new URLSearchParams(window.location.search);
+      params.set(MODE_PARAM, MODE_VALUES[next]);
+      window.history.replaceState(null, '', `?${params.toString()}${window.location.hash}`);
+      initLanguageLinks();
+    });
+  }
+
+  systemDark.addEventListener('change', (event) => {
+    const explicit = new URLSearchParams(window.location.search).get(MODE_PARAM);
+    if (!explicit) applyMode(event.matches ? 'dark' : 'light');
+  });
 }
 
 /**
- * Maps scroll position to a virtual drilling depth and exposes it as CSS variables.
+ * Keeps language links pointing at the current page state and marks the active language.
  */
-function initDepthGauge() {
+function initLanguageLinks() {
+  const activeLang = getLanguage();
+  document.querySelectorAll('.lang-switch a[data-lang]').forEach((link) => {
+    const params = new URLSearchParams(window.location.search);
+    const lang = link.dataset.lang;
+    if (lang === 'tr') {
+      params.delete('lang');
+    } else {
+      params.set('lang', lang);
+    }
+    const query = params.toString();
+    link.href = `${query ? `?${query}` : window.location.pathname}${window.location.hash}`;
+    link.classList.toggle('active', lang === activeLang);
+    if (lang === activeLang) {
+      link.setAttribute('aria-current', 'true');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  });
+}
+
+/**
+ * Exposes scroll progress as a CSS variable for the header progress rule.
+ */
+function initScrollProgress() {
   const root = document.documentElement;
-  const valueEl = document.getElementById('depthValue');
-  const layerEl = document.getElementById('depthLayer');
-  const sections = Array.from(document.querySelectorAll('[data-depth]'));
   let ticking = false;
 
   function update() {
     ticking = false;
     const scrollable = Math.max(1, root.scrollHeight - window.innerHeight);
     const progress = Math.min(1, Math.max(0, window.scrollY / scrollable));
-    const heroProgress = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
-
     root.style.setProperty('--scroll-progress', progress.toFixed(4));
-    root.style.setProperty('--hero-progress', heroProgress.toFixed(4));
-
-    if (valueEl) {
-      const depth = Math.round(progress * MAX_DEPTH_METERS);
-      valueEl.textContent = `-${String(depth).padStart(4, '0')} m`;
-    }
-
-    if (layerEl && sections.length > 0) {
-      const probe = window.innerHeight * 0.4;
-      let current = sections[0];
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top <= probe) current = section;
-      }
-      const layerName = (current.dataset.layer || '').split('·')[0].trim();
-      if (layerEl.textContent !== layerName) layerEl.textContent = layerName;
-    }
-
-    root.classList.toggle('is-scrolled', window.scrollY > 24);
   }
 
   window.addEventListener(
@@ -149,25 +152,4 @@ function initRevealOnScroll() {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   revealReached();
-}
-
-/**
- * Ticks the local system clock in the top status strip.
- */
-function initSystemClock() {
-  const clockEl = document.getElementById('systemClock');
-  if (!clockEl) return;
-
-  const formatter = new Intl.DateTimeFormat('tr-TR', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    timeZone: 'Europe/Istanbul'
-  });
-
-  const tick = () => {
-    clockEl.textContent = `TRT ${formatter.format(new Date())}`;
-  };
-  tick();
-  window.setInterval(tick, 1000);
 }

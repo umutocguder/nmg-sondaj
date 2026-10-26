@@ -97,3 +97,20 @@ Bu dosya **AI Handoff Ready** standardında tutulmaktadır.
 - Yön seçildikten sonra diğer iki tema dosyası, `.v-*` başlık varyantları ve tema seçici kaldırılacak.
 - Hero'dan "42+ ülke" ve "6.500 m²" çıkarıldı; bu rakamlar fabrika bölümünde duruyor ve müşteriye teyit ettirilmeli.
 - Firestore telemetri isteği 403 dönüyor (önceden de böyleydi; güvenlik kuralları yazmaya izin vermiyor).
+
+---
+
+## 26.10.2026 (2) — Brütalist yön seçildi, sakin palet, açık/koyu mod, TR/EN/RU, yeni logo
+
+### Yapılanlar
+- Üç yön arasından **brütalist** seçildi; HUD ve Katmanlar temaları, tema seçici, derinlik göstergesi ve `.v-*` başlık varyantları kaldırıldı.
+- Renkler "cırtlak" bulundu: turuncu tamamen çıkarıldı, vurgu rengi eski logodaki **NMG laciverti** (`#1B2C6B`) oldu. Marka katmanı `public/brand.css`.
+- **Açık/koyu mod**: varsayılan sistem tercihi; başlıktaki düğmeyle değişiyor, seçim yalnız URL'de (`?mod=acik|koyu`), tarayıcı depolaması yok.
+- **Dil**: TR (varsayılan, HTML'de) / EN / RU — `?lang=en|ru`. Çeviriler `public/i18n.js`: sayfa metinleri, katalog ürün adları, saha kayıtları, hesaplayıcı sonuçları, form hata mesajları. Motorun İngilizce hata mesajları artık Türkçe modda Türkçe görünüyor.
+- **Logo**: eski sitedeki lacivert üç kare + serif N-M-G harfleri korunup geometrik tek çizgi harflerle yeniden çizildi; dönen animasyon kaldırıldı. Test `nmg-spin-slow` yerine `nmg-logo-mark` arıyor.
+- Mobil: katalog kartı taşması ve başlık sıkışması düzeltildi.
+
+### Açık noktalar
+- EN/RU çeviriler AI ile yazıldı; özellikle Rusça teknik terimler bir ana dil konuşanına okutulmalı.
+- Favicon logo ile birebir aynı tutulduğu için (Madde 13) geniş üç karelik işaret sekmede küçük görünüyor; istenirse kural gevşetilip kare favicon üretilebilir.
+- Fabrika bölümündeki "42 ülke" / "6.500 m²" iddiaları hâlâ teyit bekliyor.
