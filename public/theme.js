@@ -8,13 +8,11 @@ import { getLanguage, t } from './i18n.js';
 
 const MODE_PARAM = 'mod';
 const MODE_VALUES = { dark: 'koyu', light: 'acik' };
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 document.addEventListener('DOMContentLoaded', () => {
   initModeToggle();
   initLanguageLinks();
   initScrollProgress();
-  initRevealOnScroll();
 });
 
 /**
@@ -108,48 +106,3 @@ function initScrollProgress() {
   update();
 }
 
-/**
- * Adds a visible class to elements once they reach the viewport. Elements that were
- * jumped over (anchor links, fast scroll) are revealed too, so nothing stays hidden.
- */
-function initRevealOnScroll() {
-  const targets = Array.from(document.querySelectorAll('[data-reveal]'));
-  if (prefersReducedMotion) {
-    targets.forEach((el) => el.classList.add('is-visible'));
-    return;
-  }
-
-  targets.forEach((el, index) => {
-    el.style.setProperty('--reveal-delay', `${(index % 4) * 70}ms`);
-  });
-  document.documentElement.classList.add('reveal-ready');
-
-  let pending = targets;
-  let ticking = false;
-
-  function revealReached() {
-    ticking = false;
-    const threshold = window.innerHeight * 0.92;
-    pending = pending.filter((el) => {
-      if (el.getBoundingClientRect().top < threshold) {
-        el.classList.add('is-visible');
-        return false;
-      }
-      return true;
-    });
-    if (pending.length === 0) {
-      window.removeEventListener('scroll', onScroll);
-    }
-  }
-
-  function onScroll() {
-    if (!ticking) {
-      ticking = true;
-      window.requestAnimationFrame(revealReached);
-    }
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  revealReached();
-}

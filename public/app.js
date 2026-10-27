@@ -285,7 +285,7 @@ function initMediaFeed() {
               </span>
               <a href="${item.targetUrl}" target="_blank" rel="noopener noreferrer" class="media-action-btn" data-title="${encodeURIComponent(item.title)}" data-platform="${item.platform}">
                 <span>${t('media.view')}</span>
-                <span aria-hidden="true">↗</span>
+                <svg class="icon-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
               </a>
             </div>
           </article>

@@ -114,3 +114,27 @@ Bu dosya **AI Handoff Ready** standardında tutulmaktadır.
 - EN/RU çeviriler AI ile yazıldı; özellikle Rusça teknik terimler bir ana dil konuşanına okutulmalı.
 - Favicon logo ile birebir aynı tutulduğu için (Madde 13) geniş üç karelik işaret sekmede küçük görünüyor; istenirse kural gevşetilip kare favicon üretilebilir.
 - Fabrika bölümündeki "42 ülke" / "6.500 m²" iddiaları hâlâ teyit bekliyor.
+
+---
+
+## 27.10.2026 — Impeccable ile modernleştirme (dev)
+
+Umut, Impeccable tasarım eklentisini kurdu ve siteyi "doğrudan daha modern" yapmamı istedi. Brütalist yön, NMG laciverti, açık/koyu mod, TR/EN/RU ve logo korunarak mevcut tasarım üzerinde iyileştirme yapıldı (PRODUCT.md / DESIGN.md henüz yok).
+
+### Yapılanlar
+- Başlık üstü etiketler ("01 UZMANLIK ALANLARIMIZ" vb.), menüdeki ve kartlardaki bölüm numaraları kaldırıldı (Impeccable'da yasak kalıp).
+- Hero: istatistik kutuları tek satırlık teknik künyeye döndü (Kuruluş · DTH çap aralığı · Standart · İmalat Ankara); kompozisyon ilk ekrana sığıyor; tek animasyon anı = başlığın kesilerek gelmesi + matkap.
+- Bölüm başlıkları geniş ekranda iki sütun (başlık solda, açıklama sağda).
+- Ürün grupları aynı boy ikon kartları yerine editoryal satırlar.
+- Üretim bölümü koyu zeminli, dev numaralı süreç bandı (sayfanın zirvesi).
+- Zemin krem yerine soğuk beton grisi (`#EDEEF0`); sert gölgeler yalnız butonlar, hesaplayıcı, teklif kartı, disk ve modalda.
+- Karakter ikonları (↗ ✕ ✶ ● →) SVG / CSS çizimle değiştirildi; kayan şerit ve yanıp sönen nokta sabitlendi; genel giriş animasyonu (reveal) kaldırıldı.
+- Tarayıcı yüzeyleri temalandı (caret, scrollbar, tabular rakamlar, altı çizgi ofseti); 11 px altı etiketler 0.72rem'e çıkarıldı.
+- Hatalar: koyu panellerde yeşil/lacivert kontrastı, KVKK onay metninin büyük harfe dönmesi, iletişim kartında "Çağrı Merkezi" metninin rozet gibi görünmesi, mobilde teklif başlığı taşması, Türkçe İ noktasının üst satıra çarpması.
+
+### Denetleyici
+`impeccable detect`: kalan uyarılar yalnız bilinçli sert gölgeler (brütalist yön) ve yanlış alarm dolgu uyarıları.
+
+### Açık noktalar
+- `/impeccable init` ile PRODUCT.md (ürün bağlamı) çıkarılabilir; sonraki tasarım işleri bunu kullanır.
+- Persuade sayfası için gerçek fabrika/ürün fotoğrafları büyük fark yaratır — müşteriden istenmeli.
