@@ -1,0 +1,821 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-28T16:52:18+00:00",
+  "title": "Design System: NMG Sondaj",
+  "extensions": {
+    "colorMeta": {
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Log Sheet",
+        "canonical": "#f4f7f8",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.001 219.5)",
+          "oklch(26.4% 0.002 219.5)",
+          "oklch(37.9% 0.002 219.5)",
+          "oklch(49.3% 0.003 219.5)",
+          "oklch(60.7% 0.003 219.5)",
+          "oklch(72.1% 0.002 219.5)",
+          "oklch(83.6% 0.002 219.5)",
+          "oklch(95.0% 0.001 219.5)"
+        ]
+      },
+      "sheet-2": {
+        "role": "neutral",
+        "displayName": "Sheet Shade",
+        "canonical": "#e9eff2",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 228.9)",
+          "oklch(26.4% 0.004 228.9)",
+          "oklch(37.9% 0.005 228.9)",
+          "oklch(49.3% 0.007 228.9)",
+          "oklch(60.7% 0.007 228.9)",
+          "oklch(72.1% 0.005 228.9)",
+          "oklch(83.6% 0.004 228.9)",
+          "oklch(95.0% 0.002 228.9)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Form Paper",
+        "canonical": "#ffffff",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(26.4% 0.000 89.9)",
+          "oklch(37.9% 0.000 89.9)",
+          "oklch(49.3% 0.000 89.9)",
+          "oklch(60.7% 0.000 89.9)",
+          "oklch(72.1% 0.000 89.9)",
+          "oklch(83.6% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Printer's Rule",
+        "canonical": "#8fa6b8",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 241.7)",
+          "oklch(26.4% 0.018 241.7)",
+          "oklch(37.9% 0.025 241.7)",
+          "oklch(49.3% 0.033 241.7)",
+          "oklch(60.7% 0.033 241.7)",
+          "oklch(72.1% 0.025 241.7)",
+          "oklch(83.6% 0.018 241.7)",
+          "oklch(95.0% 0.010 241.7)"
+        ]
+      },
+      "rule-soft": {
+        "role": "neutral",
+        "displayName": "Faint Rule",
+        "canonical": "#cfdbe3",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 236.7)",
+          "oklch(26.4% 0.008 236.7)",
+          "oklch(37.9% 0.012 236.7)",
+          "oklch(49.3% 0.015 236.7)",
+          "oklch(60.7% 0.015 236.7)",
+          "oklch(72.1% 0.012 236.7)",
+          "oklch(83.6% 0.008 236.7)",
+          "oklch(95.0% 0.005 236.7)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "#2e4a62",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.014 245.5)",
+          "oklch(26.4% 0.025 245.5)",
+          "oklch(37.9% 0.037 245.5)",
+          "oklch(49.3% 0.048 245.5)",
+          "oklch(60.7% 0.048 245.5)",
+          "oklch(72.1% 0.037 245.5)",
+          "oklch(83.6% 0.025 245.5)",
+          "oklch(95.0% 0.014 245.5)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Data Ink",
+        "canonical": "#111417",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 248.2)",
+          "oklch(26.4% 0.004 248.2)",
+          "oklch(37.9% 0.005 248.2)",
+          "oklch(49.3% 0.007 248.2)",
+          "oklch(60.7% 0.007 248.2)",
+          "oklch(72.1% 0.005 248.2)",
+          "oklch(83.6% 0.004 248.2)",
+          "oklch(95.0% 0.002 248.2)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Remarks Ink",
+        "canonical": "#44505c",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 248.4)",
+          "oklch(26.4% 0.012 248.4)",
+          "oklch(37.9% 0.017 248.4)",
+          "oklch(49.3% 0.023 248.4)",
+          "oklch(60.7% 0.023 248.4)",
+          "oklch(72.1% 0.017 248.4)",
+          "oklch(83.6% 0.012 248.4)",
+          "oklch(95.0% 0.007 248.4)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "NMG Navy",
+        "canonical": "#1b2c6b",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.031 268.0)",
+          "oklch(26.4% 0.054 268.0)",
+          "oklch(37.9% 0.077 268.0)",
+          "oklch(49.3% 0.100 268.0)",
+          "oklch(60.7% 0.100 268.0)",
+          "oklch(72.1% 0.077 268.0)",
+          "oklch(83.6% 0.054 268.0)",
+          "oklch(95.0% 0.031 268.0)"
+        ]
+      },
+      "accent-2": {
+        "role": "primary",
+        "displayName": "Deeper Navy Press",
+        "canonical": "#24398a",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.037 268.1)",
+          "oklch(26.4% 0.066 268.1)",
+          "oklch(37.9% 0.094 268.1)",
+          "oklch(49.3% 0.123 268.1)",
+          "oklch(60.7% 0.123 268.1)",
+          "oklch(72.1% 0.094 268.1)",
+          "oklch(83.6% 0.066 268.1)",
+          "oklch(95.0% 0.037 268.1)"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Knockout White",
+        "canonical": "#ffffff",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(26.4% 0.000 89.9)",
+          "oklch(37.9% 0.000 89.9)",
+          "oklch(49.3% 0.000 89.9)",
+          "oklch(60.7% 0.000 89.9)",
+          "oklch(72.1% 0.000 89.9)",
+          "oklch(83.6% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ]
+      },
+      "soil": {
+        "role": "tertiary",
+        "displayName": "Overburden Sand",
+        "canonical": "#d8ccb6",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 82.8)",
+          "oklch(26.4% 0.016 82.8)",
+          "oklch(37.9% 0.022 82.8)",
+          "oklch(49.3% 0.029 82.8)",
+          "oklch(60.7% 0.029 82.8)",
+          "oklch(72.1% 0.022 82.8)",
+          "oklch(83.6% 0.016 82.8)",
+          "oklch(95.0% 0.009 82.8)"
+        ]
+      },
+      "soft": {
+        "role": "tertiary",
+        "displayName": "Marl Straw",
+        "canonical": "#dfdfb3",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 107.5)",
+          "oklch(26.4% 0.028 107.5)",
+          "oklch(37.9% 0.040 107.5)",
+          "oklch(49.3% 0.052 107.5)",
+          "oklch(60.7% 0.052 107.5)",
+          "oklch(72.1% 0.040 107.5)",
+          "oklch(83.6% 0.028 107.5)",
+          "oklch(95.0% 0.016 107.5)"
+        ]
+      },
+      "medium": {
+        "role": "tertiary",
+        "displayName": "Limestone Blue",
+        "canonical": "#c0d6e5",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 237.6)",
+          "oklch(26.4% 0.015 237.6)",
+          "oklch(37.9% 0.022 237.6)",
+          "oklch(49.3% 0.028 237.6)",
+          "oklch(60.7% 0.028 237.6)",
+          "oklch(72.1% 0.022 237.6)",
+          "oklch(83.6% 0.015 237.6)",
+          "oklch(95.0% 0.009 237.6)"
+        ]
+      },
+      "hard": {
+        "role": "tertiary",
+        "displayName": "Granite Rose",
+        "canonical": "#edcdd0",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 11.4)",
+          "oklch(26.4% 0.017 11.4)",
+          "oklch(37.9% 0.025 11.4)",
+          "oklch(49.3% 0.032 11.4)",
+          "oklch(60.7% 0.032 11.4)",
+          "oklch(72.1% 0.025 11.4)",
+          "oklch(83.6% 0.017 11.4)",
+          "oklch(95.0% 0.010 11.4)"
+        ]
+      },
+      "vhard": {
+        "role": "tertiary",
+        "displayName": "Quartzite Slate",
+        "canonical": "#b6bfc9",
+        "mode": "light",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 250.9)",
+          "oklch(26.4% 0.008 250.9)",
+          "oklch(37.9% 0.012 250.9)",
+          "oklch(49.3% 0.016 250.9)",
+          "oklch(60.7% 0.016 250.9)",
+          "oklch(72.1% 0.012 250.9)",
+          "oklch(83.6% 0.008 250.9)",
+          "oklch(95.0% 0.005 250.9)"
+        ]
+      },
+      "night-sheet": {
+        "role": "neutral",
+        "displayName": "Night Log Sheet",
+        "canonical": "#0e1419",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 243.7)",
+          "oklch(26.4% 0.007 243.7)",
+          "oklch(37.9% 0.009 243.7)",
+          "oklch(49.3% 0.012 243.7)",
+          "oklch(60.7% 0.012 243.7)",
+          "oklch(72.1% 0.009 243.7)",
+          "oklch(83.6% 0.007 243.7)",
+          "oklch(95.0% 0.004 243.7)"
+        ]
+      },
+      "night-sheet-2": {
+        "role": "neutral",
+        "displayName": "Night Sheet Shade",
+        "canonical": "#151e26",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 245.7)",
+          "oklch(26.4% 0.010 245.7)",
+          "oklch(37.9% 0.014 245.7)",
+          "oklch(49.3% 0.018 245.7)",
+          "oklch(60.7% 0.018 245.7)",
+          "oklch(72.1% 0.014 245.7)",
+          "oklch(83.6% 0.010 245.7)",
+          "oklch(95.0% 0.006 245.7)"
+        ]
+      },
+      "night-paper": {
+        "role": "neutral",
+        "displayName": "Night Form Paper",
+        "canonical": "#121a21",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 245.2)",
+          "oklch(26.4% 0.009 245.2)",
+          "oklch(37.9% 0.013 245.2)",
+          "oklch(49.3% 0.016 245.2)",
+          "oklch(60.7% 0.016 245.2)",
+          "oklch(72.1% 0.013 245.2)",
+          "oklch(83.6% 0.009 245.2)",
+          "oklch(95.0% 0.005 245.2)"
+        ]
+      },
+      "night-rule": {
+        "role": "neutral",
+        "displayName": "Night Printer's Rule",
+        "canonical": "#4a6378",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 244.2)",
+          "oklch(26.4% 0.022 244.2)",
+          "oklch(37.9% 0.031 244.2)",
+          "oklch(49.3% 0.040 244.2)",
+          "oklch(60.7% 0.040 244.2)",
+          "oklch(72.1% 0.031 244.2)",
+          "oklch(83.6% 0.022 244.2)",
+          "oklch(95.0% 0.012 244.2)"
+        ]
+      },
+      "night-rule-soft": {
+        "role": "neutral",
+        "displayName": "Night Faint Rule",
+        "canonical": "#243241",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 250.6)",
+          "oklch(26.4% 0.016 250.6)",
+          "oklch(37.9% 0.023 250.6)",
+          "oklch(49.3% 0.030 250.6)",
+          "oklch(60.7% 0.030 250.6)",
+          "oklch(72.1% 0.023 250.6)",
+          "oklch(83.6% 0.016 250.6)",
+          "oklch(95.0% 0.009 250.6)"
+        ]
+      },
+      "night-rule-strong": {
+        "role": "neutral",
+        "displayName": "Night Strong Rule",
+        "canonical": "#8aa9c2",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.014 242.8)",
+          "oklch(26.4% 0.024 242.8)",
+          "oklch(37.9% 0.034 242.8)",
+          "oklch(49.3% 0.045 242.8)",
+          "oklch(60.7% 0.045 242.8)",
+          "oklch(72.1% 0.034 242.8)",
+          "oklch(83.6% 0.024 242.8)",
+          "oklch(95.0% 0.014 242.8)"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Data Ink",
+        "canonical": "#e6edf2",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 238.5)",
+          "oklch(26.4% 0.005 238.5)",
+          "oklch(37.9% 0.007 238.5)",
+          "oklch(49.3% 0.009 238.5)",
+          "oklch(60.7% 0.009 238.5)",
+          "oklch(72.1% 0.007 238.5)",
+          "oklch(83.6% 0.005 238.5)",
+          "oklch(95.0% 0.003 238.5)"
+        ]
+      },
+      "night-ink-2": {
+        "role": "neutral",
+        "displayName": "Night Remarks Ink",
+        "canonical": "#a5b4c1",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 244.2)",
+          "oklch(26.4% 0.012 244.2)",
+          "oklch(37.9% 0.017 244.2)",
+          "oklch(49.3% 0.022 244.2)",
+          "oklch(60.7% 0.022 244.2)",
+          "oklch(72.1% 0.017 244.2)",
+          "oklch(83.6% 0.012 244.2)",
+          "oklch(95.0% 0.007 244.2)"
+        ]
+      },
+      "night-accent": {
+        "role": "primary",
+        "displayName": "Periwinkle Ink",
+        "canonical": "#a9b8ec",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.021 272.1)",
+          "oklch(26.4% 0.037 272.1)",
+          "oklch(37.9% 0.052 272.1)",
+          "oklch(49.3% 0.068 272.1)",
+          "oklch(60.7% 0.068 272.1)",
+          "oklch(72.1% 0.052 272.1)",
+          "oklch(83.6% 0.037 272.1)",
+          "oklch(95.0% 0.021 272.1)"
+        ]
+      },
+      "night-accent-2": {
+        "role": "primary",
+        "displayName": "Night Deeper Navy Press",
+        "canonical": "#c4cef4",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 273.6)",
+          "oklch(26.4% 0.026 273.6)",
+          "oklch(37.9% 0.037 273.6)",
+          "oklch(49.3% 0.048 273.6)",
+          "oklch(60.7% 0.048 273.6)",
+          "oklch(72.1% 0.037 273.6)",
+          "oklch(83.6% 0.026 273.6)",
+          "oklch(95.0% 0.015 273.6)"
+        ]
+      },
+      "night-accent-ink": {
+        "role": "primary",
+        "displayName": "Midnight Knockout",
+        "canonical": "#0e1633",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 269.3)",
+          "oklch(26.4% 0.028 269.3)",
+          "oklch(37.9% 0.040 269.3)",
+          "oklch(49.3% 0.052 269.3)",
+          "oklch(60.7% 0.052 269.3)",
+          "oklch(72.1% 0.040 269.3)",
+          "oklch(83.6% 0.028 269.3)",
+          "oklch(95.0% 0.016 269.3)"
+        ]
+      },
+      "night-soil": {
+        "role": "tertiary",
+        "displayName": "Night Overburden Sand",
+        "canonical": "#3d3628",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 84.4)",
+          "oklch(26.4% 0.012 84.4)",
+          "oklch(37.9% 0.017 84.4)",
+          "oklch(49.3% 0.023 84.4)",
+          "oklch(60.7% 0.023 84.4)",
+          "oklch(72.1% 0.017 84.4)",
+          "oklch(83.6% 0.012 84.4)",
+          "oklch(95.0% 0.007 84.4)"
+        ]
+      },
+      "night-soft": {
+        "role": "tertiary",
+        "displayName": "Night Marl Straw",
+        "canonical": "#3a3b24",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 110.3)",
+          "oklch(26.4% 0.018 110.3)",
+          "oklch(37.9% 0.026 110.3)",
+          "oklch(49.3% 0.033 110.3)",
+          "oklch(60.7% 0.033 110.3)",
+          "oklch(72.1% 0.026 110.3)",
+          "oklch(83.6% 0.018 110.3)",
+          "oklch(95.0% 0.010 110.3)"
+        ]
+      },
+      "night-medium": {
+        "role": "tertiary",
+        "displayName": "Night Limestone Blue",
+        "canonical": "#1e3a4e",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.013 241.4)",
+          "oklch(26.4% 0.024 241.4)",
+          "oklch(37.9% 0.034 241.4)",
+          "oklch(49.3% 0.044 241.4)",
+          "oklch(60.7% 0.044 241.4)",
+          "oklch(72.1% 0.034 241.4)",
+          "oklch(83.6% 0.024 241.4)",
+          "oklch(95.0% 0.013 241.4)"
+        ]
+      },
+      "night-hard": {
+        "role": "tertiary",
+        "displayName": "Night Granite Rose",
+        "canonical": "#4a2e33",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.011 7.9)",
+          "oklch(26.4% 0.020 7.9)",
+          "oklch(37.9% 0.029 7.9)",
+          "oklch(49.3% 0.037 7.9)",
+          "oklch(60.7% 0.037 7.9)",
+          "oklch(72.1% 0.029 7.9)",
+          "oklch(83.6% 0.020 7.9)",
+          "oklch(95.0% 0.011 7.9)"
+        ]
+      },
+      "night-vhard": {
+        "role": "tertiary",
+        "displayName": "Night Quartzite Slate",
+        "canonical": "#2e3742",
+        "mode": "dark",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 253.6)",
+          "oklch(26.4% 0.011 253.6)",
+          "oklch(37.9% 0.016 253.6)",
+          "oklch(49.3% 0.021 253.6)",
+          "oklch(60.7% 0.021 253.6)",
+          "oklch(72.1% 0.016 253.6)",
+          "oklch(83.6% 0.011 253.6)",
+          "oklch(95.0% 0.006 253.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Two-line hero statement only; second line in navy."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "One per interval, opening the section."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Row, station and model names inside ruled lists and the catalog."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose; 1rem under 720px."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Section introduction in remarks ink, 52-62ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, log and table heads, contact terms; nav and tabs at 600."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Small secondary labels: note labels, rock sub-labels, catalog category, mobile cell labels, log heads; language switch in mono at this size."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Slider outputs, log values, TD readout; tabular figures."
+      },
+      "data-display": {
+        "displayName": "Data Display",
+        "purpose": "Contact phone number at headline size."
+      },
+      "data-small": {
+        "displayName": "Data Small",
+        "purpose": "Ruler numerals, log marks, interval tags, table cells."
+      }
+    },
+    "lithologyPatterns": [
+      {
+        "name": "soil",
+        "hatch": "dots",
+        "purpose": "Overburden / cover"
+      },
+      {
+        "name": "soft",
+        "hatch": "staggered dashes",
+        "purpose": "Soft rock: limestone, marl"
+      },
+      {
+        "name": "medium",
+        "hatch": "brick courses",
+        "purpose": "Medium rock: limestone, sandstone"
+      },
+      {
+        "name": "hard",
+        "hatch": "crosses",
+        "purpose": "Hard rock: granite, andesite"
+      },
+      {
+        "name": "vhard",
+        "hatch": "v-marks",
+        "purpose": "Very hard rock: quartzite, basalt"
+      }
+    ],
+    "rules": [
+      {
+        "name": "rule",
+        "value": "1px solid var(--rule)",
+        "purpose": "Cell dividers, row bottoms, header separators."
+      },
+      {
+        "name": "rule-strong",
+        "value": "2px solid var(--rule-strong)",
+        "purpose": "Box frames, section and table heads, header bottom."
+      },
+      {
+        "name": "interval-close",
+        "value": "1px solid var(--rule-strong)",
+        "purpose": "Closes each interval."
+      },
+      {
+        "name": "td",
+        "value": "3px double var(--rule-strong)",
+        "purpose": "Total-depth footer rule."
+      },
+      {
+        "name": "ruler-ticks",
+        "value": "repeating-linear-gradient(180deg, var(--rule) 0 1px, transparent 1px 20px) / repeating-linear-gradient(180deg, var(--rule-strong) 0 1px, transparent 1px 100px)",
+        "purpose": "Functional depth scale: minor every 20px, major every 100px."
+      }
+    ],
+    "shadows": [
+      {
+        "name": "ink-underline",
+        "value": "inset 0 -2px 0 var(--accent)",
+        "purpose": "Selected marker on active language; 3px on the selected formation chip. Not elevation."
+      }
+    ],
+    "focus": {
+      "value": "outline: 2px solid var(--accent); outline-offset: 3px",
+      "purpose": "Global focus-visible ring."
+    },
+    "motion": [
+      {
+        "name": "ease-sheet",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All transitions."
+      },
+      {
+        "name": "state",
+        "value": "0.2s",
+        "purpose": "Button background, chip border/background."
+      },
+      {
+        "name": "hole-width",
+        "value": "0.4s",
+        "purpose": "Hole width tracks diameter."
+      },
+      {
+        "name": "hole-draw",
+        "value": "1.2s scaleY from top",
+        "purpose": "Hole redraws to depth on formation or depth change."
+      },
+      {
+        "name": "ink-reveal",
+        "value": "0.9s clip-path inset left to right, 0.1s stagger",
+        "purpose": "Hero lines print in on load."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "Hole draw, ink reveal and smooth scroll off under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "header-compact",
+        "value": "1240px"
+      },
+      {
+        "name": "stack",
+        "value": "1180px"
+      },
+      {
+        "name": "mobile",
+        "value": "720px"
+      },
+      {
+        "name": "narrow",
+        "value": "380px"
+      }
+    ],
+    "modes": {
+      "light": ":root / :root[data-mode='light'] (?mod=acik)",
+      "dark": ":root[data-mode='dark'] (?mod=koyu); night-* tokens"
+    },
+    "localeStacks": {
+      "ru": {
+        "cond": "'Fira Sans Extra Condensed', sans-serif",
+        "sans": "'Fira Sans', system-ui, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Navy square action for every quote path; hovers to the deeper navy.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Bu kuyu için teklif iste <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; background: var(--accent, #1b2c6b); color: var(--accent-ink, #fff); font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 700; font-size: 1.0625rem; text-decoration: none; border: 0; border-radius: 0; cursor: pointer; transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn svg { width: 18px; height: 18px; flex: none; } .ds-btn:hover { background: var(--accent-2, #24398a); } .ds-btn:focus-visible { outline: 2px solid var(--accent, #1b2c6b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Call Link",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Mono phone link set beside the primary action as the call path.",
+      "html": "<a class=\"ds-call\" href=\"tel:4444889\">444 4 889</a>",
+      "css": ".ds-call { font-family: var(--mono, 'Red Hat Mono', 'JetBrains Mono', ui-monospace, monospace); font-variant-numeric: tabular-nums; font-size: 0.95rem; font-weight: 600; color: var(--ink, #111417); text-underline-offset: 0.2em; } .ds-call:hover { color: var(--accent, #1b2c6b); } .ds-call:focus-visible { outline: 2px solid var(--accent, #1b2c6b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Formation Chip",
+      "kind": "chip",
+      "refersTo": "formation-chip",
+      "description": "Hatched lithology swatch with name and rocks; selected state is a navy frame with an inset underline.",
+      "html": "<div class=\"ds-rocks\"><button class=\"ds-rock\" type=\"button\" aria-pressed=\"true\"><span class=\"ds-sw ds-medium\"></span><b>Orta sert</b><small>Kireçtaşı, kumtaşı</small></button><button class=\"ds-rock\" type=\"button\" aria-pressed=\"false\"><span class=\"ds-sw ds-hard\"></span><b>Sert</b><small>Granit, andezit</small></button></div>",
+      "css": ".ds-rocks { display: grid; grid-template-columns: repeat(2, minmax(0, 180px)); gap: 8px; } .ds-rock { display: grid; grid-template-columns: 30px 1fr; gap: 2px 10px; align-items: center; text-align: left; padding: 8px; background: var(--sheet, #f4f7f8); border: 1px solid var(--rule, #8fa6b8); border-radius: 0; color: var(--ink, #111417); font-family: var(--sans, 'Barlow', 'Fira Sans', system-ui, sans-serif); cursor: pointer; transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-rock:hover { border-color: var(--rule-strong, #2e4a62); } .ds-rock:focus-visible { outline: 2px solid var(--accent, #1b2c6b); outline-offset: 3px; } .ds-rock[aria-pressed='true'] { border: 2px solid var(--accent, #1b2c6b); background: var(--paper, #fff); padding: 7px; box-shadow: inset 0 -3px 0 var(--accent, #1b2c6b); } .ds-sw { grid-row: span 2; width: 30px; height: 30px; border: 1px solid var(--rule-strong, #2e4a62); } .ds-medium { background-color: #c0d6e5; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 .5h24M0 6.5h24M.5 0v6.5M12.5 6v6' stroke='%23304a60' stroke-width='1' fill='none'/%3E%3C/svg%3E\"); } .ds-hard { background-color: #edcdd0; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath d='M4.5 1.5v6M1.5 4.5h6M13.5 10.5v6M10.5 13.5h6' stroke='%235a3236' stroke-width='1.3'/%3E%3C/svg%3E\"); } .ds-rock b { font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 700; font-size: 1.0625rem; line-height: 1.1; } .ds-rock small { font-size: 0.85rem; color: var(--ink-2, #44505c); line-height: 1.25; }"
+    },
+    {
+      "name": "Filter Tabs",
+      "kind": "chip",
+      "refersTo": "filter-tab",
+      "description": "One boxed strip of ruled tabs; the active tab is navy.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-pressed=\"true\">Tümü</button><button class=\"ds-tab\" aria-pressed=\"false\">Kuyu dibi tabanca ve bit</button><button class=\"ds-tab\" aria-pressed=\"false\">Su sondaj</button></div>",
+      "css": ".ds-tabs { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--rule-strong, #2e4a62); background: var(--paper, #fff); } .ds-tab { font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 600; font-size: 1.0625rem; padding: 9px 16px; border: 0; border-left: 1px solid var(--rule, #8fa6b8); border-radius: 0; background: transparent; color: var(--ink, #111417); cursor: pointer; } .ds-tab:first-child { border-left: 0; } .ds-tab:hover { color: var(--accent, #1b2c6b); } .ds-tab:focus-visible { outline: 2px solid var(--accent, #1b2c6b); outline-offset: 3px; } .ds-tab[aria-pressed='true'] { background: var(--accent, #1b2c6b); color: var(--accent-ink, #fff); }"
+    },
+    {
+      "name": "Log Header Field",
+      "kind": "input",
+      "refersTo": "form-field",
+      "description": "Boxed form cell: condensed label, mono output on the same baseline, navy-tinted range slider.",
+      "html": "<div class=\"ds-form\"><div class=\"ds-field\"><div class=\"ds-row\"><label for=\"ds-dia\">Kuyu çapı</label><output>152 mm</output></div><input id=\"ds-dia\" type=\"range\" min=\"89\" max=\"254\" value=\"152\"></div><div class=\"ds-field\"><div class=\"ds-row\"><label for=\"ds-bar\">Basınç</label><output>18 bar</output></div><input id=\"ds-bar\" type=\"range\" min=\"7\" max=\"30\" value=\"18\"></div></div>",
+      "css": ".ds-form { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); border: 2px solid var(--rule-strong, #2e4a62); background: var(--paper, #fff); } .ds-field { padding: 12px 14px 14px; border-left: 1px solid var(--rule, #8fa6b8); } .ds-field:first-child { border-left: 0; } .ds-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; } .ds-row label { font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 700; font-size: 0.95rem; color: var(--ink, #111417); } .ds-row output { font-family: var(--mono, 'Red Hat Mono', 'JetBrains Mono', ui-monospace, monospace); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.1rem; white-space: nowrap; color: var(--ink, #111417); } .ds-field input[type='range'] { width: 100%; accent-color: var(--accent, #1b2c6b); margin: 6px 0 0; height: 24px; } .ds-field input:focus-visible { outline: 2px solid var(--accent, #1b2c6b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Header Title Block",
+      "kind": "nav",
+      "refersTo": "mode-toggle",
+      "description": "Sticky ruled title block: logo cell, condensed section nav, mono language switch, square mode toggle, full-height quote button.",
+      "html": "<header class=\"ds-top\"><div class=\"ds-name\">NMG Sondaj · Ankara</div><nav class=\"ds-nav\"><a href=\"#\">Ürün grupları</a><a href=\"#\">Katalog</a><a href=\"#\">İletişim</a></nav><nav class=\"ds-lang\"><a class=\"on\" href=\"#\">TR</a><a href=\"#\">EN</a><a href=\"#\">RU</a></nav><div class=\"ds-mode\"><button type=\"button\" aria-label=\"Koyu moda geç\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/></svg></button></div><a class=\"ds-cta\" href=\"#\">Teklif iste</a></header>",
+      "css": ".ds-top { display: flex; align-items: stretch; background: var(--sheet, #f4f7f8); border-bottom: 2px solid var(--rule-strong, #2e4a62); } .ds-top > * { display: flex; align-items: center; padding: 10px 18px; } .ds-name { font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 700; font-size: 1.0625rem; border-right: 1px solid var(--rule, #8fa6b8); white-space: nowrap; } .ds-nav { gap: 22px; flex: 1; } .ds-nav a { font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 600; font-size: 1rem; color: var(--ink-2, #44505c); text-decoration: none; } .ds-nav a:hover { color: var(--accent, #1b2c6b); text-decoration: underline; } .ds-lang { gap: 2px; padding: 0 12px; border-left: 1px solid var(--rule, #8fa6b8); } .ds-lang a { font-family: var(--mono, 'Red Hat Mono', 'JetBrains Mono', ui-monospace, monospace); font-variant-numeric: tabular-nums; font-size: 0.85rem; font-weight: 600; color: var(--ink-2, #44505c); text-decoration: none; padding: 6px 7px; } .ds-lang a:hover { color: var(--ink, #111417); } .ds-lang a.on { color: var(--ink, #111417); box-shadow: inset 0 -2px 0 var(--accent, #1b2c6b); } .ds-mode { padding: 0 10px; border-left: 1px solid var(--rule, #8fa6b8); } .ds-mode button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--rule, #8fa6b8); border-radius: 0; background: transparent; color: var(--ink, #111417); cursor: pointer; } .ds-mode button:hover { border-color: var(--rule-strong, #2e4a62); } .ds-top a:focus-visible, .ds-mode button:focus-visible { outline: 2px solid var(--accent, #1b2c6b); outline-offset: 3px; } .ds-cta { padding: 0 24px !important; background: var(--accent, #1b2c6b); color: var(--accent-ink, #fff); font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 700; font-size: 1.0625rem; text-decoration: none; } .ds-cta:hover { background: var(--accent-2, #24398a); }"
+    },
+    {
+      "name": "Log Column",
+      "kind": "custom",
+      "refersTo": "form-field",
+      "description": "Signature boxed log: depth marks, hatched lithology with the navy hole and bit tip, hour marks, remarks notes closed by TD.",
+      "html": "<div class=\"ds-log\"><div class=\"ds-lh\"><div>Derinlik (m)</div><div>Litoloji</div><div>Süre (sa)</div><div>Tahmini sonuç</div></div><div class=\"ds-lb\"><div class=\"ds-c\"><span style=\"top:2%\">0</span><span style=\"top:50%\">70</span><span style=\"top:98%\">140</span></div><div class=\"ds-lith\"><div class=\"ds-hole\"></div></div><div class=\"ds-c\"><span style=\"top:2%\">0,0</span><span style=\"top:50%\">8,3</span><span style=\"top:98%\">16,5</span></div><div class=\"ds-notes\"><p><span>Tabanca</span><strong>NMG-DTH 600 Serisi (6\")</strong></p><p><span>Delme hızı</span><b>11,2</b> m/sa</p><p class=\"ds-td\"><span>Kuyu sonu (TD)</span><b>140 m · 16,5 sa</b></p></div></div></div>",
+      "css": ".ds-log { border: 2px solid var(--rule-strong, #2e4a62); background: var(--paper, #fff); max-width: 520px; color: var(--ink, #111417); } .ds-lh, .ds-lb { display: grid; grid-template-columns: 62px 74px 66px minmax(0, 1fr); } .ds-lh > div { padding: 8px 8px 6px; font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 700; font-size: 0.85rem; line-height: 1.15; border-left: 1px solid var(--rule, #8fa6b8); border-bottom: 2px solid var(--rule-strong, #2e4a62); } .ds-lh > div:first-child, .ds-lb > div:first-child { border-left: 0; } .ds-lb { height: 260px; } .ds-lb > div { position: relative; border-left: 1px solid var(--rule, #8fa6b8); } .ds-c { font-family: var(--mono, 'Red Hat Mono', 'JetBrains Mono', ui-monospace, monospace); font-variant-numeric: tabular-nums; font-size: 0.75rem; color: var(--ink-2, #44505c); } .ds-c span { position: absolute; left: 0; right: 0; padding: 0 6px; transform: translateY(-50%); } .ds-lith { overflow: hidden; background-color: #c0d6e5; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 .5h24M0 6.5h24M.5 0v6.5M12.5 6v6' stroke='%23304a60' stroke-width='1' fill='none'/%3E%3C/svg%3E\"); } .ds-hole { position: absolute; top: 0; left: 50%; width: 18px; height: calc(100% - 10px); transform: translateX(-50%); background: var(--accent, #1b2c6b); } .ds-hole::after { content: ''; position: absolute; left: -3px; right: -3px; bottom: -9px; height: 10px; background: var(--accent, #1b2c6b); clip-path: polygon(0 0, 100% 0, 50% 100%); } .ds-notes { padding: 12px; display: flex; flex-direction: column; gap: 14px; } .ds-notes p { margin: 0; font-size: 0.95rem; line-height: 1.35; } .ds-notes p > span:first-child { display: block; font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 600; font-size: 0.85rem; color: var(--ink-2, #44505c); } .ds-notes strong { font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 700; font-size: 1.1rem; } .ds-notes b { font-family: var(--mono, 'Red Hat Mono', 'JetBrains Mono', ui-monospace, monospace); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.1rem; } .ds-td { margin-top: auto !important; padding-top: 10px; border-top: 2px solid var(--rule-strong, #2e4a62); }"
+    },
+    {
+      "name": "Catalog Table",
+      "kind": "card",
+      "refersTo": "table-head",
+      "description": "Boxed spec table: shaded condensed head on a strong rule, mono cells, navy quote link per row.",
+      "html": "<div class=\"ds-tw\"><table><thead><tr><th>Model</th><th>Şaft</th><th>Kuyu çapı</th><th>Hava</th><th></th></tr></thead><tbody><tr><th>NMG-DTH 400 Serisi<small>Kuyu dibi tabanca ve bit</small></th><td>DHD 340 / QL 40</td><td>110–130 mm</td><td>350–650 CFM</td><td class=\"act\"><a href=\"#\">Teklif iste</a></td></tr></tbody></table></div>",
+      "css": ".ds-tw { border: 2px solid var(--rule-strong, #2e4a62); background: var(--paper, #fff); overflow-x: auto; color: var(--ink, #111417); } .ds-tw table { width: 100%; border-collapse: collapse; font-size: 0.95rem; } .ds-tw th, .ds-tw td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--rule-soft, #cfdbe3); vertical-align: top; } .ds-tw thead th { font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 700; font-size: 0.95rem; border-bottom: 2px solid var(--rule-strong, #2e4a62); background: var(--sheet-2, #e9eff2); white-space: nowrap; } .ds-tw tbody th { font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 700; font-size: 1.0625rem; line-height: 1.2; } .ds-tw tbody th small { display: block; font-family: var(--sans, 'Barlow', 'Fira Sans', system-ui, sans-serif); font-weight: 500; font-size: 0.85rem; color: var(--ink-2, #44505c); margin-top: 2px; } .ds-tw td { font-family: var(--mono, 'Red Hat Mono', 'JetBrains Mono', ui-monospace, monospace); font-variant-numeric: tabular-nums; font-size: 0.95rem; white-space: nowrap; } .ds-tw td.act { text-align: right; } .ds-tw td.act a { font-family: var(--cond, 'Barlow Semi Condensed', 'Fira Sans Extra Condensed', sans-serif); font-weight: 700; font-size: 1.0625rem; color: var(--accent, #1b2c6b); } .ds-tw td.act a:focus-visible { outline: 2px solid var(--accent, #1b2c6b); outline-offset: 3px; } .ds-tw tbody tr:hover { background: var(--sheet, #f4f7f8); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Borehole Log Sheet",
+    "overview": "**Creative North Star: \"The Borehole Log Sheet\"**\n\nThe whole site is one printed log form that the visitor reads top to bottom as a hole is read: a depth ruler runs down the left edge of the page, a lithology strip beside it changes formation from interval to interval, and every section is an interval of that hole. Content sits in boxed form fields and ruled rows drawn in blue-grey printer's ink on a cool white sheet; data is set in black mono ink; the only saturated colour is the NMG navy, used where the drill acts. The page ends at total depth (TD), where the footer prints the measured depth of the sheet.\n\nDensity is that of an engineering form: firm rules, tight cells, condensed headers, generous interval padding between sections so each formation reads as a band. The world is flat paper: no radius, no drop shadows, no photography. Depth comes from rule weight (1px, 2px, 3px double) and from the five lithology hatches, not from elevation. A night-shift mode prints the same log in light ink on a dark field sheet; it is the same form, not a different brand.\n\nThe owner rejected loud, garish palettes; the survey fills are deliberately muted and the navy carries all emphasis.",
+    "keyCharacteristics": [
+      "One depth axis: a ruler (labelled in metres, minor ticks every 20px, major every 100px) plus a lithology strip spans the full page height.",
+      "Sections are intervals: ruler column, strip column, body, closed by a 1px strong rule; a mono interval tag at top right names the depth range and formation.",
+      "Boxed form fields and ruled rows instead of cards.",
+      "Barlow Semi Condensed for headers and labels, Barlow for prose, Red Hat Mono for every measured value.",
+      "Square corners everywhere; zero drop shadows.",
+      "Navy is the drill: actions, the drawn hole, selected states."
+    ],
+    "rules": [
+      {
+        "name": "The Navy Is the Drill Rule",
+        "body": "Navy marks where action happens: buttons, the drawn hole, the selected state, the phone. It never floods a section background or decorates a heading other than the hero's second line.",
+        "section": "colors"
+      },
+      {
+        "name": "The Survey Fill Rule",
+        "body": "Lithology colours appear only with their hatch, only on the strip, the log column and formation swatches, and they descend in hardness order down the page (soil, soft, medium, hard, very hard). They are never a background for running text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Night Shift Rule",
+        "body": "Dark mode reprints the same sheet in light ink: every role keeps its job, only the values swap.",
+        "section": "colors"
+      },
+      {
+        "name": "The Numbers in Mono Rule",
+        "body": "Every measured value (m, mm, bar, CFM, kg, hours, phone numbers) is set in the mono with tabular figures; every word is set in Barlow or the condensed face. Units follow the number, localized.",
+        "section": "typography"
+      },
+      {
+        "name": "The Whole-Stack Swap Rule",
+        "body": "Barlow and Red Hat Mono carry no Cyrillic, so Russian swaps all three stacks at once to the Fira Sans Extra Condensed, Fira Sans and JetBrains Mono faces declared second in each stack, under `:root:lang(ru)`. Never swap a single face; a line must never mix families.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Depth Axis Rule",
+        "body": "Every section is an interval of the same hole: ruler, strip, body. Nothing breaks out of the left axis, and content is never split into card grids; lists are ruled rows.",
+        "section": "layout"
+      },
+      {
+        "name": "The Printer's Ink Rule",
+        "body": "Boxes are drawn with rules, never raised with shadows. If something needs more emphasis, give it a heavier rule or navy, not a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** start every new section as an interval: ruler, a lithology strip in the next harder formation, body, closing strong rule, and an interval tag.",
+      "**Do** frame grouped inputs and data in 2px strong-rule boxes on paper, divided by 1px rules.",
+      "**Do** set every measurement and phone number in Red Hat Mono with tabular figures.",
+      "**Do** keep navy for actions, the drawn hole and selected states; hover primary actions to the deeper navy.",
+      "**Do** define every colour for both the light sheet and the night shift, by role.",
+      "**Do** swap all three type stacks together for Russian.",
+      "**Do** honour reduced motion: the hole draw and hero ink reveal switch off and smooth scroll becomes instant."
+    ],
+    "donts": [
+      "**Don't** round corners or add drop shadows; use rule weight for emphasis.",
+      "**Don't** use card grids; lists are ruled rows.",
+      "**Don't** use lithology fills without their hatch, or as backgrounds behind text.",
+      "**Don't** introduce loud or garish colours; the owner rejected them. Survey fills stay muted and navy is the only saturated hue.",
+      "**Don't** set numbers in the prose face or words in the mono.",
+      "**Don't** use emoji or font glyphs as icons; icons are inline stroke SVGs in `currentColor`."
+    ]
+  }
+}

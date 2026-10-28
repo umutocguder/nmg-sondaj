@@ -160,3 +160,22 @@ Umut "bu siteye bağlı kalma, Impeccable ile yepyeni ve farklı UI'lar çıkar,
 - Konseptler yalnız TR; açık/koyu mod ve EN/RU seçilen yöne taşınacak.
 - Seçilen yön için Impeccable bitiş incelemesi ve DESIGN.md yazılacak; diğer ikisi silinecek.
 - RFQ düğmeleri mevcut sitedeki forma (`/#teklif-al`) gidiyor.
+
+---
+
+## 28.10.2026 (2) — Kuyu logu seçildi: açık/koyu, EN/RU, bitiş incelemesi
+
+Umut B · Kuyu logu yönünü seçti; açık/koyu mod, EN/RU, Impeccable bitiş incelemesi ve DESIGN.md istedi. Ara mesajla "Deler. Geçer. Durmaz." sloganının sert bulunduğunu ve kaldırılabileceğini söyledi.
+
+### Yapılanlar
+- Koyu mod: aynı log formu koyu saha kâğıdında açık mürekkeple; litoloji desenleri koyu için ayrı renklerle; marka laciverti koyuda `#a9b8ec`. Durum yalnız URL'de (`?mod=acik|koyu`), mevcut `theme.js` kullanılıyor.
+- EN/RU: sayfa metinleri `public/konsept/kuyu-logu.i18n.js`; katalog adları mevcut `i18n.js`'den. Teklif bağlantıları dil ve modu koruyor. Rusçada Kiril destekli Fira Sans (Extra Condensed) ve JetBrains Mono'ya geçiliyor.
+- Slogan: "Her formasyona / doğru takım." (EN "The right tool / for every formation.", RU "Правильный инструмент / для любой породы.").
+- Bitiş incelemesi (impeccable-finish-reviewer): ilk karar **fix**, 8 madde — mobil katalogda ham anahtarlar, Rusçada Kiril font yok, RU mobil taşma, simülatör sonuçlarına "tahmini" etiketi, kaynaksız test iddiası, katalog birimlerinin satır kırması, form kutusunda çift çizgi, log dilinin hero altında sürmemesi. Hepsi düzeltildi; iki doğrulama turu sonunda karar **ship**.
+- Test iddiası mevcut site metninden alındı (spektrometre, HRC, ultrasonik); sertifika ifadesi çıkarıldı, PRODUCT.md'de teyitsiz olarak işaretli.
+- DESIGN.md ve `.impeccable/design.json` Impeccable documenter ile yazıldı.
+
+### Açık noktalar
+- Kuyu logu henüz `/konsept/kuyu-logu` adresinde; ana sayfaya taşınması ve A/C konseptlerinin kaldırılması Umut'un onayını bekliyor.
+- Teklif formu hâlâ mevcut sitede (`/#teklif-al`).
+- EN/RU metinleri AI çevirisi; anadil kontrolü gerekli.

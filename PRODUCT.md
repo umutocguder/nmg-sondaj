@@ -51,13 +51,16 @@ in field parameters: formation hardness, hole diameter, compressor bar, depth.
 ## Brand Commitments
 
 - Name "NMG Sondaj"; logo: three navy (#1B2C6B) tiles with N, M, G (`assets/images/logo.svg`).
-- Slogan in use: "Deler. Geçer. Durmaz."
+- The old slogan "Deler. Geçer. Durmaz." was dropped by the owner on 28.10.2026 as too harsh; the
+  chosen concept leads with "Her formasyona doğru takım." instead.
 - The owner rejected loud/garish palettes ("cırtlak") on 26.10.2026.
 
 ## Evidence on Hand
 
 - Founded 1995, Ankara plant, API Spec 7-1 threads, DTH 3″–12″ range.
 - Unconfirmed: "42 countries", "6,500 m²", "140 active products" *(inferred, needs client)*.
+- Unconfirmed, carried over from the current site copy: every lot is tested with spectrometer, HRC hardness and
+  ultrasonic crack testing; 3.1 mill certificate *(needs client)*.
 - No real product or factory photography yet; no customer names, testimonials or certificates
   on file. Do not invent them.
 
