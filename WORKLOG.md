@@ -189,3 +189,19 @@ Umut B · Kuyu logu yönünü seçti; açık/koyu mod, EN/RU, Impeccable bitiş 
   - 11/11 test %100 Passed.
 - **Mevcut Durum**: Testler başarılı, git dev ve master güncellendi.
 
+---
+
+## 28.10.2026 (4) — v1.3.0 Canlı Dağıtım: Kuyu Logu Mimarisinin Resmileşmesi & Yayını
+
+- **Görev ve Amaç**:
+  - Umut'un açık onayı ve talimatıyla Claude tarafından geliştirilen ve son haline getirilen **B · Kuyu Logu** tasarım yönünün `public/index.html` üzerinde ana sayfa olarak v1.3.0 sürümüyle resmen yayınlanması, etiketlenmesi ve prod dağıtımının tamamlanması.
+- **Canlı Yetenekler**:
+  - Sondaj kuyusu log formu estetiği: Sayfa boyunca litoloji katmanları ve derinlik cetveli.
+  - Slogan: *"Her formasyona / doğru takım."* (EN: *"The right tool / for every formation."*, RU: *"Правильный инструмент / для любой породы."*).
+  - Canlı interaktif delgi simülatörü (`#sim`): Formasyon, kompresör bar, çap ve hedef derinliğe göre dinamik ROP, CFM ve süre hesaplaması.
+  - Açık / Koyu mod (`?mod=acik|koyu`) ve 3 dilli tam arayüz entegrasyonu (`public/site.i18n.js`).
+  - Impeccable tasarım sistemi incelemesi (Ship kararı), robots.txt ve sitemap.xml uyumu.
+- **Doğrulama & Durum**:
+  - `node --test tests/*.test.js`: 11/11 test %100 Passed.
+  - `dev` ve `master` dalları eşitlendi, `v1.3.0` release tag'i atıldı ve GitHub & Vercel Production'a (`https://nmg-sondaj.vercel.app`) dağıtıldı.
+
