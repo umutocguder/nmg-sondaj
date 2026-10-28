@@ -1,0 +1,597 @@
+<!doctype html>
+<!-- Created by 11Hopem -->
+<!-- Copyright (c) 2026 11Hopem. All rights reserved. -->
+<!-- Licensed under 11Hopem Proprietary License. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NMG Sondaj — Kuyu logu konsepti</title>
+  <meta name="description" content="NMG Sondaj: DTH tabancalar, buton bitler, kaya delgi ve su sondaj ekipmanları. Ankara, 1995'ten beri." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#f4f7f8" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* Borehole log sheet: blue printer ink rules, lithology hatches, one depth axis */
+    :root {
+      --sheet: #f4f7f8;
+      --sheet-2: #e9eff2;
+      --rule: #8fa6b8;
+      --rule-soft: #cfdbe3;
+      --rule-strong: #2e4a62;
+      --ink: #111417;
+      --ink-2: #44505c;
+      --navy: #1b2c6b;
+      --navy-2: #24398a;
+      --soil: #d8ccb6;
+      --soft: #dfdfb3;
+      --medium: #c0d6e5;
+      --hard: #edcdd0;
+      --vhard: #b6bfc9;
+      --pat-soil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='3' cy='4' r='1.1' fill='%23524636'/%3E%3Ccircle cx='10' cy='11' r='1.1' fill='%23524636'/%3E%3C/svg%3E");
+      --pat-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M1 3.5h10M13 9.5h10' stroke='%233f4630' stroke-width='1.3'/%3E%3C/svg%3E");
+      --pat-medium: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 .5h24M0 6.5h24M.5 0v6.5M12.5 6v6' stroke='%23304a60' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+      --pat-hard: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath d='M4.5 1.5v6M1.5 4.5h6M13.5 10.5v6M10.5 13.5h6' stroke='%235a3236' stroke-width='1.3'/%3E%3C/svg%3E");
+      --pat-vhard: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M1.5 2.5l3 5 3-5M11.5 12.5l3 5 3-5' stroke='%232b3440' stroke-width='1.3' fill='none'/%3E%3C/svg%3E");
+      --ruler-w: 64px;
+      --strip-w: 40px;
+      --gutter: clamp(16px, 3.5vw, 48px);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --cond: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+      --sans: 'Barlow', system-ui, sans-serif;
+      --mono: 'Red Hat Mono', ui-monospace, monospace;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scrollbar-color: var(--rule-strong) var(--sheet-2); }
+    body { margin: 0; background: var(--sheet); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.55; caret-color: var(--navy); -webkit-font-smoothing: antialiased; }
+    ::selection { background: var(--navy); color: #fff; }
+    a { color: inherit; text-underline-offset: 0.2em; }
+    :focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    .lit-soil { background-color: var(--soil); background-image: var(--pat-soil); }
+    .lit-soft { background-color: var(--soft); background-image: var(--pat-soft); }
+    .lit-medium { background-color: var(--medium); background-image: var(--pat-medium); }
+    .lit-hard { background-color: var(--hard); background-image: var(--pat-hard); }
+    .lit-vhard { background-color: var(--vhard); background-image: var(--pat-vhard); }
+
+    /* Header: the log form title block */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: calc(var(--ruler-w) + var(--strip-w)) auto 1fr auto auto;
+      align-items: stretch;
+      background: var(--sheet);
+      border-bottom: 2px solid var(--rule-strong);
+    }
+    .top > * { display: flex; align-items: center; padding: 10px 18px; }
+    .top-mark { justify-content: center; border-right: 1px solid var(--rule); padding: 8px; }
+    .top-mark img { height: 26px; width: auto; }
+    .top-name { font-family: var(--cond); font-weight: 700; font-size: 1.05rem; border-right: 1px solid var(--rule); white-space: nowrap; }
+    .top nav { gap: 22px; }
+    .top nav a { text-decoration: none; font-family: var(--cond); font-weight: 600; font-size: 1rem; color: var(--ink-2); }
+    .top nav a:hover { color: var(--navy); text-decoration: underline; }
+    .top-phone { font-family: var(--mono); font-weight: 600; text-decoration: none; border-left: 1px solid var(--rule); white-space: nowrap; }
+    .top-cta { padding: 0; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: var(--navy);
+      color: #fff;
+      font-family: var(--cond);
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+      transition: background-color 0.2s var(--ease);
+    }
+    .btn:hover { background: var(--navy-2); }
+    .btn svg { width: 18px; height: 18px; }
+    .top-cta .btn { height: 100%; padding: 0 24px; }
+    .btn-line { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+    .btn-line:hover { background: var(--navy); color: #fff; }
+
+    /* Sheet: ruler + lithology strip + body */
+    main { position: relative; }
+    .ruler {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: var(--ruler-w);
+      border-right: 1px solid var(--rule);
+      pointer-events: none;
+    }
+    .ruler::before, .ruler::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+    }
+    .ruler::before { width: 9px; background: repeating-linear-gradient(180deg, var(--rule) 0 1px, transparent 1px 20px); }
+    .ruler::after { width: 20px; background: repeating-linear-gradient(180deg, var(--rule-strong) 0 1px, transparent 1px 100px); }
+    .ruler span {
+      position: absolute;
+      right: 24px;
+      transform: translateY(-50%);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .interval {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--ruler-w) var(--strip-w) minmax(0, 1fr);
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .interval > .strip { grid-column: 2; border-right: 1px solid var(--rule-strong); }
+    .interval > .body { grid-column: 3; padding: clamp(56px, 7vw, 104px) var(--gutter) clamp(56px, 7vw, 104px) clamp(20px, 3vw, 44px); min-width: 0; }
+    .contact-label {
+      position: absolute;
+      left: calc(var(--ruler-w) + var(--strip-w) + 10px);
+      bottom: 6px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--ink-2);
+    }
+
+    /* Hero */
+    .hero .body { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 40px clamp(32px, 4vw, 64px); padding-top: clamp(40px, 5vw, 72px); }
+    .hero h1 {
+      margin: 0 0 22px;
+      font-family: var(--cond);
+      font-weight: 800;
+      font-size: clamp(3.2rem, 7vw, 6rem);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+    }
+    .hero h1 span { display: block; }
+    .hero h1 span:nth-child(2) { color: var(--navy); }
+    .hero-desc { margin: 0 0 30px; max-width: 52ch; color: var(--ink-2); font-size: 1.1rem; }
+    .form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid var(--rule-strong); background: #fff; }
+    .field { padding: 12px 14px 14px; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); min-width: 0; }
+    .field:nth-child(3n + 2) { border-left: 0; }
+    .field-wide { grid-column: 1 / -1; border-top: 0; border-left: 0; }
+    .field-label { display: block; font-family: var(--cond); font-weight: 700; font-size: 0.95rem; margin: 0 0 8px; color: var(--ink); }
+    .field-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .field output { font-family: var(--mono); font-weight: 600; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+    .field input[type='range'] { width: 100%; accent-color: var(--navy); margin: 6px 0 0; height: 24px; }
+    .rocks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; }
+    .rock {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 2px 10px;
+      align-items: center;
+      text-align: left;
+      padding: 8px;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+    }
+    .rock:hover { border-color: var(--rule-strong); }
+    .rock .sw { grid-row: span 2; width: 30px; height: 30px; border: 1px solid var(--rule-strong); }
+    .rock b { font-family: var(--cond); font-weight: 700; font-size: 0.98rem; line-height: 1.1; }
+    .rock small { font-size: 0.74rem; color: var(--ink-2); line-height: 1.25; }
+    .rock[aria-pressed='true'] { border: 2px solid var(--navy); background: #fff; padding: 7px; box-shadow: inset 0 -3px 0 var(--navy); }
+
+    /* The log column */
+    .log { border: 2px solid var(--rule-strong); background: #fff; display: grid; grid-template-rows: auto 1fr auto; min-height: 560px; }
+    .log-head, .log-body { display: grid; grid-template-columns: 62px 74px 66px minmax(0, 1fr); }
+    .log-head > div { padding: 8px 8px 6px; font-family: var(--cond); font-weight: 700; font-size: 0.85rem; border-left: 1px solid var(--rule); border-bottom: 2px solid var(--rule-strong); line-height: 1.15; }
+    .log-head > div:first-child { border-left: 0; }
+    .log-body { position: relative; }
+    .log-body > div { position: relative; border-left: 1px solid var(--rule); }
+    .log-body > div:first-child { border-left: 0; }
+    .col-depth, .col-time { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .mark { position: absolute; left: 0; right: 0; padding: 0 6px; transform: translateY(-50%); white-space: nowrap; }
+    .mark::before { content: ''; position: absolute; right: 0; top: 50%; width: 8px; border-top: 1px solid var(--rule-strong); }
+    .col-time .mark::before { right: auto; left: 0; }
+    .col-time .mark { padding-left: 12px; }
+    .col-lith { overflow: hidden; }
+    .hole {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: var(--hole-w, 18px);
+      height: 100%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      transform-origin: top;
+      transition: width 0.4s var(--ease), transform 1.2s var(--ease);
+    }
+    .hole::after {
+      content: '';
+      position: absolute;
+      left: -3px;
+      right: -3px;
+      bottom: -1px;
+      height: 10px;
+      background: var(--navy);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+    .col-notes { padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 14px; }
+    .note { margin: 0; font-size: 0.92rem; line-height: 1.35; }
+    .note span { display: block; font-family: var(--cond); font-weight: 600; font-size: 0.82rem; color: var(--ink-2); }
+    .note strong { font-family: var(--cond); font-weight: 700; font-size: 1.12rem; }
+    .note .num { font-family: var(--mono); font-weight: 600; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .note-td { margin-top: auto; padding-top: 10px; border-top: 2px solid var(--rule-strong); }
+    .log-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px; border-top: 2px solid var(--rule-strong); }
+    .log-foot a.call { font-family: var(--mono); font-size: 0.9rem; font-weight: 600; }
+
+    /* Section headings */
+    h2 {
+      margin: 0 0 12px;
+      font-family: var(--cond);
+      font-weight: 800;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.02;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+    .lede { margin: 0 0 36px; max-width: 62ch; color: var(--ink-2); font-size: 1.1rem; }
+
+    /* Groups as log rows */
+    .rows { border-top: 2px solid var(--rule-strong); }
+    .row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px 36px; padding: 22px 0 24px; border-bottom: 1px solid var(--rule); }
+    .row h3 { margin: 0; font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
+    .row p { margin: 0; color: var(--ink-2); }
+    .row ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.95rem; }
+    .row li { padding-left: 18px; position: relative; }
+    .row li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 10px; border-top: 2px solid var(--navy); }
+
+    /* Catalog table */
+    .tabs { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--rule-strong); margin: 0 0 20px; background: #fff; }
+    .tab { font-family: var(--cond); font-weight: 600; font-size: 0.98rem; padding: 9px 16px; border: 0; border-left: 1px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer; }
+    .tab:first-child { border-left: 0; }
+    .tab[aria-pressed='true'] { background: var(--navy); color: #fff; }
+    .table-wrap { border: 2px solid var(--rule-strong); background: #fff; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+    thead th { font-family: var(--cond); font-weight: 700; font-size: 0.9rem; border-bottom: 2px solid var(--rule-strong); background: var(--sheet-2); white-space: nowrap; }
+    tbody th { font-family: var(--cond); font-weight: 700; font-size: 1.05rem; line-height: 1.2; min-width: 200px; }
+    tbody th small { display: block; font-family: var(--sans); font-weight: 500; font-size: 0.8rem; color: var(--ink-2); margin-top: 2px; }
+    td { font-family: var(--mono); font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+    td.act { text-align: right; }
+    td.act a { font-family: var(--cond); font-weight: 700; font-size: 0.98rem; color: var(--navy); white-space: nowrap; }
+    tbody tr:hover { background: var(--sheet); }
+    .empty td { font-family: var(--sans); color: var(--ink-2); }
+
+    /* Plant */
+    .stations { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 2px solid var(--rule-strong); background: #fff; }
+    .station { padding: 20px 18px 22px; border-left: 1px solid var(--rule); }
+    .station:first-child { border-left: 0; }
+    .station h3 { margin: 0 0 8px; font-family: var(--cond); font-weight: 700; font-size: 1.3rem; line-height: 1.1; }
+    .station p { margin: 0; font-size: 0.95rem; color: var(--ink-2); }
+
+    /* Total depth: contact */
+    .td-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px 56px; align-items: start; }
+    .bigphone { display: block; font-family: var(--mono); font-weight: 600; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1; text-decoration: none; color: var(--navy); margin: 8px 0 20px; font-variant-numeric: tabular-nums; }
+    .contacts { margin: 0; border-top: 2px solid var(--rule-strong); }
+    .contacts div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    .contacts dt { font-family: var(--cond); font-weight: 700; }
+    .contacts dd { margin: 0; }
+    footer { display: grid; grid-template-columns: calc(var(--ruler-w) + var(--strip-w)) 1fr; border-top: 3px double var(--rule-strong); font-size: 0.88rem; color: var(--ink-2); }
+    footer .td { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 600; color: var(--ink); border-right: 1px solid var(--rule-strong); padding: 14px 0; }
+    footer .f { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 14px var(--gutter) 14px clamp(20px, 3vw, 44px); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hole.drawing { transform: translateX(-50%) scaleY(0); transition: none; }
+      .hero h1 span { animation: ink 0.9s var(--ease) backwards; }
+      .hero h1 span:nth-child(2) { animation-delay: 0.1s; }
+      .hero h1 span:nth-child(3) { animation-delay: 0.2s; }
+      @keyframes ink { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-10% -5% -20% 0); } }
+    }
+    @media (prefers-reduced-motion: reduce) { .hole { transition: none; } }
+
+    @media (max-width: 1180px) {
+      .top { grid-template-columns: calc(var(--ruler-w) + var(--strip-w)) 1fr auto; }
+      .top nav, .top-phone { display: none; }
+      .top-name { border-right: 0; }
+      .hero .body, .td-grid { grid-template-columns: minmax(0, 1fr); }
+      .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+      .row ul { grid-column: 2; }
+      .stations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .station:nth-child(3) { border-left: 0; }
+      .station:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+    }
+    @media (max-width: 720px) {
+      :root { --ruler-w: 40px; --strip-w: 14px; }
+      body { font-size: 1rem; }
+      .top-name { display: none; }
+      .top { grid-template-columns: calc(var(--ruler-w) + var(--strip-w)) 1fr; }
+      .top-mark { justify-content: flex-start; padding-left: 10px; border-right: 0; grid-column: 1 / 3; }
+      .top-mark img { height: 24px; }
+      .top-cta { grid-column: 3; }
+      .top-cta .btn { padding: 0 16px; font-size: 0.98rem; }
+      .ruler span { right: 12px; font-size: 0.72rem; }
+      .note-td .num { font-size: 1.05rem; }
+      .ruler::after { width: 10px; }
+      .ruler::before { width: 5px; }
+      .interval > .body { padding-left: 14px; padding-right: 16px; }
+      .form { grid-template-columns: minmax(0, 1fr); }
+      .field { border-left: 0; }
+      .rocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .log-head, .log-body { grid-template-columns: 44px 50px 46px minmax(0, 1fr); }
+      .log-head > div { font-size: 0.75rem; padding: 6px 4px 5px; }
+      .log-head .lg { display: none; }
+      .col-depth .mark, .col-time .mark { font-size: 0.72rem; }
+      .col-time .mark { padding-left: 10px; }
+      .log { min-height: 500px; }
+      .row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .row ul { grid-column: auto; }
+      .stations { grid-template-columns: minmax(0, 1fr); }
+      .station { border-left: 0; }
+      .station + .station { border-top: 1px solid var(--rule); }
+      .contacts div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      tbody tr { padding: 12px; border-bottom: 2px solid var(--rule-strong); }
+      tbody th { padding: 0 0 8px; border: 0; min-width: 0; }
+      td { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; padding: 5px 0; border: 0; border-top: 1px solid var(--rule-soft); }
+      td::before { content: attr(data-l); font-family: var(--cond); font-weight: 600; color: var(--ink-2); font-size: 0.85rem; }
+      td.act { text-align: left; padding-top: 10px; }
+      td.act::before { content: none; }
+      footer { grid-template-columns: minmax(0, 1fr); }
+      footer .td { border-right: 0; border-bottom: 1px solid var(--rule); }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="top-mark" href="#giris" aria-label="NMG Sondaj ana sayfa"><img src="../logo.svg" alt="NMG Sondaj" width="81" height="26" /></a>
+    <div class="top-name">NMG Sondaj · Ankara</div>
+    <nav aria-label="Bölümler">
+      <a href="#gruplar">Ürün grupları</a>
+      <a href="#katalog">Katalog</a>
+      <a href="#tesis">Tesis</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+    <a class="top-phone" href="tel:4444889">444 4 889</a>
+    <div class="top-cta"><a class="btn" href="../#teklif-al">Teklif iste</a></div>
+  </header>
+
+  <main id="sheet">
+    <div class="ruler" id="ruler" aria-hidden="true"></div>
+
+    <section class="interval hero" id="giris" aria-labelledby="hero-title">
+      <div class="strip lit-soil" aria-hidden="true"></div>
+      <div class="body">
+        <div>
+          <h1 id="hero-title"><span>Deler.</span><span>Geçer.</span><span>Durmaz.</span></h1>
+          <p class="hero-desc">NMG Sondaj 1995'ten beri Ankara İvedik'te DTH tabanca, buton bit, kaya delgi tiji ve kuyu tahliye ekipmanı üretir. Kuyunuzun başlığını doldurun; logu birlikte çizelim.</p>
+          <form class="form" id="sim" aria-label="Kuyu simülatörü" onsubmit="return false">
+            <fieldset class="field field-wide">
+              <legend class="field-label">Formasyon</legend>
+              <div class="rocks" id="rocks"></div>
+            </fieldset>
+            <div class="field">
+              <div class="field-row"><label class="field-label" for="dia">Kuyu çapı</label><output id="dia-out" for="dia">152 mm</output></div>
+              <input id="dia" type="range" min="89" max="254" step="1" value="152" />
+            </div>
+            <div class="field">
+              <div class="field-row"><label class="field-label" for="bar">Basınç</label><output id="bar-out" for="bar">18 bar</output></div>
+              <input id="bar" type="range" min="7" max="30" step="1" value="18" />
+            </div>
+            <div class="field">
+              <div class="field-row"><label class="field-label" for="dep">Derinlik</label><output id="dep-out" for="dep">140 m</output></div>
+              <input id="dep" type="range" min="10" max="600" step="5" value="140" />
+            </div>
+          </form>
+        </div>
+
+        <div class="log" aria-live="polite" aria-label="Simüle edilen kuyu logu">
+          <div class="log-head"><div><span class="lg">Derinlik </span>(m)</div><div>Litoloji</div><div><span class="lg">Süre </span>(sa)</div><div>Açıklama</div></div>
+          <div class="log-body">
+            <div class="col-depth" id="col-depth"></div>
+            <div class="col-lith lit-medium" id="col-lith"><div class="hole" id="hole"></div></div>
+            <div class="col-time" id="col-time"></div>
+            <div class="col-notes">
+              <p class="note"><span>Formasyon</span><strong id="n-form">Orta sert</strong></p>
+              <p class="note"><span>Tabanca</span><strong id="n-hammer">NMG-DTH 600 Serisi (6")</strong></p>
+              <p class="note"><span>Bit</span><strong id="n-bit">Konveks ayna</strong></p>
+              <p class="note"><span>Delme hızı</span><b class="num" id="n-rop">11,2</b> m/sa</p>
+              <p class="note"><span>Hava ihtiyacı</span><b class="num" id="n-cfm">780</b> CFM</p>
+              <p class="note note-td"><span>Kuyu sonu (TD)</span><b class="num" id="n-td">140 m · 16,8 sa</b></p>
+            </div>
+          </div>
+          <div class="log-foot">
+            <a class="btn" href="../#teklif-al">Bu kuyu için teklif iste
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+            <a class="call" href="tel:4444889">444 4 889</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="interval" id="gruplar" aria-labelledby="gruplar-title">
+      <div class="strip lit-soft" aria-hidden="true"></div>
+      <div class="body">
+        <h2 id="gruplar-title">Dört ekipman grubu</h2>
+        <p class="lede">Tünel aynasından su kuyusunun dibine: her grup, sahada karşılaştığınız bir işin takımıdır.</p>
+        <div class="rows">
+          <article class="row"><h3>Kuyu dibi tabanca ve bit</h3><p>3″ ile 12″ arası DTH tabancalar; granit ve kuvarsitte aşınmaya dayanıklı karbür buton bitler.</p><ul><li>DHD, Mission, QL ve SD şaft uyumu</li><li>Konkav, konveks ve düz ayna bitler</li><li>Vakumlu ısıl işlem görmüş gövde</li></ul></article>
+          <article class="row"><h3>Kaya delgi ve tünel</h3><p>NATM tünel, baraj enjeksiyonu, zemin ankrajı ve açık ocak için top-hammer takımları.</p><ul><li>R32, T38, T45, T51 diş profilli tijler</li><li>Shank adaptör ve manşonlar</li><li>Retrac buton bitler</li></ul></article>
+          <article class="row"><h3>Su sondaj</h3><p>Derin su kuyusu, tarımsal sulama ve jeotermal keşif için rotary tijler ve ağır baskı takımları.</p><ul><li>API Spec 7-1 sürtünme kaynaklı tijler</li><li>Drill collar ve stabilizer</li><li>Tricone ve PDC matkaplar</li></ul></article>
+          <article class="row"><h3>Kuyu tahliyesi</h3><p>Kuyu inkişafı, cidar temizliği ve akifer debi testleri için ters dolaşımlı airlift sistemleri.</p><ul><li>Çift hatlı hava tahliye manifoldu</li><li>Bentonit yıkama ve çakıllama aparatı</li><li>Debi ve basınç ölçüm panosu</li></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="interval" id="katalog" aria-labelledby="katalog-title">
+      <div class="strip lit-medium" aria-hidden="true"></div>
+      <div class="body">
+        <h2 id="katalog-title">Katalog</h2>
+        <p class="lede">Ölçüleri yan yana okuyun. Listede olmayan ölçü için özel imalat teklifi hazırlarız.</p>
+        <div class="tabs" id="tabs" role="group" aria-label="Gruba göre süz"></div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">NMG Sondaj ekipman kataloğu</caption>
+            <thead><tr><th scope="col">Model</th><th scope="col">Şaft</th><th scope="col">Ölçü</th><th scope="col">Kuyu çapı</th><th scope="col">Basınç</th><th scope="col">Hava</th><th scope="col">Ağırlık</th><th scope="col"><span class="sr-only">Teklif</span></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="interval" id="tesis" aria-labelledby="tesis-title">
+      <div class="strip lit-hard" aria-hidden="true"></div>
+      <div class="body">
+        <h2 id="tesis-title">İvedik'teki tesis</h2>
+        <p class="lede">Satıcı değil üreticiyiz: talaşlı imalat, ısıl işlem ve test aynı çatı altında.</p>
+        <div class="stations">
+          <article class="station"><h3>CNC işleme</h3><p>API diş bağlantıları ve şaft profilleri CNC torna ve frezelerde işlenir.</p></article>
+          <article class="station"><h3>Isıl işlem</h3><p>Kontrollü atmosferli fırınlarda menevişleme ve indüksiyonla yüzey sertleştirme.</p></article>
+          <article class="station"><h3>Test</h3><p>Her lot sertlik ve çatlak kontrolünden geçer, belgesiyle sevk edilir.</p></article>
+          <article class="station"><h3>Sevkiyat</h3><p>Ahşap ihracat sandığı ve nem bariyeriyle deniz ve karayolu sevkiyatı.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="interval" id="iletisim" aria-labelledby="iletisim-title">
+      <div class="strip lit-vhard" aria-hidden="true"></div>
+      <div class="body">
+        <div class="td-grid">
+          <div>
+            <h2 id="iletisim-title">Kuyunuzu konuşalım</h2>
+            <p class="lede">Formasyon, çap ve derinliği yazın; mühendislik ekibimiz teknik çizim ve proforma teklifle dönsün.</p>
+            <a class="bigphone" href="tel:4444889">444 4 889</a>
+            <a class="btn" href="../#teklif-al">Teklif formunu aç
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+          </div>
+          <dl class="contacts">
+            <div><dt>Adres</dt><dd>Yuvaköy Mah., İvedikköy, 3703. Sk. No:8, 06370 Yenimahalle / Ankara</dd></div>
+            <div><dt>Santral</dt><dd><a href="tel:+903123545824">+90 (312) 354 58 24</a></dd></div>
+            <div><dt>E-posta</dt><dd><a href="mailto:info@nmgsondaj.com.tr">info@nmgsondaj.com.tr</a></dd></div>
+            <div><dt>Saatler</dt><dd>Pazartesi–Cuma 08:00–18:30<br />Cumartesi 08:30–14:00</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="td" id="td-label">TD</div>
+    <div class="f"><span>© 1995–2026 NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti.</span><span><a href="/konsept">Diğer konseptler</a> · <a href="../">Mevcut site</a></span></div>
+  </footer>
+
+  <script type="module">
+    /* Created by 11Hopem */
+    import { calculateDrillingPerformance, EQUIPMENT_CATALOG, PRODUCT_CATEGORIES } from '../src/lib/drillingEngine.js';
+
+    const FORMATIONS = [
+      { key: 'SOFT', name: 'Yumuşak', rock: 'Kalker, marn', cls: 'lit-soft' },
+      { key: 'MEDIUM', name: 'Orta sert', rock: 'Kireçtaşı, kumtaşı', cls: 'lit-medium' },
+      { key: 'HARD', name: 'Sert', rock: 'Granit, andezit', cls: 'lit-hard' },
+      { key: 'VERY_HARD', name: 'Çok sert', rock: 'Kuvarsit, bazalt', cls: 'lit-vhard' }
+    ];
+    const BIT_TEXT = { SOFT: 'Düz ayna, balistik buton', MEDIUM: 'Konveks ayna, yarı balistik', HARD: 'Konkav ayna, küresel buton', VERY_HARD: 'Ağır konkav, güçlendirilmiş karbür' };
+    const fmt = (n, d = 1) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const $ = (id) => document.getElementById(id);
+    const state = { formation: 'MEDIUM', diameter: 152, pressure: 18, depth: 140 };
+
+    const rocks = $('rocks');
+    FORMATIONS.forEach((f) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rock';
+      b.dataset.key = f.key;
+      b.innerHTML = `<span class="sw ${f.cls}" aria-hidden="true"></span><b>${f.name}</b><small>${f.rock}</small>`;
+      b.addEventListener('click', () => { state.formation = f.key; update(true); });
+      rocks.appendChild(b);
+    });
+
+    const hole = $('hole');
+    function draw() {
+      hole.classList.add('drawing');
+      void hole.offsetHeight;
+      hole.classList.remove('drawing');
+    }
+
+    function update(redraw) {
+      const r = calculateDrillingPerformance({ formationType: state.formation, holeDiameterMm: state.diameter, compressorPressureBar: state.pressure, targetDepthMeters: state.depth });
+      const f = FORMATIONS.find((x) => x.key === state.formation);
+      rocks.querySelectorAll('.rock').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === state.formation)));
+      $('col-lith').className = `col-lith ${f.cls}`;
+      hole.style.setProperty('--hole-w', `${Math.round(8 + (state.diameter - 89) / 165 * 22)}px`);
+      $('dia-out').textContent = `${state.diameter} mm`;
+      $('bar-out').textContent = `${state.pressure} bar`;
+      $('dep-out').textContent = `${state.depth} m`;
+      $('n-form').textContent = f.name;
+      $('n-hammer').textContent = r.recommendedHammer;
+      $('n-bit').textContent = BIT_TEXT[state.formation];
+      $('n-rop').textContent = fmt(r.estimatedRopMeterPerHour);
+      $('n-cfm').textContent = r.requiredAirFlowCfm.toLocaleString('tr-TR');
+      $('n-td').textContent = `${state.depth} m · ${fmt(r.estimatedDrillHours)} sa`;
+      const marks = [0, 0.25, 0.5, 0.75, 1];
+      $('col-depth').innerHTML = marks.map((p) => `<span class="mark" style="top:${p * 96 + 2}%">${Math.round(state.depth * p)}</span>`).join('');
+      $('col-time').innerHTML = marks.map((p) => `<span class="mark" style="top:${p * 96 + 2}%">${fmt(r.estimatedDrillHours * p)}</span>`).join('');
+      if (redraw) draw();
+    }
+    [['dia', 'diameter'], ['bar', 'pressure'], ['dep', 'depth']].forEach(([id, key]) => {
+      $(id).addEventListener('input', (e) => { state[key] = Number(e.target.value); update(false); });
+      $(id).addEventListener('change', () => { if (id === 'dep') draw(); });
+    });
+    update(true);
+
+    /* Catalog table */
+    const catName = Object.fromEntries(PRODUCT_CATEGORIES.map((c) => [c.id, c.name]));
+    const tabs = $('tabs');
+    let active = 'ALL';
+    [{ id: 'ALL', label: 'Tümü' }, ...PRODUCT_CATEGORIES.map((c) => ({ id: c.id, label: c.name.replace(' ve Ekipmanları', '').replace(' Ekipmanları', '') }))].forEach((c) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab';
+      b.textContent = c.label;
+      b.setAttribute('aria-pressed', String(c.id === active));
+      b.addEventListener('click', () => {
+        active = c.id;
+        tabs.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        renderRows();
+      });
+      tabs.appendChild(b);
+    });
+    const clean = (v) => (!v || String(v).startsWith('N/A') ? '—' : v);
+    function renderRows() {
+      const items = EQUIPMENT_CATALOG.filter((i) => active === 'ALL' || i.categoryId === active);
+      $('rows').innerHTML = items.length
+        ? items.map((i) => `<tr><th scope="row">${i.modelName}<small>${catName[i.categoryId] || ''}</small></th>
+            <td data-l="Şaft">${clean(i.shankType)}</td><td data-l="Ölçü">${clean(i.sizeInches)}</td><td data-l="Kuyu çapı">${clean(i.recommendedHoleMm)}</td>
+            <td data-l="Basınç">${clean(i.operatingPressureBar)}</td><td data-l="Hava">${clean(i.airConsumptionCfm)}</td><td data-l="Ağırlık">${fmt(i.weightKg)} kg</td>
+            <td class="act"><a href="../#teklif-al">Teklif iste</a></td></tr>`).join('')
+        : '<tr class="empty"><td colspan="8">Bu grupta katalogda ürün yok. Özel imalat için 444 4 889.</td></tr>';
+    }
+    renderRows();
+
+    /* One depth axis for the whole sheet: 10 px is one metre */
+    const PX_PER_M = 10;
+    function ruler() {
+      const sheet = $('sheet');
+      const h = sheet.offsetHeight;
+      const step = window.innerWidth < 720 ? 200 : 100;
+      let html = '';
+      const unit = window.innerWidth < 720 ? '' : ' m';
+      for (let y = step; y < h - 20; y += step) html += `<span style="top:${y}px">${y / PX_PER_M}${unit}</span>`;
+      $('ruler').innerHTML = html;
+      $('td-label').textContent = `TD ${Math.round(h / PX_PER_M)} m`;
+    }
+    window.addEventListener('resize', ruler);
+    window.addEventListener('load', ruler);
+    ruler();
+  </script>
+</body>
+</html>

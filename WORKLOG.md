@@ -138,3 +138,25 @@ Umut, Impeccable tasarım eklentisini kurdu ve siteyi "doğrudan daha modern" ya
 ### Açık noktalar
 - `/impeccable init` ile PRODUCT.md (ürün bağlamı) çıkarılabilir; sonraki tasarım işleri bunu kullanır.
 - Persuade sayfası için gerçek fabrika/ürün fotoğrafları büyük fark yaratır — müşteriden istenmeli.
+
+---
+
+## 28.10.2026 — Üç yeni tasarım yönü (konsept, dev)
+
+Umut "bu siteye bağlı kalma, Impeccable ile yepyeni ve farklı UI'lar çıkar, her şey sende" dedi. Mevcut site dokunulmadan `/konsept` altında üç ayrı dünya kuruldu; hepsi aynı içerik ve aynı çalışan delgi simülatörünü (`src/lib/drillingEngine.js`) kullanıyor.
+
+### Süreç
+- Kararlar Umut'a bırakıldığı için `PRODUCT.md` repo ve mevcut metinlerden çıkarıldı; teyitsiz bilgiler *(inferred)* işaretli.
+- `impeccable concept-seed --scope direction --mode persuade` çalıştırıldı (seed:d145128020ca6545). Yönler `.impeccable/surfaces/` altında yön sözleşmesi olarak kaydedildi.
+- Görsel üretim aracı olmadığı için kod öncelikli (code-led) yol izlendi.
+
+### Konseptler
+- **A · Tünel** (`/konsept/tunel`): zarın atadığı yön. Tünel portalı (NATM at nalı kesit), lacivert yansıtıcı tabela plakaları, Overpass yazı, kaydırdıkça ilerleyen KM sayacı; formasyon kutuları dört kayadaki delme hızını yan yana gösteriyor.
+- **B · Kuyu logu** (`/konsept/kuyu-logu`): Impeccable'ın kendi seçimi. Sayfa bir sondaj log formu; solda tüm sayfa boyunca derinlik cetveli ve litoloji desenleri; simülatör kuyuyu hedef derinliğe çiziyor; katalog karşılaştırma tablosu.
+- **C · Menevişleme** (`/konsept/menevis`): ısıl işlem renkleri (saman → bronz → mor → NMG laciverti) hem palet hem kaya sertliği skalası; ürünler damgalı çelik künye.
+- Seçim sayfası: `/konsept`.
+
+### Açık noktalar
+- Konseptler yalnız TR; açık/koyu mod ve EN/RU seçilen yöne taşınacak.
+- Seçilen yön için Impeccable bitiş incelemesi ve DESIGN.md yazılacak; diğer ikisi silinecek.
+- RFQ düğmeleri mevcut sitedeki forma (`/#teklif-al`) gidiyor.

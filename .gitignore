@@ -31,3 +31,4 @@ secrets.plist
 *.keystore
 id_rsa*
 id_ed25519*
+.impeccable/hook.cache.json

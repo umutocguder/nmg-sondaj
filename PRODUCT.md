@@ -1,0 +1,69 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+> Inferred from the repository and the owner's brief (28.10.2026); the owner delegated
+> product decisions ("tamamen her şey sende"). Items marked *(inferred)* await client confirmation.
+
+## Platform
+
+web
+
+## Users
+
+- Drilling contractors, water-well drillers, quarry and mining site engineers, tunnelling
+  subcontractors in Türkiye, Central Asia, the Middle East, the Balkans and Africa *(inferred)*.
+- They arrive with a concrete job: a formation, a hole diameter, a compressor and a depth.
+  They need the right DTH hammer, bit, rod or airlift head, and a quote, fast.
+- Procurement staff who compare specs (shank standard, thread, CFM, bar) before ordering.
+
+## Product Purpose
+
+NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti. designs and manufactures heavy-duty drilling
+equipment in Ankara (İvedikköy) since 1995. The site turns a visitor's field parameters into
+a recommended tool and a request for quotation (RFQ). Success: qualified RFQs and calls.
+
+## Positioning
+
+A domestic manufacturer (not a reseller) that machines, heat-treats and tests in its own
+plant, matching the shank standards of the global brands (DHD, Mission, QL, SD) and talking
+in field parameters: formation hardness, hole diameter, compressor bar, depth.
+
+## Operating Context
+
+- Four product groups: Kaya Delgi ve Tünel; Su Sondaj; Kuyu Tahliyesi (airlift);
+  Kuyu Dibi Tabanca ve Bit (DTH 3″–12″).
+- Six catalog items in `src/lib/drillingEngine.js` (DTH 400, DTH 600, 165 mm concave bit,
+  T51 SpeedRod, 89 mm drill pipe, AirLift 200) with shank, size, hole, bar, CFM, kg, thread.
+- A drilling simulator (`drillingEngine.js`) estimates ROP, CFM, duration and recommends a
+  hammer and bit face from formation, diameter, pressure and depth.
+- RFQ form with product group, hole diameter, notes, honeypot and KVKK consent.
+- Contact: +90 312 354 58 24, 444 4 889, info@nmgsondaj.com.tr; Mon–Fri 08:00–18:30,
+  Sat 08:30–14:00.
+
+## Capabilities and Constraints
+
+- Vanilla HTML/CSS/ES modules, no framework, static deploy on Vercel (`public/`).
+- No browser storage; state only in the URL (`?mod=`, `?lang=`).
+- Languages TR (default), EN, RU.
+- Every source file carries the 11Hopem header; no Turkish characters in code comments.
+
+## Brand Commitments
+
+- Name "NMG Sondaj"; logo: three navy (#1B2C6B) tiles with N, M, G (`assets/images/logo.svg`).
+- Slogan in use: "Deler. Geçer. Durmaz."
+- The owner rejected loud/garish palettes ("cırtlak") on 26.10.2026.
+
+## Evidence on Hand
+
+- Founded 1995, Ankara plant, API Spec 7-1 threads, DTH 3″–12″ range.
+- Unconfirmed: "42 countries", "6,500 m²", "140 active products" *(inferred, needs client)*.
+- No real product or factory photography yet; no customer names, testimonials or certificates
+  on file. Do not invent them.
+
+## Product Principles
+
+1. Speak in field parameters, not adjectives.
+2. Every page path ends at a quote or a phone call.
+3. Show the plant: manufacturer, not trader.
+4. Specs are scannable and comparable.
