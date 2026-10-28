@@ -1,0 +1,287 @@
+/**
+ * Created by 11Hopem
+ * Copyright (c) 2026 11Hopem. All rights reserved.
+ * Licensed under 11Hopem Proprietary License.
+ */
+
+import {
+  calculateDrillingPerformance,
+  EQUIPMENT_CATALOG,
+  PRODUCT_CATEGORIES,
+  generateSingleUseCaptcha,
+  verifySingleUseCaptcha,
+  validateRfqRequest
+} from './src/lib/drillingEngine.js';
+import { logTelemetryEvent } from './src/telemetry/firebaseLogger.js';
+import { getLanguage, localizeCatalogItem, translateEngineText } from './i18n.js';
+import { L, applyPageTranslations } from './site.i18n.js';
+
+applyPageTranslations();
+
+const LOCALE = { tr: 'tr-TR', en: 'en-GB', ru: 'ru-RU' }[getLanguage()];
+const FORMATIONS = [
+  { key: 'SOFT', cls: 'lit-soft' },
+  { key: 'MEDIUM', cls: 'lit-medium' },
+  { key: 'HARD', cls: 'lit-hard' },
+  { key: 'VERY_HARD', cls: 'lit-vhard' }
+];
+const ORDER = ['kuyu-dibi-tabanca-bit', 'kaya-delgi-tunel', 'su-sondaj-ekipmanlari', 'kuyu-tahliyesi-ekipmanlari'];
+const RFQ_CATEGORY = {
+  'kuyu-dibi-tabanca-bit': 'DTH_HAMMER_BIT',
+  'kaya-delgi-tunel': 'ROCK_DRILL',
+  'su-sondaj-ekipmanlari': 'WATER_WELL',
+  'kuyu-tahliyesi-ekipmanlari': 'WELL_DISCHARGE'
+};
+const PX_PER_M = 10;
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n, d = 1) => Number(n).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const state = { formation: 'MEDIUM', diameter: 152, pressure: 18, depth: 140 };
+let lastResult = null;
+
+/* Simulator: the log header fields drive the drawn borehole */
+const rocks = $('rocks');
+FORMATIONS.forEach((f) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'rock';
+  b.dataset.key = f.key;
+  b.innerHTML = `<span class="sw ${f.cls}" aria-hidden="true"></span><b>${L(`f.${f.key}`)}</b><small>${L(`r.${f.key}`)}</small>`;
+  b.addEventListener('click', () => {
+    state.formation = f.key;
+    update(true);
+  });
+  rocks.appendChild(b);
+});
+
+const hole = $('hole');
+function draw() {
+  hole.classList.add('drawing');
+  void hole.offsetHeight;
+  hole.classList.remove('drawing');
+}
+
+function update(redraw) {
+  const r = calculateDrillingPerformance({
+    formationType: state.formation,
+    holeDiameterMm: state.diameter,
+    compressorPressureBar: state.pressure,
+    targetDepthMeters: state.depth
+  });
+  lastResult = r;
+  const f = FORMATIONS.find((x) => x.key === state.formation);
+  const m = L('unit.m');
+  const h = L('unit.h');
+  rocks.querySelectorAll('.rock').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === state.formation)));
+  $('col-lith').className = `col-lith ${f.cls}`;
+  hole.style.setProperty('--hole-w', `${Math.round(8 + ((state.diameter - 89) / 165) * 22)}px`);
+  $('dia-out').textContent = `${state.diameter} ${L('unit.mm')}`;
+  $('bar-out').textContent = `${state.pressure} ${L('unit.bar')}`;
+  $('dep-out').textContent = `${state.depth} ${m}`;
+  $('n-form').textContent = L(`f.${state.formation}`);
+  $('n-hammer').textContent = r.recommendedHammer.replace('Serisi', L('hammer.series'));
+  $('n-bit').textContent = L(`b.${state.formation}`);
+  $('n-rop').textContent = fmt(r.estimatedRopMeterPerHour);
+  $('u-rop').textContent = L('unit.mh');
+  $('n-cfm').textContent = r.requiredAirFlowCfm.toLocaleString(LOCALE);
+  $('n-td').textContent = `${state.depth} ${m} · ${fmt(r.estimatedDrillHours)} ${h}`;
+  const marks = [0, 0.25, 0.5, 0.75, 1];
+  $('col-depth').innerHTML = marks.map((p) => `<span class="mark" style="top:${p * 96 + 2}%">${Math.round(state.depth * p)}</span>`).join('');
+  $('col-time').innerHTML = marks.map((p) => `<span class="mark" style="top:${p * 96 + 2}%">${fmt(r.estimatedDrillHours * p)}</span>`).join('');
+  if (redraw) draw();
+}
+
+[['dia', 'diameter'], ['bar', 'pressure'], ['dep', 'depth']].forEach(([id, key]) => {
+  $(id).addEventListener('input', (e) => {
+    state[key] = Number(e.target.value);
+    update(false);
+  });
+  $(id).addEventListener('change', () => {
+    if (id === 'dep') draw();
+  });
+});
+update(true);
+
+/* Catalog table */
+const tabs = $('tabs');
+let active = 'ALL';
+const ordered = [...PRODUCT_CATEGORIES].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+[{ id: 'ALL' }, ...ordered].forEach((c) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tab';
+  b.textContent = L(c.id === 'ALL' ? 'cat.all' : `cat.${c.id}`);
+  b.setAttribute('aria-pressed', String(c.id === active));
+  b.addEventListener('click', () => {
+    active = c.id;
+    tabs.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    renderRows();
+    logTelemetryEvent('telemetry_logs', 'filter_equipment_category', { categoryId: c.id });
+  });
+  tabs.appendChild(b);
+});
+
+const clean = (v) =>
+  !v || String(v).startsWith('N/A')
+    ? '—'
+    : String(v)
+        .replace(/\s*–\s*/g, '–')
+        .replace(/\bmm\b/g, L('unit.mm'))
+        .replace(/\bBar\b/g, L('unit.bar'));
+const head = ['th.shank', 'th.size', 'th.hole', 'th.pressure', 'th.air', 'th.weight'].map((k) => L(k));
+
+function renderRows() {
+  const items = EQUIPMENT_CATALOG.filter((i) => active === 'ALL' || i.categoryId === active)
+    .sort((a, b) => ORDER.indexOf(a.categoryId) - ORDER.indexOf(b.categoryId))
+    .map(localizeCatalogItem);
+  $('rows').innerHTML = items.length
+    ? items
+        .map(
+          (i) => `<tr><th scope="row">${i.modelName}<small>${L(`cat.${i.categoryId}`)}</small></th>
+            <td data-l="${head[0]}">${clean(i.shankType)}</td><td data-l="${head[1]}">${clean(i.sizeInches)}</td><td data-l="${head[2]}">${clean(i.recommendedHoleMm)}</td>
+            <td data-l="${head[3]}">${clean(i.operatingPressureBar)}</td><td data-l="${head[4]}">${clean(i.airConsumptionCfm)}</td><td data-l="${head[5]}">${fmt(i.weightKg)} ${L('unit.kg')}</td>
+            <td class="act"><a href="#teklif-al" data-rfq-item="${i.id}">${L('row.quote')}</a></td></tr>`
+        )
+        .join('')
+    : `<tr class="empty"><td colspan="8">${L('row.empty')}</td></tr>`;
+}
+renderRows();
+
+/* Quote form: pre-filled from the simulator or a catalog row */
+const form = $('rfqForm');
+const errorBox = $('rfqError');
+const receipt = $('rfqReceipt');
+let captchaNonce = null;
+
+function refreshCaptcha() {
+  const challenge = generateSingleUseCaptcha();
+  captchaNonce = challenge.nonce;
+  $('captchaQuestion').textContent = challenge.questionText;
+  $('rfqCaptchaAnswer').value = '';
+}
+
+function goToForm() {
+  receipt.hidden = true;
+  form.hidden = false;
+  $('teklif-al').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  $('rfqName').focus({ preventScroll: true });
+}
+
+document.addEventListener('click', (e) => {
+  const sim = e.target.closest('[data-rfq-sim]');
+  const item = e.target.closest('[data-rfq-item]');
+  if (!sim && !item) return;
+  e.preventDefault();
+  if (sim && lastResult) {
+    $('rfqCategory').value = 'DTH_HAMMER_BIT';
+    $('rfqDiameter').value = state.diameter;
+    $('rfqDepth').value = state.depth;
+    $('rfqNotes').value = L('rfq.prefillSim', {
+      formation: L(`f.${state.formation}`),
+      diameter: state.diameter,
+      pressure: state.pressure,
+      depth: state.depth,
+      hammer: lastResult.recommendedHammer.replace('Serisi', L('hammer.series'))
+    });
+  }
+  if (item) {
+    const entry = EQUIPMENT_CATALOG.find((x) => x.id === item.dataset.rfqItem);
+    if (entry) {
+      $('rfqCategory').value = RFQ_CATEGORY[entry.categoryId] || 'SPECIAL_CUSTOM';
+      $('rfqNotes').value = L('rfq.prefillItem', { name: localizeCatalogItem(entry).modelName });
+    }
+  }
+  goToForm();
+});
+
+$('captchaRefreshBtn').addEventListener('click', refreshCaptcha);
+
+function showError(message) {
+  errorBox.textContent = message;
+  errorBox.hidden = false;
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  errorBox.hidden = true;
+
+  const captchaCheck = verifySingleUseCaptcha(captchaNonce, $('rfqCaptchaAnswer').value);
+  if (!captchaCheck.ok) {
+    showError(captchaCheck.error ? translateEngineText(captchaCheck.error) : L('rfq.captchaFailed'));
+    refreshCaptcha();
+    $('rfqCaptchaAnswer').focus();
+    return;
+  }
+
+  const companyName = $('rfqCompany').value;
+  const productCategory = $('rfqCategory').value;
+  const result = validateRfqRequest({
+    full_name: $('rfqName').value,
+    company_name: companyName,
+    email: $('rfqEmail').value,
+    phone: $('rfqPhone').value,
+    product_category: productCategory,
+    target_diameter_mm: $('rfqDiameter').value,
+    target_depth_meters: $('rfqDepth').value,
+    project_notes: $('rfqNotes').value,
+    kvkk_consent: $('rfqKvkk').checked,
+    honeypot: $('rfqHoneypot').value
+  });
+
+  if (!result.ok) {
+    showError(translateEngineText(result.error));
+    refreshCaptcha();
+    return;
+  }
+
+  logTelemetryEvent('telemetry_logs', 'rfq_submission_success', {
+    rfqCode: result.rfqCode,
+    category: productCategory,
+    company: companyName
+  });
+
+  $('rfqCode').textContent = result.rfqCode;
+  form.reset();
+  refreshCaptcha();
+  form.hidden = true;
+  receipt.hidden = false;
+  receipt.focus();
+});
+
+$('rfqAgain').addEventListener('click', () => {
+  receipt.hidden = true;
+  form.hidden = false;
+  $('rfqName').focus();
+});
+
+refreshCaptcha();
+
+/* One depth axis for the whole sheet: 10 px is one metre */
+function ruler() {
+  const h = $('sheet').offsetHeight;
+  const narrow = window.innerWidth < 720;
+  const step = narrow ? 200 : 100;
+  const unit = narrow ? '' : ` ${L('unit.m')}`;
+  let html = '';
+  for (let y = step; y < h - 20; y += step) html += `<span style="top:${y}px">${y / PX_PER_M}${unit}</span>`;
+  $('ruler').innerHTML = html;
+  $('td-label').textContent = `TD ${Math.round(h / PX_PER_M)} ${L('unit.m')}`;
+  document.querySelectorAll('.interval').forEach((sec) => {
+    const strip = sec.querySelector('.strip');
+    const lith = ['soil', 'soft', 'medium', 'hard', 'vhard'].find((k) => strip.classList.contains(`lit-${k}`));
+    let tag = sec.querySelector('.itag');
+    if (!tag) {
+      tag = document.createElement('span');
+      tag.className = 'itag';
+      tag.setAttribute('aria-hidden', 'true');
+      sec.appendChild(tag);
+    }
+    const top = Math.round(sec.offsetTop / PX_PER_M);
+    const bottom = Math.round((sec.offsetTop + sec.offsetHeight) / PX_PER_M);
+    tag.textContent = `${top}–${bottom} ${L('unit.m')} · ${L(`lith.${lith}`)}`;
+  });
+}
+window.addEventListener('resize', ruler);
+window.addEventListener('load', ruler);
+new ResizeObserver(ruler).observe($('sheet'));
+ruler();

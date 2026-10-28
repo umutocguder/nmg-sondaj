@@ -4,14 +4,17 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage } from '../i18n.js';
+import { getLanguage } from './i18n.js';
 
 /**
- * Page strings for the borehole log concept. Turkish lives in the HTML;
+ * Page strings for the borehole log site. Turkish lives in the HTML;
  * runtime-only keys keep a Turkish entry so lookups never fall back to the key.
  */
 const STRINGS = {
   tr: {
+    'rfq.prefillItem': 'İlgilendiğim ürün: {name}. Teknik detay ve fiyat teklifi istiyorum.',
+    'rfq.prefillSim': 'Simülatör: {formation} formasyon, {diameter} mm çap, {pressure} bar, {depth} m derinlik. Önerilen: {hammer}. Bu kuyu için teknik teklif istiyorum.',
+    'rfq.captchaFailed': 'Güvenlik doğrulaması tutmadı. Yeni soruyla tekrar deneyin.',
     'th.shank': 'Şaft',
     'th.size': 'Ölçü',
     'th.hole': 'Kuyu çapı',
@@ -51,6 +54,50 @@ const STRINGS = {
     'b.VERY_HARD': 'Ağır konkav, güçlendirilmiş karbür'
   },
   en: {
+    'nav.quote': 'Quote',
+    'media.title': 'From the field',
+    'media.lede': 'Workshop production, site drilling and assembly training on our channels.',
+    'media.ig': 'Drilling footage from sites, deliveries and Reels.',
+    'media.igCta': 'Follow',
+    'media.yt': 'DTH hammer assembly, bearing alignment fixes and deep-well drilling training.',
+    'media.ytCta': 'Subscribe',
+    'media.fb': 'Shipments from the İvedik plant, trade fair news and company updates.',
+    'media.fbCta': 'Open page',
+    'rfq.lede': 'Write the formation, diameter and depth; our engineers reply with a technical drawing and a pro forma quote. For urgent spare parts, call us.',
+    'rfq.formLabel': 'Quote request form',
+    'rfq.name': 'Full name *',
+    'rfq.company': 'Company',
+    'rfq.email': 'Work email *',
+    'rfq.phone': 'Phone / WhatsApp *',
+    'rfq.category': 'Product group *',
+    'rfq.optDth': 'DTH hammers and button bits',
+    'rfq.optRock': 'Rock drilling and tunnelling',
+    'rfq.optWater': 'Water well rods and drill collars',
+    'rfq.optDischarge': 'Well discharge and airlift',
+    'rfq.optCustom': 'Custom project / contract manufacturing',
+    'rfq.diameter': 'Hole diameter (mm)',
+    'rfq.depth': 'Depth (m)',
+    'rfq.notes': 'Project notes, site geology, quantities',
+    'rfq.notesPh': 'Formation, delivery time, rig model…',
+    'rfq.captcha': 'Security check *',
+    'rfq.captchaNew': 'New question',
+    'rfq.captchaPh': 'Answer',
+    'rfq.kvkk': 'I have read the KVKK privacy notice and consent to my personal data being processed for this quote. *',
+    'rfq.kvkkMore': 'Read the privacy notice',
+    'kvkk.p1': 'Under Turkish Personal Data Protection Law No. 6698 (“KVKK”), NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti. acts as the data controller.',
+    'kvkk.p2': 'Personal data you share on this website, such as your name, company, email address and phone number, is processed only to prepare technical quotes, track orders and handle business communication.',
+    'kvkk.p3': 'Your data is never shared with third parties and is protected with industry-standard security measures. To exercise your rights under Article 11 of the KVKK, write to <a href="mailto:info@nmgsondaj.com.tr">info@nmgsondaj.com.tr</a>.',
+    'rfq.submit': 'Send quote request',
+    'rfq.required': '* required',
+    'ok.title': 'Your quote request is in',
+    'ok.text': 'It has been forwarded to our engineering team. Keep this reference:',
+    'ok.follow': 'Our sales engineer will review the specifications and reply with a pro forma quote and stock status using the contact details you gave.',
+    'ok.again': 'New request',
+    'contact.callCenter': 'Call centre',
+    'contact.alt': 'Second line',
+    'rfq.prefillItem': 'Product of interest: {name}. I would like technical details and a price quote.',
+    'rfq.prefillSim': 'Simulator: {formation} formation, {diameter} mm hole, {pressure} bar, {depth} m depth. Suggested: {hammer}. Please quote for this well.',
+    'rfq.captchaFailed': 'The security check did not match. Try again with the new question.',
     'log.lithShort': 'Lith.',
     'lith.soil': 'Overburden',
     'lith.soft': 'Chalk, marl',
@@ -141,8 +188,6 @@ const STRINGS = {
     'contact.email': 'Email',
     'contact.hours': 'Hours',
     'contact.hoursValue': 'Monday–Friday 08:00–18:30<br />Saturday 08:30–14:00',
-    'foot.others': 'Other concepts',
-    'foot.current': 'Current site',
     'unit.mh': 'm/h',
     'unit.h': 'h',
     'unit.m': 'm',
@@ -171,6 +216,50 @@ const STRINGS = {
     'b.VERY_HARD': 'Heavy concave, reinforced carbide'
   },
   ru: {
+    'nav.quote': 'Запрос',
+    'media.title': 'С объектов',
+    'media.lede': 'Производство в цехе, бурение на объектах и обучение по сборке на наших каналах.',
+    'media.ig': 'Видео бурения с объектов, поставки и Reels.',
+    'media.igCta': 'Подписаться',
+    'media.yt': 'Сборка пневмоударников DTH, ошибки установки подшипников и обучение бурению глубоких скважин.',
+    'media.ytCta': 'Подписаться',
+    'media.fb': 'Отгрузки с завода в Ивидике, выставки и новости компании.',
+    'media.fbCta': 'Открыть страницу',
+    'rfq.lede': 'Укажите породу, диаметр и глубину — инженеры ответят чертежом и проформой. По срочным запчастям звоните.',
+    'rfq.formLabel': 'Форма запроса цены',
+    'rfq.name': 'Имя и фамилия *',
+    'rfq.company': 'Компания',
+    'rfq.email': 'Рабочий e-mail *',
+    'rfq.phone': 'Телефон / WhatsApp *',
+    'rfq.category': 'Группа продукции *',
+    'rfq.optDth': 'Пневмоударники DTH и штыревые коронки',
+    'rfq.optRock': 'Бурение пород и тоннели',
+    'rfq.optWater': 'Штанги и УБТ для водяных скважин',
+    'rfq.optDischarge': 'Эрлифт и очистка скважин',
+    'rfq.optCustom': 'Индивидуальный проект / контрактное производство',
+    'rfq.diameter': 'Диаметр скважины (мм)',
+    'rfq.depth': 'Глубина (м)',
+    'rfq.notes': 'Описание проекта, геология, количество',
+    'rfq.notesPh': 'Порода, сроки поставки, модель станка…',
+    'rfq.captcha': 'Проверка безопасности *',
+    'rfq.captchaNew': 'Новый вопрос',
+    'rfq.captchaPh': 'Ответ',
+    'rfq.kvkk': 'Я ознакомился с уведомлением KVKK и согласен на обработку персональных данных для подготовки предложения. *',
+    'rfq.kvkkMore': 'Прочитать уведомление',
+    'kvkk.p1': 'В соответствии с Законом Турции № 6698 о защите персональных данных («KVKK») оператором данных является NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti.',
+    'kvkk.p2': 'Персональные данные, которые вы указываете на сайте (имя, компания, e-mail, телефон), обрабатываются только для подготовки технических предложений, сопровождения заказов и деловой переписки.',
+    'kvkk.p3': 'Ваши данные не передаются третьим лицам и защищены отраслевыми мерами безопасности. Для реализации прав по статье 11 KVKK пишите на <a href="mailto:info@nmgsondaj.com.tr">info@nmgsondaj.com.tr</a>.',
+    'rfq.submit': 'Отправить запрос',
+    'rfq.required': '* обязательное поле',
+    'ok.title': 'Запрос получен',
+    'ok.text': 'Он передан нашему инженерному отделу. Сохраните номер:',
+    'ok.follow': 'Наш инженер по продажам изучит требования и свяжется с вами по указанным контактам, чтобы направить проформу и информацию о наличии.',
+    'ok.again': 'Новый запрос',
+    'contact.callCenter': 'Колл-центр',
+    'contact.alt': 'Доп. линия',
+    'rfq.prefillItem': 'Интересует: {name}. Прошу технические данные и цену.',
+    'rfq.prefillSim': 'Симулятор: порода — {formation}, диаметр {diameter} мм, {pressure} бар, глубина {depth} м. Рекомендовано: {hammer}. Прошу предложение для этой скважины.',
+    'rfq.captchaFailed': 'Проверка не пройдена. Попробуйте ещё раз с новым вопросом.',
     'log.lithShort': 'Лит.',
     'lith.soil': 'Наносы',
     'lith.soft': 'Мел, мергель',
@@ -261,8 +350,6 @@ const STRINGS = {
     'contact.email': 'Эл. почта',
     'contact.hours': 'Часы работы',
     'contact.hoursValue': 'Пн–Пт 08:00–18:30<br />Сб 08:30–14:00',
-    'foot.others': 'Другие концепции',
-    'foot.current': 'Текущий сайт',
     'unit.mh': 'м/ч',
     'unit.h': 'ч',
     'unit.m': 'м',
@@ -295,10 +382,12 @@ const STRINGS = {
 /**
  * Looks up a page string in the active language, falling back to Turkish, then to the key.
  * @param {string} key
+ * @param {Record<string, string|number>} [vars]
  */
-export function L(key) {
+export function L(key, vars = {}) {
   const lang = getLanguage();
-  return STRINGS[lang]?.[key] ?? STRINGS.tr[key] ?? key;
+  const template = STRINGS[lang]?.[key] ?? STRINGS.tr[key] ?? key;
+  return template.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? vars[name] : match));
 }
 
 /**

@@ -7,45 +7,18 @@
         "rule": "repeating-stripes-gradient",
         "value": "*",
         "files": [
-          "public/konsept/kuyu-logu.html"
+          "public/index.html"
         ],
         "createdAt": "2026-10-28T09:02:13.772Z",
         "reason": "Claude: ruler tick marks are a functional depth scale, not decoration"
       },
       {
-        "rule": "repeating-stripes-gradient",
-        "value": "*",
-        "files": [
-          "public/konsept/menevis.html"
-        ],
-        "createdAt": "2026-10-28T09:02:13.791Z",
-        "reason": "Claude: 7% brushed-steel grain is the world's material texture"
-      },
-      {
         "rule": "cramped-padding",
         "value": "*",
         "files": [
-          "public/konsept/tunel.html"
-        ],
-        "createdAt": "2026-10-28T09:02:13.809Z",
-        "reason": "Claude: verified in render; sections pad via var(--gutter), lithology strip is flush by design"
-      },
-      {
-        "rule": "cramped-padding",
-        "value": "*",
-        "files": [
-          "public/konsept/kuyu-logu.html"
+          "public/index.html"
         ],
         "createdAt": "2026-10-28T09:02:13.826Z",
-        "reason": "Claude: verified in render; sections pad via var(--gutter), lithology strip is flush by design"
-      },
-      {
-        "rule": "cramped-padding",
-        "value": "*",
-        "files": [
-          "public/konsept/menevis.html"
-        ],
-        "createdAt": "2026-10-28T09:02:13.843Z",
         "reason": "Claude: verified in render; sections pad via var(--gutter), lithology strip is flush by design"
       }
     ]

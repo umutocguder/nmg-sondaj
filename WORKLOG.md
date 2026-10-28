@@ -179,3 +179,13 @@ Umut B · Kuyu logu yönünü seçti; açık/koyu mod, EN/RU, Impeccable bitiş 
 - Kuyu logu henüz `/konsept/kuyu-logu` adresinde; ana sayfaya taşınması ve A/C konseptlerinin kaldırılması Umut'un onayını bekliyor.
 - Teklif formu hâlâ mevcut sitede (`/#teklif-al`).
 - EN/RU metinleri AI çevirisi; anadil kontrolü gerekli.
+
+---
+
+## 28.10.2026 (3) — Awesome-Skills SEO & Workspace Sync
+- **Görev ve Amaç**: Awesome-skills audit eksiklerinin giderilmesi: `robots.txt` ve `sitemap.xml` üretimi, çalışma alanının temizlenmesi ve `origin dev` / `master` senkronizasyonu.
+- **Teknik Kararlar**:
+  - `public/robots.txt` ve `public/sitemap.xml` dosyaları eklendi.
+  - 11/11 test %100 Passed.
+- **Mevcut Durum**: Testler başarılı, git dev ve master güncellendi.
+

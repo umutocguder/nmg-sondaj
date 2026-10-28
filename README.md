@@ -93,9 +93,11 @@ Eski web sitesinin (`https://www.nmgsondaj.com.tr`) teknik altyapısı; modern w
 │   └── images/
 │       └── logo.svg                 ← Özgün Vektörel DTH Logo (1:1)
 ├── public/
-│   ├── index.html                   ← Modern Semantik Arayüz & JSON-LD
-│   ├── style.css                    ← Responsive Endüstriyel Stil Kütüphanesi
-│   ├── app.js                       ← İnteraktif Arayüz ve Telemetri Kontrolcüsü
+│   ├── index.html                   ← Kuyu logu arayüzü (stil sayfa içinde) & JSON-LD
+│   ├── site.js                      ← Simülatör, katalog, teklif formu ve telemetri
+│   ├── site.i18n.js                 ← Sayfa metinleri (TR/EN/RU)
+│   ├── i18n.js                      ← Dil seçimi, katalog ve hata çevirileri
+│   ├── theme.js                     ← Açık/koyu mod ve dil bağlantıları (URL ?mod= / ?lang=)
 │   ├── logo.svg                     ← Eşitlenmiş Marka Logosu
 │   ├── favicon.svg                  ← Vektörel Favicon
 │   └── favicon.ico                  ← Standart Favicon

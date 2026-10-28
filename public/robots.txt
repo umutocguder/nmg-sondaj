@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nmg-sondaj.vercel.app/sitemap.xml
