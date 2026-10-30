@@ -33,3 +33,6 @@ id_rsa*
 id_ed25519*
 .impeccable/hook.cache.json
 .impeccable/review/
+
+# graphify generated knowledge graph
+graphify-out/
