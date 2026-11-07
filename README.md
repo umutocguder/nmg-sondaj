@@ -8,7 +8,7 @@
   <p><strong>1995'ten Bugüne Türkiye'nin 40+ Ülkeye İhraç Edilen Ağır Hizmet Tipi Kaya Delgi Takımları ve Mühendislik Gücü</strong></p>
 
   <p>
-    <a href="https://nmg-sondaj.vercel.app"><img src="https://img.shields.io/badge/Vercel-Live%20Platform-000000?style=for-the-badge&logo=vercel" alt="Vercel Live" /></a>
+    <a href="https://sondaj.11hopem.com"><img src="https://img.shields.io/badge/Vercel-Live%20Platform-000000?style=for-the-badge&logo=vercel" alt="Vercel Live" /></a>
     <a href="https://github.com/umutocguder/nmg-sondaj"><img src="https://img.shields.io/badge/GitHub-Private%20Repo-181717?style=for-the-badge&logo=github" alt="GitHub Repo" /></a>
     <img src="https://img.shields.io/badge/Tests-10%2F10%20Passing-10B981?style=for-the-badge&logo=node.js" alt="Tests 100%" />
     <img src="https://img.shields.io/badge/Firebase-Telemetry%20Active-FFCA28?style=for-the-badge&logo=firebase" alt="Firebase Active" />
@@ -28,7 +28,7 @@ Eski web sitesinin (`https://www.nmgsondaj.com.tr`) teknik altyapısı; modern w
 
 ## 🔗 2. Canlı Bağlantılar ve Proje Künyesi (Project Registry)
 
-- **Canlı Web Platformu**: [https://nmg-sondaj.vercel.app](https://nmg-sondaj.vercel.app)
+- **Canlı Web Platformu**: [https://sondaj.11hopem.com](https://sondaj.11hopem.com)
 - **Özel GitHub Reposu**: [https://github.com/umutocguder/nmg-sondaj](https://github.com/umutocguder/nmg-sondaj)
 - **Firebase Telemetri Projesi**: `hopem-software-cloud` (Avrupa `eur3` / Cloud Firestore)
 - **Antigravity IDE Proje ID**: `f30380aa-db39-4786-9b0f-8134608e212d`

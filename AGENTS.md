@@ -16,7 +16,7 @@ Bu doküman, `nmg-sondaj` projesinin teknik mimarisini, mühendislik kuralların
 - **Telefon & İletişim**: `+90 (312) 354 58 24` (pbx) • `+90 (312) 395 69 68` • Çağrı Merkezi: `444 4 889`
 - **E-Posta**: `info@nmgsondaj.com.tr`
 - **GitHub Deposu**: `https://github.com/umutocguder/nmg-sondaj` (Private)
-- **Canlı Dağıtım**: `https://nmg-sondaj.vercel.app`
+- **Canlı Dağıtım**: `https://sondaj.11hopem.com`
 - **Telif & İmza**: `Created by 11Hopem` • [https://11hopem.com](https://11hopem.com)
 
 ---

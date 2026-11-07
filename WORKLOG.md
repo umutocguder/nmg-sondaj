@@ -74,7 +74,7 @@ Bu dosya **AI Handoff Ready** standardında tutulmaktadır.
 ### Mevcut Durum ve Doğrulama
 - Derleme (`npm run build`), statik kalite denetimi (`npm run lint`) ve 10/10 otomatik birim testi (`npm test`) %100 başarıyla geçti.
 - GitHub private reposu oluşturuldu ve kodlar pushlandı.
-- Vercel dağıtımı `https://nmg-sondaj.vercel.app` alan adında canlıya alındı.
+- Vercel dağıtımı `https://sondaj.11hopem.com` alan adında canlıya alındı.
 
 ### Sıradaki Adımlar
 - Müşteriden gelecek ilave CAD teknik çizimlerinin katalog ürünlerine PDF indirme bağlantısı olarak eklenmesi.
@@ -203,5 +203,5 @@ Umut B · Kuyu logu yönünü seçti; açık/koyu mod, EN/RU, Impeccable bitiş 
   - Impeccable tasarım sistemi incelemesi (Ship kararı), robots.txt ve sitemap.xml uyumu.
 - **Doğrulama & Durum**:
   - `node --test tests/*.test.js`: 11/11 test %100 Passed.
-  - `dev` ve `master` dalları eşitlendi, `v1.3.0` release tag'i atıldı ve GitHub & Vercel Production'a (`https://nmg-sondaj.vercel.app`) dağıtıldı.
+  - `dev` ve `master` dalları eşitlendi, `v1.3.0` release tag'i atıldı ve GitHub & Vercel Production'a (`https://sondaj.11hopem.com`) dağıtıldı.
 

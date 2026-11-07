@@ -17,7 +17,7 @@ NMG Sondaj, 1995 yılından bu yana 30 yılı aşkın tecrübesiyle 42 ülkeye i
 1. **Geleneksel Sanayi İmajından "Yüksek Teknolojili Mühendislik Otoritesi"ne Geçiş:**
    - Sosyal medya yalnızca "ürün fotoğrafı atılan" bir mecra değil; sondaj müteahhitlerinin, madencilerin ve jeoloji mühendislerinin referans aldığı teknik bilgi kaynağına dönüştürülecektir.
 2. **Web Sitesi ve RFQ Motoruna Nitelikli B2B Trafiği:**
-   - Tüm video, görsel ve reels içerikleri doğrudan web platformundaki **Delgi Simülatörüne** ve **Resmi RFQ Teklif Sihirbazına** (`https://nmg-sondaj.vercel.app/#teklif-al`) yönlendirecektir.
+   - Tüm video, görsel ve reels içerikleri doğrudan web platformundaki **Delgi Simülatörüne** ve **Resmi RFQ Teklif Sihirbazına** (`https://sondaj.11hopem.com/#teklif-al`) yönlendirecektir.
 3. **Müşteri Güven ve Karar Süresini Kısaltma:**
    - Şantiye delgi videoları ve rulman/çekiç montaj eğitimleri, müşterilerin satın alma kararındaki teknik çekincelerini sıfıra indirecektir.
 
@@ -76,7 +76,7 @@ Müşteriden hesapların güvenli ve eksiksiz bir şekilde teslim alınması iç
      🔨 DTH Çekiçler, API Tijler, Karbür Bitler
      📍 Ankara İvedik OSB Fabrikası
      ⚡ Anlık Fiyat & Teknik Çizim Talebi: 👇
-     nmg-sondaj.vercel.app
+     sondaj.11hopem.com
      ```
   2. **Öne Çıkanlar (Story Highlights):**
      - `🔨 DTH Çekiçler` (3" – 12" çekiçlerin teknik çizim ve saha testleri)
@@ -141,7 +141,7 @@ Sosyal medyadan gelen her ziyaretçi için kurulan dönüşüm hunisi:
           │
           ▼
 [BİYO / AÇIKLAMA BAĞLANTISI]
-   (https://nmg-sondaj.vercel.app/#teklif-al)
+   (https://sondaj.11hopem.com/#teklif-al)
           │
           ▼
 [İNTERAKTİF DELGİ SİMÜLATÖRÜ & KATALOG]
