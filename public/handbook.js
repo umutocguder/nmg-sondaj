@@ -131,7 +131,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const pdfLink = (page) => `${PDF}#page=${page}`;
 const img = (key, alt, cls = '') => {
   const [w, h] = SIZES[key];
-  return `<img${cls ? ` class="${cls}"` : ''} src="${IMG}${key}.webp" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async" />`;
+  return `<img${cls ? ` class="${cls}"` : ''} src="${IMG}${key}.webp" width="${w}" height="${h}" alt="${esc(alt)}" decoding="async" />`;
 };
 
 const plate = ([key, page, tr, en, ru]) => {
