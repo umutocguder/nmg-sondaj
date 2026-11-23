@@ -1,0 +1,375 @@
+<!doctype html>
+<!-- Created by 11Hopem -->
+<!-- Copyright (c) 2026 11Hopem. All rights reserved. -->
+<!-- Licensed under 11Hopem Proprietary License. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="color-scheme" content="light" />
+  <title>NMG Sondaj Marka Çalışması</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sheet: #f4f7f8; --paper: #fff; --rule: #8fa6b8; --rule-soft: #cfdbe3; --rule-strong: #2e4a62;
+      --ink: #111417; --ink-2: #44505c; --navy: #1b2c6b; --navy-2: #24398a; --night: #a9b8ec;
+      --soil: #d8ccb6; --soft: #dfdfb3; --medium: #c0d6e5; --hard: #edcdd0; --vhard: #b6bfc9;
+      --f-head: 'Barlow Semi Condensed', system-ui, sans-serif;
+      --f-body: 'Barlow', system-ui, sans-serif;
+      --f-mono: 'Red Hat Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--sheet); color: var(--ink); }
+    body { margin: 0; font: 400 1.0625rem/1.55 var(--f-body); background: var(--sheet); }
+    h1, h2, h3 { font-family: var(--f-head); font-weight: 800; margin: 0; line-height: 1.02; letter-spacing: -0.015em; }
+    p { margin: 0; }
+    .mono { font-family: var(--f-mono); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+    /* gate */
+    #gate { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+    .gate-box { width: min(100%, 380px); border: 2px solid var(--rule-strong); background: var(--paper); padding: 32px 24px; text-align: center; }
+    .gate-box svg { width: 124px; height: 40px; margin-bottom: 24px; }
+    .gate-box h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    .gate-box p { color: var(--ink-2); font-size: 0.95rem; margin-bottom: 20px; }
+    #pin { width: 100%; font: 600 1.5rem var(--f-mono); letter-spacing: 0.6em; text-align: center; padding: 12px 0 12px 0.6em; border: 2px solid var(--rule-strong); background: var(--sheet); color: var(--ink); border-radius: 0; }
+    #pin:focus-visible { outline: 3px solid var(--navy-2); outline-offset: 2px; }
+    #go { margin-top: 12px; width: 100%; min-height: 48px; font: 700 1rem var(--f-head); letter-spacing: 0.06em; text-transform: uppercase; background: var(--navy); color: #fff; border: 0; border-radius: 0; cursor: pointer; }
+    #go:focus-visible { outline: 3px solid var(--navy-2); outline-offset: 2px; }
+    #err { min-height: 1.5em; margin-top: 12px; font-size: 0.9rem; color: #9b1c1c; }
+
+    /* sheet */
+    header.top { border-bottom: 2px solid var(--rule-strong); background: var(--paper); }
+    header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+    header.top svg { width: 124px; height: 40px; }
+    .cover { padding: 64px 0 48px; border-bottom: 2px solid var(--rule-strong); }
+    .cover h1 { font-size: clamp(2.8rem, 7vw, 5.25rem); max-width: 14ch; margin: 16px 0 24px; }
+    .cover .lede { max-width: 56ch; font-size: 1.1rem; color: var(--ink-2); }
+    .cover .meta { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px 32px; }
+    section.blk { padding: 56px 0; border-bottom: 1px solid var(--rule-soft); }
+    .sh { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start; margin-bottom: 32px; }
+    .sh .no { border: 2px solid var(--rule-strong); background: var(--paper); font: 800 1.5rem var(--f-head); display: grid; place-items: center; aspect-ratio: 1; }
+    .sh h2 { font-size: clamp(1.9rem, 4vw, 3rem); }
+    .sh p { margin-top: 12px; color: var(--ink-2); max-width: 62ch; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .grid.c4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .card { border: 2px solid var(--rule-strong); background: var(--paper); padding: 20px; }
+    .card h3 { font-size: 1.5rem; margin-bottom: 8px; }
+    .card p { color: var(--ink-2); font-size: 0.95rem; }
+    .card .mono { display: block; margin-bottom: 12px; }
+    .stage { display: grid; place-items: center; min-height: 160px; padding: 24px; border: 2px solid var(--rule-strong); background: var(--paper); }
+    .stage.navy { background: var(--navy); }
+    .stage.ink { background: var(--ink); }
+    .stage.sheet { background: var(--sheet); }
+    .cap { margin-top: 8px; }
+    .mk { width: 124px; height: 40px; display: block; }
+    .mk.l { width: 100%; max-width: 200px; height: auto; aspect-ratio: 124/40; }
+
+    /* words */
+    .words { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .words span { border: 2px solid var(--rule-strong); background: var(--paper); font: 700 1.1rem var(--f-head); padding: 6px 14px; }
+    .slogan { font: 800 clamp(2.2rem, 6vw, 4.2rem)/1 var(--f-head); color: var(--navy); margin: 8px 0 16px; }
+    .yes, .no2 { border-left: 6px solid var(--navy); }
+    .no2 { border-left-color: #9b1c1c; }
+    .yes p, .no2 p { font-size: 1.0625rem; color: var(--ink); }
+
+    /* logo */
+    .clear { display: inline-block; padding: 10px; border: 1px dashed var(--rule-strong); }
+    .bad { position: relative; overflow: hidden; }
+    .bad::after { content: '✕'; position: absolute; top: 8px; right: 12px; font: 800 1.5rem var(--f-head); color: #9b1c1c; }
+
+    /* colour */
+    .sw { border: 2px solid var(--rule-strong); background: var(--paper); }
+    .sw i { display: block; height: 96px; border-bottom: 2px solid var(--rule-strong); }
+    .sw div { padding: 12px 14px; }
+    .sw b { font: 700 1.1rem var(--f-head); display: block; }
+    .sw .mono { line-height: 1.6; }
+    .lith { display: grid; grid-template-columns: repeat(5, 1fr); border: 2px solid var(--rule-strong); }
+    .lith div { padding: 40px 10px 12px; font: 600 0.8rem var(--f-mono); text-transform: uppercase; }
+    .lith div + div { border-left: 2px solid var(--rule-strong); }
+
+    /* type */
+    .spec { border: 2px solid var(--rule-strong); background: var(--paper); padding: 24px; }
+    .spec .big { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1; margin: 8px 0 12px; }
+    .spec .alpha { color: var(--ink-2); word-break: break-all; }
+
+    /* graphic language */
+    .glyph { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: stretch; }
+    .glyph svg { width: 96px; height: 320px; border: 2px solid var(--rule-strong); background: var(--paper); }
+    .box { border: 2px solid var(--rule-strong); background: var(--paper); display: grid; grid-template-columns: 1fr 1fr; }
+    .box > div { padding: 10px 12px; border-bottom: 1px solid var(--rule-soft); }
+    .box > div:nth-child(odd) { border-right: 1px solid var(--rule-soft); }
+    .box b { display: block; font: 700 1.1rem var(--f-head); }
+
+    /* applications */
+    .apps { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+    .app > * { min-width: 0; }
+    .app { border: 2px solid var(--rule-strong); background: var(--sheet); padding: 24px; display: grid; gap: 16px; align-content: start; }
+    .app > .mono { display: block; }
+    .bc { aspect-ratio: 85/55; width: 100%; max-width: 360px; position: relative; overflow: hidden; border: 1px solid var(--rule); }
+    .bc.f { background: var(--navy); color: #fff; padding: 16px; }
+    .bc.f .mk { width: 108px; height: 35px; }
+    .bc.b { background: #fff; padding: 14px 16px 14px 28px; display: flex; flex-direction: column; justify-content: flex-end; font-size: 0.72rem; line-height: 1.45; }
+    .bc.b b { font: 800 1rem var(--f-head); display: block; }
+    .bc.b em { font-style: normal; color: var(--ink-2); }
+    .bc .strip { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; display: grid; grid-template-rows: 1fr 1.6fr 1fr 1.2fr 1.4fr; }
+    .strip s { display: block; text-decoration: none; }
+    .strip s:nth-child(1) { background: var(--soil); } .strip s:nth-child(2) { background: var(--soft); }
+    .strip s:nth-child(3) { background: var(--medium); } .strip s:nth-child(4) { background: var(--hard); }
+    .strip s:nth-child(5) { background: var(--vhard); }
+    .a4 { aspect-ratio: 210/297; width: 100%; max-width: 280px; background: #fff; border: 1px solid var(--rule); position: relative; padding: 18px 16px 14px 34px; display: flex; flex-direction: column; }
+    .a4 .strip { width: 10px; }
+    .a4 .mk { width: 84px; height: 27px; }
+    .a4 .lines { margin-top: 36px; display: grid; gap: 7px; }
+    .a4 .lines u { display: block; height: 4px; background: var(--rule-soft); text-decoration: none; }
+    .a4 .foot { margin-top: auto; border-top: 1px solid var(--rule); padding-top: 6px; font: 400 0.5rem/1.4 var(--f-mono); color: var(--ink-2); }
+    .cover-cat { aspect-ratio: 210/297; width: 100%; max-width: 280px; background: var(--sheet); border: 1px solid var(--rule); position: relative; padding: 18px 16px 18px 38px; display: flex; flex-direction: column; gap: 10px; }
+    .cover-cat .strip { width: 12px; }
+    .cover-cat .mk { width: 84px; height: 27px; }
+    .cover-cat .h4 { margin: auto 0 0; font: 800 1.9rem/0.98 var(--f-head); color: var(--navy); }
+    .cover-cat .ph { flex: 0 0 38%; border: 2px dashed var(--rule); display: grid; place-items: center; font: 500 0.75rem var(--f-mono); text-transform: uppercase; color: var(--ink-2); text-align: center; padding: 8px; }
+    .steel { height: 86px; border: 1px solid #000; background: linear-gradient(#5b636b, #2a3037 45%, #1b1f24); display: grid; align-content: center; padding: 10px 16px; color: #d6dde3; font: 500 0.72rem/1.5 var(--f-mono); letter-spacing: 0.1em; overflow: hidden; white-space: nowrap; text-transform: uppercase; }
+    .social { display: grid; grid-template-columns: 72px repeat(3, minmax(0, 1fr)); gap: 10px; align-items: center; }
+    .avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--navy); display: grid; place-items: center; overflow: hidden; }
+    .avatar .mk { width: 62px; height: 20px; }
+    .post { aspect-ratio: 1; min-width: 0; overflow: hidden; overflow-wrap: break-word; padding: 6px; display: flex; align-items: flex-end; font: 800 0.95rem/1 var(--f-head); border: 1px solid var(--rule); }
+    .p1 { background: var(--navy); color: #fff; } .p2 { background: var(--soft); color: var(--ink); } .p3 { background: var(--paper); color: var(--navy); border: 2px solid var(--navy); }
+    .todo { counter-reset: n; display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+    .todo li { counter-increment: n; border: 2px solid var(--rule-strong); background: var(--paper); padding: 14px 16px 14px 56px; position: relative; }
+    .todo li::before { content: counter(n); position: absolute; left: 0; top: 0; bottom: 0; width: 40px; display: grid; place-items: center; background: var(--navy); color: #fff; font: 800 1.2rem var(--f-head); }
+    footer { padding: 32px 0 56px; }
+    @media (max-width: 640px) {
+      .sh { grid-template-columns: 1fr; } .sh .no { width: 48px; }
+      .glyph { grid-template-columns: 1fr; } .glyph svg { width: 96px; }
+      .social { grid-template-columns: 56px repeat(3, minmax(0, 1fr)); } .avatar { width: 56px; height: 56px; } .avatar .mk { width: 48px; height: 15px; } .post { font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="nmg" viewBox="0 0 124 40">
+    <g fill="var(--tile, #1b2c6b)">
+      <rect x="0" y="0" width="40" height="40" rx="3" />
+      <rect x="42" y="0" width="40" height="40" rx="3" />
+      <rect x="84" y="0" width="40" height="40" rx="3" />
+    </g>
+    <g fill="none" stroke="var(--glyph, #fff)" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter">
+      <path d="M12 29V11L28 29V11" />
+      <path d="M53 29V11L62 22L71 11V29" />
+      <path d="M110.4 13.6A9 9 0 1 0 113 20H105" />
+    </g>
+  </symbol>
+</svg>
+
+<div id="gate">
+  <form class="gate-box" id="gateForm" autocomplete="off">
+    <svg role="img" aria-label="NMG"><use href="#nmg" /></svg>
+    <h1>Marka çalışması</h1>
+    <p>Bu sunum size özel hazırlandı. Devam etmek için dört haneli şifreyi girin.</p>
+    <label class="mono" for="pin" style="display:block;margin-bottom:8px">Şifre</label>
+    <input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-describedby="err" required />
+    <button id="go" type="submit">Aç</button>
+    <div id="err" role="alert"></div>
+  </form>
+</div>
+
+<div id="sheet" hidden>
+  <header class="top">
+    <div class="wrap">
+      <svg class="mk" role="img" aria-label="NMG Sondaj"><use href="#nmg" /></svg>
+      <span class="mono">Marka çalışması · Taslak 1 · 23.11.2026</span>
+    </div>
+  </header>
+
+  <div class="cover">
+    <div class="wrap">
+      <span class="mono">NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti. · Ankara · 1995'ten beri</span>
+      <h1>Sahanın dilini konuşan marka.</h1>
+      <p class="lede">NMG Sondaj'ın mevcut kimliğini bırakmadan sadeleştiren, her mecrada aynı sesle konuşan bir marka sistemi önerisi. Logo, renk, yazı, grafik dil ve gerçek kullanım örnekleri bu sayfada.</p>
+      <div class="meta"><span class="mono">Hazırlayan: 11Hopem</span><span class="mono">Durum: Müşteri onayı için taslak</span></div>
+    </div>
+  </div>
+
+  <section class="blk"><div class="wrap">
+    <div class="sh"><div class="no">1</div><div><h2>Marka özü</h2><p>NMG kaya delgi ve su sondajı ekipmanını Ankara'daki tesisinde üreten yerli bir üretici. Müşterisi satış cümlesi değil, saha parametresi dinler: formasyon, çap, kompresör basıncı, derinlik.</p></div></div>
+    <div class="grid">
+      <div class="card"><span class="mono">Konumlandırma</span><h3>Üretici, bayi değil</h3><p>Küresel markaların şaft standartlarıyla uyumlu, kendi tesisinde işleyen ve test eden bir yerli üretici.</p></div>
+      <div class="card"><span class="mono">Vaat</span><h3>Doğru takım</h3><p>Her formasyon için doğru çekiç, matkap ve tij. Müşteri sahadaki parametreyi söyler, biz seçimi kolaylaştırırız.</p></div>
+      <div class="card"><span class="mono">Karakter</span><h3>Sağlam, açık, ölçülü</h3><p>Abartmaz, bağırmaz. Rakamla ve işle konuşur. Güveni gösterişle değil tutarlılıkla kurar.</p></div>
+    </div>
+    <div style="margin-top:32px"><span class="mono">Slogan önerisi</span><div class="slogan">Her formasyona doğru takım.</div>
+      <div class="words"><span>Sağlam</span><span>Açık sözlü</span><span>Saha dilinde</span><span>Ölçülü</span><span>Yerli üretim</span></div></div>
+    <div class="grid" style="margin-top:32px">
+      <div class="card yes"><span class="mono">Böyle yazarız</span><p>Formasyonunuzu, delgi çapınızı ve kompresör basıncınızı söyleyin. Doğru takımı birlikte seçelim.</p></div>
+      <div class="card no2"><span class="mono">Böyle yazmayız</span><p>Dünyanın en güçlü, rakipsiz, kayayı un ufak eden ürünleri!</p></div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <div class="sh"><div class="no">2</div><div><h2>Logo</h2><p>Orijinal NMG işaretinin üç lacivert karesi korunuyor. Harfler tek çizgili geometrik biçime sadeleştirildi: küçük boyutta okunur, baskıda ve ekranda aynı kalır.</p></div></div>
+    <div class="grid c4">
+      <div><div class="stage"><svg class="mk l" role="img" aria-label="Ana logo"><use href="#nmg" /></svg></div><span class="mono cap">Ana logo</span></div>
+      <div><div class="stage navy"><svg class="mk l" style="--tile:#fff;--glyph:#1b2c6b" role="img" aria-label="Ters logo"><use href="#nmg" /></svg></div><span class="mono cap">Lacivert zeminde</span></div>
+      <div><div class="stage"><svg class="mk l" style="--tile:#111417" role="img" aria-label="Tek renk logo"><use href="#nmg" /></svg></div><span class="mono cap">Tek renk siyah</span></div>
+      <div><div class="stage ink"><svg class="mk l" style="--tile:#a9b8ec;--glyph:#0e1633" role="img" aria-label="Koyu zemin logo"><use href="#nmg" /></svg></div><span class="mono cap">Koyu modda</span></div>
+    </div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card"><span class="mono">Kullanım biçimi</span>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><svg class="mk" role="img" aria-label="NMG"><use href="#nmg" /></svg><span style="font:800 1.6rem var(--f-head);letter-spacing:.14em;color:var(--ink)">SONDAJ</span></div>
+        <p style="margin-top:12px">İşaretin yanında SONDAJ yazısı Barlow Semi Condensed ExtraBold, geniş harf aralığıyla.</p></div>
+      <div class="card"><span class="mono">Boşluk</span>
+        <div class="clear"><svg class="mk" role="img" aria-label="NMG"><use href="#nmg" /></svg></div>
+        <p style="margin-top:12px">Çevresinde en az bir karenin dörtte biri kadar boşluk bırakılır.</p></div>
+      <div class="card"><span class="mono">En küçük boyut</span>
+        <svg role="img" aria-label="NMG küçük" style="width:62px;height:20px;display:block"><use href="#nmg" /></svg>
+        <p style="margin-top:12px">Ekranda 62 piksel, baskıda 16 mm genişlikten küçük kullanılmaz.</p></div>
+    </div>
+    <div class="grid c4" style="margin-top:16px">
+      <div class="card bad"><svg class="mk" style="transform:scaleX(1.5);transform-origin:left" role="img" aria-label="Yanlış"><use href="#nmg" /></svg><p style="margin-top:12px">Yatay çekilmez.</p></div>
+      <div class="card bad"><svg class="mk" style="--tile:#c0392b" role="img" aria-label="Yanlış"><use href="#nmg" /></svg><p style="margin-top:12px">Renk değiştirilmez.</p></div>
+      <div class="card bad"><svg class="mk" style="transform:rotate(-8deg)" role="img" aria-label="Yanlış"><use href="#nmg" /></svg><p style="margin-top:12px">Eğilmez, döndürülmez.</p></div>
+      <div class="card bad"><svg class="mk" style="filter:drop-shadow(4px 4px 0 #888)" role="img" aria-label="Yanlış"><use href="#nmg" /></svg><p style="margin-top:12px">Gölge ve efekt eklenmez.</p></div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <div class="sh"><div class="no">3</div><div><h2>Renk</h2><p>Tek bir ana renk: NMG laciverti. Gerisi kâğıt, mürekkep ve zemin tonları. Canlı ve parlak renk kullanılmaz. Formasyon renkleri ikinci paleti oluşturur ve yalnız teknik anlatımda görünür.</p></div></div>
+    <div class="grid">
+      <div class="sw"><i style="background:#1b2c6b"></i><div><b>NMG Laciverti</b><span class="mono">#1B2C6B<br>RGB 27 44 107</span></div></div>
+      <div class="sw"><i style="background:#111417"></i><div><b>Mürekkep</b><span class="mono">#111417<br>RGB 17 20 23</span></div></div>
+      <div class="sw"><i style="background:#f4f7f8"></i><div><b>Pafta zemini</b><span class="mono">#F4F7F8<br>RGB 244 247 248</span></div></div>
+      <div class="sw"><i style="background:#2e4a62"></i><div><b>Çizgi mavisi</b><span class="mono">#2E4A62<br>RGB 46 74 98</span></div></div>
+      <div class="sw"><i style="background:#a9b8ec"></i><div><b>Koyu mod vurgusu</b><span class="mono">#A9B8EC<br>RGB 169 184 236</span></div></div>
+    </div>
+    <div style="margin-top:16px"><span class="mono">Formasyon renkleri</span>
+      <div class="lith" style="margin-top:8px">
+        <div style="background:var(--soil)">Toprak</div><div style="background:var(--soft)">Yumuşak</div><div style="background:var(--medium)">Orta</div><div style="background:var(--hard)">Sert</div><div style="background:var(--vhard)">Çok sert</div>
+      </div></div>
+    <p class="mono" style="margin-top:12px;text-transform:none">Baskı değerleri (CMYK, Pantone) matbaa provasında kesinleştirilir.</p>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <div class="sh"><div class="no">4</div><div><h2>Yazı</h2><p>Dar ve sağlam başlıklar, rahat okunan gövde, rakamlar için teknik bir mono. Üçü de ücretsiz ve Türkçe karakterlerin tamamını destekliyor.</p></div></div>
+    <div class="grid">
+      <div class="spec"><span class="mono">Başlık · Barlow Semi Condensed 800</span><div class="big" style="font-family:var(--f-head);font-weight:800">Doğru takım.</div><p class="alpha" style="font-family:var(--f-head);font-weight:700">ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ 0123456789</p></div>
+      <div class="spec"><span class="mono">Gövde · Barlow 400 / 600</span><div class="big" style="font-family:var(--f-body);font-weight:500;font-size:clamp(2rem,5vw,3.2rem)">Sahadan gelen bilgi.</div><p class="alpha" style="font-family:var(--f-body)">abcçdefgğhıijklmnoöprsştuüvyz 0123456789</p></div>
+      <div class="spec"><span class="mono">Veri · Red Hat Mono 500</span><div class="big" style="font-family:var(--f-mono);font-weight:500;font-size:clamp(1.8rem,4vw,2.6rem)">Ø 165 mm</div><p class="alpha" style="font-family:var(--f-mono)">ROP m/sa · CFM · bar · API 7-1</p></div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <div class="sh"><div class="no">5</div><div><h2>Grafik dil</h2><p>NMG'nin kendi dünyası kuyu logu: bir sondaj kuyusunun derinlik cetveli, katman şeridi ve künye kutuları. Bunlar kimliğin ayırt edici parçası; stok görsel ya da süs yerine kullanılır. Köşeler keskin, gölge yok.</p></div></div>
+    <div class="glyph">
+      <svg id="ruler" viewBox="0 0 96 320" role="img" aria-label="Derinlik cetveli ve katman şeridi"></svg>
+      <div style="display:grid;gap:16px;align-content:start">
+        <div class="box">
+          <div><span class="mono">Formasyon</span><b>Sert</b></div><div><span class="mono">Çap</span><b>6″</b></div>
+          <div><span class="mono">Kompresör</span><b>— bar</b></div><div><span class="mono">Derinlik</span><b>— m</b></div>
+        </div>
+        <p style="color:var(--ink-2)">Künye kutuları: sahanın dört parametresi, ürün ve teklif sayfalarında hep aynı sırayla.</p>
+        <p style="color:var(--ink-2)">Cetvel ve katman şeridi: sayfa kenarı, kapak, kartvizit ve antetli kâğıtta dikey bir imza olarak tekrar eder.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <div class="sh"><div class="no">6</div><div><h2>Uygulamalar</h2><p>Aynı sistemin gerçek ortamlarda görünümü. Ürün fotoğrafları geldiğinde bu örneklerdeki boş alanlara yerleşir.</p></div></div>
+    <div class="apps">
+      <div class="app"><span class="mono">Kartvizit · ön ve arka</span>
+        <div class="bc f"><svg class="mk" style="--tile:#fff;--glyph:#1b2c6b" role="img" aria-label="NMG"><use href="#nmg" /></svg></div>
+        <div class="bc b"><div class="strip"><s></s><s></s><s></s><s></s><s></s></div><b>Ad Soyad</b><em>Unvan</em><em>+90 (312) 354 58 24 · info@nmgsondaj.com.tr</em><em>Yuvaköy Mah, İvedikköy, 3703. Sk. No:8, Yenimahalle / Ankara</em></div></div>
+      <div class="app"><span class="mono">Antetli kâğıt · A4</span>
+        <div class="a4"><div class="strip"><s></s><s></s><s></s><s></s><s></s></div><svg class="mk" role="img" aria-label="NMG"><use href="#nmg" /></svg>
+          <div class="lines"><u style="width:40%"></u><u></u><u></u><u style="width:92%"></u><u></u><u style="width:70%"></u></div>
+          <div class="foot">NMG SONDAJ MALZEMELERİ SAN. VE TİC. LTD. ŞTİ.<br>İvedikköy, Yenimahalle / Ankara · +90 312 354 58 24</div></div></div>
+      <div class="app"><span class="mono">Katalog kapağı</span>
+        <div class="cover-cat"><div class="strip"><s></s><s></s><s></s><s></s><s></s></div><svg class="mk" role="img" aria-label="NMG"><use href="#nmg" /></svg><div class="ph">Ürün fotoğrafı</div><div class="h4">Her formasyona doğru takım.</div><span class="mono">Ürün kataloğu</span></div></div>
+      <div class="app"><span class="mono">Ürün üzerine lazer işaret</span>
+        <div class="steel"><span>NMG · DTH 600</span><span>SN 000001 · ANKARA · TR</span></div>
+        <p style="color:var(--ink-2);font-size:.95rem">Çekiç gövdesine işlenen künye: aynı mono yazı, aynı sıra. Sahada ürün tanınır, seri numarasıyla izlenir.</p>
+        <span class="mono" style="margin-top:8px">Sosyal medya</span>
+        <div class="social"><div class="avatar"><svg class="mk" style="--tile:#fff;--glyph:#1b2c6b" role="img" aria-label="NMG"><use href="#nmg" /></svg></div><div class="post p1">Her formasyona doğru takım.</div><div class="post p2">Sert formasyon, doğru çekiç.</div><div class="post p3">Ankara'da üretim.</div></div></div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <div class="sh"><div class="no">7</div><div><h2>Karar noktaları</h2><p>Bu taslağı onayladıktan sonra sırayla şunları yaparız.</p></div></div>
+    <ol class="todo">
+      <li><b>Logo yönü:</b> mevcut üç kare korunarak sadeleştirilmiş sürümün onayı.</li>
+      <li><b>Slogan:</b> "Her formasyona doğru takım." ya da alternatif cümle.</li>
+      <li><b>Fotoğraf:</b> ürün ve tesis fotoğrafları geldikten sonra uygulamaların gerçek görselle güncellenmesi.</li>
+      <li><b>Teslim:</b> onaydan sonra logo dosyaları (SVG, PNG), renk ve yazı kılavuzu tek pakette hazırlanır.</li>
+    </ol>
+  </div></section>
+
+  <footer><div class="wrap"><span class="mono">Bu sayfa yalnız müşteri sunumu içindir. 11Hopem · 2026</span></div></footer>
+</div>
+
+<script>
+(function () {
+  var HASH = '45775e7d380ae7f011fb32a269d13ca8992fb8723420599a372d364fedd1143e';
+  var form = document.getElementById('gateForm');
+  var pin = document.getElementById('pin');
+  var err = document.getElementById('err');
+  var busy = false;
+
+  async function sha(text) {
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  function drawRuler() {
+    var svg = document.getElementById('ruler');
+    var ns = 'http://www.w3.org/2000/svg';
+    var cols = ['#d8ccb6', '#dfdfb3', '#c0d6e5', '#edcdd0', '#b6bfc9'];
+    var cuts = [0, 56, 140, 200, 256, 320];
+    for (var i = 0; i < 5; i++) {
+      var r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', 40); r.setAttribute('y', cuts[i]); r.setAttribute('width', 56); r.setAttribute('height', cuts[i + 1] - cuts[i]);
+      r.setAttribute('fill', cols[i]); svg.appendChild(r);
+    }
+    for (var y = 0; y <= 320; y += 8) {
+      var major = y % 40 === 0;
+      var l = document.createElementNS(ns, 'line');
+      l.setAttribute('x1', major ? 14 : 28); l.setAttribute('x2', 40); l.setAttribute('y1', y + 0.5); l.setAttribute('y2', y + 0.5);
+      l.setAttribute('stroke', '#2e4a62'); l.setAttribute('stroke-width', major ? 2 : 1); svg.appendChild(l);
+      if (major && y > 0 && y < 320) {
+        var t = document.createElementNS(ns, 'text');
+        t.setAttribute('x', 2); t.setAttribute('y', y - 3); t.setAttribute('font-size', 9); t.setAttribute('font-family', 'Red Hat Mono, monospace'); t.setAttribute('fill', '#44505c');
+        t.textContent = String(y / 8 * 10); svg.appendChild(t);
+      }
+    }
+    var v = document.createElementNS(ns, 'line');
+    v.setAttribute('x1', 40); v.setAttribute('x2', 40); v.setAttribute('y1', 0); v.setAttribute('y2', 320); v.setAttribute('stroke', '#2e4a62'); v.setAttribute('stroke-width', 2); svg.appendChild(v);
+  }
+
+  async function check() {
+    if (busy) return;
+    if (!window.crypto || !crypto.subtle) { err.textContent = 'Bu sayfa güvenli bağlantı (https) gerektirir.'; return; }
+    busy = true; err.textContent = '';
+    var ok = (await sha('nmg-marka:' + pin.value)) === HASH;
+    if (ok) {
+      document.getElementById('gate').remove();
+      document.getElementById('sheet').hidden = false;
+      drawRuler();
+      window.scrollTo(0, 0);
+    } else {
+      // shortcut: client-side check only, upgrade to an edge access rule for real protection
+      setTimeout(function () { err.textContent = 'Şifre hatalı.'; pin.value = ''; pin.focus(); busy = false; }, 800);
+      return;
+    }
+    busy = false;
+  }
+
+  pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); if (pin.value.length === 4) check(); });
+  form.addEventListener('submit', function (e) { e.preventDefault(); if (pin.value.length === 4) check(); });
+  pin.focus();
+})();
+</script>
+</body>
+</html>

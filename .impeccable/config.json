@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-10-28T09:02:13.826Z",
         "reason": "Claude: verified in render; sections pad via var(--gutter), lithology strip is flush by design"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "public/marka-sunumu/index.html"
+        ],
+        "createdAt": "2026-11-23T10:24:12.812Z",
+        "reason": "Agent: business card and letterhead footer are scaled-down mockups of real printed artifacts, their small type depicts print size and is not page UI"
       }
     ]
   }
