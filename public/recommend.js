@@ -4,82 +4,78 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage } from './i18n.js';
+import { EQUIPMENT_CATALOG } from './src/lib/drillingEngine.js';
+import { getLanguage, localizeCatalogItem } from './i18n.js';
 import { L } from './site.i18n.js';
 
-/* Recommendation panel above the quote form: the simulator's pick plus the photographed bits, each addable to the request notes. */
+/* Compact recommendation box beside the quote form: appears after "request a quote" in the simulator and follows its selections. */
 
 const lang = getLanguage();
 const pick = (tr, en, ru) => ({ tr, en, ru })[lang] || tr;
 const LOCALE = { tr: 'tr-TR', en: 'en-GB', ru: 'ru-RU' }[lang];
-const num = (n, d = 1) => Number(n).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const num = (n) => Number(n).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const COPY = {
-  title: pick('Sizin için önerimiz', 'Our recommendation for you', 'Наша рекомендация'),
-  lede: pick(
-    'Kuyu bilgilerinize göre seçtiğimiz takım ve depomuzdaki fotoğraflı ürünler. “Teklife ekle” ile talep notlarına yazılır.',
-    'The tooling we pick from your well data, plus photographed products from our warehouse. “Add to request” writes them into the request notes.',
-    'Инструмент, подобранный по данным вашей скважины, и фотографированные изделия с нашего склада. Кнопка «Добавить в запрос» вносит их в примечания.'
-  ),
-  simTag: pick('Simülatör önerisi', 'Simulator pick', 'Выбор симулятора'),
-  photoTag: pick('Fotoğraflı ürün', 'Photographed product', 'Изделие с фото'),
-  add: pick('Teklife ekle', 'Add to request', 'Добавить в запрос'),
+  title: pick('Önerilerimiz', 'Our recommendations', 'Наши рекомендации'),
+  pick: pick('Seçimlerinize göre', 'Based on your selections', 'По вашему выбору'),
+  match: pick('Bu çapa uyan tabancalar', 'Hammers that fit this hole size', 'Пневмоударники для этого диаметра'),
+  add: pick('Ekle', 'Add', 'Добавить'),
   added: pick('Eklendi', 'Added', 'Добавлено'),
-  photos: pick('Fotoğrafları gör', 'See photos', 'Смотреть фото'),
-  bit: pick('Bit yüzü', 'Bit face', 'Профиль забоя'),
-  rop: pick('Delme hızı', 'Penetration', 'Скорость бурения'),
-  air: pick('Hava ihtiyacı', 'Air demand', 'Расход воздуха')
+  rop: pick('delme', 'penetration', 'бурение')
 };
 
-const BITS = [
-  { id: 'dga517gt', name: pick('15″ DGA517GT üç konili matkap', '15″ DGA517GT tricone rock bit', 'Трёхшарошечное долото 15″ DGA517GT'), spec: '7 5/8″ API REG · API Spec 7-1 · IADC 517' },
-  { id: 'dga537gkt', name: pick('15″ DGA537GKT üç konili matkap', '15″ DGA537GKT tricone rock bit', 'Трёхшарошечное долото 15″ DGA537GKT'), spec: '7 5/8″ API REG · API Spec 7-1' }
-];
-
 const host = document.getElementById('rec-root');
+let open = false;
 
-function simCard(sim) {
-  const r = sim.result;
-  const hammer = r.recommendedHammer.replace('Serisi', L('hammer.series'));
-  const ctx = `${L(`f.${sim.formation}`)} · Ø${sim.diameter} ${L('unit.mm')} · ${sim.pressure} ${L('unit.bar')} · ${sim.depth} ${L('unit.m')}`;
-  return `<article class="rec-card">
-    <p class="rec-tag">${esc(COPY.simTag)}</p><h4>${esc(hammer)}</h4><p class="rec-ctx">${esc(ctx)}</p>
-    <dl><div><dt>${esc(COPY.bit)}</dt><dd>${esc(L(`b.${sim.formation}`))}</dd></div><div><dt>${esc(COPY.rop)}</dt><dd>${num(r.estimatedRopMeterPerHour)} ${esc(L('unit.mh'))}</dd></div><div><dt>${esc(COPY.air)}</dt><dd>${Number(r.requiredAirFlowCfm).toLocaleString(LOCALE)} CFM</dd></div></dl>
-    <button type="button" class="rec-add" data-rec-name="${esc(`${hammer} / ${L(`b.${sim.formation}`)}`)}" data-rec-cat="DTH_HAMMER_BIT">${esc(COPY.add)}</button></article>`;
+const holeRange = (item) => {
+  const m = String(item.recommendedHoleMm || '').match(/(\d+)\D+(\d+)/);
+  return m ? [Number(m[1]), Number(m[2])] : null;
+};
+
+function matches(diameter, recommended) {
+  return EQUIPMENT_CATALOG.filter((i) => i.categoryId === 'kuyu-dibi-tabanca-bit')
+    .map((i) => ({ i, r: holeRange(i) }))
+    .filter(({ i, r }) => {
+      const key = (i.modelName.match(/DTH\s*(\d+)/) || [])[1];
+      return r && diameter >= r[0] && diameter <= r[1] && !(key && recommended.includes(key));
+    })
+    .sort((a, b) => Math.abs(diameter - (a.r[0] + a.r[1]) / 2) - Math.abs(diameter - (b.r[0] + b.r[1]) / 2))
+    .slice(0, 3)
+    .map(({ i }) => localizeCatalogItem(i));
 }
 
-function bitCard(b) {
-  return `<article class="rec-card rec-photo">
-    <img src="/assets/products/${b.id}-01-t.webp" width="720" height="541" alt="${esc(b.name)}" decoding="async" />
-    <p class="rec-tag">${esc(COPY.photoTag)}</p><h4>${esc(b.name)}</h4><p class="rec-ctx">${esc(b.spec)}</p>
-    <div class="rec-act"><button type="button" class="rec-add" data-rec-name="${esc(b.name)}" data-rec-cat="WATER_WELL">${esc(COPY.add)}</button><a href="#pr-${b.id}">${esc(COPY.photos)}</a></div></article>`;
-}
+const row = (name, sub, noteName) => `<li><div><b>${esc(name)}</b><small>${esc(sub)}</small></div><button type="button" class="rec-add" data-rec-name="${esc(noteName || name)}">${esc(COPY.add)}</button></li>`;
 
 function render() {
-  if (!host) return;
   const sim = window.nmgSim;
-  host.innerHTML = `<h3 class="sub">${esc(COPY.title)}</h3><p class="lede">${esc(COPY.lede)}</p>
-    <div class="rec-grid"><div id="rec-sim">${sim ? simCard(sim) : ''}</div>${BITS.map(bitCard).join('')}</div>`;
+  if (!host || !open || !sim) return;
+  const r = sim.result;
+  const hammer = r.recommendedHammer.replace('Serisi', L('hammer.series'));
+  const bit = L(`b.${sim.formation}`);
+  const ctx = `${L(`f.${sim.formation}`)} · Ø${sim.diameter} ${L('unit.mm')} · ${sim.pressure} ${L('unit.bar')} · ${sim.depth} ${L('unit.m')}`;
+  const extra = matches(sim.diameter, r.recommendedHammer);
+  const extraRows = extra.map((i) => row(i.modelName, `${i.shankType} · ${String(i.operatingPressureBar).replace(/\s*–\s*/g, '–')}`)).join('');
+  host.innerHTML = `<aside class="rec" aria-live="polite"><h3>${esc(COPY.title)}</h3><p class="rec-ctx">${esc(ctx)}</p>
+    <p class="rec-sub">${esc(COPY.pick)}</p><ul>${row(hammer, `${bit} · ${num(r.estimatedRopMeterPerHour)} ${L('unit.mh')} · ${Number(r.requiredAirFlowCfm).toLocaleString(LOCALE)} CFM`, `${hammer} / ${bit}`)}</ul>
+    ${extra.length ? `<p class="rec-sub">${esc(COPY.match)}</p><ul>${extraRows}</ul>` : ''}</aside>`;
 }
 
-function addToNotes(btn) {
+document.addEventListener('nmg:sim', render);
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-rfq-sim]')) {
+    open = true;
+    render();
+    return;
+  }
+  const btn = e.target.closest('.rec-add');
+  if (!btn) return;
   const notes = document.getElementById('rfqNotes');
   const cat = document.getElementById('rfqCategory');
   if (!notes) return;
   const line = `• ${btn.dataset.recName}`;
-  if (!notes.value.includes(line)) notes.value = notes.value ? `${notes.value.trimEnd()}\n${line}` : line;
-  if (cat && notes.value.split('\n').filter((x) => x.startsWith('• ')).length === 1) cat.value = btn.dataset.recCat;
+  if (!notes.value.includes(line)) notes.value = `${notes.value.trimEnd()}\n${line}`;
+  if (cat) cat.value = 'DTH_HAMMER_BIT';
   btn.textContent = `${COPY.added} ✓`;
   btn.setAttribute('aria-disabled', 'true');
-}
-
-render();
-document.addEventListener('nmg:sim', () => {
-  const slot = document.getElementById('rec-sim');
-  if (slot && window.nmgSim) slot.innerHTML = simCard(window.nmgSim);
-});
-host?.addEventListener('click', (e) => {
-  const btn = e.target.closest('.rec-add');
-  if (btn) addToNotes(btn);
 });

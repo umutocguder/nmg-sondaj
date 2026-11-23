@@ -30,17 +30,6 @@
     .mono { font-family: var(--f-mono); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
     .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
 
-    /* gate */
-    #gate { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
-    .gate-box { width: min(100%, 380px); border: 2px solid var(--rule-strong); background: var(--paper); padding: 32px 24px; text-align: center; }
-    .gate-box svg { width: 124px; height: 40px; margin-bottom: 24px; }
-    .gate-box h1 { font-size: 1.5rem; margin-bottom: 8px; }
-    .gate-box p { color: var(--ink-2); font-size: 0.95rem; margin-bottom: 20px; }
-    #pin { width: 100%; font: 600 1.5rem var(--f-mono); letter-spacing: 0.6em; text-align: center; padding: 12px 0 12px 0.6em; border: 2px solid var(--rule-strong); background: var(--sheet); color: var(--ink); border-radius: 0; }
-    #pin:focus-visible { outline: 3px solid var(--navy-2); outline-offset: 2px; }
-    #go { margin-top: 12px; width: 100%; min-height: 48px; font: 700 1rem var(--f-head); letter-spacing: 0.06em; text-transform: uppercase; background: var(--navy); color: #fff; border: 0; border-radius: 0; cursor: pointer; }
-    #go:focus-visible { outline: 3px solid var(--navy-2); outline-offset: 2px; }
-    #err { min-height: 1.5em; margin-top: 12px; font-size: 0.9rem; color: #9b1c1c; }
 
     /* sheet */
     header.top { border-bottom: 2px solid var(--rule-strong); background: var(--paper); }
@@ -166,23 +155,12 @@
   </symbol>
 </svg>
 
-<div id="gate">
-  <form class="gate-box" id="gateForm" autocomplete="off">
-    <svg role="img" aria-label="NMG"><use href="#nmg" /></svg>
-    <h1>Marka çalışması</h1>
-    <p>Bu sunum size özel hazırlandı. Devam etmek için dört haneli şifreyi girin.</p>
-    <label class="mono" for="pin" style="display:block;margin-bottom:8px">Şifre</label>
-    <input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-describedby="err" required />
-    <button id="go" type="submit">Aç</button>
-    <div id="err" role="alert"></div>
-  </form>
-</div>
-
-<div id="sheet" hidden>
+<div id="sheet">
   <header class="top">
     <div class="wrap">
       <svg class="mk" role="img" aria-label="NMG Sondaj"><use href="#nmg" /></svg>
       <span class="mono">Marka çalışması · Taslak 1 · 23.11.2026</span>
+      <a class="mono" href="/" style="margin-left:auto">← Siteye dön</a>
     </div>
   </header>
 
@@ -307,22 +285,11 @@
     </ol>
   </div></section>
 
-  <footer><div class="wrap"><span class="mono">Bu sayfa yalnız müşteri sunumu içindir. 11Hopem · 2026</span></div></footer>
+  <footer><div class="wrap"><span class="mono">NMG Sondaj kurumsal kimlik çalışması · taslak. 11Hopem · 2026</span></div></footer>
 </div>
 
 <script>
 (function () {
-  var HASH = '45775e7d380ae7f011fb32a269d13ca8992fb8723420599a372d364fedd1143e';
-  var form = document.getElementById('gateForm');
-  var pin = document.getElementById('pin');
-  var err = document.getElementById('err');
-  var busy = false;
-
-  async function sha(text) {
-    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-  }
-
   function drawRuler() {
     var svg = document.getElementById('ruler');
     var ns = 'http://www.w3.org/2000/svg';
@@ -347,28 +314,7 @@
     var v = document.createElementNS(ns, 'line');
     v.setAttribute('x1', 40); v.setAttribute('x2', 40); v.setAttribute('y1', 0); v.setAttribute('y2', 320); v.setAttribute('stroke', '#2e4a62'); v.setAttribute('stroke-width', 2); svg.appendChild(v);
   }
-
-  async function check() {
-    if (busy) return;
-    if (!window.crypto || !crypto.subtle) { err.textContent = 'Bu sayfa güvenli bağlantı (https) gerektirir.'; return; }
-    busy = true; err.textContent = '';
-    var ok = (await sha('nmg-marka:' + pin.value)) === HASH;
-    if (ok) {
-      document.getElementById('gate').remove();
-      document.getElementById('sheet').hidden = false;
-      drawRuler();
-      window.scrollTo(0, 0);
-    } else {
-      // shortcut: client-side check only, upgrade to an edge access rule for real protection
-      setTimeout(function () { err.textContent = 'Şifre hatalı.'; pin.value = ''; pin.focus(); busy = false; }, 800);
-      return;
-    }
-    busy = false;
-  }
-
-  pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); if (pin.value.length === 4) check(); });
-  form.addEventListener('submit', function (e) { e.preventDefault(); if (pin.value.length === 4) check(); });
-  pin.focus();
+  drawRuler();
 })();
 </script>
 </body>
