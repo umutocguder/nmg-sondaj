@@ -1,0 +1,29 @@
+/* Created by 11Hopem - handbook section styles (plates sit on white so scanned cut-outs blend in both modes) */
+.hb-dl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: 22px 24px; margin: 0 0 40px; border: 2px solid var(--rule-strong); background: var(--paper); }
+.hb-dl h3 { margin: 0 0 4px; font-family: var(--cond); font-weight: 800; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.1; }
+.hb-dl p { margin: 0; color: var(--ink-2); }
+.hb-note { margin: 6px 0 0; font-size: 0.9rem; color: var(--ink-2); }
+.hb-group { margin: 0 0 36px; }
+.hb-group h4 { margin: 0 0 12px; font-family: var(--cond); font-weight: 700; font-size: 1.2rem; }
+.hb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+.hb-plate { margin: 0; display: grid; grid-template-rows: 1fr auto; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--paper); min-width: 0; }
+.hb-plate a { display: grid; place-items: center; padding: 14px; background: #fff; height: 170px; }
+.hb-plate img { display: block; max-width: 100%; max-height: 140px; width: auto; height: auto; object-fit: contain; }
+.hb-plate figcaption { padding: 10px 12px 12px; font-family: var(--cond); font-weight: 600; font-size: 1rem; line-height: 1.2; }
+.hb-plate small { display: block; margin-top: 2px; font-family: var(--mono); font-weight: 500; font-size: 0.75rem; color: var(--ink-2); }
+.hb-plate a:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.hb-weld { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0; margin: 48px 0; border: 2px solid var(--rule-strong); background: var(--paper); }
+.hb-weld img { display: block; width: 100%; height: 100%; max-height: 340px; object-fit: cover; }
+.hb-weld > div { padding: 24px; align-self: center; }
+.hb-weld h3 { margin: 0 0 8px; font-family: var(--cond); font-weight: 800; font-size: 1.5rem; line-height: 1.1; }
+.hb-weld p { margin: 0; color: var(--ink-2); }
+.hb-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.hb-photo { margin: 0; position: relative; background: var(--paper); border: 1px solid var(--rule); }
+.hb-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.hb-photo figcaption { padding: 8px 12px 10px; font-family: var(--cond); font-weight: 600; font-size: 0.95rem; }
+.hb-index { list-style: none; margin: 0; padding: 0; columns: 2 320px; column-gap: 40px; }
+.hb-index li { break-inside: avoid; border-bottom: 1px solid var(--rule-soft); }
+.hb-index a { display: flex; justify-content: space-between; gap: 16px; padding: 10px 2px; text-decoration: none; }
+.hb-index a:hover span { text-decoration: underline; }
+.hb-index b { font-family: var(--mono); font-weight: 500; font-size: 0.85rem; color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 720px) { .hb-weld { grid-template-columns: 1fr; } .hb-dl { padding: 18px; } .hb-dl .btn { width: 100%; justify-content: center; } }
