@@ -1,0 +1,22 @@
+/* Created by 11Hopem - product photo section styles */
+.pr-item { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 28px 40px; padding: 32px 0; border-top: 1px solid var(--rule-strong); }
+.pr-item:first-child { border-top: 0; padding-top: 8px; }
+.pr-head h3 { margin: 0 0 8px; font-family: var(--cond); font-weight: 800; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.05; }
+.pr-head p { margin: 0 0 18px; color: var(--ink-2); }
+.pr-facts { margin: 0 0 22px; border-top: 1px solid var(--rule); }
+.pr-facts div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--rule-soft); }
+.pr-facts dt { color: var(--ink-2); }
+.pr-facts dd { margin: 0; font-family: var(--mono); font-weight: 500; font-size: 0.95rem; text-align: right; }
+.pr-photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; align-content: start; }
+.pr-photos button { display: block; width: 100%; padding: 0; border: 1px solid var(--rule); background: var(--paper); cursor: zoom-in; }
+.pr-photos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.pr-photos button:hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.pr-box { width: min(1100px, 94vw); max-height: 94vh; padding: 0; border: 2px solid var(--rule-strong); background: var(--paper); color: var(--ink); }
+.pr-box::backdrop { background: rgba(8, 12, 16, 0.82); }
+.pr-box figure { margin: 0; }
+.pr-box img { display: block; width: 100%; max-height: calc(94vh - 120px); object-fit: contain; background: #000; }
+.pr-box figcaption { padding: 10px 16px 0; font-family: var(--cond); font-weight: 600; }
+.pr-ctl { display: flex; gap: 8px; padding: 10px 16px 14px; }
+.pr-ctl button { padding: 8px 16px; border: 1px solid var(--rule-strong); background: transparent; color: var(--ink); font-family: var(--cond); font-weight: 700; font-size: 1rem; cursor: pointer; }
+.pr-ctl button:last-child { margin-left: auto; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+@media (max-width: 900px) { .pr-item { grid-template-columns: 1fr; } }

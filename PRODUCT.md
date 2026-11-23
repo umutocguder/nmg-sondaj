@@ -61,8 +61,7 @@ in field parameters: formation hardness, hole diameter, compressor bar, depth.
 - Unconfirmed: "42 countries", "6,500 m²", "140 active products" *(inferred, needs client)*.
 - Unconfirmed, carried over from the current site copy: every lot is tested with spectrometer, HRC hardness and
   ultrasonic crack testing; 3.1 mill certificate *(needs client)*.
-- No real product or factory photography yet; no customer names, testimonials or certificates
-  on file. Do not invent them.
+- Real product photos on file since 23.11.2026: two 15-inch tricone bits (DGA517GT, DGA53xGKT) shot in the warehouse; the last digit of the second bit is stamped over and still needs the owner's confirmation. No factory photography, customer names, testimonials or certificates on file. Do not invent them.
 
 ## Product Principles
 
