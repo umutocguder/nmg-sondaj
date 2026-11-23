@@ -69,6 +69,8 @@ function update(redraw) {
     targetDepthMeters: state.depth
   });
   lastResult = r;
+  window.nmgSim = { ...state, result: r };
+  document.dispatchEvent(new CustomEvent('nmg:sim', { detail: window.nmgSim }));
   const f = FORMATIONS.find((x) => x.key === state.formation);
   const m = L('unit.m');
   const h = L('unit.h');

@@ -1,0 +1,19 @@
+/* Created by 11Hopem - recommendation panel above the quote form */
+#rec-root { margin: 0 0 40px; }
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; border-top: 2px solid var(--rule-strong); border-left: 2px solid var(--rule-strong); }
+.rec-grid > #rec-sim { display: contents; }
+.rec-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; background: var(--paper); border-right: 2px solid var(--rule-strong); border-bottom: 2px solid var(--rule-strong); min-width: 0; }
+.rec-card h4 { margin: 0; font-family: var(--cond); font-weight: 800; font-size: 1.3rem; line-height: 1.1; }
+.rec-tag { margin: 0; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+.rec-ctx { margin: 0; color: var(--ink-2); font-size: 0.92rem; }
+.rec-card dl { margin: 6px 0 0; }
+.rec-card dl div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--rule-soft); }
+.rec-card dt { color: var(--ink-2); font-size: 0.92rem; }
+.rec-card dd { margin: 0; font-family: var(--mono); font-weight: 500; font-size: 0.9rem; text-align: right; }
+.rec-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin: -16px -16px 6px; width: calc(100% + 32px); max-width: none; }
+.rec-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: auto; padding-top: 10px; }
+.rec-act a { font-family: var(--cond); font-weight: 600; }
+.rec-add { margin-top: auto; padding: 9px 16px; border: 2px solid var(--accent); background: transparent; color: var(--accent); font-family: var(--cond); font-weight: 700; font-size: 1rem; cursor: pointer; }
+.rec-act .rec-add { margin-top: 0; }
+.rec-add:hover { background: var(--accent); color: var(--accent-ink); }
+.rec-add[aria-disabled='true'] { background: var(--accent); color: var(--accent-ink); }

@@ -12,6 +12,8 @@ import { L } from './site.i18n.js';
 const IMG = '/assets/products/';
 const lang = getLanguage();
 const pick = (tr, en, ru) => ({ tr, en, ru })[lang] || tr;
+const MM = pick('mm', 'mm', 'мм');
+const KG = pick('kg', 'kg', 'кг');
 
 const COPY = {
   title: pick('Ürün fotoğrafları', 'Product photos', 'Фотографии продукции'),
@@ -32,13 +34,13 @@ const PRODUCTS = [
     name: ['15″ DGA517GT üç konili matkap', '15″ DGA517GT tricone rock bit', 'Трёхшарошечное долото 15″ DGA517GT'],
     text: ['Karbür insertli, üç konili kaya matkabı. Pin yüzündeki işaret ve ambalaj etiketi aşağıdaki fotoğraflarda okunabiliyor.', 'Tungsten carbide insert, three-cone rock bit. The pin-face marking and the packing label can be read in the photos below.', 'Трёхшарошечное долото с твердосплавными вставками. Маркировка на торце ниппеля и упаковочная этикетка читаются на фото ниже.'],
     facts: [
-      [['Çap', 'Size', 'Диаметр'], '15″ (381 mm)'],
+      [['Çap', 'Size', 'Диаметр'], `15″ (381 ${MM})`],
       [['IADC kodu', 'IADC code', 'Код IADC'], '517'],
       [['Pin bağlantısı', 'Pin connection', 'Резьба ниппеля'], '7 5/8″ API REG'],
       [['Standart', 'Standard', 'Стандарт'], 'API Spec 7-1'],
       [['Üretim tarihi', 'Production date', 'Дата выпуска'], '03-2026'],
-      [['Brüt / net ağırlık', 'Gross / net weight', 'Брутто / нетто'], '174 / 156 kg'],
-      [['Ambalaj', 'Pack size', 'Упаковка'], '430 × 480 × 583 mm']
+      [['Brüt / net ağırlık', 'Gross / net weight', 'Брутто / нетто'], `174 / 156 ${KG}`],
+      [['Ambalaj', 'Pack size', 'Упаковка'], `430 × 480 × 583 ${MM}`]
     ],
     photos: [
       ['Üç koni, üstten üç çeyrek görünüm', 'Three cones, three-quarter view from above', 'Три шарошки, вид сверху под углом'],
@@ -54,7 +56,7 @@ const PRODUCTS = [
     name: ['15″ DGA537GKT üç konili matkap', '15″ DGA537GKT tricone rock bit', 'Трёхшарошечное долото 15″ DGA537GKT'],
     text: ['Karbür insertli, üç konili kaya matkabı; konilerin tam ön görünümü ve pin yüzü işareti fotoğraflarda.', 'Tungsten carbide insert, three-cone rock bit; the straight-on view of the cones and the pin-face marking are in the photos.', 'Трёхшарошечное долото с твердосплавными вставками; на фото шарошки анфас и маркировка ниппеля.'],
     facts: [
-      [['Çap', 'Size', 'Диаметр'], '15″ (381 mm)'],
+      [['Çap', 'Size', 'Диаметр'], `15″ (381 ${MM})`],
       [['Pin bağlantısı', 'Pin connection', 'Резьба ниппеля'], '7 5/8″ API REG'],
       [['Standart', 'Standard', 'Стандарт'], 'API Spec 7-1'],
       [['Üretim tarihi', 'Production date', 'Дата выпуска'], '03-2026']
