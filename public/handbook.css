@@ -10,5 +10,6 @@
 .hb-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .hb-photo { margin: 0; position: relative; background: var(--paper); border: 1px solid var(--rule); }
 .hb-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.hb-tall img { aspect-ratio: auto; object-fit: contain; background: #fff; }
 .hb-photo figcaption { padding: 8px 12px 10px; font-family: var(--cond); font-weight: 600; font-size: 0.95rem; }
 @media (max-width: 720px) { .hb-weld { grid-template-columns: 1fr; } .hb-dl { padding: 18px; } .hb-dl .btn { width: 100%; justify-content: center; } }

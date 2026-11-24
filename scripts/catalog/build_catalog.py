@@ -309,7 +309,7 @@ for code, n, iadc in (('DGA517GT', 6, '517'), ('DGA537GKT', 5, '5x7')):
                 'Tungsten carbide insert three-cone rock bit; photos of the unit in stock. Facts are read from the product marking and the packing label.',
                 'Трёхшарошечное долото с твердосплавными вставками; фото изделия со склада. Данные взяты из маркировки и упаковочной этикетки.')],
         specs=DGA_FACTS[k], related=['uc-konili-karbur-gecmeli-matkap'], caps=DGA_CAPS[k])
-add('tek-konili-matkap', 'tricone', L('Tek konili (tek kafalı) matkap', 'Single cone bit', 'Одношарошечное долото'), imgs=['h:rockbit-single'], code='Single cone',
+add('tek-konili-matkap', 'tricone', L('Tek kafalı (tek konili) matkap', 'Single bit (single cone)', 'Одношарошечное долото'), imgs=['h:rockbit-single'], code='Single cone',
     cols={'size': '—', 'iadc': '—', 'conn': 'API REG pin'},
     text=[L('Özel ürünler grubundaki tek konili (tek kafalı) kaya matkabı.', 'Single cone rock bit from the special products range.', 'Одношарошечное долото из линейки специальных изделий.')])
 
@@ -320,7 +320,7 @@ PDC_F = {'SPİRAL BIÇAK': L('Spiral bıçak', 'Spiral blade', 'Спиральн
          'ARKA KESİCİLER': L('Arka kesiciler', 'Back cutters', 'Обратные резцы'), 'ARKA KESİCLER': L('Arka kesiciler', 'Back cutters', 'Обратные резцы'),
          'BİT TİTREŞİM KONTROL': L('Bit titreşim kontrolü', 'Bit vibration control', 'Контроль вибрации долота'),
          'KESİCİ KIRILMASI ÖNLEME': L('Kesici kırılmasını önleme', 'Cutter breakage prevention', 'Защита резцов от скалывания'),
-         'BİT PROFİLİNDE BIÇAK YANLARINDA RULMAN İNSÖRT GEÇMELİ OLANLAR': L('Bit profilinin iç konisinde rulman insörtler', 'Bearing inserts on the bit profile inner cone', 'Опорные вставки во внутреннем конусе профиля')}
+         'BİT PROFİLİNDE BIÇAK YANLARINDA RULMAN İNSÖRT GEÇMELİ OLANLAR': L('Bit profilinde bıçak yanlarında rulman insört geçmeli', 'Bearing inserts beside the blades on the bit profile (inner cone)', 'Опорные вставки рядом с лопастями на профиле долота (внутренний конус)')}
 pdc_models = []
 for pg in (30, 31, 32, 33):
     bl = PAGES[pg]['blocks']; last = None
@@ -397,10 +397,10 @@ NONCORE = ['46', '56', '60', '65', '93', '98', '102', '114', '120']
 core_types = [
  ('emprenye-elmas-karot-biti', L('Emprenye elmas karot biti', 'Impregnated diamond core bit', 'Импрегнированная алмазная коронка'), ['impreg-bits', 'impreg-set', 'h:core-impreg'],
   'T2-101 (F5) · D3K (F9) · HMLC (F) · NQ · HQ · T-66/76/86 · B-66/76/86'),
- ('yuzeyi-elmas-dizili-karot-biti', L('Yüzeyi elmas dizili karot biti', 'Surface set diamond core bit', 'Однослойная алмазная коронка'), ['diamond-bits', 'core-bits'], 'T2-101 · NQ 40/50 SPC (A grade) · NMLC'),
+ ('yuzeyi-elmas-dizili-karot-biti', L('Yüzeyi elmas dizili karot biti', 'Surface set diamond core bit', 'Однослойная алмазная коронка'), ['diamond-bits', 'core-bits'], 'T2-101 · HQ 40/50 SPC (A grade) · NMLC'),
  ('tungsten-karbur-karot-biti', L('Tungsten karbür karot biti', 'Tungsten carbide core bit', 'Твердосплавная коронка'), ['h:core-tc', 'core-bits'], 'T2-101 (TC) · HWF (TC) · Ø80 mm'),
  ('pdc-karot-biti', L('PDC karot biti', 'PDC core bit', 'Коронка PDC'), ['core-bits'], 'WL N'),
- ('tsp-karot-biti', L('TSP (Geocube) karot biti', 'TSP (Geocube) core bit', 'Коронка TSP (Geocube)'), ['h:core-tsp', 'core-bits'], 'WLF'),
+ ('tsp-karot-biti', L('TSP (Geocube) karot biti', 'TSP (Geocube) core bit', 'Коронка TSP (Geocube)'), ['h:core-tsp', 'core-bits'], 'WLP'),
  ('elektrolitik-elmas-karot-biti', L('Elektrolitik elmas karot biti', 'Electroplated diamond core bit', 'Гальваническая алмазная коронка'), ['core-bits'], 'Ø110 mm'),
  ('tek-tup-elmas-karot-biti', L('Tek tüp elmas karot biti', 'Single tube diamond core bit', 'Алмазная коронка для одинарного снаряда'), ['core-bits'], 'NQ (TC)'),
 ]
@@ -529,7 +529,7 @@ for id_, nm, im, sz, extra in [
     ('tong-anahtarlari', N('Tong Anahtarları'), ['h:tong'], '2 7/8″–5 1/2″', {}), ('slipler', N('Slipler'), ['slips'], '2 7/8″–5 1/2″', {}),
     ('klampler', L('Klamp', 'Clamp', 'Хомут'), ['h:clamp'], '2 7/8″–5 1/2″', {}), ('elevatorler', N('Elevatör'), ['elevator'], '2 7/8″ · 3 1/2″ · 4 1/2″ · 5″ · 5 1/2″', {}),
     ('anahtarlar', L('Sondaj anahtarları', 'Drilling wrenches', 'Буровые ключи'), ['wrenches', 'wrench-set'], '—',
-     {'text': [TX('Tüpleri gevşetmek')], 'lists': [{'title': N('Mevcut Ölçüler', 'Types available', 'Доступные типы'), 'items': WR}]}),
+     {'text': [TX('Tüpleri gevşetmek')], 'lists': [{'title': L('Mevcut ölçüler', 'Sizes available', 'Доступные размеры'), 'items': WR}]}),
     ('ridgid-boru-anahtari', L('RIDGID boru anahtarı', 'RIDGID pipe wrench', 'Трубный ключ RIDGID'), ['ridgid', 'wrench-set'], '—',
      {'lists': [{'title': L('Özellikler', 'Features', 'Особенности'), 'items': RG}], 'text': [L('Gövdesi kırılır veya şekil değiştirirse üretici tarafından ücretsiz değiştirilen (ömür boyu garanti) boru anahtarı.', 'Pipe wrench with a lifetime warranty: the housing is replaced free of charge by the maker if it ever breaks or distorts.', 'Трубный ключ с пожизненной гарантией: корпус бесплатно заменяется производителем при поломке или деформации.')]})]:
     add(id_, 'handling', nm, imgs=im, cols={'size': sz}, specs=[('sizes', sz)] if sz != '—' else [], **extra)
@@ -583,6 +583,77 @@ add('dth-cekic-yagi', 'chem', N('DTH Çekiç Yağı'), imgs=['dth-oil'], cols={'
 add('sondaj-kimyasallari', 'chem', L('Sondaj kimyasalları', 'Drilling chemicals', 'Буровые химреагенты'), imgs=['chemicals'], cols={'cap': L('9 ürün grubu', '9 product groups', '9 групп продуктов')},
     lists=[{'title': L('Ürün grupları', 'Product groups', 'Группы продуктов'), 'items': [N(x['tr']) for x in block(40, 2)['items']]}], related=['sondaj-kopugu', 'dth-cekic-yagi'])
 
+
+# ---------- additions from the page-by-page audit ----------
+def upd(pid): return next(p for p in P if p['id'] == pid)
+# standard TD / ACE hammer types from the DTH bit table, with their bit sizes
+std = {}
+for b in bits:
+    std.setdefault(b['hmodel'], {'size': b['hsize'], 'od': b['hod'], 'bits': []})['bits'].append(b)
+SEEN = {'ACE40', 'TD50'}
+for hm, v in std.items():
+    lo = min(b['mm'] for b in v['bits']); hi = max(b['mm'] for b in v['bits'])
+    hid = 'standart-cekic-' + hm.lower()
+    text = [L(f'{hm} standart kuyu dibi (DTH) çekici, {v["size"]} sınıfı; dış çapı {v["od"]} mm. {lo}–{hi} mm çaplı DTH bitlerle kullanılır.',
+              f'{hm} standard down-the-hole hammer, {v["size"]} class; outside diameter {v["od"]} mm. Used with {lo}–{hi} mm DTH bits.',
+              f'Стандартный погружной пневмоударник {hm}, класс {v["size"]}; наружный диаметр {v["od"]} мм. Работает с коронками DTH {lo}–{hi} мм.')]
+    if hm in SEEN:
+        text.append(L('Depomuzdaki stokta TOP DRILL etiketli gövdeleriyle bulunur; kutularında "World Best in DTH Drilling" yazar.',
+                      'Kept in our stock with TOP DRILL labelled bodies; the boxes read "World Best in DTH Drilling".',
+                      'Есть на нашем складе — корпуса с маркировкой TOP DRILL; на коробках надпись «World Best in DTH Drilling».'))
+    add(hid, 'dth-hammer', L(f'{hm} standart DTH çekiç ({v["size"]})', f'{hm} standard DTH hammer ({v["size"]})', f'Стандартный пневмоударник {hm} ({v["size"]})'),
+        imgs=['td-hammers', 'dth-cutaway'] if hm in SEEN else ['dth-cutaway', 'td-hammers'], code=hm,
+        cols={'code': hm, 'bitrange': f'{lo}–{hi} mm', 'od': U(v['od'], 'mm'), 'conn': '—', 'weight': '—'},
+        text=text, specs=[(L('Çekiç sınıfı', 'Hammer class', 'Класс пневмоударника'), v['size']), ('od', U(v['od'], 'mm')), ('bitrange', f'{lo}–{hi} mm')],
+        tables=[{'title': L('Uyumlu DTH bitler', 'Matching DTH bits', 'Подходящие коронки DTH'),
+                 'cols': [L('Bit çapı', 'Bit diameter', 'Диаметр коронки'), L('Bit ağırlığı', 'Bit weight', 'Масса коронки')],
+                 'rows': [[f"{b['size']}″ ({b['mm']} mm)", U(b['w'], 'kg')] for b in v['bits']]}],
+        related=[b['id'] for b in v['bits']])
+    for b in v['bits']: upd(b['id'])['related'].insert(0, hid)
+add('kumeli-delici-bit', 'dth-bit', L('Kümeli (cluster) delici bit', 'Cluster drill bit', 'Кластерное буровое долото'), imgs=['dth-cluster'], code='Cluster',
+    cols={'size': '—', 'mm': '—', 'weight': '—', 'hammer': '—', 'hammer_od': '—'},
+    text=[L('Delik dibi çekiç ve delici bitler grubunda gösterilen, ortada bir ve çevresinde beş buton başlıktan oluşan kümeli delici bit. Büyük çaplı delikler içindir; ölçü sipariş üzerine belirlenir.',
+            'Cluster drill bit shown in the down-the-hole hammer and bit range: one central and five outer button heads. For large diameter holes; the size is set to order.',
+            'Кластерное долото из линейки погружных пневмоударников и коронок: одна центральная и пять наружных штыревых головок. Для скважин большого диаметра; размер — под заказ.')])
+add('bit-tutucu-halkalar', 'dth-bit', L('Bit tutucu halkalar', 'Bit retaining rings', 'Стопорные кольца коронки'), imgs=['retaining-rings'], code=L('Yedek parça', 'Spare part', 'Запчасть'),
+    cols={'size': '—', 'mm': '—', 'weight': '—', 'hammer': '—', 'hammer_od': '—'},
+    text=[L('DTH bitin çekiçten düşmesini önleyen tutucu halkalar (çekiç yedek parçası). RC5 çekicinin parça listesinde 26 numaralı parçadır.',
+            'Retaining rings that keep the DTH bit in the hammer (hammer spare part). Item 26 in the RC5 hammer parts list.',
+            'Стопорные кольца, удерживающие коронку в пневмоударнике (запчасть). Позиция 26 в перечне деталей RC5.')],
+    related=['rc5-ters-sirkulasyon-cekici'])
+add('ters-sirkulasyon-matkaplari', 'found', L('Ters sirkülasyon (RC) matkapları ve ekipmanı', 'Reverse circulation (RC) bits and tools', 'Долота и оборудование обратной циркуляции (RC)'), imgs=['rc-bits', 'rc-tools'],
+    cols={'type': L('Ters sirkülasyon', 'Reverse circulation', 'Обратная циркуляция')},
+    text=[L('Ters sirkülasyon sondaj sisteminde kullanılan büyük çaplı matkap uçları, kesme başlıkları ve dizi elemanları.',
+            'Large diameter bits, cutting heads and string components used in the reverse circulation drilling system.',
+            'Долота большого диаметра, режущие головки и элементы колонны для бурения с обратной циркуляцией.')],
+    related=['ters-sirkulasyon-sondaj-sistemi', 'rc5-ters-sirkulasyon-cekici'])
+for pid, tr, en, ru, img_ in [
+    ('zincirli-anahtar', 'Zincirli anahtar ve zincirli tong', 'Chain wrench and chain tong', 'Цепной ключ и цепной трубный ключ', 'wrench-set'),
+    ('kayisli-anahtar', 'Kayışlı anahtar', 'Strap wrench', 'Ременный ключ', 'wrench-set'),
+    ('ayarlanabilir-anahtar', 'Ayarlanabilir (kurbağacık) anahtar', 'Adjustable wrench', 'Разводной ключ', 'wrench-set'),
+    ('aluminyum-boru-anahtari', 'Alüminyum gövdeli boru anahtarı', 'Aluminium pipe wrench', 'Алюминиевый трубный ключ', 'wrench-set')]:
+    add(pid, 'handling', L(tr, en, ru), imgs=[img_], cols={'size': '—'},
+        text=[L('Anahtarlar sayfasındaki el aleti seçkisinden; boru ve tij işlerinde kullanılır.', 'From the hand tool range on the wrenches page; used for pipe and rod work.', 'Из ассортимента ручного инструмента на странице ключей; для работы с трубами и штангами.')],
+        related=['ridgid-boru-anahtari', 'anahtarlar'])
+r = upd('ridgid-boru-anahtari'); r['specs'].insert(0, [K['sizes'], '18″ (457 mm)']); r['name'] = L('RIDGID 18″ boru anahtarı', 'RIDGID 18″ pipe wrench', 'Трубный ключ RIDGID 18″')
+r = upd('sondaj-agirliklari'); r['feats'] = [L('Tam spiral', 'Full spiral', 'Полностью спиральная'), L('Yarı spiral', 'Half spiral', 'Наполовину спиральная'), L('Düz gövde', 'Plain body', 'Гладкий корпус')]
+r = upd('augerler'); r['specs'].append([K['len'], L('1,5–3 m', '1.5–3 m', '1,5–3 м')]); r['imgs'].append('/assets/handbook/stock-07')
+r = upd('vidyeli-zirh-ve-portkron'); r['name'] = L('Vidyeli zırh ve portkron', 'TC locking coupling and reaming shell', 'Твердосплавная замковая муфта и расширитель')
+r = upd('rc5-ters-sirkulasyon-cekici'); r['text'].append(L('Gövde etiketinde TEREX markası ve RC5 yazar.', 'The body label shows the TEREX brand and RC5.', 'На этикетке корпуса — марка TEREX и надпись RC5.'))
+r = upd('pdc-yuzeyden-bosaltmali-karot-biti'); r['text'].insert(0, L('Yüzey tahliyeleri karşı karşıya olan PDC karot bitler.', 'PDC core bits with face discharge ports facing each other.', 'Керновые коронки PDC с расположенными друг напротив друга торцевыми промывочными каналами.'))
+r = upd('elmasli-protkorn'); r['lists'].append({'title': L('Rayba (protkorn) tipleri', 'Reaming shell types', 'Типы расширителей'), 'items': [
+    L('Yüzeyi elmas dizgili tip', 'Surface set diamond type', 'С поверхностными алмазами'), L('Tungsten karbür tip', 'Tungsten carbide type', 'Твердосплавный'),
+    L('PCD tip', 'PCD type', 'PCD'), L('Elektrolitik elmas tip', 'Electroplated diamond type', 'Гальванический алмазный')], 'inline': True})
+r = upd('sondaj-kimyasallari'); r['lists'].append({'title': L('Stoktaki ürün etiketleri', 'Product labels in stock', 'Маркировка продукции на складе'),
+    'items': ['AMC PAC Low Viscosity', 'AMC PAC Medium Viscosity']})
+r = upd('dth-cekic-yagi'); r['lists'].append({'title': L('Stoktaki ürün etiketleri', 'Product labels in stock', 'Маркировка продукции на складе'),
+    'items': ['AMC Biodegradable Hammer Oil', "KOV'R-KOTE"]})
+for pid in [p['id'] for p in P if p['id'].startswith('api-tij-')]:
+    r = upd(pid); tb = r['tables'][0]
+    tb['cols'].append(K['upset'])
+    key = [(row[0], row[1], row[3]) for row in tb['rows']]
+    src = {(g[0], g[1], g[4]): g[7] for (_, _), gr in groups.items() for g in gr}
+    for row in tb['rows']: row.append(src.get((row[0], row[1], row[3]), '—'))
 
 # ---------- post-processing ----------
 KEEP = {'API','PDC','TSP','SPT','DTH','RC','IADC','NQ','HQ','HWF','WLF','NMLC','HMLC','NWG','BWG','TCI','RIDGID','KY125','IF','FH','REG','SP-1','SP-2','SP-3','CS','TC','PCD','WL','AWL','PWL','DCDMA','(TCI)','(DTH)','(RC)','(PDC)','(TSP)'}

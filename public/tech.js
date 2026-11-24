@@ -25,7 +25,7 @@ const TOPICS = [
   { id: 'dth', title: ['DTH çekiç ve bitler', 'DTH hammers and bits', 'Погружные пневмоударники и коронки'], pages: [20, 21, 22, 23, 44, 45, 46] },
   { id: 'tools', title: ['Yardımcı ekipman, kimyasallar, pompa', 'Auxiliary equipment, chemicals, pump', 'Вспомогательное оборудование, химреагенты, насос'], pages: [8, 9, 10, 35, 36, 37, 39, 40, 41, 43] },
   { id: 'faults', title: ['Çekiç arıza rehberi ve bakım', 'Hammer fault guide and maintenance', 'Руководство по неисправностям и обслуживанию'], pages: range(47, 66) },
-  { id: 'book', title: ['Kitap hakkında', 'About the book', 'О справочнике'], pages: [1, 2, 3, 4, 5] }
+  { id: 'book', title: ['Kitap hakkında', 'About the book', 'О справочнике'], pages: [1, 2, 3, 4, 5, 76] }
 ];
 
 const COPY = {

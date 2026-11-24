@@ -45,10 +45,20 @@ const STOCK = [
   ['stock-10', 70, 'PDC bit stoku', 'PDC bit stock', 'Склад долот PDC'],
   ['stock-11', 71, 'Depo rafları', 'Warehouse shelving', 'Складские стеллажи'],
   ['stock-08', 69, 'Tij rafları', 'Drill pipe racks', 'Стеллажи с трубами'],
-  ['stock-14', 73, 'Depo rafları', 'Warehouse shelving', 'Складские стеллажи']
+  ['stock-14', 73, 'Depo rafları', 'Warehouse shelving', 'Складские стеллажи'],
+  ['stock-05', 69, 'Depo rafları ve ambalajlı ürünler', 'Shelving and packed products', 'Стеллажи и упакованная продукция'],
+  ['stock-06', 69, 'Çekiç sandıkları ve stok', 'Hammer crates and stock', 'Ящики с пневмоударниками и склад'],
+  ['stock-07', 70, 'Augerler (1,5–3 m)', 'Augers (1.5–3 m)', 'Шнеки (1,5–3 м)'],
+  ['stock-09', 70, 'Depo rafları', 'Warehouse shelving', 'Складские стеллажи'],
+  ['stock-12', 72, 'PDC karot bitleri', 'PDC core bits', 'Керновые коронки PDC'],
+  ['stock-13', 73, 'TD ve ACE 40 DTH çekiçler', 'TD and ACE 40 DTH hammers', 'Пневмоударники TD и ACE 40'],
+  ['stock-15', 74, 'Yedek parçalar ve bitler', 'Spare parts and bits', 'Запчасти и коронки'],
+  ['stock-16', 74, 'Pompalar, tong anahtarları ve tricone bitler', 'Pumps, tong keys and tricone bits', 'Насосы, машинные ключи и шарошечные долота'],
+  ['market-a', 5, 'NMG Sondaj Market', 'NMG Drilling Market', 'NMG Drilling Market'],
+  ['market-b', 4, 'NMG Sondaj Market', 'NMG Drilling Market', 'NMG Drilling Market']
 ];
 
-const SIZES = {"dth-bit-side":[413,742],"button-bit":[371,316],"core-tc":[810,506],"drag-reamer":[508,678],"dth-bit-face":[523,506],"ext-rod":[396,304],"stock-04":[1400,791],"auger-yellow":[718,1114],"stock-08":[1400,820],"core-impreg":[900,424],"stock-03":[1400,853],"swivel":[814,578],"core-tsp":[460,587],"pdc-face-b":[413,428],"drag-claw":[848,669],"stock-14":[1400,785],"stock-02":[1400,785],"drag-jet":[651,492],"stock-01":[1400,790],"tray":[900,438],"dth-bit-faces":[865,426],"pdc-side-a":[591,914],"tong":[889,1066],"claw-heads":[900,325],"pdc-gold":[485,586],"casing-driver":[437,812],"pdc-blue":[420,509],"core-adapters":[700,438],"friction-weld":[900,471],"stock-11":[1400,816],"chem-drums":[900,506],"taphole-bit":[482,376],"bucket-rock":[900,567],"stock-10":[1400,743],"rockbit-single":[464,712],"core-shells":[900,434],"clamp":[706,456],"bucket-clay":[518,535]};
+const SIZES = {"stock-05":[1400,723],"stock-06":[1400,785],"stock-07":[1400,812],"stock-09":[1400,827],"stock-12":[1400,819],"stock-13":[1400,790],"stock-15":[1400,811],"stock-16":[1400,891],"market-a":[1137,1400],"market-b":[1098,1400],"dth-bit-side":[413,742],"button-bit":[371,316],"core-tc":[810,506],"drag-reamer":[508,678],"dth-bit-face":[523,506],"ext-rod":[396,304],"stock-04":[1400,791],"auger-yellow":[718,1114],"stock-08":[1400,820],"core-impreg":[900,424],"stock-03":[1400,853],"swivel":[814,578],"core-tsp":[460,587],"pdc-face-b":[413,428],"drag-claw":[848,669],"stock-14":[1400,785],"stock-02":[1400,785],"drag-jet":[651,492],"stock-01":[1400,790],"tray":[900,438],"dth-bit-faces":[865,426],"pdc-side-a":[591,914],"tong":[889,1066],"claw-heads":[900,325],"pdc-gold":[485,586],"casing-driver":[437,812],"pdc-blue":[420,509],"core-adapters":[700,438],"friction-weld":[900,471],"stock-11":[1400,816],"chem-drums":[900,506],"taphole-bit":[482,376],"bucket-rock":[900,567],"stock-10":[1400,743],"rockbit-single":[464,712],"core-shells":[900,434],"clamp":[706,456],"bucket-clay":[518,535]};
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const img = (key, alt) => {
@@ -57,7 +67,7 @@ const img = (key, alt) => {
 };
 const photo = ([key, , tr, en, ru]) => {
   const name = pick(tr, en, ru);
-  return `<figure class="hb-photo">${img(key, name)}<figcaption>${esc(name)}</figcaption></figure>`;
+  return `<figure class="hb-photo${key.startsWith('market') ? ' hb-tall' : ''}">${img(key, name)}<figcaption>${esc(name)}</figcaption></figure>`;
 };
 const link = (params) => {
   const cur = new URLSearchParams(window.location.search);
