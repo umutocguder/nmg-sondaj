@@ -6,6 +6,7 @@
 
 import { getLanguage } from './i18n.js';
 import { applyPageTranslations } from './site.i18n.js';
+import { createGuide } from './guide.js';
 
 /* Product catalog page: category list, full product tables, search and one detail view per product (?k=category, ?u=product, ?q=search). */
 
@@ -44,6 +45,7 @@ const COPY = {
   next: pick('Sonraki', 'Next', 'Вперёд'),
   photo: pick('Fotoğraf', 'Photo', 'Фото'),
   failed: pick('Katalog yüklenemedi. Sayfayı yenileyin veya 444 4 889’u arayın.', 'The catalog could not be loaded. Reload the page or call 444 4 889.', 'Не удалось загрузить каталог. Обновите страницу или позвоните 444 4 889.'),
+  guideSub: pick('Birim çevirici, tablolar, kodlar', 'Converter, tables, codes', 'Конвертер, таблицы, коды'),
   notFound: pick('Bu ürün bulunamadı.', 'This product was not found.', 'Изделие не найдено.'),
   disclaimer: pick(
     'Ölçü ve değerler katalog verisidir; güncel stok, ölçü ve fiyat için bizi arayın.',
@@ -53,6 +55,7 @@ const COPY = {
 };
 
 const root = document.getElementById('ct-root');
+const guide = createGuide({ lang, t, esc, href: (p) => href(p) });
 let DATA = null;
 let byId = new Map();
 
@@ -81,7 +84,8 @@ function sidebar(active) {
   const items = DATA.cats.map((c) => `<li><a href="${href({ k: c.id })}"${c.id === active ? ' aria-current="page"' : ''}><span>${esc(t(c.name))}</span><b>${c.count}</b></a></li>`).join('');
   return `<nav class="ct-side" aria-label="${esc(COPY.groups)}">
     <a class="ct-all" href="${href({})}"${!active ? ' aria-current="page"' : ''}><span>${esc(COPY.all)}</span><b>${DATA.products.length}</b></a>
-    <ul>${items}</ul></nav>`;
+    <ul>${items}</ul>
+    <a class="ct-guide" href="${href({ rehber: '1' })}"${active === 'guide' ? ' aria-current="page"' : ''}><span>${esc(guide.title)}</span><b>→</b></a></nav>`;
 }
 
 function searchBox(q = '') {
@@ -107,7 +111,7 @@ function viewIndex() {
       ${productTable(c, DATA.products.filter((p) => p.cat === c.id))}</section>`).join('');
   return `<h1 id="ct-title">${esc(COPY.title)}</h1><p class="lede">${esc(COPY.lede)}</p>
     ${searchBox()}
-    <div class="ct-tiles">${tiles}</div>
+    <div class="ct-tiles">${tiles}<a class="ct-tile ct-tile-guide" href="${href({ rehber: '1' })}"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(guide.title)}</b><small>${esc(COPY.guideSub)}</small></span></a></div>
     <div class="ct-layout">${sidebar('')}<div class="ct-content">${sections}<p class="ct-note">${esc(COPY.disclaimer)}</p></div></div>`;
 }
 
@@ -165,6 +169,7 @@ function viewProduct(p) {
   const next = siblings[i + 1];
   const gallery = p.imgs.length ? `<div class="ct-gallery">
       <button type="button" class="ct-main-img" data-i="0" aria-label="${esc(COPY.open)}"><img src="${full(p.imgs[0])}" alt="${esc(name)}" decoding="async" /></button>
+      ${p.caps?.length ? `<p class="ct-cap">${esc(t(p.caps[0]))}</p>` : ''}
       ${p.imgs.length > 1 ? `<ul class="ct-thumbs">${p.imgs.map((s, k) => `<li><button type="button" data-i="${k}" aria-label="${esc(COPY.photo)} ${k + 1}"${k === 0 ? ' aria-current="true"' : ''}><img src="${thumb(s)}" alt="" loading="lazy" decoding="async" /></button></li>`).join('')}</ul>` : ''}
     </div>` : '';
   const quote = `${href({ urun: name }, '/')}#teklif-al`;
@@ -208,12 +213,14 @@ function wireGallery(p) {
     cur = (k + p.imgs.length) % p.imgs.length;
     boxImg.src = full(p.imgs[cur]);
     boxImg.alt = `${t(p.name)} — ${COPY.photo} ${cur + 1}`;
-    cap.textContent = `${t(p.name)} · ${cur + 1} / ${p.imgs.length}`;
+    cap.textContent = `${p.caps?.[cur] ? `${t(p.caps[cur])} · ` : ''}${cur + 1} / ${p.imgs.length}`;
   };
   root.querySelectorAll('.ct-thumbs button').forEach((b) => b.addEventListener('click', () => {
     const k = Number(b.dataset.i);
     main.dataset.i = String(k);
     main.querySelector('img').src = full(p.imgs[k]);
+    const capEl = root.querySelector('.ct-cap');
+    if (capEl && p.caps?.[k]) capEl.textContent = t(p.caps[k]);
     root.querySelectorAll('.ct-thumbs button').forEach((x) => x.toggleAttribute('aria-current', x === b));
   }));
   main.addEventListener('click', () => { show(Number(main.dataset.i)); box.showModal(); });
@@ -235,6 +242,11 @@ function route() {
     const p = byId.get(u);
     root.innerHTML = p ? viewProduct(p) : `<h1 id="ct-title">${esc(COPY.notFound)}</h1><p><a href="${href({})}">${esc(COPY.back)}</a></p>`;
     if (p) wireGallery(p);
+  } else if (params.get('rehber')) {
+    document.title = `${guide.title} — NMG Sondaj`;
+    root.innerHTML = `<nav class="ct-crumbs" aria-label="breadcrumb"><a href="${href({})}">${esc(COPY.title)}</a> <span aria-hidden="true">›</span> <span>${esc(guide.title)}</span></nav>
+      <div class="ct-layout">${sidebar('guide')}<div class="ct-content ct-guidepage">${guide.view()}</div></div>`;
+    guide.wire(root, DATA);
   } else if (k && catOf(k)) {
     root.innerHTML = viewCategory(catOf(k));
   } else if (q) {

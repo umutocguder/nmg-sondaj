@@ -258,14 +258,19 @@ $('rfqAgain').addEventListener('click', () => {
 
 refreshCaptcha();
 
-/* One depth axis for the whole sheet: 10 px is one metre */
+/* One depth axis for the whole sheet: 10 px is one metre; only the first mark carries the unit and long depths are shortened to k so labels fit the ruler */
 function ruler() {
   const h = $('sheet').offsetHeight;
   const narrow = window.innerWidth < 720;
   const step = narrow ? 200 : 100;
   const unit = narrow ? '' : ` ${L('unit.m')}`;
   let html = '';
-  for (let y = step; y < h - 20; y += step) html += `<span style="top:${y}px">${y / PX_PER_M}${unit}</span>`;
+  const long = narrow ? 1000 : 10000;
+  for (let y = step; y < h - 20; y += step) {
+    const m = y / PX_PER_M;
+    if (m >= long && m % 100) continue;
+    html += `<span style="top:${y}px">${m >= long ? `${m / 1000}k` : m}${y === step ? unit : ''}</span>`;
+  }
   $('ruler').innerHTML = html;
   $('td-label').textContent = `TD ${Math.round(h / PX_PER_M)} ${L('unit.m')}`;
   document.querySelectorAll('.interval').forEach((sec) => {

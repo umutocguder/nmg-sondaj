@@ -21,6 +21,8 @@ const COPY = {
     'Our product groups; the sizes, connections and technical specifications of every product are on its own page. Pick a group.',
     'Группы продукции; размеры, присоединения и технические характеристики каждого изделия — на его странице. Выберите группу.'
   ),
+  guide: pick('Birim ve kod rehberi', 'Units and codes guide', 'Справочник единиц и кодов'),
+  guideSub: pick('Birim çevirici, tablolar, kodlar', 'Converter, tables, codes', 'Конвертер, таблицы, коды'),
   all: pick('Tüm ürünleri gör', 'See all products', 'Вся продукция'),
   items: pick('ürün', 'products', 'изд.'),
   dlTitle: pick('Katalog PDF', 'Catalog PDF', 'Каталог в PDF'),
@@ -70,7 +72,8 @@ const thumb = (src) => (src.startsWith('/assets/catalog/') ? `${src}-t.webp` : `
 async function tiles(host) {
   try {
     const data = await (await fetch('/data/catalog.json')).json();
-    host.innerHTML = data.cats.map((c) => `<a class="ct-tile" href="${link({ k: c.id })}"><img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`).join('');
+    host.innerHTML = data.cats.map((c) => `<a class="ct-tile" href="${link({ k: c.id })}"><img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`).join('')
+      + `<a class="ct-tile ct-tile-guide" href="${link({ rehber: '1' })}"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(COPY.guide)}</b><small>${esc(COPY.guideSub)}</small></span></a>`;
   } catch {
     host.innerHTML = '';
   }

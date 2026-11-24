@@ -69,7 +69,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="/handbook.css" />
-  <link rel="stylesheet" href="/products.css" />
   <link rel="stylesheet" href="/recommend.css" />
   <link rel="stylesheet" href="/tech.css" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -84,9 +83,8 @@
     <div class="top-name">NMG Sondaj · Ankara</div>
     <nav class="sections" aria-label="Bölümler" data-t-attr="aria-label=nav.label">
       <a href="#gruplar" data-t="nav.groups">Ürün grupları</a>
-      <a href="/urunler/" data-t="nav.products">Ürünler</a>
       <a href="#katalog" data-t="nav.catalog">Katalog</a>
-      <a href="#urun-fotograflari" data-t="nav.photos">Fotoğraflar</a>
+      <a href="/urunler/?rehber=1" data-t="nav.guide">Birim ve kodlar</a>
       <a href="#teknik" data-t="nav.tech">Teknik</a>
       <a href="#tesis" data-t="nav.plant">Tesis</a>
       <a href="#teklif-al" data-t="nav.quote">Teklif</a>
@@ -104,6 +102,7 @@
       </button>
     </div>
     <a class="top-phone" href="tel:4444889">444 4 889</a>
+    <div class="top-prod"><a href="/urunler/" data-t="nav.products">Ürünler</a></div>
     <div class="top-cta"><a class="btn" href="#teklif-al" data-t="cta.quote">Teklif iste</a></div>
   </header>
 
@@ -116,6 +115,7 @@
         <div>
           <h1 id="hero-title" data-t-html="hero.title"><span>Her formasyona</span><span>doğru takım.</span></h1>
           <p class="hero-desc" data-t="hero.desc">NMG Sondaj 1995'ten beri Ankara İvedik'te DTH tabanca, buton bit, kaya delgi tiji ve kuyu tahliye ekipmanı üretir. Kuyunuzun başlığını doldurun; logu birlikte çizelim.</p>
+          <p class="hero-cat"><a class="btn" href="/urunler/"><span data-t="hero.catalog">Ürün kataloğunu aç</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a><a class="hero-cat-alt" href="/urunler/?k=dth-hammer" data-t="hero.catalogAlt">DTH çekiçler, bitler, tijler ve daha fazlası</a></p>
           <form class="form" id="sim" aria-label="Kuyu simülatörü" data-t-attr="aria-label=form.label" onsubmit="return false">
             <fieldset class="field field-wide">
               <legend class="field-label" data-t="form.formation">Formasyon</legend>
@@ -165,6 +165,15 @@
       </div>
     </section>
 
+    <section class="interval" id="el-kitabi" aria-labelledby="hb-title">
+      <div class="strip lit-medium" aria-hidden="true"></div>
+      <div class="body">
+        <h2 id="hb-title">Ürün kataloğu</h2>
+        <p class="lede" id="hb-lede">Ürün gruplarımız; her ürünün ölçüleri ve teknik özellikleri kendi sayfasında.</p>
+        <div id="hb-root"></div>
+      </div>
+    </section>
+
     <section class="interval" id="gruplar" aria-labelledby="gruplar-title">
       <div class="strip lit-soft" aria-hidden="true"></div>
       <div class="body">
@@ -195,24 +204,6 @@
             <tbody id="rows"></tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <section class="interval" id="urun-fotograflari" aria-labelledby="pr-title">
-      <div class="strip lit-medium" aria-hidden="true"></div>
-      <div class="body">
-        <h2 id="pr-title">Ürün fotoğrafları</h2>
-        <p class="lede" id="pr-lede">Depomuzdaki ürünlerin detaylı fotoğrafları.</p>
-        <div id="pr-root"></div>
-      </div>
-    </section>
-
-    <section class="interval" id="el-kitabi" aria-labelledby="hb-title">
-      <div class="strip lit-medium" aria-hidden="true"></div>
-      <div class="body">
-        <h2 id="hb-title">Ürün kataloğu</h2>
-        <p class="lede" id="hb-lede">Ürün gruplarımız; her ürünün ölçüleri ve teknik özellikleri kendi sayfasında.</p>
-        <div id="hb-root"></div>
       </div>
     </section>
 
@@ -330,7 +321,6 @@
 
   <script type="module" src="/theme.js"></script>
   <script type="module" src="/site.js"></script>
-  <script type="module" src="/products.js"></script>
   <script type="module" src="/handbook.js"></script>
   <script type="module" src="/recommend.js"></script>
   <script type="module" src="/tech.js"></script>

@@ -119,8 +119,8 @@ def img(name):
     if ':' in name:
         f, n = name.split(':', 1); return folders[f] + n
     return '/assets/catalog/' + name
-def add(id, cat, name, imgs=(), code='', cols=None, text=(), specs=(), tables=(), feats=(), lists=(), note=None, related=()):
-    P.append({'id': id, 'cat': cat, 'name': name, 'code': code, 'imgs': [img(i) for i in imgs], 'cols': cols or {},
+def add(id, cat, name, imgs=(), code='', cols=None, text=(), specs=(), tables=(), feats=(), lists=(), note=None, related=(), caps=None):
+    P.append({'id': id, 'cat': cat, 'name': name, 'code': code, 'imgs': [img(i) for i in imgs], 'caps': caps or [], 'cols': cols or {},
               'text': list(text), 'specs': [[K[k] if isinstance(k, str) else k, v] for k, v in specs],
               'tables': list(tables), 'feats': list(feats), 'lists': list(lists), 'note': note, 'related': list(related)})
 
@@ -289,14 +289,26 @@ DGA_FACTS = {
  'dga517gt': [('dia', '15″ (381 mm)'), ('iadc', '517'), (L('Pin bağlantısı', 'Pin connection', 'Резьба ниппеля'), '7 5/8″ API REG'), ('std', 'API Spec 7-1'),
               (L('Üretim tarihi', 'Production date', 'Дата выпуска'), '03-2026'), (L('Brüt / net ağırlık', 'Gross / net weight', 'Брутто / нетто'), '174 / 156 kg'), (L('Ambalaj', 'Pack size', 'Упаковка'), '430 × 480 × 583 mm')],
  'dga537gkt': [('dia', '15″ (381 mm)'), (L('Pin bağlantısı', 'Pin connection', 'Резьба ниппеля'), '7 5/8″ API REG'), ('std', 'API Spec 7-1'), (L('Üretim tarihi', 'Production date', 'Дата выпуска'), '03-2026')]}
+DGA_CAPS = {
+ 'dga517gt': [L('Üç koni, üstten üç çeyrek görünüm', 'Three cones, three-quarter view from above', 'Три шарошки, вид сверху под углом'),
+              L('Konilerin üstten görünümü', 'Cones seen from above', 'Шарошки, вид сверху'),
+              L('Ön ve yan açıdan görünüm', 'Front and side view', 'Вид спереди и сбоку'),
+              L('Yandan görünüm, pin bağlantısı ve konilerdeki insertler', 'Side view with the pin and cone inserts', 'Вид сбоку: ниппель и вставки шарошек'),
+              L('Pin yüzü işareti: 7 5/8 REG, 03-2026, 15 DGA517GT', 'Pin-face marking: 7 5/8 REG, 03-2026, 15 DGA517GT', 'Маркировка ниппеля: 7 5/8 REG, 03-2026, 15 DGA517GT'),
+              L('Ambalaj etiketi: IADC 517, API Spec 7-1', 'Packing label: IADC 517, API Spec 7-1', 'Упаковочная этикетка: IADC 517, API Spec 7-1')],
+ 'dga537gkt': [L('Üç koni, önden görünüm', 'Three cones, front view', 'Три шарошки, вид спереди'),
+               L('Üç koni, önden yakın görünüm', 'Three cones, close front view', 'Три шарошки, крупный план'),
+               L('Üç çeyrek görünüm', 'Three-quarter view', 'Вид под углом'),
+               L('Palet üzerinde, boydan görünüm', 'Full view on the pallet', 'Общий вид на поддоне'),
+               L('Pin yüzü işareti: 15 DGA537GKT, 7 5/8 REG, 03-2026', 'Pin-face marking: 15 DGA537GKT, 7 5/8 REG, 03-2026', 'Маркировка ниппеля: 15 DGA537GKT, 7 5/8 REG, 03-2026')]}
 for code, n, iadc in (('DGA517GT', 6, '517'), ('DGA537GKT', 5, '5x7')):
     k = code.lower()
     add(k, 'tricone', L(f'15″ {code} üç konili matkap', f'15″ {code} tricone rock bit', f'Трёхшарошечное долото 15″ {code}'),
         imgs=[f'p:{k}-{i:02d}.webp' for i in range(1, n + 1)], code=code, cols={'size': '15″ (381 mm)', 'iadc': iadc, 'conn': '7 5/8″ API REG'},
-        text=[L('Karbür insertli üç konili kaya matkabı; stoktaki ürünün fotoğrafları. Bilgiler ürün üzerindeki işaretten ve ambalaj etiketinden okunmuştur.',
+        text=[L('Karbür insertli üç konili kaya matkabı; depomuzdaki ürünün detaylı fotoğrafları. Bilgiler ürün üzerindeki işaretten ve ambalaj etiketinden okunmuştur.',
                 'Tungsten carbide insert three-cone rock bit; photos of the unit in stock. Facts are read from the product marking and the packing label.',
                 'Трёхшарошечное долото с твердосплавными вставками; фото изделия со склада. Данные взяты из маркировки и упаковочной этикетки.')],
-        specs=DGA_FACTS[k], related=['uc-konili-karbur-gecmeli-matkap'])
+        specs=DGA_FACTS[k], related=['uc-konili-karbur-gecmeli-matkap'], caps=DGA_CAPS[k])
 add('tek-konili-matkap', 'tricone', L('Tek konili (tek kafalı) matkap', 'Single cone bit', 'Одношарошечное долото'), imgs=['h:rockbit-single'], code='Single cone',
     cols={'size': '—', 'iadc': '—', 'conn': 'API REG pin'},
     text=[L('Özel ürünler grubundaki tek konili (tek kafalı) kaya matkabı.', 'Single cone rock bit from the special products range.', 'Одношарошечное долото из линейки специальных изделий.')])
