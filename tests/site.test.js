@@ -1,0 +1,272 @@
+/**
+ * Created by 11Hopem
+ * Copyright (c) 2026 11Hopem. All rights reserved.
+ * Licensed under 11Hopem Proprietary License.
+ */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+import { FACTORS, convert, parseIadc } from '../public/guide.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PUB = path.join(ROOT, 'public');
+const read = (rel) => fs.readFileSync(path.join(PUB, rel), 'utf8');
+const catalog = JSON.parse(read('data/catalog.json'));
+const LANGS = ['tr', 'en', 'ru'];
+const isTri = (v) => v && typeof v === 'object' && LANGS.every((l) => typeof v[l] === 'string' && v[l].trim() !== '');
+const fileFor = (url) => path.join(PUB, /\.(webp|png|svg)$/.test(url) ? url : `${url}.webp`);
+const pngSize = (rel) => {
+  const b = fs.readFileSync(path.join(PUB, rel));
+  return [b.readUInt32BE(16), b.readUInt32BE(20)];
+};
+
+/* Catalog data */
+
+test('catalog: product ids are unique and every product belongs to a known group', () => {
+  const ids = catalog.products.map((p) => p.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const cats = new Set(catalog.cats.map((c) => c.id));
+  for (const p of catalog.products) assert.ok(cats.has(p.cat), `${p.id} has unknown group ${p.cat}`);
+});
+
+test('catalog: group counts match their products and every group has products', () => {
+  for (const c of catalog.cats) {
+    const n = catalog.products.filter((p) => p.cat === c.id).length;
+    assert.equal(c.count, n, c.id);
+    assert.ok(n > 0, c.id);
+  }
+  assert.ok(catalog.products.length >= 181, `only ${catalog.products.length} products`);
+});
+
+test('catalog: names, group texts and spec labels exist in Turkish, English and Russian', () => {
+  for (const c of catalog.cats) {
+    assert.ok(isTri(c.name), `group name ${c.id}`);
+    assert.ok(isTri(c.intro), `group intro ${c.id}`);
+    for (const col of c.cols) assert.ok(isTri(col.label), `column ${c.id}.${col.key}`);
+  }
+  for (const p of catalog.products) {
+    assert.ok(isTri(p.name), `name ${p.id}`);
+    for (const [label, value] of p.specs) {
+      assert.ok(isTri(label), `spec label in ${p.id}`);
+      assert.ok(typeof value === 'string' ? value.trim() : isTri(value), `spec value in ${p.id}`);
+    }
+    for (const t of p.text) assert.ok(isTri(t), `text in ${p.id}`);
+  }
+});
+
+test('catalog: English and Russian texts carry no untranslated Turkish', () => {
+  const trChars = /[çğıöşüÇĞİÖŞÜ]/;
+  const allowed = /Ltd|Şti|Malzemeleri|İvedik|Pınarbaşı|Çanakkale/;
+  const bad = [];
+  const walk = (v, where) => {
+    if (Array.isArray(v)) { v.forEach((x) => walk(x, where)); return; }
+    if (!v || typeof v !== 'object') return;
+    if (isTri(v)) {
+      for (const l of ['en', 'ru']) if (trChars.test(v[l]) && !allowed.test(v[l])) bad.push(`${where} ${l}: ${v[l].slice(0, 50)}`);
+      return;
+    }
+    Object.values(v).forEach((x) => walk(x, where));
+  };
+  for (const p of catalog.products) walk(p, p.id);
+  assert.deepEqual(bad, []);
+});
+
+test('catalog: every product shows the columns of its group', () => {
+  for (const p of catalog.products) {
+    const c = catalog.cats.find((x) => x.id === p.cat);
+    for (const col of c.cols) assert.ok(col.key in p.cols, `${p.id} lacks column ${col.key}`);
+  }
+});
+
+test('catalog: related products, shared lists and table rows are consistent', () => {
+  const ids = new Set(catalog.products.map((p) => p.id));
+  for (const p of catalog.products) {
+    for (const r of p.related) assert.ok(ids.has(r), `${p.id} -> ${r}`);
+    for (const l of p.lists) if (l.ref) assert.ok(catalog.shared[l.ref], `${p.id} list ${l.ref}`);
+    for (const tb of p.tables) for (const row of tb.rows) assert.equal(row.length, tb.cols.length, `${p.id} table row width`);
+    if (p.caps.length) assert.equal(p.caps.length, p.imgs.length, `${p.id} captions`);
+  }
+});
+
+test('catalog: every product and group image exists, with a thumbnail for catalog photos', () => {
+  const missing = [];
+  const check = (src) => {
+    if (!fs.existsSync(fileFor(src))) missing.push(src);
+    if (src.startsWith('/assets/catalog/') && !fs.existsSync(path.join(PUB, `${src}-t.webp`))) missing.push(`${src}-t`);
+  };
+  for (const p of catalog.products) p.imgs.forEach(check);
+  for (const c of catalog.cats) check(c.img);
+  assert.deepEqual(missing, []);
+});
+
+test('catalog: the build script reproduces the published catalog exactly', () => {
+  const out = path.join(os.tmpdir(), `nmg-catalog-${process.pid}.json`);
+  const r = spawnSync('python3', [path.join(ROOT, 'scripts/catalog/build_catalog.py')], { env: { ...process.env, CATALOG_OUT: out }, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(fs.readFileSync(out, 'utf8'), read('data/catalog.json'));
+  fs.unlinkSync(out);
+});
+
+test('catalog: key handbook facts are present', () => {
+  const p = (id) => catalog.products.find((x) => x.id === id);
+  const spec = (id, label) => p(id).specs.find(([k]) => k.tr === label)?.[1];
+  assert.equal(spec('dth-cekic-cs60', 'Dış çap'), '138 mm');
+  assert.equal(spec('dth-cekic-cs60', 'Net ağırlık (bitsiz)'), '108 kg');
+  assert.equal(spec('dth-bit-152-ace60', 'Ağırlık'), '25 kg');
+  assert.equal(spec('standart-cekic-ace40', 'Dış çap'), '98 mm');
+  assert.equal(p('tsp-karot-biti').cols.size, 'WLP');
+  assert.match(p('yuzeyi-elmas-dizili-karot-biti').cols.size, /HQ 40\/50 SPC/);
+  const pipe = p('api-tij-5').tables[0];
+  assert.equal(pipe.rows.at(-1).at(-1), 'EU');
+  assert.equal(pipe.rows[0].at(-1), 'IEU');
+});
+
+/* Units and codes guide */
+
+test('guide: converter factors agree with the handbook conversion tables', () => {
+  const book = [
+    ['pressure', 'psi', 'bar', 0.0689], ['pressure', 'psi', 'kgcm2', 0.0703], ['pressure', 'psi', 'atm', 0.068], ['pressure', 'bar', 'psi', 14.504],
+    ['pressure', 'bar', 'kgcm2', 1.0197], ['pressure', 'bar', 'atm', 0.9869], ['pressure', 'atm', 'psi', 14.696], ['pressure', 'atm', 'bar', 1.0132], ['pressure', 'atm', 'kgcm2', 1.0332],
+    ['flow', 'cfm', 'm3min', 0.0283], ['flow', 'cfm', 'ls', 0.4719], ['flow', 'm3min', 'cfm', 35.315], ['flow', 'm3min', 'ls', 16.667], ['flow', 'ls', 'cfm', 2.1189], ['flow', 'ls', 'm3min', 0.06],
+    ['volume', 'cc', 'l', 0.001], ['volume', 'l', 'm3', 0.001],
+    ['speed', 'mmin', 'ftmin', 3.2808], ['speed', 'mmin', 'ms', 0.0167], ['speed', 'ftmin', 'mmin', 0.3048], ['speed', 'ftmin', 'ms', 0.0051], ['speed', 'ms', 'mmin', 60], ['speed', 'ms', 'ftmin', 196.85],
+    ['torque', 'lbft', 'kgm', 0.1383], ['torque', 'lbft', 'nm', 1.3558], ['torque', 'lbft', 'lbin', 12], ['torque', 'kgm', 'lbft', 7.233], ['torque', 'kgm', 'nm', 9.8067],
+    ['torque', 'kgm', 'lbin', 86.796], ['torque', 'lbin', 'lbft', 0.0833], ['torque', 'lbin', 'kgm', 0.0115], ['torque', 'lbin', 'nm', 0.113],
+    ['length', 'in', 'mm', 25.4]
+  ];
+  for (const [g, a, b, v] of book) {
+    const got = convert(g, 1, a, b);
+    assert.ok(Math.abs(got - v) / v < 0.006, `${g} 1 ${a} = ${got} ${b}, handbook ${v}`);
+  }
+  assert.equal(Object.keys(FACTORS).length, 6);
+});
+
+test('guide: IADC codes decode digit by digit with the handbook letter suffixes', () => {
+  assert.deepEqual(parseIadc('517X'), { series: 5, formation: 1, bearing: 7, letters: [{ key: 'X', known: true }] });
+  assert.deepEqual(parseIadc('325'), { series: 3, formation: 2, bearing: 5, letters: [] });
+  assert.deepEqual(parseIadc('637ggpd').letters, [{ key: 'GG', known: true }, { key: 'PD', known: true }]);
+  assert.deepEqual(parseIadc('417Q').letters, [{ key: 'Q', known: false }]);
+  for (const bad of ['', '9xx', '951', '058', '518', 'abc']) assert.equal(parseIadc(bad), null, bad);
+});
+
+/* Technical reference data */
+
+test('tech: every handbook page 1-66 and the back cover is in the page index and its group file', () => {
+  const idx = JSON.parse(read('data/tech/index.json'));
+  const pages = [...Array.from({ length: 66 }, (_, i) => i + 1), 76];
+  for (const n of pages) {
+    const g = idx[String(n)];
+    assert.ok(g, `page ${n} not indexed`);
+    const group = JSON.parse(read(`data/tech/${g}.json`));
+    assert.ok(group.pages.some((p) => p.page === n), `page ${n} missing in ${g}`);
+  }
+});
+
+test('tech: no PDF page references or page-number links remain on the site', () => {
+  for (const f of ['index.html', 'urunler/index.html', 'tech.js', 'handbook.js', 'catalog.js']) {
+    const s = read(f);
+    assert.doesNotMatch(s, /#page=/, f);
+    assert.doesNotMatch(s, /PDF s\.|PDF p\./, f);
+  }
+});
+
+/* Pages, links, translations */
+
+const PAGES = ['index.html', 'urunler/index.html', 'marka-sunumu/index.html'];
+
+test('pages: every local link, script, style and image resolves to a file', () => {
+  const missing = [];
+  for (const page of PAGES) {
+    for (const [, url] of read(page).matchAll(/(?:src|href)="(\/[^"#?]*)/g)) {
+      let rel = url.replace(/^\//, '');
+      if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+      if (!fs.existsSync(path.join(PUB, rel))) missing.push(`${page}: ${url}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('pages: every translated element has English and Russian text', () => {
+  const dict = read('site.i18n.js');
+  const missing = [];
+  for (const page of ['index.html', 'urunler/index.html']) {
+    for (const [, key] of read(page).matchAll(/data-t(?:-html)?="([^"]+)"/g)) {
+      if (dict.split(`'${key}':`).length - 1 < 2) missing.push(`${page}: ${key}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('pages: header holds the catalog button and the quote button on both pages', () => {
+  for (const page of ['index.html', 'urunler/index.html']) {
+    const html = read(page);
+    assert.match(html, /class="top-prod"><a href="\/urunler\/"/, page);
+    assert.match(html, /class="top-cta"/, page);
+  }
+  assert.doesNotMatch(read('index.html'), /id="urun-fotograflari"/);
+});
+
+/* Brand */
+
+test('brand: the header logo is the original NMG mark (three navy tiles, serif letters)', () => {
+  const svg = read('logo.svg');
+  const view = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+  assert.ok(view, 'viewBox');
+  assert.equal((svg.match(/<rect /g) || []).length, 3);
+  assert.equal((svg.match(/fill="#020D6F"/g) || []).length, 3);
+  assert.match(svg, /<path fill="#fff" fill-rule="evenodd" d="M/);
+  assert.doesNotMatch(svg, /stroke-width="4"/, 'the redrawn monoline letters must not come back');
+  const ratio = Number(view[1]) / Number(view[2]);
+  for (const page of ['index.html', 'urunler/index.html']) {
+    const m = read(page).match(/<img src="\/logo\.svg" alt="NMG Sondaj" width="(\d+)" height="(\d+)"/);
+    assert.ok(m, page);
+    assert.ok(Math.abs(Number(m[1]) / Number(m[2]) - ratio) < 0.1, `${page} logo aspect`);
+  }
+});
+
+test('brand: icons, social image and full logo exist with the expected sizes', () => {
+  assert.deepEqual(pngSize('og-image.png'), [1200, 630]);
+  assert.deepEqual(pngSize('apple-touch-icon.png'), [180, 180]);
+  assert.ok(fs.statSync(path.join(PUB, 'favicon.ico')).size > 500);
+  assert.match(read('favicon.svg'), /fill="#020D6F"/);
+  assert.match(read('logo-full.svg'), /Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd\. Şti\./);
+  assert.match(read('index.html'), /og:image" content="https:\/\/sondaj\.11hopem\.com\/og-image\.png"/);
+});
+
+test('brand: one company name and one navy everywhere', () => {
+  for (const f of ['index.html', 'urunler/index.html', 'marka-sunumu/index.html', 'site.i18n.js', 'i18n.js']) {
+    const s = read(f);
+    assert.doesNotMatch(s, /San\. ve Tic\./, f);
+    assert.doesNotMatch(s, /#1b2c6b/i, f);
+  }
+  assert.match(read('base.css'), /--accent: #020d6f;/);
+  assert.match(read('index.html'), /NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd\. Şti\./);
+});
+
+/* Local server */
+
+test('server: /urunler/ serves the catalog page and data files have the right type', async () => {
+  const port = 3900 + (process.pid % 90);
+  const child = spawn('node', [path.join(ROOT, 'scripts/serve.js')], { env: { ...process.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'] });
+  try {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('server did not start')), 8000);
+      child.stdout.on('data', (d) => { if (String(d).includes('running')) { clearTimeout(timer); resolve(); } });
+    });
+    const page = await fetch(`http://localhost:${port}/urunler/?rehber=1`);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /id="ct-root"/);
+    const data = await fetch(`http://localhost:${port}/data/catalog.json`);
+    assert.match(data.headers.get('content-type'), /application\/json/);
+    const img = await fetch(`http://localhost:${port}/assets/catalog/td-hammers.webp`);
+    assert.equal(img.headers.get('content-type'), 'image/webp');
+  } finally {
+    child.kill();
+  }
+});

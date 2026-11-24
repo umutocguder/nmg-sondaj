@@ -63,17 +63,17 @@ test('Mandatory 11Hopem Project Blueprint files exist and are non-empty', () => 
   }
 });
 
-test('Brand Logo is 1:1 synchronized across assets, public, and favicons', () => {
+test('Brand files are 1:1 synchronized between assets/images and public', () => {
+  for (const name of ['logo.svg', 'logo-full.svg', 'favicon.svg', 'favicon.ico']) {
+    const asset = fs.readFileSync(path.join(ROOT_DIR, 'assets', 'images', name));
+    const pub = fs.readFileSync(path.join(ROOT_DIR, 'public', name));
+    assert.equal(Buffer.compare(pub, asset), 0, `public/${name} must be 1:1 identical to assets/images/${name}`);
+  }
   const assetLogo = fs.readFileSync(path.join(ROOT_DIR, 'assets', 'images', 'logo.svg'), 'utf8');
-  const pubLogo = fs.readFileSync(path.join(ROOT_DIR, 'public', 'logo.svg'), 'utf8');
-  const pubFavSvg = fs.readFileSync(path.join(ROOT_DIR, 'public', 'favicon.svg'), 'utf8');
-  const pubFavIco = fs.readFileSync(path.join(ROOT_DIR, 'public', 'favicon.ico'), 'utf8');
-
-  assert.equal(pubLogo, assetLogo, 'public/logo.svg must be 1:1 identical to assets/images/logo.svg');
-  assert.equal(pubFavSvg, assetLogo, 'public/favicon.svg must be 1:1 identical to assets/images/logo.svg');
-  assert.equal(pubFavIco, assetLogo, 'public/favicon.ico must be 1:1 identical to assets/images/logo.svg');
   assert.equal(assetLogo.includes('Created by 11Hopem'), true);
-  assert.equal(assetLogo.includes('nmg-logo-mark'), true);
+  assert.equal(assetLogo.includes('<title>NMG Sondaj</title>'), true);
+  const ico = fs.readFileSync(path.join(ROOT_DIR, 'public', 'favicon.ico'));
+  assert.deepEqual([...ico.subarray(0, 4)], [0, 0, 1, 0], 'favicon.ico must be a real icon file');
 });
 
 test('HTML contains SEO metadata, JSON-LD Schema, TBB/KVKK notice, and 11Hopem attribution', () => {
@@ -81,7 +81,7 @@ test('HTML contains SEO metadata, JSON-LD Schema, TBB/KVKK notice, and 11Hopem a
   assert.equal(htmlContent.includes('Created by 11Hopem'), true);
   assert.equal(htmlContent.includes('https://11hopem.com'), true);
   assert.equal(htmlContent.includes('application/ld+json'), true);
-  assert.equal(htmlContent.includes('NMG Sondaj Malzemeleri San. ve Tic. Ltd. Şti.'), true);
+  assert.equal(htmlContent.includes('NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti.'), true);
   assert.equal(htmlContent.includes('444 4 889'), true);
   assert.equal(htmlContent.includes('+90 (312) 354 58 24'), true);
   assert.equal(htmlContent.includes('favicon.svg'), true);

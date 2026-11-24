@@ -711,5 +711,5 @@ cats = [{'id': c[0], 'name': c[1], 'intro': c[2], 'cols': [{'key': k, 'label': C
 SHARED = {'dth-faces': {'title': L('Ayna profilleri', 'Face designs', 'Профили торца'), 'pairs': FACE_TXT},
           'dth-inserts': {'title': L('Buton (insört) tipleri', 'Insert types', 'Типы штырей'), 'pairs': INS_TXT}}
 out = typo({'cats': cats, 'shared': SHARED, 'products': P})
-json.dump(out, open(os.path.join(ROOT, 'public', 'data', 'catalog.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(out, open(os.environ.get('CATALOG_OUT') or os.path.join(ROOT, 'public', 'data', 'catalog.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('products', len(P), 'missing', MISSING)

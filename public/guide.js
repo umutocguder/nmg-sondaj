@@ -6,6 +6,33 @@
 
 /* Units and codes guide for the catalog page: unit converter, the handbook conversion tables, mm-inch table, IADC decoder and a hole-size finder. */
 
+/* Conversion factors to one base unit per quantity (pressure: bar, flow: m3/min, volume: m3, speed: m/s, torque: Nm, length: mm). */
+export const FACTORS = {
+  pressure: { psi: 0.0689476, bar: 1, kgcm2: 0.980665, atm: 1.01325 },
+  flow: { cfm: 0.0283168, m3min: 1, ls: 0.06 },
+  volume: { cc: 0.000001, l: 0.001, m3: 1 },
+  speed: { mmin: 1 / 60, ftmin: 0.00508, ms: 1 },
+  torque: { lbft: 1.355818, kgm: 9.80665, nm: 1, lbin: 0.1129848 },
+  length: { mm: 1, in: 25.4, ft: 304.8, m: 1000 }
+};
+export const convert = (group, value, from, to) => (value * FACTORS[group][from]) / FACTORS[group][to];
+
+/* Letter suffixes defined in the handbook, longest first so GG and PD win over G and P. */
+export const IADC_LETTERS = ['GG', 'PD', 'X', 'Y', 'Z', 'T', 'G', 'P'];
+export function parseIadc(code) {
+  const m = String(code).trim().toUpperCase().match(/^([1-8])([1-4])([1-7])([A-Z]*)$/);
+  if (!m) return null;
+  const letters = [];
+  let rest = m[4];
+  while (rest) {
+    const hit = IADC_LETTERS.find((k) => rest.startsWith(k));
+    const key = hit || rest[0];
+    letters.push({ key, known: Boolean(hit) });
+    rest = rest.slice(key.length);
+  }
+  return { series: Number(m[1]), formation: Number(m[2]), bearing: Number(m[3]), letters };
+}
+
 export function createGuide({ lang, t, esc, href }) {
   const pick = (tr, en, ru) => ({ tr, en, ru })[lang] || tr;
   const LOCALE = { tr: 'tr-TR', en: 'en-GB', ru: 'ru-RU' }[lang] || 'tr-TR';
@@ -47,12 +74,12 @@ export function createGuide({ lang, t, esc, href }) {
 
   /* Factors to one base unit per group; labels follow the handbook. */
   const GROUPS = [
-    { id: 'pressure', name: pick('Basınç', 'Pressure', 'Давление'), units: [['psi', 'PSI', 0.0689476], ['bar', 'bar', 1], ['kgcm2', 'kg/cm²', 0.980665], ['atm', 'atm', 1.01325]] },
-    { id: 'flow', name: pick('Hava akışı (debi)', 'Air flow', 'Расход воздуха'), units: [['cfm', 'CFM', 0.0283168], ['m3min', pick('m³/dk', 'm³/min', 'м³/мин'), 1], ['ls', pick('litre/sn', 'litre/s', 'л/с'), 0.06]] },
-    { id: 'volume', name: pick('Hava hacmi', 'Air volume', 'Объём воздуха'), units: [['cc', 'cc', 0.000001], ['l', pick('litre', 'litre', 'литр'), 0.001], ['m3', 'm³', 1]] },
-    { id: 'speed', name: pick('Hız', 'Speed', 'Скорость'), units: [['mmin', pick('m/dk', 'm/min', 'м/мин'), 1 / 60], ['ftmin', pick('ft/dk', 'ft/min', 'фут/мин'), 0.00508], ['ms', pick('m/sn', 'm/s', 'м/с'), 1]] },
-    { id: 'torque', name: pick('Tork', 'Torque', 'Крутящий момент'), units: [['lbft', 'lbft', 1.355818], ['kgm', 'kgm', 9.80665], ['nm', 'Nm', 1], ['lbin', 'lbin', 0.1129848]] },
-    { id: 'length', name: pick('Uzunluk', 'Length', 'Длина'), units: [['mm', 'mm', 1], ['in', pick('inç (″)', 'inch (″)', 'дюйм (″)'), 25.4], ['ft', 'ft', 304.8], ['m', 'm', 1000]] }
+    { id: 'pressure', name: pick('Basınç', 'Pressure', 'Давление'), units: [['psi', 'PSI', FACTORS.pressure.psi], ['bar', 'bar', FACTORS.pressure.bar], ['kgcm2', 'kg/cm²', FACTORS.pressure.kgcm2], ['atm', 'atm', FACTORS.pressure.atm]] },
+    { id: 'flow', name: pick('Hava akışı (debi)', 'Air flow', 'Расход воздуха'), units: [['cfm', 'CFM', FACTORS.flow.cfm], ['m3min', pick('m³/dk', 'm³/min', 'м³/мин'), FACTORS.flow.m3min], ['ls', pick('litre/sn', 'litre/s', 'л/с'), FACTORS.flow.ls]] },
+    { id: 'volume', name: pick('Hava hacmi', 'Air volume', 'Объём воздуха'), units: [['cc', 'cc', FACTORS.volume.cc], ['l', pick('litre', 'litre', 'литр'), FACTORS.volume.l], ['m3', 'm³', FACTORS.volume.m3]] },
+    { id: 'speed', name: pick('Hız', 'Speed', 'Скорость'), units: [['mmin', pick('m/dk', 'm/min', 'м/мин'), FACTORS.speed.mmin], ['ftmin', pick('ft/dk', 'ft/min', 'фут/мин'), FACTORS.speed.ftmin], ['ms', pick('m/sn', 'm/s', 'м/с'), FACTORS.speed.ms]] },
+    { id: 'torque', name: pick('Tork', 'Torque', 'Крутящий момент'), units: [['lbft', 'lbft', FACTORS.torque.lbft], ['kgm', 'kgm', FACTORS.torque.kgm], ['nm', 'Nm', FACTORS.torque.nm], ['lbin', 'lbin', FACTORS.torque.lbin]] },
+    { id: 'length', name: pick('Uzunluk', 'Length', 'Длина'), units: [['mm', 'mm', FACTORS.length.mm], ['in', pick('inç (″)', 'inch (″)', 'дюйм (″)'), FACTORS.length.in], ['ft', 'ft', FACTORS.length.ft], ['m', 'm', FACTORS.length.m]] }
   ];
   const unitOf = (g, id) => g.units.find((u) => u[0] === id);
 
@@ -179,16 +206,11 @@ export function createGuide({ lang, t, esc, href }) {
     const code = root.querySelector('#gd-code');
     const codeOut = root.querySelector('#gd-code-out');
     const decode = () => {
-      const s = code.value.trim().toUpperCase();
-      const m = s.match(/^([1-8])([1-4])([1-7])([A-Z]*)$/);
-      if (!m) { codeOut.innerHTML = s ? `<div><dt>!</dt><dd>${esc(C.iadcBad)}</dd></div>` : ''; return; }
-      let rest = m[4];
-      const lets = [];
-      while (rest) {
-        const hit = LETTERS.find(([k]) => rest.startsWith(k));
-        if (hit) { lets.push(hit); rest = rest.slice(hit[0].length); } else { lets.push([rest[0], C.unknownLetter]); rest = rest.slice(1); }
-      }
-      codeOut.innerHTML = `<div><dt>${m[1]}</dt><dd>${esc(IADC1[m[1]])}</dd></div><div><dt>${m[2]}</dt><dd>${esc(IADC2[m[2]])}</dd></div><div><dt>${m[3]}</dt><dd>${esc(IADC3[m[3]])}</dd></div>${lets.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}`;
+      const s = code.value.trim();
+      const r = parseIadc(s);
+      if (!r) { codeOut.innerHTML = s ? `<div><dt>!</dt><dd>${esc(C.iadcBad)}</dd></div>` : ''; return; }
+      const label = (k) => (LETTERS.find(([x]) => x === k) || [k, C.unknownLetter])[1];
+      codeOut.innerHTML = `<div><dt>${r.series}</dt><dd>${esc(IADC1[r.series])}</dd></div><div><dt>${r.formation}</dt><dd>${esc(IADC2[r.formation])}</dd></div><div><dt>${r.bearing}</dt><dd>${esc(IADC3[r.bearing])}</dd></div>${r.letters.map(({ key, known }) => `<div><dt>${key}</dt><dd>${esc(known ? label(key) : C.unknownLetter)}</dd></div>`).join('')}`;
     };
     code.addEventListener('input', decode);
     decode();

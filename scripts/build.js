@@ -30,13 +30,12 @@ function copyRecursive(srcDir, destDir) {
 }
 
 export function buildProject() {
-  const logoSrc = path.join(ROOT_DIR, 'assets', 'images', 'logo.svg');
   const publicDir = path.join(ROOT_DIR, 'public');
 
-  if (fs.existsSync(logoSrc)) {
-    fs.copyFileSync(logoSrc, path.join(publicDir, 'logo.svg'));
-    fs.copyFileSync(logoSrc, path.join(publicDir, 'favicon.svg'));
-    fs.copyFileSync(logoSrc, path.join(publicDir, 'favicon.ico'));
+  // Brand files keep their own sources: the logo is never written into the favicon files.
+  for (const name of ['logo.svg', 'logo-full.svg', 'favicon.svg', 'favicon.ico']) {
+    const src = path.join(ROOT_DIR, 'assets', 'images', name);
+    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(publicDir, name));
   }
 
   copyRecursive(path.join(ROOT_DIR, 'src'), path.join(publicDir, 'src'));

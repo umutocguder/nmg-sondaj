@@ -9,8 +9,8 @@
   --rule-strong: #2e4a62;
   --ink: #111417;
   --ink-2: #44505c;
-  --accent: #1b2c6b;
-  --accent-2: #24398a;
+  --accent: #020d6f;
+  --accent-2: #13238c;
   --accent-ink: #ffffff;
   --error: #a12a2a;
   --error-bg: #fbecec;
@@ -98,6 +98,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .top > * { display: flex; align-items: center; padding: 10px 18px; }
 .top-mark { justify-content: center; border-right: 1px solid var(--rule); padding: 8px; }
 .top-mark img { height: 26px; width: auto; }
+:root[data-mode='dark'] .top-mark img { background: #fff; outline: 2px solid #fff; }
 .top-name { font-family: var(--cond); font-weight: 700; font-size: 1.0625rem; border-right: 1px solid var(--rule); white-space: nowrap; }
 .top nav.sections { gap: 22px; }
 .top nav.sections a { text-decoration: none; font-family: var(--cond); font-weight: 600; font-size: 1.0625rem; color: var(--ink-2); white-space: nowrap; }
