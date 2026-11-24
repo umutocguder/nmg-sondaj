@@ -51,7 +51,7 @@
 .ct-thumbs button[aria-current='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .ct-thumbs img { width: 100%; height: 100%; object-fit: contain; }
 .ct-kicker { margin: 0 0 6px; font-family: var(--cond); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
-.ct-code { display: inline-block; margin: 0 0 14px; padding: 4px 10px; border: 1px solid var(--rule-strong); font-family: var(--mono); font-weight: 600; font-size: 0.95rem; }
+.ct-code { display: inline-block; margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--rule-strong); font-family: var(--mono); font-weight: 600; font-size: 0.95rem; }
 .ct-summary > p { margin: 0 0 12px; max-width: 62ch; }
 .ct-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
 
@@ -62,7 +62,7 @@
 .ct-keyspecs td { font-family: var(--mono); font-weight: 600; font-size: 0.95rem; }
 .ct-block .table-wrap td { font-family: var(--mono); font-size: 0.9rem; }
 .ct-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
-.ct-chips li { padding: 6px 12px; border: 1px solid var(--rule-strong); background: var(--paper); font-family: var(--cond); font-weight: 600; font-size: 1rem; }
+.ct-chips li { padding: 8px 14px; border: 1px solid var(--rule-strong); background: var(--paper); font-family: var(--cond); font-weight: 600; font-size: 1rem; }
 .ct-list { margin: 0; padding-left: 22px; columns: 2 280px; column-gap: 36px; }
 .ct-list li { break-inside: avoid; padding: 3px 0; }
 .ct-pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0; margin: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
