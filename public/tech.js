@@ -11,10 +11,9 @@ import { getLanguage } from './i18n.js';
 const lang = getLanguage();
 const pick = (tr, en, ru) => ({ tr, en, ru })[lang] || tr;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const PDF = '/katalog/nmg-el-kitabi-2014.pdf';
 const DATA = '/data/tech/';
 const IMG = '/assets/tech/';
-const IMAGE_PAGES = new Set([6, 7, 21, 23, 24, 25, 26, 41, 42, 43, 44, 45, 46, ...Array.from({ length: 20 }, (_, i) => 47 + i)]);
+const IMAGE_PAGES = new Set([23, 41, 46, 58, 60, 62, 64, 65]);
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const TOPICS = [
@@ -32,14 +31,13 @@ const TOPICS = [
 const COPY = {
   title: pick('Teknik referans', 'Technical reference', 'Технический справочник'),
   lede: pick(
-    'El kitabındaki tüm teknik bilgiler: tablolar, ölçüler, standartlar ve arıza rehberi. Değerler 2014 baskısından olduğu gibi aktarılmıştır; güncel değerler için bizi arayın. Başlığa tıklayarak açın, arama kutusuyla tüm içerikte kelime arayın.',
-    'All technical information from the handbook: tables, sizes, standards and the fault guide. Values are copied from the 2014 edition as printed; call us for current values. Open a heading, or use the search box to find a word across everything.',
-    'Вся техническая информация справочника: таблицы, размеры, стандарты и руководство по неисправностям. Значения приведены из издания 2014 года как напечатано; актуальные данные уточняйте по телефону. Откройте раздел или найдите слово через поиск.'
+    'Tablolar, ölçüler, standartlar, birim dönüşümleri, IADC kodları ve çekiç arıza rehberi. Güncel değerler için bizi arayın. Başlığa tıklayarak açın, arama kutusuyla tüm içerikte kelime arayın.',
+    'Tables, sizes, standards, unit conversions, IADC codes and the hammer fault guide. Call us for current values. Open a heading, or use the search box to find a word across everything.',
+    'Таблицы, размеры, стандарты, перевод единиц, коды IADC и руководство по неисправностям пневмоударников. Актуальные данные уточняйте по телефону. Откройте раздел или найдите слово через поиск.'
   ),
   search: pick('Tüm teknik içerikte ara', 'Search all technical content', 'Поиск по всему техническому содержимому'),
-  none: pick('Eşleşen sayfa yok.', 'No matching page.', 'Совпадений нет.'),
-  page: pick('PDF s.', 'PDF p.', 'PDF с.'),
-  image: pick('Sayfa görüntüsünü göster', 'Show the page image', 'Показать изображение страницы'),
+  none: pick('Eşleşen içerik yok.', 'Nothing matches.', 'Совпадений нет.'),
+  image: pick('Şekli göster', 'Show the figure', 'Показать рисунок'),
   loading: pick('Yükleniyor…', 'Loading…', 'Загрузка…'),
   failed: pick('İçerik yüklenemedi.', 'Could not load the content.', 'Не удалось загрузить содержимое.')
 };
@@ -97,7 +95,7 @@ function pageHtml(p) {
   const img = IMAGE_PAGES.has(p.page)
     ? `<details class="tk-img" data-src="${IMG}p${String(p.page).padStart(2, '0')}.webp"><summary>${esc(COPY.image)}</summary><div></div></details>`
     : '';
-  return `<section class="tk-page" data-page="${p.page}"><h4><a href="${PDF}#page=${p.page}" target="_blank" rel="noopener">${esc(COPY.page)}${p.page}</a>${title ? ` · ${esc(title)}` : ''}</h4>${(p.blocks || []).map(blockHtml).join('')}${img}</section>`;
+  return `<section class="tk-page" data-page="${p.page}">${title ? `<h4>${esc(title)}</h4>` : ''}${(p.blocks || []).map(blockHtml).join('')}${img}</section>`;
 }
 
 async function fillTopic(det) {
@@ -122,7 +120,7 @@ function render() {
   const host = document.getElementById('tk-root');
   if (!host) return;
   host.innerHTML = `<label class="tk-search"><span class="sr-only">${esc(COPY.search)}</span><input id="tk-q" type="search" placeholder="${esc(COPY.search)}" autocomplete="off" /></label>
-    <div id="tk-topics">${TOPICS.map((t) => `<details class="tk-topic" data-pages="${t.pages.join(',')}"><summary><span>${esc(pick(...t.title))}</span><small>${esc(COPY.page)}${t.pages[0]}–${t.pages[t.pages.length - 1]}</small></summary><div class="tk-body"></div></details>`).join('')}</div>
+    <div id="tk-topics">${TOPICS.map((t) => `<details class="tk-topic" data-pages="${t.pages.join(',')}"><summary><span>${esc(pick(...t.title))}</span></summary><div class="tk-body"></div></details>`).join('')}</div>
     <p class="tk-none" id="tk-none" hidden>${esc(COPY.none)}</p>`;
   document.getElementById('tk-title').textContent = COPY.title;
   document.getElementById('tk-lede').textContent = COPY.lede;

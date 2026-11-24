@@ -79,3 +79,12 @@ document.addEventListener('click', (e) => {
   btn.textContent = `${COPY.added} ✓`;
   btn.setAttribute('aria-disabled', 'true');
 });
+
+/* A product page links here with ?urun=<name>: put it in the quote form and jump to it. */
+function prefillFromLink() {
+  const name = new URLSearchParams(window.location.search).get('urun');
+  const notes = document.getElementById('rfqNotes');
+  if (!name || !notes) return;
+  notes.value = L('rfq.prefillItem', { name: name.slice(0, 160) });
+}
+prefillFromLink();

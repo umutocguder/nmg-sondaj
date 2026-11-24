@@ -36,6 +36,9 @@ const server = http.createServer((req, res) => {
   let relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\//, '');
   let filePath = path.join(PUBLIC_DIR, relPath);
 
+  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory() && fs.existsSync(path.join(filePath, 'index.html'))) {
+    filePath = path.join(filePath, 'index.html');
+  }
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     filePath = path.join(PUBLIC_DIR, 'index.html');
   }
