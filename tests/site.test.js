@@ -149,6 +149,12 @@ test('gallery: every handbook figure is listed once with an existing image, tril
   assert.deepEqual([...new Set(notListed)], []);
 });
 
+test('catalog: spec values shown in every language carry no Turkish text', () => {
+  const trChars = /[çğıöşüÇĞİÖŞÜ]/;
+  const bad = catalog.products.flatMap((p) => p.specs.filter(([, v]) => typeof v === 'string' && trChars.test(v)).map(([, v]) => `${p.id}: ${v}`));
+  assert.deepEqual(bad, []);
+});
+
 test('gallery: captions in English and Russian carry no untranslated Turkish', () => {
   const trChars = /[çğıöşüÇĞİÖŞÜ]/;
   const bad = catalog.figures.flatMap((f) => ['en', 'ru'].filter((l) => trChars.test(f.cap[l])).map((l) => `${f.img} ${l}: ${f.cap[l]}`));

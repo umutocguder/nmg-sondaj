@@ -23,7 +23,11 @@
       "en": "Manufacturing method",
       "ru": "Способ изготовления"
      },
-     "Sürtünme kaynağı / Friction welding"
+     {
+      "tr": "Sürtünme kaynağı",
+      "en": "Friction welding",
+      "ru": "Сварка трением"
+     }
     ]
    ],
    "imgs": [],
@@ -63,7 +67,11 @@
       "en": "Manufacturing method",
       "ru": "Способ изготовления"
      },
-     "Sürtünme kaynağı / Friction welding"
+     {
+      "tr": "Sürtünme kaynağı",
+      "en": "Friction welding",
+      "ru": "Сварка трением"
+     }
     ]
    ],
    "imgs": [],
@@ -103,7 +111,11 @@
       "en": "Manufacturing method",
       "ru": "Способ изготовления"
      },
-     "Sürtünme kaynağı / Friction welding"
+     {
+      "tr": "Sürtünme kaynağı",
+      "en": "Friction welding",
+      "ru": "Сварка трением"
+     }
     ]
    ],
    "imgs": [],
@@ -143,7 +155,11 @@
       "en": "Length",
       "ru": "Длина"
      },
-     "6 m ve 9 m / 6 m and 9 m"
+     {
+      "tr": "6 m ve 9 m",
+      "en": "6 m and 9 m",
+      "ru": "6 м и 9 м"
+     }
     ],
     [
      {
@@ -151,7 +167,11 @@
       "en": "Diameter",
       "ru": "Диаметр"
      },
-     "Tüm çaplar / all diameters"
+     {
+      "tr": "Tüm çaplar",
+      "en": "All diameters",
+      "ru": "Все диаметры"
+     }
     ]
    ],
    "imgs": [],
@@ -191,7 +211,11 @@
       "en": "Manufacturing method",
       "ru": "Способ изготовления"
      },
-     "Sürtünme kaynağı / Friction welding"
+     {
+      "tr": "Sürtünme kaynağı",
+      "en": "Friction welding",
+      "ru": "Сварка трением"
+     }
     ],
     [
      {
@@ -247,7 +271,11 @@
       "en": "Manufacturing method",
       "ru": "Способ изготовления"
      },
-     "Sürtünme kaynağı / Friction welding"
+     {
+      "tr": "Sürtünme kaynağı",
+      "en": "Friction welding",
+      "ru": "Сварка трением"
+     }
     ],
     [
      {
@@ -303,7 +331,11 @@
       "en": "Manufacturing method",
       "ru": "Способ изготовления"
      },
-     "Sürtünme kaynağı / Friction welding"
+     {
+      "tr": "Sürtünme kaynağı",
+      "en": "Friction welding",
+      "ru": "Сварка трением"
+     }
     ],
     [
      {
@@ -359,7 +391,11 @@
       "en": "Manufacturing method",
       "ru": "Способ изготовления"
      },
-     "Sürtünme kaynağı / Friction welding"
+     {
+      "tr": "Sürtünme kaynağı",
+      "en": "Friction welding",
+      "ru": "Сварка трением"
+     }
     ]
    ],
    "imgs": [],
@@ -1034,7 +1070,11 @@
       "en": "PDC fitting",
       "ru": "Установка PDC"
      },
-     "Kater geçmeli (press-fit)"
+     {
+      "tr": "Kater geçmeli (press-fit)",
+      "en": "Press-fit cutters",
+      "ru": "Резцы с запрессовкой"
+     }
     ],
     [
      {
@@ -1042,7 +1082,11 @@
       "en": "Production",
       "ru": "Производство"
      },
-     "Sipariş üzerine (made to order)"
+     {
+      "tr": "Sipariş üzerine",
+      "en": "Made to order",
+      "ru": "Под заказ"
+     }
     ]
    ],
    "imgs": [],
