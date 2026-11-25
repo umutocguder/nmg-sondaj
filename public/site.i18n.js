@@ -51,7 +51,20 @@ const STRINGS = {
     'b.SOFT': 'Düz ayna, balistik buton',
     'b.MEDIUM': 'Konveks ayna, yarı balistik',
     'b.HARD': 'Konkav ayna, küresel buton',
-    'b.VERY_HARD': 'Ağır konkav, güçlendirilmiş karbür'
+    'b.VERY_HARD': 'Ağır konkav, güçlendirilmiş karbür',
+    'nav.dth3d': '3D DTH',
+    'dth3d.title': '5″ DTH Tabanca — 3D Kesit ve Parça İnceleme',
+    'dth3d.lede': '9 modüler parçadan oluşan DTH çekiç montajını döndürün, patlatma görünümüyle katmanlarına ayırın veya X-Ray modunda piston darbe döngüsünü inceleyin.',
+    'dth3d.hint': 'Sol tık: Döndür · Sağ tık: Kaydır · Tekerlek: Yakınlaş',
+    'dth3d.loading': '3D CAD MODEL YÜKLENİYOR…',
+    'dth3d.explode': 'Patlatma',
+    'dth3d.xray': 'X-Ray Kesit',
+    'dth3d.impact': 'Darbe Simülasyonu',
+    'dth3d.reset': 'Sıfırla',
+    'dth3d.download': '.GLB İndir',
+    'dth3d.parts': 'Montaj Parçaları',
+    'dth3d.material': 'Malzeme',
+    'dth3d.weight': 'Ağırlık'
   },
   en: {
     'nav.quote': 'Quote',
@@ -117,6 +130,7 @@ const STRINGS = {
     'nav.products': 'Products',
     'hero.catalog': 'Open the product catalog',
     'nav.guide': 'Units and codes',
+    'nav.gallery': 'Images',
     'hero.catalogAlt': 'DTH hammers, bits, drill pipes and more',
     'nav.tech': 'Technical',
     'foot.docs': 'Technical documents (PDF)',
@@ -222,7 +236,20 @@ const STRINGS = {
     'b.SOFT': 'Flat face, ballistic buttons',
     'b.MEDIUM': 'Convex face, semi-ballistic',
     'b.HARD': 'Concave face, spherical buttons',
-    'b.VERY_HARD': 'Heavy concave, reinforced carbide'
+    'b.VERY_HARD': 'Heavy concave, reinforced carbide',
+    'nav.dth3d': '3D DTH',
+    'dth3d.title': '5″ DTH Hammer — 3D Cutaway & Part Inspector',
+    'dth3d.lede': 'Orbit the 9-part modular DTH hammer assembly, separate components with exploded view, or inspect the piston stroke in X-Ray mode.',
+    'dth3d.hint': 'Left click: Orbit · Right click: Pan · Wheel: Zoom',
+    'dth3d.loading': 'LOADING 3D CAD MODEL…',
+    'dth3d.explode': 'Explode',
+    'dth3d.xray': 'X-Ray Cutaway',
+    'dth3d.impact': 'Impact Sim',
+    'dth3d.reset': 'Reset',
+    'dth3d.download': 'Download .GLB',
+    'dth3d.parts': 'Assembly Parts',
+    'dth3d.material': 'Material',
+    'dth3d.weight': 'Weight'
   },
   ru: {
     'nav.quote': 'Запрос',
@@ -288,6 +315,7 @@ const STRINGS = {
     'nav.products': 'Продукция',
     'hero.catalog': 'Открыть каталог продукции',
     'nav.guide': 'Единицы и коды',
+    'nav.gallery': 'Изображения',
     'hero.catalogAlt': 'Пневмоударники, коронки, бурильные трубы и другое',
     'nav.tech': 'Техника',
     'foot.docs': 'Технические документы (PDF)',
@@ -393,7 +421,20 @@ const STRINGS = {
     'b.SOFT': 'Плоский торец, баллистические штыри',
     'b.MEDIUM': 'Выпуклый торец, полубаллистические',
     'b.HARD': 'Вогнутый торец, сферические штыри',
-    'b.VERY_HARD': 'Усиленный вогнутый торец, упрочнённый твёрдый сплав'
+    'b.VERY_HARD': 'Усиленный вогнутый торец, упрочнённый твёрдый сплав',
+    'nav.dth3d': '3D DTH',
+    'dth3d.title': 'Пневмоударник 5″ DTH — 3D-разрез и узлы',
+    'dth3d.lede': 'Вращайте сборку из 9 модульных узлов, используйте взрыв-схему или включите режим X-Ray для осмотра хода ударного поршня.',
+    'dth3d.hint': 'ЛКМ: Вращение · ПКМ: Сдвиг · Колесо: Масштаб',
+    'dth3d.loading': 'ЗАГРУЗКА 3D-МОДЕЛИ…',
+    'dth3d.explode': 'Разборка',
+    'dth3d.xray': 'Рентген-разрез',
+    'dth3d.impact': 'Ударный цикл',
+    'dth3d.reset': 'Сброс',
+    'dth3d.download': 'Скачать .GLB',
+    'dth3d.parts': 'Узлы сборки',
+    'dth3d.material': 'Материал',
+    'dth3d.weight': 'Масса'
   }
 };
 
