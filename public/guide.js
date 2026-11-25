@@ -165,8 +165,11 @@ export function createGuide({ lang, t, esc, href }) {
       <div id="gd-find-out" class="gd-find" aria-live="polite"></div></section>`;
   }
 
-  function view() {
-    return `<h1 id="ct-title">${esc(C.title)}</h1><p class="lede">${esc(C.lede)}</p>
+  function view({ inline = false } = {}) {
+    const heading = inline
+      ? `<h2 id="rehber-title">${esc(C.title)}</h2>`
+      : `<h1 id="ct-title">${esc(C.title)}</h1>`;
+    return `${heading}<p class="lede">${esc(C.lede)}</p>
       <nav class="gd-toc" aria-label="${esc(C.title)}"><a href="#gd-conv">${esc(C.conv)}</a><a href="#gd-tables">${esc(C.tables)}</a><a href="#gd-mmin">${esc(C.mmin)}</a><a href="#gd-iadc">IADC</a><a href="#gd-find">${esc(C.finder)}</a></nav>
       ${convHtml()}${tablesHtml()}${mmInHtml()}${iadcHtml()}${finderHtml()}`;
   }

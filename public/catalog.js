@@ -85,7 +85,7 @@ function sidebar(active) {
   return `<nav class="ct-side" aria-label="${esc(COPY.groups)}">
     <a class="ct-all" href="${href({})}"${!active ? ' aria-current="page"' : ''}><span>${esc(COPY.all)}</span><b>${DATA.products.length}</b></a>
     <ul>${items}</ul>
-    <a class="ct-guide" href="${href({ rehber: '1' })}"${active === 'guide' ? ' aria-current="page"' : ''}><span>${esc(guide.title)}</span><b>→</b></a></nav>`;
+    <a class="ct-guide" href="/#rehber"><span>${esc(guide.title)}</span><b>→</b></a></nav>`;
 }
 
 function searchBox(q = '') {
@@ -111,7 +111,7 @@ function viewIndex() {
       ${productTable(c, DATA.products.filter((p) => p.cat === c.id))}</section>`).join('');
   return `<h1 id="ct-title">${esc(COPY.title)}</h1><p class="lede">${esc(COPY.lede)}</p>
     ${searchBox()}
-    <div class="ct-tiles">${tiles}<a class="ct-tile ct-tile-guide" href="${href({ rehber: '1' })}"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(guide.title)}</b><small>${esc(COPY.guideSub)}</small></span></a></div>
+    <div class="ct-tiles">${tiles}<a class="ct-tile ct-tile-guide" href="/#rehber"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(guide.title)}</b><small>${esc(COPY.guideSub)}</small></span></a></div>
     <div class="ct-layout">${sidebar('')}<div class="ct-content">${sections}<p class="ct-note">${esc(COPY.disclaimer)}</p></div></div>`;
 }
 
@@ -243,10 +243,8 @@ function route() {
     root.innerHTML = p ? viewProduct(p) : `<h1 id="ct-title">${esc(COPY.notFound)}</h1><p><a href="${href({})}">${esc(COPY.back)}</a></p>`;
     if (p) wireGallery(p);
   } else if (params.get('rehber')) {
-    document.title = `${guide.title} — NMG Sondaj`;
-    root.innerHTML = `<nav class="ct-crumbs" aria-label="breadcrumb"><a href="${href({})}">${esc(COPY.title)}</a> <span aria-hidden="true">›</span> <span>${esc(guide.title)}</span></nav>
-      <div class="ct-layout">${sidebar('guide')}<div class="ct-content ct-guidepage">${guide.view()}</div></div>`;
-    guide.wire(root, DATA);
+    window.location.replace('/#rehber');
+    return;
   } else if (k && catOf(k)) {
     root.innerHTML = viewCategory(catOf(k));
   } else if (q) {

@@ -5,6 +5,7 @@
  */
 
 import { getLanguage } from './i18n.js';
+import { createGuide } from './guide.js';
 
 /* Homepage catalog section: product group tiles linking to the catalog page, the friction welding line, stock photos and the PDF download. */
 
@@ -79,13 +80,23 @@ const link = (params) => {
 };
 const thumb = (src) => (src.startsWith('/assets/catalog/') ? `${src}-t.webp` : `${src}.webp`);
 
-async function tiles(host) {
+async function hydrateCatalogData() {
+  const tilesHost = document.getElementById('hb-tiles');
+  const guideHost = document.getElementById('guide-root');
+  if (!tilesHost && !guideHost) return;
   try {
     const data = await (await fetch('/data/catalog.json')).json();
-    host.innerHTML = data.cats.map((c) => `<a class="ct-tile" href="${link({ k: c.id })}"><img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`).join('')
-      + `<a class="ct-tile ct-tile-guide" href="${link({ rehber: '1' })}"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(COPY.guide)}</b><small>${esc(COPY.guideSub)}</small></span></a>`;
+    if (tilesHost) {
+      tilesHost.innerHTML = data.cats.map((c) => `<a class="ct-tile" href="${link({ k: c.id })}"><img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`).join('')
+        + `<a class="ct-tile ct-tile-guide" href="#rehber"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(COPY.guide)}</b><small>${esc(COPY.guideSub)}</small></span></a>`;
+    }
+    if (guideHost) {
+      const guide = createGuide({ lang, t, esc, href: link });
+      guideHost.innerHTML = guide.view({ inline: true });
+      guide.wire(guideHost, data);
+    }
   } catch {
-    host.innerHTML = '';
+    if (tilesHost) tilesHost.innerHTML = '';
   }
 }
 
@@ -106,7 +117,7 @@ function render() {
   const lede = document.getElementById('hb-lede');
   if (title) title.textContent = COPY.title;
   if (lede) lede.textContent = COPY.lede;
-  tiles(document.getElementById('hb-tiles'));
+  hydrateCatalogData();
 }
 
 render();
