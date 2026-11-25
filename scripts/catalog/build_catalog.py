@@ -46,9 +46,9 @@ U = lambda v, u: f'{v} {u}'
 
 CATS = [
  ('dth-hammer', L('Delik dibi (DTH) çekiçler', 'Down-the-hole hammers', 'Пневмоударники DTH'),
-  L('Standart tip CS serisi kuyu dibi çekiçleri: bağlantı, bit aralığı, ölçü, ağırlık ve deniz seviyesinde hava tüketimi. Ters sirkülasyon (RC) çekici ve Tornado serisi de bu grupta.',
-    'Standard type CS series down-the-hole hammers: connection, bit range, dimensions, weight and air consumption at sea level. The reverse circulation (RC) hammer and the Tornado series are in this group too.',
-    'Пневмоударники CS стандартного типа: присоединение, диапазон коронок, размеры, масса и расход воздуха на уровне моря. В группе также пневмоударник обратной циркуляции (RC) и серия Tornado.'),
+  L('Standart tip CS serisi kuyu dibi çekiçleri: bağlantı, bit aralığı, ölçü, ağırlık ve deniz seviyesinde hava tüketimi. Ters sirkülasyon (RC) çekici, Tornado serisi ve parça listeleriyle NMG-DTH yüksek basınç serisi de bu grupta.',
+    'Standard type CS series down-the-hole hammers: connection, bit range, dimensions, weight and air consumption at sea level. The reverse circulation (RC) hammer, the Tornado series and the NMG-DTH high pressure series with parts lists are in this group too.',
+    'Пневмоударники CS стандартного типа: присоединение, диапазон коронок, размеры, масса и расход воздуха на уровне моря. В группе также пневмоударник обратной циркуляции (RC), серия Tornado и серия высокого давления NMG-DTH с перечнями деталей.'),
   ['code', 'bitrange', 'od', 'conn', 'weight'], 'tornado'),
  ('dth-bit', L('DTH bitler', 'DTH bits', 'Коронки DTH'),
   L('2 5/8″ ile 43″ arası delik dibi bitleri; her çap için bit ağırlığı, standart çekiç tipi ve çekiç dış çapı. Dört ayna profili ve üç buton tipiyle.',
@@ -207,6 +207,102 @@ add('tornado-dth-cekic-serisi', 'dth-hammer', L('Tornado serisi DTH çekiçler',
     text=[L('Delik dibi çekiç ve delici bit grubunda yer alan Tornado serisi çekiçler. Gövdesi okunabilen modeller: Tornado 400, Tornado 450 ve Tornado 800.',
             'Tornado series hammers from the down-the-hole hammer and bit range. Models legible on the body: Tornado 400, Tornado 450 and Tornado 800.',
             'Пневмоударники серии Tornado из линейки погружных пневмоударников и коронок. Модели, читаемые на корпусе: Tornado 400, Tornado 450 и Tornado 800.')])
+
+# ---------- NMG-DTH high pressure series (supplier brochures in docs/kaynak-belgeler, sold under the NMG name) ----------
+PART = {
+ 'ts': L('Üst bağlantı (top sub)', 'Top sub', 'Верхний переходник'), 'or': L('O-ring', 'O-ring', 'Уплотнительное кольцо'),
+ 'cv': L('Çek valf', 'Check valve', 'Обратный клапан'), 'sp': L('Yay', 'Spring', 'Пружина'),
+ 'rb': L('Kauçuk tampon', 'Rubber buffer', 'Резиновый амортизатор'), 'ds': L('Disk yay', 'Disc spring', 'Тарельчатая пружина'),
+ 'vs': L('Valf yuvası (hava dağıtıcı)', 'Valve seat (air distributor)', 'Седло клапана (воздухораспределитель)'),
+ 'ic': L('İç silindir', 'Inner cylinder', 'Внутренний цилиндр'), 'pi': L('Piston', 'Piston', 'Поршень'),
+ 'pc': L('Dış gömlek (dış silindir)', 'Piston case (outer cylinder)', 'Корпус (наружный цилиндр)'),
+ 'gs': L('Kılavuz burç', 'Guide sleeve', 'Направляющая втулка'), 'cl': L('Segman', 'Circlip', 'Стопорное кольцо'),
+ 'rr': L('Bit tutucu halka', 'Retainer ring', 'Удерживающее кольцо коронки'), 'st': L('Durdurma halkası', 'Stop ring', 'Упорное кольцо'),
+ 'dc': L('Tahrik kovanı (drive chuck)', 'Drive chuck', 'Шлицевая букса (патрон)'), 'bit': L('Bit', 'Drill bit', 'Буровая коронка'),
+}
+FV = L('ayak valfli', 'foot valve', 'с донным клапаном')
+NMG_DTH = [  # id, class, qualifier, shank, length, weight, od, thread, hole lo-hi, MPa lo-hi, rpm, air [(MPa, m3/min)], parts [(key, kg)]
+ ('nmg-dth-35-ayak-valfli', '3.5″', FV, 'DHD3.5', 928, '25', 82, '2 3/8″', (90, 110), ('1.0', '1.7'), '30–60', [('1.0', '4.5'), ('1.5', '8.5')],
+  [('ts', '4.4'), ('or', '0.01'), ('cv', '0.2'), ('sp', '0.02'), ('rb', '0.02'), ('vs', '1.4'), ('ic', '1.7'), ('pi', '5.6'), ('pc', '9.5'), ('st', '0.1'), ('or', '0.01'), ('dc', '2.1'), ('bit', '')]),
+ ('nmg-dth-35', '3.5″', None, 'ND35A', 886, '24.2', 82, '2 3/8″', (90, 115), ('1.0', '1.7'), '30–50', [('1.0', '4'), ('1.5', '6.5')],
+  [('ts', '4.5'), ('or', '0.01'), ('cv', '0.13'), ('sp', '0.02'), ('vs', '0.76'), ('ic', '1.45'), ('pi', '4.8'), ('pc', '9.5'), ('gs', '0.9'), ('rr', '0.15'), ('or', '0.01'), ('dc', '1.9'), ('bit', '')]),
+ ('nmg-dth-40', '4″', None, 'ND45A (DHD340A)', 986, '40.5', 99, '2 3/8″', (110, 135), ('1.0', '2.2'), '30–60', [('1.0', '5'), ('1.8', '9')],
+  [('ts', '8.1'), ('or', '0.01'), ('cv', '0.3'), ('sp', '0.04'), ('vs', '1.5'), ('ic', '2.1'), ('pi', '8.4'), ('pc', '15'), ('gs', '1'), ('rr', '0.2'), ('or', '0.01'), ('dc', '3.6'), ('bit', '')]),
+ ('nmg-dth-50', '5″', '2 3/8″ REG', 'ND55A (DHD350A)', 1122, '70', 126, '2 3/8″', (136, 155), ('1.0', '2.5'), '30–60', [('1.0', '7'), ('1.5', '13')],
+  [('ts', '14'), ('or', '0.01'), ('cv', '0.6'), ('sp', '0.06'), ('vs', '2.15'), ('ic', '3.3'), ('pi', '15.5'), ('pc', '24.2'), ('gs', '2.64'), ('rr', '0.5'), ('or', '0.01'), ('dc', '7'), ('bit', '')]),
+ ('nmg-dth-50-3-1-2-reg', '5″', '3 1/2″ REG', 'ND55S', 1119, '62', 117, '3 1/2″', (127, 145), ('1.0', '2.5'), '30–60', [('1.0', '6'), ('1.5', '12')],
+  [('ts', '13.5'), ('or', '0.01'), ('cv', '0.6'), ('sp', '0.06'), ('vs', '1.85'), ('ic', '3.1'), ('pi', '11.8'), ('pc', '22.5'), ('gs', '2.3'), ('cl', '0.02'), ('rr', '0.5'), ('or', '0.01'), ('dc', '5.8'), ('bit', '')]),
+ ('nmg-dth-60', '6″', None, 'ND65A (DHD360A)', 1210, '106', 148, '3 1/2″', (158, 190), ('1.2', '2.5'), '30–60', [('1.8', '16'), ('2.4', '23')],
+  [('ts', '21.5'), ('or', '0.01'), ('ds', '0.34'), ('cv', '0.56'), ('sp', '0.05'), ('vs', '4.3'), ('ic', '4.2'), ('pi', '23'), ('pc', '36.5'), ('gs', '6.3'), ('cl', '0.02'), ('rr', '1'), ('or', '0.01'), ('dc', '8.2'), ('bit', '')]),
+ ('nmg-dth-70', '7″', None, 'ND75A', 1225, '143.5', 165, '3 1/2″', (178, 216), ('1.5', '2.8'), '30–60', [('1.8', '21'), ('2.4', '28')],
+  [('ts', '31.2'), ('or', '0.01'), ('ds', '0.5'), ('cv', '0.65'), ('sp', '0.09'), ('vs', '5.5'), ('ic', '5.5'), ('pi', '34.5'), ('pc', '47'), ('gs', '5.65'), ('cl', '0.02'), ('rr', '1.3'), ('dc', '11.5'), ('bit', '')]),
+ ('nmg-dth-80', '8″', None, 'ND85A (DHD380A)', 1354, '193', 185, '4 1/2″', (198, 254), ('1.5', '3.3'), '30–60', [('1.8', '25'), ('2.4', '34')],
+  [('ts', '38.5'), ('or', '0.02'), ('cv', '0.65'), ('sp', '0.1'), ('vs', '6.2'), ('ic', '7.4'), ('pi', '44.5'), ('pc', '69.5'), ('gs', '6.1'), ('rr', '1.2'), ('or', '0.01'), ('dc', '19.3'), ('bit', '')]),
+ ('nmg-dth-100', '10″', None, 'NUMA100A', 1475, '299.5', 225, '5 1/2″', (254, 311), ('1.5', '3.3'), '25–50', [('1.8', '36'), ('2.4', '58')],
+  [('ts', '62'), ('or', '0.02'), ('cv', '1.5'), ('sp', '0.2'), ('vs', '13.5'), ('ic', '13'), ('pi', '71.5'), ('pc', '98'), ('gs', '11.5'), ('rr', '2.2'), ('or', '0.02'), ('dc', '26'), ('bit', '')]),
+]
+K.update(pressure=L('Çalışma basıncı', 'Working pressure', 'Рабочее давление'),
+         rpm=L('Önerilen dönüş hızı', 'Recommended rotation speed', 'Рекомендуемая частота вращения'),
+         holerange=L('Delgi çapı aralığı', 'Hole range', 'Диаметр скважины'))
+def rpm(v): return L(f'{v} dev/dk', f'{v} rpm', f'{v} об/мин')
+def mpa_bar(v): return f'{v} MPa ({fmt_mm(float(v) * 10)} bar)'
+def m3_cfm(v): return L(f'{v} m³/dk ({round(float(v) * 35.3147)} CFM)', f'{v} m³/min ({round(float(v) * 35.3147)} CFM)', f'{v} м³/мин ({round(float(v) * 35.3147)} CFM)')
+def parts_table(parts, weights=True):
+    cols = [L('No.', 'No.', '№'), L('Parça', 'Part', 'Деталь')] + ([L('Ağırlık', 'Weight', 'Масса')] if weights else [])
+    rows = [[f'{i:02d}', PART[k]] + ([U(w, 'kg') if w else '—'] if weights else []) for i, (k, w) in enumerate(parts, 1)]
+    return {'title': L('Parça listesi', 'Parts list', 'Перечень деталей'), 'cols': cols, 'rows': rows}
+AIR_NOTE = L('Hava tüketimi belirtilen basınçtaki değerdir; CFM karşılığı 1 m³/dk = 35,31 CFM ile hesaplandı. Parça ağırlıkları tek parça içindir.',
+             'Air consumption is given at the stated pressure; CFM is converted with 1 m³/min = 35.31 CFM. Part weights are per piece.',
+             'Расход воздуха указан при заданном давлении; CFM пересчитан как 1 м³/мин = 35,31 CFM. Масса деталей указана за штуку.')
+NMG_DTH_IDS = []
+for (id, cls, qual, shank, length, wt, od, thread, (lo, hi), (plo, phi), rot, air, parts) in NMG_DTH:
+    q = (lambda lang: f" ({qual if isinstance(qual, str) else qual[lang]})") if qual else (lambda lang: '')
+    code = f'NMG-DTH {cls}' + (' FV' if qual is FV else f' · {qual}' if qual else '')
+    conn = {'tr': f'API {thread} REG pin', 'en': f'API {thread} REG pin', 'ru': f'API {thread} REG ниппель'}
+    text = [L(f'{cls} sınıfı yüksek basınçlı NMG-DTH kuyu dibi çekici. {lo}–{hi} mm çaplı deliklerde, {plo}–{phi} MPa basınçla çalışır; dış çapı {od} mm, bitsiz boyu {length} mm.',
+              f'{cls} class high pressure NMG-DTH down-the-hole hammer. Drills {lo}–{hi} mm holes at {plo}–{phi} MPa; outside diameter {od} mm, length without bit {length} mm.',
+              f'Пневмоударник высокого давления NMG-DTH класса {cls}. Бурит скважины {lo}–{hi} мм при давлении {plo}–{phi} МПа; наружный диаметр {od} мм, длина без коронки {length} мм.')]
+    lists = []
+    if qual is FV:
+        text.append(L('Ayak valfli (naylon borulu) bitlerle çalışan, valfsiz hava dağıtımlı yüksek basınç çekici.',
+                      'High pressure hammer with valveless air distribution, working with foot valve (nylon tube) bits.',
+                      'Пневмоударник высокого давления с бесклапанным воздухораспределением, работает с коронками с донным клапаном (нейлоновой трубкой).'))
+        lists.append({'title': L('Başlıca özellikler', 'Main features', 'Основные особенности'), 'ordered': False, 'items': [
+            L('Valfsiz hava dağıtımı; güvenilir çalışma.', 'Valveless air distribution; reliable operation.', 'Бесклапанное воздухораспределение; надёжная работа.'),
+            L('Basit piston yapısı; uzun ömür.', 'Simple piston design; long service life.', 'Простая конструкция поршня; долгий срок службы.'),
+            L('Verimli enerji aktarımı: daha hızlı delme, daha az hava ve yağ tüketimi.', 'Efficient energy transfer: faster drilling, lower air and oil consumption.', 'Эффективная передача энергии: выше скорость бурения, ниже расход воздуха и масла.'),
+            L('Az iç parça ve sade yapı; bütün parçalar ısıl işlemli olduğu için arıza az, ömür uzun, bakım kolay.', 'Few internal parts and a simple structure; all parts are heat treated, so failures are rare, life is long and maintenance is easy.', 'Мало внутренних деталей и простая конструкция; все детали термообработаны, поэтому отказов мало, срок службы долгий, обслуживание простое.'),
+            L('Üst bağlantı ve tahrik kovanı dış gövdeye dişle bağlanır; sökmesi kolaydır.', 'The top sub and the drive chuck are threaded to the outer cylinder, so it is easy to dismantle.', 'Верхний переходник и шлицевая букса соединены с наружным цилиндром резьбой, поэтому разборка простая.')]})
+    add(id, 'dth-hammer', L(f'NMG-DTH {cls} DTH çekiç' + q('tr'), f'NMG-DTH {cls} DTH hammer' + q('en'), f'Пневмоударник NMG-DTH {cls}' + q('ru')),
+        imgs=['dth-cutaway', 'dth-site'], code=code,
+        cols={'code': code, 'bitrange': f'{lo}–{hi} mm', 'od': U(od, 'mm'), 'conn': conn, 'weight': U(wt, 'kg')},
+        text=text,
+        specs=[('backhead', conn), ('chuck', shank), ('holerange', f'{lo}–{hi} mm'), ('length', U(length, 'mm')), ('od', U(od, 'mm')),
+               ('weight', U(wt, 'kg')), ('pressure', f'{plo}–{phi} MPa ({fmt_mm(float(plo) * 10)}–{fmt_mm(float(phi) * 10)} bar)'), ('rpm', rpm(rot))],
+        tables=[{'title': L('Hava tüketimi', 'Air consumption', 'Расход воздуха'), 'cols': [L('Basınç', 'Pressure', 'Давление'), L('Hava tüketimi', 'Air consumption', 'Расход воздуха')],
+                 'rows': [[mpa_bar(p), m3_cfm(v)] for p, v in air]}, parts_table(parts)],
+        lists=lists, note=AIR_NOTE)
+    NMG_DTH_IDS.append((id, lo, hi))
+
+add('sd1080-dth-cekic', 'dth-hammer', L('SD1080 10″ DTH çekiç (6 5/8″ REG)', 'SD1080 10″ DTH hammer (6 5/8″ REG)', 'Пневмоударник SD1080 10″ (6 5/8″ REG)'),
+    imgs=['dth-cutaway', 'dth-site'], code='SD1080',
+    cols={'code': 'SD1080', 'bitrange': '—', 'od': '225 mm', 'conn': {'tr': 'API 6 5/8″ REG pin', 'en': 'API 6 5/8″ REG pin', 'ru': 'API 6 5/8″ REG ниппель'}, 'weight': '—'},
+    text=[L('10″ sınıfı SD1080 kuyu dibi çekici; SD10A şanklı bitlerle çalışır. Kesit çiziminde 13 parçası numaralı olarak gösterilir.',
+            '10″ class SD1080 down-the-hole hammer; works with SD10A shank bits. The section drawing shows its 13 numbered parts.',
+            'Пневмоударник SD1080 класса 10″; работает с коронками с хвостовиком SD10A. На чертеже в разрезе показаны 13 пронумерованных деталей.'),
+          L('Çek valf, çek valf yayı, üst bağlantı O-ringi ve tutucu halka O-ringi NMG-DTH 10″ çekiçle ortaktır.',
+            'The check valve, its spring, the top sub O-ring and the retainer ring O-ring are shared with the NMG-DTH 10″ hammer.',
+            'Обратный клапан, его пружина, уплотнительное кольцо переходника и кольцо удерживающего кольца общие с пневмоударником NMG-DTH 10″.')],
+    specs=[('backhead', {'tr': 'API 6 5/8″ REG pin', 'en': 'API 6 5/8″ REG pin', 'ru': 'API 6 5/8″ REG ниппель'}), ('chuck', 'SD10A'),
+           ('length', '1477 mm'), ('od', '225 mm'), (L('Pin boyu', 'Pin length', 'Длина ниппеля'), '127 mm')],
+    tables=[{'title': L('Parça listesi', 'Parts list', 'Перечень деталей'), 'cols': [L('No.', 'No.', '№'), L('Parça', 'Part', 'Деталь'), L('Adet', 'Qty', 'Кол-во')],
+             'rows': [[f'{i:02d}', n, '1'] for i, n in enumerate([
+                 L('Üst bağlantı (6 5/8″ REG)', 'Top sub (6 5/8″ REG)', 'Верхний переходник (6 5/8″ REG)'),
+                 L('Üst bağlantı O-ringi', 'Top sub O-ring', 'Уплотнительное кольцо переходника'), PART['pc'], PART['cv'],
+                 L('Çek valf yayı', 'Check valve spring', 'Пружина обратного клапана'), PART['vs'], PART['ic'], PART['pi'], PART['gs'], PART['rr'],
+                 L('Tutucu halka O-ringi', 'Retainer ring O-ring', 'Уплотнительное кольцо удерживающего кольца'), PART['dc'],
+                 L('Pul', 'Washer ring', 'Шайба')], 1)]}],
+    related=['nmg-dth-100'])
 
 # ---------- DTH bits ----------
 bt = block(21, 1)
@@ -695,6 +791,10 @@ for p in P:
     for l in p['lists']:
         if 'title' in l: l['title'] = fixL(l['title'])
         if 'items' in l: l['items'] = [fixL(i) if isinstance(i, dict) and max(len(v.split()) for v in i.values()) <= 8 else i for i in l['items']]
+# NMG-DTH hammers link to the DTH bits that fall inside their hole range (bit ids carry the diameter in mm).
+bits = [(int(p['id'].split('-')[2]), p['id']) for p in P if re.match(r'dth-bit-\d+-', p['id'])]
+for hid, lo, hi in NMG_DTH_IDS:
+    upd(hid)['related'] = [b for mm, b in sorted(bits) if lo <= mm <= hi][:4] + ['sd1080-dth-cekic' if hid == 'nmg-dth-100' else 'dth-cekic-yagi']
 ids = {p['id'] for p in P}
 assert len(ids) == len(P), 'duplicate ids'
 for p in P:

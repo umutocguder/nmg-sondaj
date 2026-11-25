@@ -65,9 +65,9 @@ export function createGuide({ lang, t, esc, href }) {
     digit3: pick('3. hane — yatak ve çap koruma', '3rd digit — bearing and gauge', '3-я цифра — опора и калибр'),
     letters: pick('Harf ekleri', 'Letter suffixes', 'Буквенные индексы'),
     finder: pick('Kuyu çapına göre çekiç ve bit', 'Hammer and bit by hole size', 'Пневмоударник и коронка по диаметру скважины'),
-    finderHint: pick('Delik çapını milimetre olarak yazın; o çapta delen DTH bitler ve bit aralığı bu çapı kapsayan CS çekiçler listelenir.', 'Type the hole diameter in millimetres; DTH bits of that size and the CS hammers whose bit range covers it are listed.', 'Введите диаметр скважины в миллиметрах — будут показаны коронки DTH этого размера и пневмоударники CS, диапазон коронок которых его включает.'),
+    finderHint: pick('Delik çapını milimetre olarak yazın; o çapta delen DTH bitler ve bit aralığı ya da delgi aralığı bu çapı kapsayan DTH çekiçler listelenir.', 'Type the hole diameter in millimetres; DTH bits of that size and the DTH hammers whose bit or hole range covers it are listed.', 'Введите диаметр скважины в миллиметрах — будут показаны коронки DTH этого размера и пневмоударники DTH, диапазон коронок или скважин которых его включает.'),
     bits: pick('DTH bitler', 'DTH bits', 'Коронки DTH'),
-    hammers: pick('CS çekiçler', 'CS hammers', 'Пневмоударники CS'),
+    hammers: pick('DTH çekiçler', 'DTH hammers', 'Пневмоударники DTH'),
     none: pick('Bu çapta kayıt yok.', 'Nothing at this size.', 'Для этого диаметра ничего нет.'),
     misprint: pick('* Basılı tabloda 1 m/dk = 3,0167 m/sn yazılı; doğrusu 0,0167’dir (örnek satır 1000 m/dk = 16,7 m/sn ile uyumlu). Tablolardaki değerler hesapla gösterilmiştir.', '* The printed table reads 1 m/min = 3.0167 m/s; the correct value is 0.0167 (consistent with its example 1000 m/min = 16.7 m/s). Table values are calculated.', '* В печатной таблице указано 1 м/мин = 3,0167 м/с; верно 0,0167 (согласуется с примером 1000 м/мин = 16,7 м/с). Значения в таблицах рассчитаны.')
   };
