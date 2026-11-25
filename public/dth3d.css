@@ -1,0 +1,342 @@
+/* Created by 11Hopem - Interactive 3D DTH Hammer Explorer (Kuyu Logu aesthetic) */
+
+.dth3d-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+}
+
+.dth3d-stage {
+  position: relative;
+  min-height: 520px;
+  border-right: 1px solid var(--rule-strong);
+  background: var(--sheet);
+  display: flex;
+  flex-direction: column;
+}
+
+.dth3d-canvas {
+  display: block;
+  width: 100%;
+  height: 460px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dth3d-canvas:active {
+  cursor: grabbing;
+}
+
+.dth3d-loading {
+  position: absolute;
+  inset: 0;
+  bottom: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sheet);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.dth3d-loading[hidden] {
+  display: none;
+}
+
+.dth3d-hud-top {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.dth3d-badge {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.dth3d-hint {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink-2);
+}
+
+.dth3d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--rule-strong);
+  background: var(--sheet-2);
+}
+
+.dth3d-slider-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 220px;
+}
+
+.dth3d-slider-group label {
+  font-family: var(--cond);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.dth3d-slider-group input[type='range'] {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.dth3d-pct {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-width: 42px;
+  text-align: right;
+  color: var(--accent);
+}
+
+.dth3d-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dth3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--cond);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dth3d-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dth3d-btn[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.dth3d-sidebar {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+
+.dth3d-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--sheet-2);
+}
+
+.dth3d-side-head strong {
+  font-family: var(--cond);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dth3d-side-head span {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+
+.dth3d-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--rule-strong);
+  max-height: 270px;
+  overflow-y: auto;
+}
+
+.dth3d-part-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--rule-soft);
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.dth3d-part-item:last-child {
+  border-bottom: none;
+}
+
+.dth3d-part-item:hover {
+  background: var(--sheet);
+}
+
+.dth3d-part-item.is-active {
+  background: var(--sheet-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.dth3d-part-num {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  min-width: 20px;
+}
+
+.dth3d-part-name {
+  flex: 1;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dth3d-part-kg {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+}
+
+.dth3d-vis-btn {
+  padding: 2px 6px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.dth3d-vis-btn[aria-pressed='false'] {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.dth3d-inspector {
+  padding: 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dth3d-insp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dth3d-insp-head h3 {
+  margin: 0;
+  font-family: var(--cond);
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.dth3d-insp-role {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.dth3d-insp-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 4px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule-soft);
+  font-size: 0.82rem;
+}
+
+.dth3d-insp-meta dt {
+  font-family: var(--cond);
+  font-weight: 700;
+  color: var(--ink-2);
+  text-transform: uppercase;
+}
+
+.dth3d-insp-meta dd {
+  margin: 0;
+  font-family: var(--mono);
+  color: var(--ink);
+}
+
+.dth3d-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.dth3d-spec-tag {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 3px 7px;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .dth3d-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .dth3d-stage {
+    border-right: none;
+    border-bottom: 1px solid var(--rule-strong);
+    min-height: 440px;
+  }
+
+  .dth3d-canvas {
+    height: 360px;
+  }
+
+  .dth3d-hint {
+    display: none;
+  }
+}

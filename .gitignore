@@ -36,3 +36,7 @@ id_ed25519*
 
 # graphify generated knowledge graph
 graphify-out/
+
+# Python cache
+__pycache__/
+*.pyc

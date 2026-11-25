@@ -77,6 +77,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;700;800&family=Fira+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/base.css" />
   <link rel="stylesheet" href="/catalog.css" />
+  <link rel="stylesheet" href="/dth3d.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js",
+      "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.174.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <meta name="google-site-verification" content="gDRdDHSSNPNIurjTAFlvg4R4-66AzqbBPH0dDWSJ5xc">
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NMG Sondaj — DTH tabanca, buton bit ve sondaj ekipmanları">
+  <meta name="twitter:description" content="NMG Sondaj 1995">
+  <meta name="twitter:image" content="https://sondaj.11hopem.com/og-image.png">
 </head>
 <body>
   <a class="skip" href="#giris" data-t="skip">İçeriğe geç</a>
@@ -85,6 +101,7 @@
     <div class="top-name">NMG Sondaj · Ankara</div>
     <nav class="sections" aria-label="Bölümler" data-t-attr="aria-label=nav.label">
       <a href="#gruplar" data-t="nav.groups">Ürün grupları</a>
+      <a href="#dth-3d" data-t="nav.dth3d">3D DTH</a>
       <a href="#katalog" data-t="nav.catalog">Katalog</a>
       <a href="/urunler/?rehber=1" data-t="nav.guide">Birim ve kodlar</a>
       <a href="#teknik" data-t="nav.tech">Teknik</a>
@@ -186,6 +203,58 @@
           <article class="row"><h3 data-t="g2.title">Kaya delgi ve tünel</h3><p data-t="g2.desc">NATM tünel, baraj enjeksiyonu, zemin ankrajı ve açık ocak için top-hammer takımları.</p><ul><li data-t="g2.f1">R32, T38, T45, T51 diş profilli tijler</li><li data-t="g2.f2">Shank adaptör ve manşonlar</li><li data-t="g2.f3">Retrac buton bitler</li></ul></article>
           <article class="row"><h3 data-t="g3.title">Su sondaj</h3><p data-t="g3.desc">Derin su kuyusu, tarımsal sulama ve jeotermal keşif için rotary tijler ve ağır baskı takımları.</p><ul><li data-t="g3.f1">API Spec 7-1 sürtünme kaynaklı tijler</li><li data-t="g3.f2">Drill collar ve stabilizer</li><li data-t="g3.f3">Tricone ve PDC matkaplar</li></ul></article>
           <article class="row"><h3 data-t="g4.title">Kuyu tahliyesi</h3><p data-t="g4.desc">Kuyu inkişafı, cidar temizliği ve akifer debi testleri için ters dolaşımlı airlift sistemleri.</p><ul><li data-t="g4.f1">Çift hatlı hava tahliye manifoldu</li><li data-t="g4.f2">Bentonit yıkama ve çakıllama aparatı</li><li data-t="g4.f3">Debi ve basınç ölçüm panosu</li></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="interval" id="dth-3d" aria-labelledby="dth3d-title">
+      <div class="strip lit-vhard" aria-hidden="true"></div>
+      <div class="body">
+        <h2 id="dth3d-title" data-t="dth3d.title">5″ DTH Tabanca — 3D Kesit ve Parça İnceleme</h2>
+        <p class="lede" data-t="dth3d.lede">9 modüler parçadan oluşan DTH çekiç montajını döndürün, patlatma görünümüyle katmanlarına ayırın veya X-Ray modunda piston darbe döngüsünü inceleyin.</p>
+        <div class="dth3d-wrap">
+          <div class="dth3d-stage">
+            <div class="dth3d-hud-top">
+              <span class="dth3d-badge">5″ CLASS DTH · 9 PARTS · .GLB</span>
+              <span class="dth3d-hint" data-t="dth3d.hint">Sol tık: Döndür · Sağ tık: Kaydır · Tekerlek: Yakınlaş</span>
+            </div>
+            <canvas id="dth3d-canvas" class="dth3d-canvas" aria-label="5 inch DTH Hammer 3D CAD viewer"></canvas>
+            <div id="dth3d-loading" class="dth3d-loading" data-t="dth3d.loading">3D CAD MODEL YÜKLENİYOR…</div>
+            <div class="dth3d-controls">
+              <div class="dth3d-slider-group">
+                <label for="dth3d-explode" data-t="dth3d.explode">Patlatma</label>
+                <input id="dth3d-explode" type="range" min="0" max="100" value="0" />
+                <span id="dth3d-explode-pct" class="dth3d-pct">0%</span>
+              </div>
+              <div class="dth3d-actions">
+                <button id="dth3d-xray" class="dth3d-btn" type="button" aria-pressed="false" data-t="dth3d.xray">X-Ray Kesit</button>
+                <button id="dth3d-impact" class="dth3d-btn" type="button" aria-pressed="false" data-t="dth3d.impact">Darbe Simülasyonu</button>
+                <button id="dth3d-reset" class="dth3d-btn" type="button" data-t="dth3d.reset">Sıfırla</button>
+                <a class="dth3d-btn" href="/models/dth-hammer.glb" download="nmg-dth-hammer-5in.glb" data-t="dth3d.download">.GLB İndir</a>
+              </div>
+            </div>
+          </div>
+          <aside class="dth3d-sidebar" aria-label="DTH Parça Hiyerarşisi">
+            <div class="dth3d-side-head">
+              <strong data-t="dth3d.parts">Montaj Parçaları</strong>
+              <span>75.9 kg</span>
+            </div>
+            <ul id="dth3d-parts" class="dth3d-parts"></ul>
+            <div class="dth3d-inspector">
+              <div class="dth3d-insp-head">
+                <h3 id="dth3d-insp-title"></h3>
+                <button id="dth3d-isolate" class="dth3d-btn" type="button" aria-pressed="false"></button>
+              </div>
+              <p id="dth3d-insp-role" class="dth3d-insp-role"></p>
+              <dl class="dth3d-insp-meta">
+                <dt data-t="dth3d.material">Malzeme</dt>
+                <dd id="dth3d-insp-material"></dd>
+                <dt data-t="dth3d.weight">Ağırlık</dt>
+                <dd id="dth3d-insp-weight"></dd>
+              </dl>
+              <div id="dth3d-insp-specs" class="dth3d-specs"></div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -326,5 +395,6 @@
   <script type="module" src="/handbook.js"></script>
   <script type="module" src="/recommend.js"></script>
   <script type="module" src="/tech.js"></script>
+  <script type="module" src="/dth3d.js"></script>
 </body>
 </html>

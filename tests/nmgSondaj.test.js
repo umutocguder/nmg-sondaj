@@ -52,7 +52,8 @@ test('Mandatory 11Hopem Project Blueprint files exist and are non-empty', () => 
     'README.md',
     '.gitignore',
     '.github/workflows/ci-cd.yml',
-    'vercel.json'
+    '_headers',
+    '_redirects'
   ];
 
   for (const file of mandatoryFiles) {
