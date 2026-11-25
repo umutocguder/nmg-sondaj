@@ -8,7 +8,7 @@ import { getLanguage } from './i18n.js';
 import { applyPageTranslations } from './site.i18n.js';
 import { createGuide } from './guide.js';
 
-/* Product catalog page: category list, full product tables, search and one detail view per product (?k=category, ?u=product, ?q=search). */
+/* Product catalog page: category list, full product tables, search, one detail view per product and the image gallery (?k=category, ?u=product, ?q=search, ?galeri=1). */
 
 applyPageTranslations();
 
@@ -46,6 +46,17 @@ const COPY = {
   photo: pick('Fotoğraf', 'Photo', 'Фото'),
   failed: pick('Katalog yüklenemedi. Sayfayı yenileyin veya 444 4 889’u arayın.', 'The catalog could not be loaded. Reload the page or call 444 4 889.', 'Не удалось загрузить каталог. Обновите страницу или позвоните 444 4 889.'),
   guideSub: pick('Birim çevirici, tablolar, kodlar', 'Converter, tables, codes', 'Конвертер, таблицы, коды'),
+  gallery: pick('Görseller', 'Images', 'Изображения'),
+  gallerySub: pick('El kitabındaki tüm fotoğraf ve çizimler', 'Every photo and drawing in the handbook', 'Все фото и чертежи из справочника'),
+  galleryLede: pick(
+    'El kitabımızdaki bütün fotoğraf, çizim ve şemalar konularına göre. Bir görsele tıklayın, büyük açılır; ürün görsellerinden ürün sayfasına geçebilirsiniz.',
+    'Every photo, drawing and diagram from our handbook, by topic. Click an image to enlarge it; product images link to their product page.',
+    'Все фотографии, чертежи и схемы из нашего справочника по темам. Нажмите на изображение, чтобы увеличить; фото изделий ведут на страницу изделия.'
+  ),
+  openProduct: pick('Ürün sayfasını aç', 'Open product page', 'Открыть страницу изделия'),
+  topicTech: pick('Teknik çizimler ve arıza şemaları', 'Technical drawings and troubleshooting diagrams', 'Технические чертежи и схемы неисправностей'),
+  topicCompany: pick('Firma ve market', 'Company and store', 'Компания и магазин'),
+  topicStock: pick('Stok fotoğrafları', 'Stock photos', 'Фото склада'),
   notFound: pick('Bu ürün bulunamadı.', 'This product was not found.', 'Изделие не найдено.'),
   disclaimer: pick(
     'Ölçü ve değerler katalog verisidir; güncel stok, ölçü ve fiyat için bizi arayın.',
@@ -85,7 +96,8 @@ function sidebar(active) {
   return `<nav class="ct-side" aria-label="${esc(COPY.groups)}">
     <a class="ct-all" href="${href({})}"${!active ? ' aria-current="page"' : ''}><span>${esc(COPY.all)}</span><b>${DATA.products.length}</b></a>
     <ul>${items}</ul>
-    <a class="ct-guide" href="/#rehber"><span>${esc(guide.title)}</span><b>→</b></a></nav>`;
+    <a class="ct-guide" href="/#rehber"><span>${esc(guide.title)}</span><b>→</b></a>
+    <a class="ct-guide" href="${href({ galeri: '1' })}"${active === 'gallery' ? ' aria-current="page"' : ''}><span>${esc(COPY.gallery)}</span><b>${(DATA.figures || []).length}</b></a></nav>`;
 }
 
 function searchBox(q = '') {
@@ -111,8 +123,62 @@ function viewIndex() {
       ${productTable(c, DATA.products.filter((p) => p.cat === c.id))}</section>`).join('');
   return `<h1 id="ct-title">${esc(COPY.title)}</h1><p class="lede">${esc(COPY.lede)}</p>
     ${searchBox()}
-    <div class="ct-tiles">${tiles}<a class="ct-tile ct-tile-guide" href="/#rehber"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(guide.title)}</b><small>${esc(COPY.guideSub)}</small></span></a></div>
+    <div class="ct-tiles">${tiles}<a class="ct-tile ct-tile-guide" href="/#rehber"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(guide.title)}</b><small>${esc(COPY.guideSub)}</small></span></a>${galleryTile()}</div>
     <div class="ct-layout">${sidebar('')}<div class="ct-content">${sections}<p class="ct-note">${esc(COPY.disclaimer)}</p></div></div>`;
+}
+
+function galleryTile() {
+  const f = DATA.figures || [];
+  if (!f.length) return '';
+  return `<a class="ct-tile" href="${href({ galeri: '1' })}"><img src="${thumb(f[Math.min(8, f.length - 1)].img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(COPY.gallery)}</b><small>${f.length} · ${esc(COPY.gallerySub)}</small></span></a>`;
+}
+
+const TOPICS = () => [...DATA.cats.map((c) => [c.id, t(c.name)]), ['tech', COPY.topicTech], ['company', COPY.topicCompany], ['stock', COPY.topicStock]];
+function viewGallery() {
+  document.title = `${COPY.gallery} — NMG Sondaj`;
+  const figs = DATA.figures || [];
+  const sections = TOPICS().map(([id, label]) => {
+    const items = figs.map((f, i) => [f, i]).filter(([f]) => f.topic === id);
+    if (!items.length) return '';
+    return `<section class="gl-group" id="gl-${id}" aria-labelledby="glh-${id}"><h2 class="sub" id="glh-${id}">${esc(label)} <small>${items.length}</small></h2>
+      <ul class="gl-grid">${items.map(([f, i]) => `<li><figure><button type="button" data-f="${i}" aria-label="${esc(COPY.open)}: ${esc(t(f.cap))}"><img src="${thumb(f.img)}" alt="${esc(t(f.cap))}" loading="lazy" decoding="async" /></button><figcaption>${esc(t(f.cap))}</figcaption></figure></li>`).join('')}</ul></section>`;
+  }).join('');
+  return `<nav class="ct-crumbs" aria-label="breadcrumb"><a href="${href({})}">${esc(COPY.title)}</a> <span aria-hidden="true">›</span> <span>${esc(COPY.gallery)}</span></nav>
+    <div class="ct-layout">${sidebar('gallery')}<div class="ct-content">
+      <h1 id="ct-title">${esc(COPY.gallery)}</h1><p class="lede">${esc(COPY.galleryLede)}</p>
+      <nav class="gl-jump" aria-label="${esc(COPY.gallery)}">${TOPICS().filter(([id]) => figs.some((f) => f.topic === id)).map(([id, label]) => `<a href="#gl-${id}">${esc(label)}</a>`).join('')}</nav>
+      ${sections}</div></div>
+    <dialog class="ct-box" id="ct-box" aria-label="${esc(COPY.gallery)}"><figure><img alt="" /><figcaption></figcaption></figure>
+      <div class="ct-ctl"><a class="gl-go" hidden></a><button type="button" data-step="-1">${esc(COPY.prev)}</button><button type="button" data-step="1">${esc(COPY.next)}</button><button type="button" data-close>${esc(COPY.close)}</button></div></dialog>`;
+}
+
+function wireFigures() {
+  const figs = DATA.figures || [];
+  const box = document.getElementById('ct-box');
+  if (!box) return;
+  const img = box.querySelector('img');
+  const cap = box.querySelector('figcaption');
+  const go = box.querySelector('.gl-go');
+  let cur = 0;
+  const show = (k) => {
+    cur = (k + figs.length) % figs.length;
+    const f = figs[cur];
+    img.src = full(f.img);
+    img.alt = t(f.cap);
+    cap.textContent = `${t(f.cap)} · ${cur + 1} / ${figs.length}`;
+    const p = byId.get(f.products?.[0]);
+    go.hidden = !p;
+    if (p) { go.href = href({ u: p.id }); go.textContent = `${COPY.openProduct}: ${t(p.name)}`; }
+  };
+  root.querySelectorAll('.gl-grid button').forEach((b) => b.addEventListener('click', () => { show(Number(b.dataset.f)); box.showModal(); }));
+  box.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => show(cur + Number(b.dataset.step))));
+  box.querySelector('[data-close]').addEventListener('click', () => box.close());
+  go.addEventListener('click', () => box.close());
+  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
 }
 
 function viewCategory(c) {
@@ -245,6 +311,11 @@ function route() {
   } else if (params.get('rehber')) {
     window.location.replace('/#rehber');
     return;
+  } else if (params.get('galeri')) {
+    root.innerHTML = viewGallery();
+    wireFigures();
+    const hash = window.location.hash.slice(1);
+    if (hash) document.getElementById(hash)?.scrollIntoView();
   } else if (k && catOf(k)) {
     root.innerHTML = viewCategory(catOf(k));
   } else if (q) {
