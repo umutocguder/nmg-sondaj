@@ -162,3 +162,24 @@
   .gd-mmtable td::before { content: none; }
   .gd-mmtable { overflow-x: auto; }
 }
+
+/* Image gallery (?galeri=1): every handbook visual, grouped by topic. */
+.ct-side .ct-guide + .ct-guide { border-top-width: 1px; }
+.gl-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 28px; }
+.gl-jump a { padding: 6px 12px; border: 1px solid var(--rule); font-family: var(--cond); font-weight: 700; font-size: 0.95rem; color: var(--ink); text-decoration: none; }
+.gl-jump a:hover { border-color: var(--accent); color: var(--accent); }
+.gl-group { margin: 0 0 40px; scroll-margin-top: 90px; }
+.gl-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.gl-grid figure { margin: 0; height: 100%; display: grid; grid-template-rows: 150px auto; border: 1px solid var(--rule); background: var(--paper); }
+.gl-grid button { display: block; width: 100%; height: 150px; padding: 0; border: 0; background: #fff; cursor: zoom-in; }
+.gl-grid button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.gl-grid img { width: 100%; height: 150px; object-fit: contain; padding: 8px; box-sizing: border-box; }
+.gl-grid figcaption { padding: 8px 10px 10px; font-family: var(--cond); font-weight: 600; font-size: 0.95rem; line-height: 1.25; }
+.ct-ctl .gl-go { align-self: center; font-family: var(--cond); font-weight: 700; color: var(--accent); }
+@media (max-width: 720px) {
+  .gl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gl-grid figure { grid-template-rows: 120px auto; }
+  .gl-grid button, .gl-grid img { height: 120px; }
+  .ct-ctl { flex-wrap: wrap; }
+  .ct-ctl .gl-go { flex-basis: 100%; }
+}
