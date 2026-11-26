@@ -812,6 +812,13 @@ for pid, extra_imgs in EXTRA['attach'].items():
         if img(e['img']) in have: continue
         p['imgs'].append(img(e['img'])); caps.append(e['cap']); have.add(img(e['img']))
     p['caps'] = caps if any(caps) else []
+# Facts of the handbook that an existing product page lacked (product-by-product comparison with the PDF).
+for pid, add_ in EXTRA.get('patch', {}).items():
+    p = upd(pid)
+    p['text'] += add_.get('text', [])
+    p['specs'] += [[sp['label'], sp['value']] for sp in add_.get('specs', [])]
+    p['tables'] += add_.get('tables', [])
+    p['lists'] += [{'title': l['title'], 'items': l['items'], 'ordered': False} for l in add_.get('lists', [])]
 FIGURES = [{'img': img(f['img']), 'cap': f['cap'], 'topic': f['topic'], 'products': f.get('products', [])} for f in EXTRA['figures']]
 ids = {p['id'] for p in P}
 assert len(ids) == len(P), 'duplicate ids'
