@@ -4602,16 +4602,6 @@
  },
  "figures": [
   {
-   "img": "f-p01-cover-bit-photo",
-   "cap": {
-    "tr": "Kapak görseli: matkap başlığı fotoğrafı",
-    "en": "Cover image: drill bit head photo",
-    "ru": "Обложка: фотография головки бурового долота"
-   },
-   "topic": "company",
-   "products": []
-  },
-  {
    "img": "f-p04-market-store-scene",
    "cap": {
     "tr": "Depo genel görünümü: DTH çekiç, matkap ve yedek parça stoku",
@@ -8316,16 +8306,6 @@
     "tr": "Pompalar, klamplar ve üç konili matkaplar",
     "en": "Pumps, clamps and tricone bits",
     "ru": "Насосы, зажимы и трёхшарошечные долота"
-   },
-   "topic": "stock",
-   "products": []
-  },
-  {
-   "img": "f-p75-faded-background-photo",
-   "cap": {
-    "tr": "Soluk arka plan fotoğrafı: sondaj kulesi",
-    "en": "Faded background photo of a drilling tower",
-    "ru": "Выцветшее фоновое фото: буровая вышка"
    },
    "topic": "stock",
    "products": []
