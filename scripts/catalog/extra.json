@@ -8490,5 +8490,306 @@
     "standart-cekic-td20"
    ]
   }
- ]
+ ],
+ "patch": {
+  "jet-drag-bit": {
+   "text": [
+    {
+     "tr": "Jet grouting için drag bitler",
+     "en": "Jet grouting drag bits",
+     "ru": "Лопастные долота для струйной цементации (jet grouting)"
+    }
+   ],
+   "specs": [],
+   "tables": [],
+   "lists": []
+  },
+  "ridgid-boru-anahtari": {
+   "text": [
+    {
+     "tr": "Garanti veren firma: Ridge Tool Company, Elyria, OH.",
+     "en": "Warranty issued by Ridge Tool Company, Elyria, OH.",
+     "ru": "Гарантию предоставляет компания Ridge Tool Company, Elyria, OH."
+    }
+   ],
+   "specs": [],
+   "tables": [],
+   "lists": []
+  },
+  "lasercarb-yuzey-sertlestirme": {
+   "text": [
+    {
+     "tr": "Lazer ışını kesintisiz olarak uygulanır.",
+     "en": "A continuous laser beam is used.",
+     "ru": "Используется непрерывный лазерный луч."
+    },
+    {
+     "tr": "Dolgu malzemesi ana metale metalürjik olarak bağlanır.",
+     "en": "The filler material is metallurgically bonded to the base metal.",
+     "ru": "Наполнитель металлургически соединяется с основным металлом."
+    },
+    {
+     "tr": "Tungsten karbür taneleri, işlem sırasında kullanılan kontrollü ısı sayesinde ergimez.",
+     "en": "Thanks to the controlled heat used in the process, tungsten carbide particles do not melt.",
+     "ru": "Благодаря контролируемому нагреву в процессе частицы карбида вольфрама не плавятся."
+    }
+   ],
+   "specs": [],
+   "tables": [],
+   "lists": []
+  },
+  "sp-3-santrifuj-pompa": {
+   "text": [
+    {
+     "tr": "Ağır devirli, yüksek performanslı pompa.",
+     "en": "Low-speed, high-performance pump.",
+     "ru": "Низкооборотный высокопроизводительный насос."
+    }
+   ],
+   "specs": [],
+   "tables": [],
+   "lists": []
+  },
+  "ufleme-borusu": {
+   "text": [],
+   "specs": [],
+   "tables": [],
+   "lists": [
+    {
+     "title": {
+      "tr": "Bakım ve aşınma notları",
+      "en": "Maintenance and wear notes",
+      "ru": "Заметки по обслуживанию и износу"
+     },
+     "items": [
+      {
+       "tr": "Üfleme borusunun yerine doğru yerleştirildiğini ve boyunun doğru olup olmadığını kontrol edin; önceki operasyonlarda hasar görmüş olabilir.",
+       "en": "Check that the blow tube is correctly seated in its place and that its length is correct; it may have been damaged in earlier operations.",
+       "ru": "Проверьте, правильно ли продувочная трубка установлена на своё место и соответствует ли её длина норме; она могла быть повреждена при предыдущих операциях."
+      },
+      {
+       "tr": "Üfleme borusunun çatlak veya kırık olmadığından emin olun; üfleme borusu, pistonun aşınması, silindirin aşınması nedeniyle pistonun yatağından sapması, eksik yağlama veya su korozyonu sonucu kırılabilir.",
+       "en": "Make sure the blow tube has no cracks or breaks. It can break due to wear of the piston, deviation of the piston from its seat caused by cylinder wear, insufficient lubrication or water corrosion.",
+       "ru": "Убедитесь, что продувочная трубка не имеет трещин и изломов. Она может сломаться из-за износа поршня, отклонения поршня от посадочного места вследствие износа цилиндра, недостаточной смазки или водяной коррозии."
+      }
+     ]
+    }
+   ]
+  },
+  "dugmeli-bit": {
+   "text": [],
+   "specs": [
+    {
+     "label": {
+      "tr": "Kenar düz taşlama genişliği",
+      "en": "Edge flat grinding width",
+      "ru": "Ширина плоской фаски кромки"
+     },
+     "value": "4.5 mm"
+    },
+    {
+     "label": {
+      "tr": "Kenar düz taşlama açısı",
+      "en": "Edge flat grinding angle",
+      "ru": "Угол плоской фаски кромки"
+     },
+     "value": "90°"
+    },
+    {
+     "label": {
+      "tr": "Koniklik açısı (matkap kafası)",
+      "en": "Bit head taper angle",
+      "ru": "Угол конусности головки коронки"
+     },
+     "value": "4°"
+    },
+    {
+     "label": {
+      "tr": "Yeniden bileme eşiği (yüzey aşınması)",
+      "en": "Re-sharpening threshold (surface wear)",
+      "ru": "Порог переточки (износ поверхности)"
+     },
+     "value": "25 %"
+    }
+   ],
+   "tables": [],
+   "lists": [
+    {
+     "title": {
+      "tr": "Bakım ve aşınma notları",
+      "en": "Maintenance and wear notes",
+      "ru": "Заметки по обслуживанию и износу"
+     },
+     "items": [
+      {
+       "tr": "Kafanın etrafındaki aşınma genelde sert ve aşındırıcı zeminlerde daha yüksektir. Bu aşınmadan dolayı kenar sıradaki butonlar daha çok aşınır ve matkabın ucundaki koniklik kaybolur. Butonların dıştan dışa uzaklığı gövde çapından 0,8 mm daha büyük olmalıdır. Bu fark ortadan kalkarsa aşınma doğrudan gövdeye gelir ve gövde çok hızlı aşınır. Bu tip matkaplar kullanılmamalı ya da yalnızca silis oranı çok düşük zeminlerde kullanılmalıdır.",
+       "en": "Wear around the bit head is generally higher in hard and abrasive ground. Because of this, the outer-row buttons wear more and the taper at the bit tip is lost. The outer-to-outer distance of the buttons must be 0.8 mm greater than the body diameter. If this difference disappears, wear goes directly to the body and the body wears very quickly. Such bits should not be used, or should only be used in ground with a very low silica content.",
+       "ru": "Износ по периферии головки коронки, как правило, выше в твёрдых и абразивных породах. Из-за этого наружный ряд кнопок изнашивается быстрее и теряется конусность торца коронки. Расстояние между наружными кнопками должно быть на 0,8 мм больше диаметра корпуса. Если эта разница исчезает, износ переходит непосредственно на корпус, и корпус изнашивается очень быстро. Такие коронки не следует использовать либо применять их только в породах с очень низким содержанием кремнезёма."
+      },
+      {
+       "tr": "Aşırı ölçüde verilen baskı matkap yüzeyinde çatlaklara ve bunun sonucunda büyük metal kopmalarına neden olur.",
+       "en": "Excessive feed pressure causes cracks on the bit face and, as a result, large pieces of metal to break off.",
+       "ru": "Чрезмерное усилие подачи вызывает трещины на торце коронки и, как следствие, крупные сколы металла."
+      },
+      {
+       "tr": "Matkap kafasında düzensiz ve asimetrik aşınma varsa bunun sebebi; yanlış bileme, eğri ya da deforme olmuş tij veya sondaj makinası tablasının merkezlemesinde bir hata olmasıdır.",
+       "en": "If the bit head shows irregular and asymmetric wear, the cause is incorrect regrinding, a bent or deformed rod, or an error in centring the drilling machine table.",
+       "ru": "Если головка коронки изнашивается неравномерно и асимметрично, причина в неправильной заточке, изогнутой или деформированной штанге либо в ошибке центровки стола бурового станка."
+      },
+      {
+       "tr": "Matkabın üst yüzeyindeki hasarlar kontrol edilmelidir. Bu hasarlar genellikle eksik yağlama veya pistonla matkap arasına yabancı bir malzeme girmesinden kaynaklanır.",
+       "en": "Damage to the upper surface of the bit must be checked. This damage is usually caused by insufficient lubrication or by foreign material getting between the piston and the bit.",
+       "ru": "Повреждения верхней поверхности коронки необходимо проверять. Такие повреждения обычно вызываются недостаточной смазкой или попаданием инородного материала между поршнем и коронкой."
+      },
+      {
+       "tr": "Matkap üst yüzeyindeki kırılmalar kontrol edilmelidir. Bu kırılmalar genellikle aşınmış piston shank ve bit tutucu nedeniyle oluşur.",
+       "en": "Breaks on the upper surface of the bit must be checked. These breaks usually occur because of a worn piston shank and bit holder.",
+       "ru": "Изломы верхней поверхности коронки необходимо проверять. Такие изломы обычно возникают из-за изношенного хвостовика поршня и держателя коронки."
+      },
+      {
+       "tr": "Üfleme oluklarının derinliği, aşınmanın yüksek olduğunu ya da gerektiğinden fazla devir sayısı ile çalışıldığını gösterir. Teressübatın doğru çıkabilmesi için oluklar düzgün olmalı ve çok fazla aşınmamış olmalıdır.",
+       "en": "The depth of the flushing grooves shows that wear is high or that the bit has been run at more rotation speed than needed. For the cuttings to be removed correctly, the grooves must be even and not excessively worn.",
+       "ru": "Глубина промывочных канавок показывает, что износ велик или что коронка работала с избыточной частотой вращения. Для правильного выноса шлама канавки должны быть ровными и не сильно изношенными."
+      },
+      {
+       "tr": "Yetersiz delik temizliği, üfleme kanalları ve üfleme delikleri etrafında aşınmalara yol açar; bu da yetersiz hava nedeniyle geri çekme işleminin tekrarlanmasına neden olur. Daha rahat ve hızlı hava geçişi için deliklerdeki tıkanıklık, matkap deliğe girmeden önce temizlenmelidir.",
+       "en": "Insufficient hole cleaning causes wear around the flushing channels and flushing holes, which means the retraction has to be repeated because of insufficient air. For easier and faster air passage, blockages in the holes must be cleared before the bit enters the hole.",
+       "ru": "Недостаточная очистка скважины приводит к износу вокруг промывочных каналов и отверстий, из-за чего подъём приходится повторять из-за недостатка воздуха. Для более лёгкого и быстрого прохода воздуха засоры в отверстиях необходимо очистить до того, как коронка войдёт в скважину."
+      },
+      {
+       "tr": "Matkabın kanalları düzenli olarak gözden geçirilmeli ve kanal köşelerindeki sivrikler ve çapaklar zımpara taşı ile alınmalıdır. Çok aşırı aşınmış shank'lar (driver), aşırı baskı, çok yüksek dönüş hızı uygulamak ve zor zemin şartlarında yüksek tork ile çalışmak kanalların aşınmasına yol açar.",
+       "en": "The bit's channels must be checked regularly, and sharp points and burrs at the channel corners must be removed with a grinding stone. Very worn shanks (drivers), excessive pressure, very high rotation speed and working with high torque in hard ground cause the channels to wear.",
+       "ru": "Каналы коронки необходимо регулярно осматривать, а острые выступы и заусенцы в углах каналов удалять шлифовальным камнем. Сильно изношенные хвостовики (driver), чрезмерное усилие подачи, очень высокая частота вращения и работа с большим крутящим моментом в твёрдых породах приводят к износу каналов."
+      },
+      {
+       "tr": "Matkabın tutucu kısmından kırılması; yetersiz yağlamadan, matkap tutucunun kılavuzunun veya tabancadaki piston alt tutucusunun aşınması sonucu oluşur.",
+       "en": "Breakage of the bit at the holder section occurs as a result of insufficient lubrication, or wear of the bit holder guide or of the piston lower holder in the hammer.",
+       "ru": "Поломка коронки в зоне держателя происходит из-за недостаточной смазки или износа направляющей держателя коронки либо нижнего держателя поршня в пневмоударнике."
+      },
+      {
+       "tr": "Matkabın alt kanallarından enine kırılma; aşırı derecede aşınmış shank kullanılması, haddinden fazla tork ile çalışılması veya tabancaya göre oversize (çok geniş çaplı) matkap kullanılması sonucu oluşur. Örnek: 8 inç çekiçle 12 1/2 inç matkap kullanılması sonucu oluşur.",
+       "en": "Transverse breakage through the lower flutes occurs as a result of using a severely worn shank, working with excessive torque, or using a bit that is oversize for the hammer. Example: using a 12 1/2 inch bit with an 8 inch hammer causes this.",
+       "ru": "Поперечный излом через нижние канавки происходит из-за использования сильно изношенного хвостовика, работы с чрезмерным крутящим моментом или использования коронки завышенного размера для данного пневмоударника. Пример: использование коронки 12 1/2 дюйма с пневмоударником 8 дюймов приводит к такому излому."
+      },
+      {
+       "tr": "Matkap kafasının arka kısmında meydana gelen hasarlar, gerektiğinden çok az ya da fazla baskı verilmesi sonucu oluşur.",
+       "en": "Damage to the rear part of the bit head occurs when too little or too much feed pressure is applied.",
+       "ru": "Повреждения задней части головки коронки возникают при слишком малом или слишком большом усилии подачи."
+      },
+      {
+       "tr": "Özellikle aşındırıcı zeminlerde yalnızca butonlar değil gövde de fazlasıyla aşınabilir. Çapta oluşacak aşırı aşınma matkabın formunu bozacağından gövdenin de zaman zaman taşlanması gerekir.",
+       "en": "Especially in abrasive ground the body can wear excessively, not only the buttons. Excessive wear in diameter will distort the shape of the bit, so the body must be ground from time to time.",
+       "ru": "Особенно в абразивных породах изнашиваться может не только кнопки, но и корпус. Чрезмерный износ по диаметру нарушит форму коронки, поэтому корпус необходимо периодически шлифовать."
+      },
+      {
+       "tr": "Matkap kenarını 4,5 mm genişliğinde çepeçevre düz olarak taşlayın. Mümkünse matkap kafasına koniklik vermek için 4 derece açıyla taşlayın.",
+       "en": "Grind the bit edge flat all around, 4.5 mm wide. If possible, grind at a 4 degree angle to give the bit head a taper.",
+       "ru": "Заточите кромку коронки по всей окружности плоской фаской шириной 4,5 мм. По возможности заточите под углом 4° для придания головке коронки конусности."
+      },
+      {
+       "tr": "Aşındırıcı formasyonlarda button bitlerin aşınması takip edilmelidir. Matkabın yüzeyindeki aşınma oranı yüzeyinin %25'ine ulaştığında tekrar bilenmelidir.",
+       "en": "In abrasive formations the wear of button bits must be monitored. When wear on the bit surface reaches 25% of the surface, the bit must be re-sharpened.",
+       "ru": "В абразивных породах необходимо контролировать износ кнопочных коронок. Когда износ поверхности коронки достигает 25% поверхности, её необходимо переточить."
+      }
+     ]
+    }
+   ]
+  },
+  "tungsten-karbur-buton": {
+   "text": [],
+   "specs": [
+    {
+     "label": {
+      "tr": "Kullanım sınırı: buton çıkıntısı",
+      "en": "Use limit: button protrusion",
+      "ru": "Предел использования: выступание кнопки"
+     },
+     "value": "9 mm"
+    }
+   ],
+   "tables": [],
+   "lists": [
+    {
+     "title": {
+      "tr": "Bakım ve aşınma notları",
+      "en": "Maintenance and wear notes",
+      "ru": "Заметки по обслуживанию и износу"
+     },
+     "items": [
+      {
+       "tr": "Yüksek aşındırıcılı ortamlarda metal yüzeyler karbür butonlardan daha hızlı aşınır. Aşınan yüzeyden dolayı karbür kırılmaları meydana gelir. Karbür kırılmalarını azaltmak için butonlar 9 mm'den fazla çıktığında matkap kullanılmamalıdır; kullanıldığı takdirde butonlar kırılır ve ilerleme çok yavaşlar.",
+       "en": "In highly abrasive environments metal surfaces wear faster than carbide buttons. Worn surfaces lead to carbide breakage. To reduce carbide breakage, the bit must not be used when the buttons protrude more than 9 mm. If it is used, the buttons will break and progress will slow down greatly.",
+       "ru": "В высокоабразивных средах металлическая поверхность изнашивается быстрее твердосплавных кнопок. Изношенная поверхность приводит к поломке твердосплавных кнопок. Чтобы уменьшить количество поломок, коронку не следует использовать, когда кнопки выступают более чем на 9 мм. При использовании кнопки будут ломаться, а скорость проходки значительно снизится."
+      },
+      {
+       "tr": "Gövde çeliği ve kenardaki butonlar daha fazla aşındırıcı etkiye maruz kalır. Çünkü bu yüzeyler matkabın merkezine göre çok daha hızlı döner. Gereğinden fazla verilen dönme hızı kenardaki butonların ve kenar gövdenin aşınmasına, dönme esnasında tutukluğa, dönme hızının düşmesine ve butonların erken kırılmasına yol açar.",
+       "en": "The body steel and the edge buttons are exposed to greater abrasive action, because these surfaces rotate much faster than the centre of the bit. Excessive rotation speed causes wear of the edge buttons and the edge body, jamming during rotation, a drop in rotation speed and early breakage of the buttons.",
+       "ru": "Корпусная сталь и периферийные кнопки подвергаются более сильному абразивному воздействию, так как эти поверхности вращаются значительно быстрее центра коронки. Чрезмерная частота вращения приводит к износу периферийных кнопок и периферийной части корпуса, заклиниванию при вращении, падению частоты вращения и преждевременному выкрашиванию кнопок."
+      },
+      {
+       "tr": "Gereğinden fazla dönme hızı ilerleme hızını artırmaz; fakat özellikle sert ve aşındırıcı zeminlerde aşınma hızını artırır.",
+       "en": "Excessive rotation speed does not increase the rate of penetration, but it increases the rate of wear, especially in hard and abrasive ground.",
+       "ru": "Чрезмерная частота вращения не увеличивает скорость проходки, но повышает скорость износа, особенно в твёрдых и абразивных породах."
+      },
+      {
+       "tr": "Yeni tungsten karbürler yüksek basınç ve ağır çalışma koşullarında çalışabilir ve daha fazla yük taşır. Aşınmış tungsten karbürler ise düz yüzeylerinde yatay ya da paylaştırılmış yükleri taşır; bu nedenle gövdede daha fazla aşınmaya yol açar.",
+       "en": "New tungsten carbide can work under high pressure and in heavy operating conditions and carries greater loads. Worn tungsten carbide carries horizontal or distributed loads on its flat surfaces, which leads to more wear on the body.",
+       "ru": "Новые вольфрамокарбидные кнопки могут работать при высоком давлении и в тяжёлых условиях и воспринимают большие нагрузки. Изношенные кнопки воспринимают горизонтальные или распределённые нагрузки на своих плоских поверхностях, поэтому на корпусе возникает больший износ."
+      },
+      {
+       "tr": "Matkaptaki yüksek titreşim ve tabancanın pistonunun enerjisinin fazlasını matkaba vermesi; yani pistonun gerektiğinden daha fazla tabanca içinde aşağı inip matkaba daha fazla vurması sonucu matkap ucundaki butonlar hiç aşınmadan düşer. Buna 'pop out' denir. Matkap çok yumuşak zeminde çalışırsa zemine saplanır, düzenli üfleme gerçekleşmez ve butonlar 'pop out' olur.",
+       "en": "High vibration in the bit, and the hammer piston passing excess energy to the bit (the piston travelling further down inside the hammer than needed and striking the bit harder), cause the buttons at the bit tip to fall out without any wear. This is called 'pop out'. If the bit works in very soft ground it sinks into the ground, regular flushing does not take place, and the buttons pop out.",
+       "ru": "Сильная вибрация коронки и передача поршнем пневмоударника избыточной энергии коронке (поршень опускается в ударнике ниже необходимого и сильнее бьёт по коронке) приводят к тому, что кнопки на торце коронки выпадают без какого-либо износа. Это явление называется «pop out». Если коронка работает в очень мягкой породе, она уходит в породу, регулярная продувка не происходит, и кнопки выпадают («pop out»)."
+      },
+      {
+       "tr": "Ön yüzdeki ortadaki butonların yassılaşması, tabancanın yetersiz hava geçirdiğini ya da yetersiz baskı verildiğini gösterir.",
+       "en": "Flattening of the middle buttons on the front face shows that the hammer is passing insufficient air or that insufficient pressure is being applied.",
+       "ru": "Сплющивание средних кнопок на переднем торце указывает на недостаточный расход воздуха через пневмоударник или на недостаточное усилие подачи."
+      },
+      {
+       "tr": "Butonlarda yılan derisi gibi çok ince çatlaklar görülürse bu, butonların aşırı ısındığının göstergesidir. Çok aşındırıcı zeminlerde bu önlenemeyebilir ve zamanla buton kırılmalarına yol açar. Pul şeklinde görünen ince çatlaklar çok ince bir taşlama ile alınarak buton kırılmaları engellenebilir.",
+       "en": "If very fine cracks resembling snake skin appear on the buttons, this shows that the buttons have overheated. In very abrasive ground this may not be preventable and over time it leads to button breakage. Fine scale-like cracks can be removed by very light grinding, which can prevent buttons from breaking.",
+       "ru": "Если на кнопках появляются очень тонкие трещины, похожие на змеиную кожу, это указывает на их перегрев. В очень абразивных породах это не всегда удаётся предотвратить, и со временем приводит к выкрашиванию кнопок. Тонкие трещины в виде чешуек можно удалить очень лёгкой шлифовкой, что позволяет предотвратить выкрашивание кнопок."
+      },
+      {
+       "tr": "Bakımı yapılmadan matkabın metrajının üstünde delik delmek, kuyuyu genişletmek, gereğinden fazla baskı ve dönme hızı uygulamak; ayrıca kırılan butonlar ya da kuyuda bulunabilecek metaller tungsten karbür (buton) kırılmasına yol açar.",
+       "en": "Without maintenance, drilling beyond the bit's rated footage, enlarging the hole, applying excessive feed pressure and rotation speed, and broken buttons or metals that may be in the hole all lead to breakage of the tungsten carbide (buttons).",
+       "ru": "Без обслуживания бурение сверх ресурса коронки по метражу, расширение скважины, избыточное усилие подачи и частота вращения, а также сломанные кнопки или металлы, которые могут оказаться в скважине, приводят к поломке твердосплавных кнопок."
+      },
+      {
+       "tr": "Birkaç butonu kırılan matkap delikten çıkarılmalı; kırık butonların üst yüzeyleri taşlanarak diğer butonların zarar görmesi engellenmelidir.",
+       "en": "A bit with a few broken buttons must be pulled out of the hole, and the top surfaces of the broken buttons must be ground so that the other buttons are not damaged.",
+       "ru": "Коронку с несколькими сломанными кнопками необходимо поднять из скважины, а верхние поверхности сломанных кнопок зашлифовать, чтобы не повредить остальные кнопки."
+      }
+     ]
+    }
+   ]
+  },
+  "bileme-taslama-aleti": {
+   "text": [],
+   "specs": [],
+   "tables": [],
+   "lists": [
+    {
+     "title": {
+      "tr": "Bakım ve aşınma notları",
+      "en": "Maintenance and wear notes",
+      "ru": "Заметки по обслуживанию и износу"
+     },
+     "items": [
+      {
+       "tr": "Aşınmış butonun ortasından bir kalemle çizgi çizilir; her iki tarafı çizgiye değmeden birbirine ters yönde taşlanır. Böylece oluşan yeni buton simetrik ve orijinalinden çok az küçük olur.",
+       "en": "Draw a line with a pencil down the middle of the worn button; grind both sides in opposite directions without touching the line. The new button formed this way is symmetrical and very slightly smaller than the original.",
+       "ru": "По середине изношенной кнопки карандашом проводят линию; обе стороны шлифуют в противоположных направлениях, не касаясь линии. Так образованная новая кнопка получается симметричной и очень немного меньше исходной."
+      },
+      {
+       "tr": "Derin üfleme kanalları düzenli hale getirilmeli ve köşe çapakları düzeltilmelidir. Üfleme delikleri ve kanallarının kenarlarındaki çapak ve tıkanıklar giderilmelidir.",
+       "en": "Deep blow channels must be made regular and the corner burrs corrected. Burrs and blockages on the edges of the blow holes and channels must be removed.",
+       "ru": "Глубокие продувочные каналы необходимо привести в порядок, а заусенцы в углах устранить. Заусенцы и засоры на кромках продувочных отверстий и каналов необходимо удалить."
+      }
+     ]
+    }
+   ]
+  }
+ }
 }
