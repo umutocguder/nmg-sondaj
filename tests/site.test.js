@@ -12,7 +12,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { FACTORS, convert, parseIadc } from '../public/guide.js';
+import { FACTORS, convert, parseIadc, createGuide } from '../public/guide.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = path.join(ROOT, 'public');
@@ -179,6 +179,14 @@ test('guide: converter factors agree with the handbook conversion tables', () =>
     assert.ok(Math.abs(got - v) / v < 0.006, `${g} 1 ${a} = ${got} ${b}, handbook ${v}`);
   }
   assert.equal(Object.keys(FACTORS).length, 6);
+});
+
+test('guide: the field calculators and the inch-to-mm input are rendered in every language', () => {
+  for (const lang of LANGS) {
+    const g = createGuide({ lang, t: (v) => (v && typeof v === 'object' ? v[lang] : v), esc: (x) => String(x), href: () => '#' });
+    const html = g.view();
+    for (const id of ['gd-calc', 'gd-air-cap', 'gd-pipe', 'gd-pump-d', 'gd-foam-w', 'gd-w-body', 'gd-in']) assert.match(html, new RegExp(`id="${id}"`), `${lang} ${id}`);
+  }
 });
 
 test('guide: IADC codes decode digit by digit with the handbook letter suffixes', () => {

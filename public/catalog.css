@@ -184,3 +184,15 @@
   .ct-ctl { flex-wrap: wrap; }
   .ct-ctl .gl-go { flex-basis: 100%; }
 }
+
+/* Field calculators in the units guide */
+.gd-calcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.gd-calc { padding: 16px; border: 1px solid var(--rule); background: var(--paper); min-width: 0; }
+.gd-calc h3 { margin: 0 0 4px; font-family: var(--cond); font-weight: 800; font-size: 1.2rem; }
+.gd-calc .gd-conv { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.gd-list ul { margin: 0; padding-left: 20px; }
+.gd-list li { margin: 2px 0; }
+.gd-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.gd-checks li { padding: 8px 12px; border-left: 4px solid var(--rule-strong); font-weight: 600; }
+.gd-checks .gd-ok { border-left-color: #2e7d32; }
+.gd-checks .gd-bad { border-left-color: #c62828; background: color-mix(in srgb, #c62828 8%, transparent); }

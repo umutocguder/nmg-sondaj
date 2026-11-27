@@ -819,6 +819,12 @@ for pid, add_ in EXTRA.get('patch', {}).items():
     p['specs'] += [[sp['label'], sp['value']] for sp in add_.get('specs', [])]
     p['tables'] += add_.get('tables', [])
     p['lists'] += [{'title': l['title'], 'items': l['items'], 'ordered': False} for l in add_.get('lists', [])]
+# Per-product review of photos and descriptions: final image list and captions, rewritten description, corrected name.
+for pid, o in EXTRA.get('pages', {}).items():
+    p = upd(pid)
+    if 'imgs' in o: p['imgs'] = [img(n) for n in o['imgs']]; p['caps'] = o.get('caps') or []
+    if o.get('text'): p['text'] = o['text']
+    if o.get('name'): p['name'] = o['name']
 FIGURES = [{'img': img(f['img']), 'cap': f['cap'], 'topic': f['topic'], 'products': f.get('products', [])} for f in EXTRA['figures']]
 ids = {p['id'] for p in P}
 assert len(ids) == len(P), 'duplicate ids'
@@ -835,6 +841,9 @@ for c in CATS:
 cats = [{'id': c[0], 'name': c[1], 'intro': c[2], 'cols': [{'key': k, 'label': COLS[k]} for k in c[3]], 'img': img(c[4]), 'count': sum(1 for p in P if p['cat'] == c[0])} for c in CATS]
 SHARED = {'dth-faces': {'title': L('Ayna profilleri', 'Face designs', 'Профили торца'), 'pairs': FACE_TXT},
           'dth-inserts': {'title': L('Buton (insört) tipleri', 'Insert types', 'Типы штырей'), 'pairs': INS_TXT}}
+# gallery links follow the final product pages: a figure links to every product that shows it
+for f in FIGURES:
+    f['products'] = [p['id'] for p in P if f['img'] in p['imgs']]
 for f in FIGURES:
     assert os.path.exists(os.path.join(ROOT, 'public') + f['img'] + ('' if f['img'].endswith('.webp') else '.webp')), f['img']
     assert all(r in ids for r in f['products']), f
