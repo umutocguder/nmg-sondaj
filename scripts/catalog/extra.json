@@ -9765,16 +9765,8 @@
      "ru": "Амортизатор — деталь внутри пневмоударника DTH. Он может засориться, и тогда продувка не работает. Открутите винт пневмоударника и проверьте; при необходимости извлеките амортизатор."
     }
    ],
-   "imgs": [
-    "f-p21-dth-cutaway-std"
-   ],
-   "caps": [
-    {
-     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
-     "en": "General DTH hammer cutaway (series drawing, not model specific)",
-     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
-    }
-   ]
+   "imgs": [],
+   "caps": []
   },
   "cekic-silindiri": {
    "text": [
@@ -9928,16 +9920,8 @@
      "ru": "Ремкомплект — набор деталей для замены изношенных внутренних деталей пневмоударника DTH. При трещинах в верхнем отверстии поршня из-за ослабления воздухораспределителя заменяют ремкомплекты и обращают внимание на зазоры."
     }
    ],
-   "imgs": [
-    "f-p21-dth-cutaway-std"
-   ],
-   "caps": [
-    {
-     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
-     "en": "General DTH hammer cutaway (series drawing, not model specific)",
-     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
-    }
-   ]
+   "imgs": [],
+   "caps": []
   },
   "spacer": {
    "text": [
@@ -9947,16 +9931,8 @@
      "ru": "Распорная втулка — деталь, которая в зависимости от модели пневмоударника может устанавливаться вместо направляющей втулки коронки."
     }
    ],
-   "imgs": [
-    "f-p21-dth-cutaway-std"
-   ],
-   "caps": [
-    {
-     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
-     "en": "General DTH hammer cutaway (series drawing, not model specific)",
-     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
-    }
-   ]
+   "imgs": [],
+   "caps": []
   },
   "ust-piston-tutucu": {
    "text": [
@@ -9966,16 +9942,8 @@
      "ru": "Верхний стопорный элемент поршня — деталь, удерживающая поршень в верхней части пневмоударника DTH. Поломка верхнего стопорного элемента поршня или неправильные зазоры при сборке могут вызвать следы ожога или сминание пальца; верхний стопорный элемент заменяют, зазоры проверяют."
     }
    ],
-   "imgs": [
-    "f-p21-dth-cutaway-std"
-   ],
-   "caps": [
-    {
-     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
-     "en": "General DTH hammer cutaway (series drawing, not model specific)",
-     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
-    }
-   ]
+   "imgs": [],
+   "caps": []
   },
   "hava-dagitici-parmagi": {
    "text": [
@@ -11956,7 +11924,7 @@
     }
    ],
    "name": {
-    "tr": "Ters sirkülasyon sondaj tij",
+    "tr": "Ters sirkülasyon sondaj tiji",
     "en": "Drill rod pipe",
     "ru": "Бурильная труба"
    }
@@ -11992,7 +11960,7 @@
     }
    ],
    "name": {
-    "tr": "Ara sondaj tij",
+    "tr": "Ara sondaj tiji",
     "en": "Sub drill pipe",
     "ru": "Переводник бурильной трубы"
    }
