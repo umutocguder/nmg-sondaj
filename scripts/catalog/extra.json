@@ -8469,6 +8469,414 @@
    "products": [
     "standart-cekic-td20"
    ]
+  },
+  {
+   "img": "f-p21-dth-cutaway-std",
+   "cap": {
+    "tr": "Standart TD serisi DTH çekicin genel kesit çizimi (model ayrımı yok)",
+    "en": "General cross-section of a standard TD-series DTH hammer (no model-specific drawing)",
+    "ru": "Общий разрез пневмоударника стандартной серии TD (без разбивки по моделям)"
+   },
+   "topic": "dth-hammer",
+   "products": [
+    "standart-cekic-td20"
+   ]
+  },
+  {
+   "img": "f-p05-dth-ace40-pair",
+   "cap": {
+    "tr": "ACE 40 etiketli DTH çekiçler",
+    "en": "DTH hammers labelled ACE 40",
+    "ru": "Пневмоударники с маркировкой ACE 40"
+   },
+   "topic": "dth-hammer",
+   "products": [
+    "standart-cekic-ace40"
+   ]
+  },
+  {
+   "img": "f-p11-single-tube-diamond-core-bit",
+   "cap": {
+    "tr": "Tek tüp elmas karot biti (NQ TC)",
+    "en": "Single tube diamond core bit (NQ TC)",
+    "ru": "Алмазная коронка для одинарного снаряда (NQ TC)"
+   },
+   "topic": "core",
+   "products": [
+    "tek-tup-elmas-karot-biti"
+   ]
+  },
+  {
+   "img": "f-p13-vidyeli-zirh-portkron-row",
+   "cap": {
+    "tr": "Vidyeli zırh ve portkron tipleri",
+    "en": "Armour and reaming shell types",
+    "ru": "Типы брони и расширителей"
+   },
+   "topic": "core",
+   "products": [
+    "vidyeli-zirh-ve-portkron"
+   ]
+  },
+  {
+   "img": "f-p31-pdc-366sm-a59-side",
+   "cap": {
+    "tr": "8 1/2″ FD 366SM-A59 PDC matkap, yan görünüm",
+    "en": "8 1/2″ FD 366SM-A59 PDC bit, side view",
+    "ru": "Долото PDC 8 1/2″ FD 366SM-A59, вид сбоку"
+   },
+   "topic": "pdc",
+   "products": [
+    "pdc-fd-366sm-a59"
+   ]
+  },
+  {
+   "img": "f-p32-pdc-388mh-a66-side",
+   "cap": {
+    "tr": "11 5/8″ FD 388MH-A66 PDC matkap, yan görünüm",
+    "en": "11 5/8″ FD 388MH-A66 PDC bit, side view",
+    "ru": "Долото PDC 11 5/8″ FD 388MH-A66, вид сбоку"
+   },
+   "topic": "pdc",
+   "products": [
+    "pdc-fd-388mh-a66"
+   ]
+  },
+  {
+   "img": "f-p32-pdc-288sm-a36-side",
+   "cap": {
+    "tr": "12 1/4″ FD 288SM-A36 PDC matkap, yan görünüm",
+    "en": "12 1/4″ FD 288SM-A36 PDC bit, side view",
+    "ru": "Долото PDC 12 1/4″ FD 288SM-A36, вид сбоку"
+   },
+   "topic": "pdc",
+   "products": [
+    "pdc-fd-288sm-a36"
+   ]
+  },
+  {
+   "img": "f-p33-pdc-258sm-a64-side",
+   "cap": {
+    "tr": "12 1/4″ FD 258SM-A64 PDC matkap, yan görünüm",
+    "en": "12 1/4″ FD 258SM-A64 PDC bit, side view",
+    "ru": "Долото PDC 12 1/4″ FD 258SM-A64, вид сбоку"
+   },
+   "topic": "pdc",
+   "products": [
+    "pdc-fd-258sm-a64"
+   ]
+  },
+  {
+   "img": "f-p33-pdc-268sm-a56-side",
+   "cap": {
+    "tr": "15 1/2″ FD 268SM-A56 PDC matkap, yan görünüm",
+    "en": "15 1/2″ FD 268SM-A56 PDC bit, side view",
+    "ru": "Долото PDC 15 1/2″ FD 268SM-A56, вид сбоку"
+   },
+   "topic": "pdc",
+   "products": [
+    "pdc-fd-268sm-a56"
+   ]
+  },
+  {
+   "img": "f-p34-bicentric-body",
+   "cap": {
+    "tr": "Taramalı elmas bit, yan görünüm",
+    "en": "Bicentric diamond bit, side view",
+    "ru": "Бицентричное алмазное долото, вид сбоку"
+   },
+   "topic": "pdc",
+   "products": [
+    "taramali-elmas-bit"
+   ]
+  },
+  {
+   "img": "f-p24-api-schematic-v2",
+   "cap": {
+    "tr": "API sondaj tijinin kesit çizimi (tij gövdesi ve iki ucu)",
+    "en": "Cutaway drawing of an API drill pipe (pipe body and tool joint ends)",
+    "ru": "Схема бурильной трубы API (тело трубы и концы с замковыми соединениями)"
+   },
+   "topic": "pipe",
+   "products": [
+    "api-tij-2-38"
+   ]
+  },
+  {
+   "img": "f-p26-spiral-collar",
+   "cap": {
+    "tr": "Tam ve yarı spiral sondaj ağırlığı çizimleri",
+    "en": "Full and half spiral drill collar drawings",
+    "ru": "Чертежи утяжелённых труб с полной и частичной спиралью"
+   },
+   "topic": "pipe",
+   "products": [
+    "spiral-sondaj-agirligi"
+   ]
+  },
+  {
+   "img": "f-p26-plain-collar",
+   "cap": {
+    "tr": "Düz gövdeli sondaj ağırlığı çizimi",
+    "en": "Plain-body drill collar drawing",
+    "ru": "Чертёж утяжелённой трубы с гладким корпусом"
+   },
+   "topic": "pipe",
+   "products": [
+    "duz-sondaj-agirligi"
+   ]
+  },
+  {
+   "img": "f-p46-power-swivel",
+   "cap": {
+    "tr": "Güç vertlüğü (kesit)",
+    "en": "Power swivel (cutaway)",
+    "ru": "Силовой вертлюг (разрез)"
+   },
+   "topic": "found",
+   "products": [
+    "guc-vertlugu-power-swivel"
+   ]
+  },
+  {
+   "img": "f-p46-air-hose",
+   "cap": {
+    "tr": "Hava besleme hortumu (kesit)",
+    "en": "Air supply hose (cutaway)",
+    "ru": "Воздушный шланг подачи (разрез)"
+   },
+   "topic": "found",
+   "products": [
+    "hava-besleme-hortumu"
+   ]
+  },
+  {
+   "img": "f-p46-discharge-hose",
+   "cap": {
+    "tr": "Deşarj hortumu (kesit)",
+    "en": "Discharge hose (cutaway)",
+    "ru": "Шланг отвода шлама (разрез)"
+   },
+   "topic": "found",
+   "products": [
+    "desarj-hortumu-ters-sirkulasyon"
+   ]
+  },
+  {
+   "img": "f-p46-drill-rod-pipe",
+   "cap": {
+    "tr": "Sondaj tij (kesit)",
+    "en": "Drill rod pipe (cutaway)",
+    "ru": "Бурильная труба (разрез)"
+   },
+   "topic": "found",
+   "products": [
+    "ters-sirkulasyon-sondaj-tiji"
+   ]
+  },
+  {
+   "img": "f-p46-rod-pipe-stab",
+   "cap": {
+    "tr": "Tij stabilizatörü (kesit)",
+    "en": "Rod pipe stabilizer (cutaway)",
+    "ru": "Стабилизатор бурильной трубы (разрез)"
+   },
+   "topic": "found",
+   "products": [
+    "rod-pipe-stabilizer"
+   ]
+  },
+  {
+   "img": "f-p46-sub-drill-pipe",
+   "cap": {
+    "tr": "Ara sondaj tij (kesit)",
+    "en": "Sub drill pipe (cutaway)",
+    "ru": "Переводник бурильной трубы (разрез)"
+   },
+   "topic": "found",
+   "products": [
+    "sub-drill-pipe"
+   ]
+  },
+  {
+   "img": "f-p46-heavy-stab",
+   "cap": {
+    "tr": "Ağır hizmet stabilizatörü (kesit)",
+    "en": "Heavy duty stabilizer (cutaway)",
+    "ru": "Усиленный стабилизатор (разрез)"
+   },
+   "topic": "found",
+   "products": [
+    "heavy-duty-stabilizer"
+   ]
+  },
+  {
+   "img": "f-p46-space-pipe",
+   "cap": {
+    "tr": "Ağır hizmet distans borusu (kesit)",
+    "en": "Heavy duty space pipe (cutaway)",
+    "ru": "Усиленная распорная труба (разрез)"
+   },
+   "topic": "found",
+   "products": [
+    "heavy-duty-space-pipe"
+   ]
+  },
+  {
+   "img": "f-p46-drum-stab",
+   "cap": {
+    "tr": "Tambur stabilizatörü (kesit)",
+    "en": "Drum stabilizer (cutaway)",
+    "ru": "Барабанный стабилизатор (разрез)"
+   },
+   "topic": "found",
+   "products": [
+    "drum-stabilizer"
+   ]
+  },
+  {
+   "img": "f-p17-steel-tooth-single",
+   "cap": {
+    "tr": "Çelik dişli bit",
+    "en": "Steel-tooth bit",
+    "ru": "Долото со стальными зубьями"
+   },
+   "topic": "tricone",
+   "products": [
+    "uc-konili-celik-disli-matkap"
+   ]
+  },
+  {
+   "img": "f-p35-ridgid-clean",
+   "cap": {
+    "tr": "RIDGID 18″ boru anahtarı",
+    "en": "RIDGID 18″ pipe wrench",
+    "ru": "Трубный ключ RIDGID 18″"
+   },
+   "topic": "handling",
+   "products": [
+    "ridgid-boru-anahtari"
+   ]
+  },
+  {
+   "img": "f-p35-chain-wrench",
+   "cap": {
+    "tr": "Zincirli anahtar ve zincirli tong",
+    "en": "Chain wrench and chain tong",
+    "ru": "Цепной ключ и цепной трубный ключ"
+   },
+   "topic": "handling",
+   "products": [
+    "zincirli-anahtar"
+   ]
+  },
+  {
+   "img": "f-p35-strap-wrench",
+   "cap": {
+    "tr": "Kayışlı anahtar",
+    "en": "Strap wrench",
+    "ru": "Ременный ключ"
+   },
+   "topic": "handling",
+   "products": [
+    "kayisli-anahtar"
+   ]
+  },
+  {
+   "img": "f-p35-adjustable-wrench",
+   "cap": {
+    "tr": "Ayarlanabilir (kurbağacık) anahtar",
+    "en": "Adjustable wrench",
+    "ru": "Разводной ключ"
+   },
+   "topic": "handling",
+   "products": [
+    "ayarlanabilir-anahtar"
+   ]
+  },
+  {
+   "img": "f-p35-aluminium-pipe-wrench",
+   "cap": {
+    "tr": "Alüminyum gövdeli boru anahtarı",
+    "en": "Aluminium pipe wrench",
+    "ru": "Алюминиевый трубный ключ"
+   },
+   "topic": "handling",
+   "products": [
+    "aluminyum-boru-anahtari"
+   ]
+  },
+  {
+   "img": "f-p10-red-pipe-wrench",
+   "cap": {
+    "tr": "Boru anahtarı",
+    "en": "Pipe wrench",
+    "ru": "Трубные ключи"
+   },
+   "topic": "handling",
+   "products": [
+    "sondaj-boru-anahtari"
+   ]
+  },
+  {
+   "img": "f-p35-chain-vise-clean",
+   "cap": {
+    "tr": "Zincirli mengene",
+    "en": "Chain vise",
+    "ru": "Цепные тиски"
+   },
+   "topic": "handling",
+   "products": [
+    "zincirli-mengene"
+   ]
+  },
+  {
+   "img": "f-p46-drilling-rig",
+   "cap": {
+    "tr": "Ters sirkülasyon sondaj makinesi (yüzey kısmı)",
+    "en": "Reverse circulation drilling rig (surface part)",
+    "ru": "Буровая установка для обратной циркуляции (наземная часть)"
+   },
+   "topic": "machine",
+   "products": [
+    "ters-sirkulasyon-sondaj-makinesi"
+   ]
+  },
+  {
+   "img": "f-p46-desander",
+   "cap": {
+    "tr": "Kum ayırıcı (desander)",
+    "en": "Desander",
+    "ru": "Пескоотделитель"
+   },
+   "topic": "machine",
+   "products": [
+    "kum-ayirici-desander"
+   ]
+  },
+  {
+   "img": "f-p46-hydraulic-power-pack",
+   "cap": {
+    "tr": "Hidrolik güç ünitesi",
+    "en": "Hydraulic power pack",
+    "ru": "Гидравлическая силовая станция"
+   },
+   "topic": "machine",
+   "products": [
+    "hidrolik-guc-unitesi"
+   ]
+  },
+  {
+   "img": "f-p46-air-compressor",
+   "cap": {
+    "tr": "Hava kompresörü",
+    "en": "Air compressor",
+    "ru": "Воздушный компрессор"
+   },
+   "topic": "machine",
+   "products": [
+    "hava-kompresoru-ters-sirkulasyon"
+   ]
   }
  ],
  "patch": {
@@ -8768,6 +9176,3433 @@
        "ru": "Глубокие продувочные каналы необходимо привести в порядок, а заусенцы в углах устранить. Заусенцы и засоры на кромках продувочных отверстий и каналов необходимо удалить."
       }
      ]
+    }
+   ]
+  }
+ },
+ "pages": {
+  "dth-cekic-cs30": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs40": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs50": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs60": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs60-low": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs80": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs100": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs112": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs320": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs350": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs380": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs400": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs460": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs530": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "dth-cekic-cs700": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "tornado-dth-cekic-serisi": {
+   "text": [
+    {
+     "tr": "Delik dibi çekiç ve delici bit grubunda yer alan Tornado serisi çekiçler. Gövdesinde model adı okunan çekiçler: Tornado 400, Tornado 450 ve Tornado 800.",
+     "en": "Tornado series hammers from the down-the-hole hammer and bit range. Hammers with the model name readable on the body: Tornado 400, Tornado 450 and Tornado 800.",
+     "ru": "Пневмоударники серии Tornado из линейки погружных пневмоударников и коронок. Модели с надписью на корпусе: Tornado 400, Tornado 450 и Tornado 800."
+    }
+   ]
+  },
+  "nmg-dth-35-ayak-valfli": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "nmg-dth-35": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "nmg-dth-40": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "nmg-dth-50": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "nmg-dth-50-3-1-2-reg": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "nmg-dth-60": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "nmg-dth-70": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "nmg-dth-80": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "nmg-dth-100": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "sd1080-dth-cekic": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ],
+   "text": [
+    {
+     "tr": "10″ sınıfı SD1080 kuyu dibi çekici; SD10A şanklı bitlerle çalışır. Kesit çiziminde 13 parçası numaralı olarak gösterilir.",
+     "en": "10″ class SD1080 down-the-hole hammer; works with SD10A shank bits. The section drawing shows its 13 numbered parts.",
+     "ru": "Пневмоударник SD1080 класса 10″; работает с коронками с хвостовиком SD10A. На чертеже в разрезе показаны 13 пронумерованных деталей."
+    },
+    {
+     "tr": "Çek valf, çek valf yayı, üst bağlantı O-ringi ve tutucu halka O-ringi NMG-DTH 10″ çekiçle ortaktır.",
+     "en": "The check valve, its spring, the top sub O-ring and the retainer ring O-ring are shared with the NMG-DTH 10″ hammer.",
+     "ru": "Обратный клапан, его пружина, уплотнительное кольцо переходника и уплотнительное кольцо удерживающего кольца общие с пневмоударником NMG-DTH 10″."
+    }
+   ]
+  },
+  "standart-cekic-td20": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Standart TD serisi DTH çekicin genel kesit çizimi (model ayrımı yok)",
+     "en": "General cross-section of a standard TD-series DTH hammer (no model-specific drawing)",
+     "ru": "Общий разрез пневмоударника стандартной серии TD (без разбивки по моделям)"
+    }
+   ]
+  },
+  "standart-cekic-ace35": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Standart TD serisi DTH çekicin genel kesit çizimi (model ayrımı yok)",
+     "en": "General cross-section of a standard TD-series DTH hammer (no model-specific drawing)",
+     "ru": "Общий разрез пневмоударника стандартной серии TD (без разбивки по моделям)"
+    }
+   ]
+  },
+  "standart-cekic-ace40": {
+   "imgs": [
+    "f-p05-dth-ace40-pair",
+    "h:stock-13"
+   ],
+   "caps": [
+    {
+     "tr": "ACE 40 etiketli DTH çekiçler",
+     "en": "DTH hammers labelled ACE 40",
+     "ru": "Пневмоударники с маркировкой ACE 40"
+    },
+    {
+     "tr": "TD 50 ve ACE 40 DTH çekicleri",
+     "en": "TD 50 and ACE 40 DTH hammers",
+     "ru": "Пневмоударники TD 50 и ACE 40"
+    }
+   ]
+  },
+  "standart-cekic-td50": {
+   "imgs": [
+    "f-p05-dth-td50-cylinder",
+    "h:stock-13"
+   ],
+   "caps": [
+    {
+     "tr": "TD 50 etiketli DTH çekiç",
+     "en": "DTH hammer labelled TD 50",
+     "ru": "Пневмоударник с маркировкой TD 50"
+    },
+    {
+     "tr": "TD 50 ve ACE 40 DTH çekicleri",
+     "en": "TD 50 and ACE 40 DTH hammers",
+     "ru": "Пневмоударники TD 50 и ACE 40"
+    }
+   ]
+  },
+  "standart-cekic-ace60": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "standart-cekic-td80": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "standart-cekic-td100": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "standart-cekic-td112": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "standart-cekic-td320": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "standart-cekic-td350": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "standart-cekic-td450": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "standart-cekic-td550": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "standart-cekic-td700": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "standart-cekic-td800": {
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "tornado-400-dth-cekic": {
+   "imgs": [
+    "f-p20-tornado-400",
+    "tornado"
+   ],
+   "caps": [
+    {
+     "tr": "Tornado 400 DTH çekiç",
+     "en": "Tornado 400 DTH hammer",
+     "ru": "Пневмоударник Tornado 400"
+    },
+    {
+     "tr": "Tornado 400, 450 ve 800 DTH çekiçleri",
+     "en": "Tornado 400, 450 and 800 DTH hammers",
+     "ru": "Пневмоударники Tornado 400, 450 и 800"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Tornado 400, Tornado serisinin delik dibi (DTH) çekiç modelidir; model adı gövdesinde yazılıdır.",
+     "en": "Tornado 400 is a model of the Tornado series of down-the-hole (DTH) hammers; the model name is printed on the body.",
+     "ru": "Tornado 400 — модель пневмоударника серии Tornado для бурения с погружным ударником (DTH); название модели нанесено на корпус."
+    }
+   ]
+  },
+  "tornado-450-dth-cekic": {
+   "imgs": [
+    "f-p20-tornado-450",
+    "tornado"
+   ],
+   "caps": [
+    {
+     "tr": "Tornado 450 DTH çekiç",
+     "en": "Tornado 450 DTH hammer",
+     "ru": "Пневмоударник Tornado 450"
+    },
+    {
+     "tr": "Tornado 400, 450 ve 800 DTH çekiçleri",
+     "en": "Tornado 400, 450 and 800 DTH hammers",
+     "ru": "Пневмоударники Tornado 400, 450 и 800"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Tornado 450, Tornado serisinin delik dibi (DTH) çekiç modelidir; model adı gövdesinde yazılıdır.",
+     "en": "Tornado 450 is a model of the Tornado series of down-the-hole (DTH) hammers; the model name is printed on the body.",
+     "ru": "Tornado 450 — модель пневмоударника серии Tornado для бурения с погружным ударником (DTH); название модели нанесено на корпус."
+    }
+   ]
+  },
+  "tornado-800-dth-cekic": {
+   "imgs": [
+    "f-p20-tornado-800",
+    "tornado"
+   ],
+   "caps": [
+    {
+     "tr": "Tornado 800 DTH çekiç",
+     "en": "Tornado 800 DTH hammer",
+     "ru": "Пневмоударник Tornado 800"
+    },
+    {
+     "tr": "Tornado 400, 450 ve 800 DTH çekiçleri",
+     "en": "Tornado 400, 450 and 800 DTH hammers",
+     "ru": "Пневмоударники Tornado 400, 450 и 800"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Tornado 800, Tornado serisinin delik dibi (DTH) çekiç modelidir; model adı gövdesinde yazılıdır.",
+     "en": "Tornado 800 is a model of the Tornado series of down-the-hole (DTH) hammers; the model name is printed on the body.",
+     "ru": "Tornado 800 — модель пневмоударника серии Tornado для бурения с погружным ударником (DTH); название модели нанесено на корпус."
+    }
+   ]
+  },
+  "sok-emici": {
+   "text": [
+    {
+     "tr": "Şok emici, DTH çekicin içinde yer alan parçadır. Şok emicide tıkanıklık olabilir; bu durumda üfleme çalışmaz. Çekicin vidası sökülüp kontrol edilir, gerekirse şok emici çıkarılır.",
+     "en": "The shock absorber is a part inside the DTH hammer. It can become blocked, in which case blowing does not work. Unscrew the hammer's screw and check; remove the shock absorber if necessary.",
+     "ru": "Амортизатор — деталь внутри пневмоударника DTH. Он может засориться, и тогда продувка не работает. Открутите винт пневмоударника и проверьте; при необходимости извлеките амортизатор."
+    }
+   ],
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "cekic-silindiri": {
+   "text": [
+    {
+     "tr": "Çekiç silindiri (gömlek), içinde pistonun çalıştığı DTH çekiç parçasıdır. Çekiç silindirinde dış yüzeyde aşırı aşınma, çatlama, diş kırılması ve iç yüzeyde yanık izleri oluşabilir. Çatlama durumunda silindir değiştirilmelidir.",
+     "en": "The hammer cylinder (liner) is the DTH hammer part inside which the piston works. It can develop excessive outer surface wear, cracking, broken teeth and burn marks on the inner surface. If it cracks, the cylinder must be replaced.",
+     "ru": "Цилиндр пневмоударника (гильза) — деталь DTH-пневмоударника, внутри которой работает поршень. На цилиндре могут возникать чрезмерный износ наружной поверхности, растрескивание, поломка зубьев и следы ожога на внутренней поверхности. При растрескивании цилиндр необходимо заменить."
+    }
+   ]
+  },
+  "dth-shank": {
+   "imgs": [
+    "f-p55-shank-front-hard-burr",
+    "f-p55-shank-outer-cracks",
+    "f-p55-shank-broken-threads",
+    "f-p55-shank-channel-wear",
+    "f-p55-shank-uneven-wear",
+    "f-p55-shank-longitudinal-cracks"
+   ],
+   "caps": [
+    {
+     "tr": "Shank ön yüzündeki sert çatlaklar",
+     "en": "Shank front face hard cracks",
+     "ru": "Твердые трещины на передней поверхности хвостовика"
+    },
+    {
+     "tr": "Shank dış yüzeyinde aşırı çatlak",
+     "en": "Excessive cracks on the shank outer surface",
+     "ru": "Чрезмерные трещины на наружной поверхности хвостовика"
+    },
+    {
+     "tr": "Shank dişlerinin kırılması",
+     "en": "Broken shank threads",
+     "ru": "Поломка резьбы хвостовика"
+    },
+    {
+     "tr": "Shank kanallarının aşınması",
+     "en": "Worn shank channels",
+     "ru": "Износ каналов хвостовика"
+    },
+    {
+     "tr": "Shank dış yüzeyinin düzensiz aşınması",
+     "en": "Uneven wear of the shank outer surface",
+     "ru": "Неравномерный износ наружной поверхности хвостовика"
+    },
+    {
+     "tr": "Shank dış yüzeyinde boyuna çatlama",
+     "en": "Longitudinal cracks on the shank outer surface",
+     "ru": "Продольные трещины на наружной поверхности хвостовика"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Shank (çekiç alt sapı), matkabın çekice bağlandığı parçadır. Shank'te ön yüzde sert çatlaklar, dış yüzeyde aşırı çatlak, diş kırılması, kanal aşınması, düzensiz dış yüzey aşınması ve boyuna çatlama görülebilir.",
+     "en": "The shank (lower hammer shaft) is the part of the DTH hammer to which the bit is attached. The shank can show hard cracks on the front face, excessive cracks on the outer surface, broken threads, worn channels, uneven outer-surface wear and longitudinal cracks.",
+     "ru": "Хвостовик (нижний шток пневмоударника) — деталь, к которой крепится буровая коронка. На хвостовике могут появляться твердые трещины на передней поверхности, чрезмерные трещины на наружной поверхности, поломка резьбы, износ каналов, неравномерный износ наружной поверхности и продольные трещины."
+    }
+   ]
+  },
+  "dth-ust-adaptor": {
+   "text": [
+    {
+     "tr": "Üst adaptör, DTH çekicin üst kısmındaki bağlantı parçasıdır. Üst adaptörde korozyon, çekicin hatalı montajı ile yanlış ya da eksik yağlamadan kaynaklanabilir; üst adaptör gereğinden fazla sıkılmamalı, yeterli yağlama sağlanmalıdır.",
+     "en": "The top adaptor is the connecting part at the top of the DTH hammer. Corrosion on the top adaptor can result from incorrect hammer assembly or wrong or insufficient lubrication; do not over-tighten the top adaptor and keep lubrication at the required level.",
+     "ru": "Верхний переходник — соединительная деталь в верхней части пневмоударника DTH. Коррозия верхнего переходника может возникать из-за неправильной сборки пневмоударника или неправильной либо недостаточной смазки; верхний переходник не следует перетягивать, смазка должна быть на нужном уровне."
+    }
+   ]
+  },
+  "geri-donusum-valfi": {
+   "text": [
+    {
+     "tr": "Geri dönüş valfi, DTH çekicin içindeki valftir. Geri dönüş valfinde aşınmış plastik bölge oluşabilir; valf değiştirilir. Su ve parça girişi olan çekiçte valf kontrol edilir, gerekirse değiştirilir.",
+     "en": "The return valve (check valve) is the valve inside the DTH hammer. A worn plastic area can occur on the valve; replace the valve. If water or debris has entered the hammer, check the valve and replace it if needed.",
+     "ru": "Обратный клапан — клапан внутри пневмоударника DTH. На клапане может возникать износ пластиковой зоны; клапан заменяют. При попадании воды и частиц в пневмоударник клапан проверяют и при необходимости заменяют."
+    }
+   ],
+   "name": {
+    "tr": "Geri dönüş valfi",
+    "en": "Return valve",
+    "ru": "Обратный клапан"
+   }
+  },
+  "alt-piston-tutucu-segman": {
+   "text": [
+    {
+     "tr": "Alt piston tutucu segman, DTH çekicin alt piston tutucu parçasıdır. Arıza nedenleri: üfleme pozisyonunda çekicin vurmaya devam etmesi veya üfleme borusunun gevşek ya da aşınmış olması. Üfleme borusu kontrol edilir, uzunluğu fazla ise kısaltılır, gerekirse değiştirilir.",
+     "en": "The lower piston retaining segment is the lower piston retaining part of the DTH hammer. Its fault is caused by the hammer continuing to strike in blow position, or by a loose or worn blow tube. Check the blow tube, shorten it if too long, and replace it if needed.",
+     "ru": "Нижний стопорный сегмент поршня — нижняя стопорная деталь поршня пневмоударника DTH. Неисправность возникает, если пневмоударник продолжает удар в положении продувки, либо если продувочная трубка ослаблена или изношена. Продувочную трубку проверяют, при излишней длине укорачивают, при необходимости заменяют."
+    }
+   ]
+  },
+  "dth-piston": {
+   "text": [
+    {
+     "tr": "Piston, DTH çekicin içinde hareket ederek matkaba vuran parçadır. Pistonun çarpma yüzeyinde çatlaklar, üst deliğinde çatlaklar ve dış yüzeyinde yanık izi görülebilir. Gerektiğinde piston veya silindir değiştirilmelidir.",
+     "en": "The piston moves inside the DTH hammer and strikes the bit. The piston can show cracks on the impact face, cracks at the top hole and burn marks on the outer surface. Replace the piston or cylinder when needed.",
+     "ru": "Поршень движется внутри пневмоударника DTH и наносит удар по коронке. На поршне могут появляться трещины на ударной поверхности, трещины в верхнем отверстии и следы ожога на наружной поверхности. При необходимости поршень или цилиндр заменяют."
+    }
+   ]
+  },
+  "hava-dagitici": {
+   "text": [
+    {
+     "tr": "Hava dağıtıcı, DTH çekicin içinde havayı dağıtan parçadır. Hava dağıtıcının gevşek olması pistonun üst deliğinde çatlağa yol açar. Yanık izi, parmak ezilmesi ve parmak kırılması görülebilir; tamir takımları değiştirilmeli, gerektiğinde piston, silindir ve hava dağıtıcı değiştirilmelidir.",
+     "en": "The air distributor is the part inside the DTH hammer that distributes the air. A loose air distributor causes cracks at the top hole of the piston. Burn marks, crushed fingers and broken fingers can occur; replace the repair kits and, when needed, the piston, cylinder and air distributor.",
+     "ru": "Воздухораспределитель — деталь внутри пневмоударника DTH, которая распределяет воздух. Ослабление воздухораспределителя приводит к трещинам в верхнем отверстии поршня. Возможны следы ожога, сминание и поломка пальца; ремкомплекты заменяют, при необходимости заменяют поршень, цилиндр и воздухораспределитель."
+    }
+   ],
+   "name": {
+    "tr": "Hava dağıtıcı",
+    "en": "Air distributor",
+    "ru": "Воздухораспределитель"
+   }
+  },
+  "ufleme-borusu": {
+   "imgs": [
+    "f-p59-blow-tube-seating",
+    "f-p59-blow-tube-crack",
+    "f-p59-bit-top-surface-damage"
+   ],
+   "caps": [
+    {
+     "tr": "Üfleme borusunun yuvasına yerleşimi ve boy kontrolü",
+     "en": "Blow tube seating and length check",
+     "ru": "Посадка продувочной трубки и проверка длины"
+    },
+    {
+     "tr": "Üfleme borusunda çatlak veya kırılma",
+     "en": "Cracks or breaks in the blow tube",
+     "ru": "Трещины или поломка продувочной трубки"
+    },
+    {
+     "tr": "Matkabın üst yüzeyindeki hasar",
+     "en": "Damage to the upper surface of the bit",
+     "ru": "Повреждение верхней поверхности коронки"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Üfleme borusu, çekiç ile matkap arasında yer alan ve üfleme havasının geçtiği borudur. Gevşek veya aşınmış üfleme borusu kontrol edilir; uzunluğu fazla ise kısaltılır, gerekirse değiştirilir.",
+     "en": "The blow tube sits between the hammer and the bit and carries the blow air. If it is loose or worn, check it; shorten it if too long, and replace it if needed.",
+     "ru": "Продувочная трубка находится между пневмоударником и коронкой и по ней проходит продувочный воздух. Если трубка ослаблена или изношена, ее проверяют; при излишней длине укорачивают, при необходимости заменяют."
+    }
+   ]
+  },
+  "tamir-takimi": {
+   "text": [
+    {
+     "tr": "Tamir takımı, DTH çekicin aşınan iç parçalarını değiştirmek için kullanılan parça setidir. Pistonun üst deliğindeki çatlak ve hava dağıtıcının gevşekliği durumunda tamir takımları değiştirilir; boşluklara dikkat edilir.",
+     "en": "The repair kit is the set of parts used to replace worn internal parts of the DTH hammer. For cracks at the piston top hole caused by a loose air distributor, replace the repair kits and pay attention to the clearances.",
+     "ru": "Ремкомплект — набор деталей для замены изношенных внутренних деталей пневмоударника DTH. При трещинах в верхнем отверстии поршня из-за ослабления воздухораспределителя заменяют ремкомплекты и обращают внимание на зазоры."
+    }
+   ],
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "spacer": {
+   "text": [
+    {
+     "tr": "Spacer, çekiç modeline göre bit kılavuz burcunun yerine kullanılabilen parçadır.",
+     "en": "A spacer is a part that can be used in place of the bit guide bushing, depending on the hammer model.",
+     "ru": "Распорная втулка — деталь, которая в зависимости от модели пневмоударника может устанавливаться вместо направляющей втулки коронки."
+    }
+   ],
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "ust-piston-tutucu": {
+   "text": [
+    {
+     "tr": "Üst piston tutucu, DTH çekicin üst kısmında pistonu tutan parçadır. Üstteki piston tutucunun kırık olması veya montaj sırasındaki boşlukların yanlış verilmesi yanık izi ya da parmak ezilmesine yol açabilir; üst piston tutucu değiştirilmeli ve boşluklar kontrol edilmelidir.",
+     "en": "The upper piston retainer is the part that holds the piston at the top of the DTH hammer. A broken upper piston retainer or wrong clearances during assembly can cause burn marks or crushed fingers; replace the upper piston retainer and check the clearances.",
+     "ru": "Верхний стопорный элемент поршня — деталь, удерживающая поршень в верхней части пневмоударника DTH. Поломка верхнего стопорного элемента поршня или неправильные зазоры при сборке могут вызвать следы ожога или сминание пальца; верхний стопорный элемент заменяют, зазоры проверяют."
+    }
+   ],
+   "imgs": [
+    "f-p21-dth-cutaway-std"
+   ],
+   "caps": [
+    {
+     "tr": "Genel DTH çekiç kesiti (seri çizimi, modele özel değil)",
+     "en": "General DTH hammer cutaway (series drawing, not model specific)",
+     "ru": "Общий разрез погружного пневмоударника (чертёж серии, не конкретной модели)"
+    }
+   ]
+  },
+  "hava-dagitici-parmagi": {
+   "text": [
+    {
+     "tr": "Hava dağıtıcı parmağı, hava dağıtıcının parmak biçimindeki parçasıdır. Parmakta yanık izi, ezilme veya kırılma görülebilir. Silindir iç yüzeyi veya piston dış yüzeyinin aşınması kırılmaya yol açabilir; piston, silindir ve hava dağıtıcı değiştirilmelidir.",
+     "en": "The air distributor finger is the finger-shaped part of the air distributor. The finger can show burn marks, crushing or breakage. Wear of the cylinder inner surface or the piston outer surface can cause breakage; replace the piston, cylinder and air distributor.",
+     "ru": "Палец воздухораспределителя — пальцеобразная деталь воздухораспределителя. На пальце могут появляться следы ожога, сминание и поломка. Износ внутренней поверхности цилиндра или наружной поверхности поршня может привести к поломке; поршень, цилиндр и воздухораспределитель заменяют."
+    }
+   ]
+  },
+  "dth-bit-66-td20": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-76-td20": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-95-ace35": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-100-ace35": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-105-ace40": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-115-ace40": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-127-ace40": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-140-td50": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-146-td50": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-152-ace60": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-178-ace60": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-203-ace60": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-194-td80": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-216-td80": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-254-td80": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-254-td100": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-305-td100": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-302-td112": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-381-td112": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-381-td320": {
+   "imgs": [
+    "h:dth-bit-side"
+   ],
+   "caps": [
+    {
+     "tr": "Delik dibi buton biti (DTH)",
+     "en": "Down-the-hole button bit (DTH)",
+     "ru": "Штыревая коронка DTH"
+    }
+   ]
+  },
+  "dth-bit-445-td320": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-445-td350": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-508-td350": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-508-td450": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-559-td450": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-610-td450": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-610-td550": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-660-td550": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-838-td550": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-975-td700": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-838-td800": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-914-td800": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-1016-td800": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "dth-bit-1092-td800": {
+   "imgs": [
+    "h:dth-bit-side",
+    "dth-bits-row",
+    "dth-faces"
+   ],
+   "caps": [
+    {
+     "tr": "DTH bit, yan görünüm",
+     "en": "DTH bit, side view",
+     "ru": "Коронка DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit çeşitleri, yan görünüm",
+     "en": "DTH bit types, side view",
+     "ru": "Коронки DTH, вид сбоку"
+    },
+    {
+     "tr": "DTH bit yüzleri",
+     "en": "DTH bit faces",
+     "ru": "Лицевые поверхности коронок DTH"
+    }
+   ]
+  },
+  "kumeli-delici-bit": {
+   "text": [
+    {
+     "tr": "Ortada bir, çevresinde beş buton başlıktan oluşan kümeli delici bit. Büyük çaplı delikler içindir; ölçü sipariş üzerine belirlenir.",
+     "en": "Cluster drill bit with one central and five outer button heads. For large diameter holes; the size is set to order.",
+     "ru": "Кластерное долото с одной центральной и пятью наружными штыревыми головками. Для скважин большого диаметра; размер определяется под заказ."
+    }
+   ]
+  },
+  "matkap-kalibresi": {
+   "text": [
+    {
+     "tr": "DRILL BIT GAUGE adlı matkap kalibresi, matkap (bit) kontrolü için kullanılan bir ölçü aracıdır ve bakım bölümünde gösterilir.",
+     "en": "The DRILL BIT GAUGE is a gauge for checking drill bits, shown in the maintenance section on bit inspection.",
+     "ru": "Калибр DRILL BIT GAUGE для контроля бурового долота показан в разделе технического обслуживания, посвященном осмотру долота."
+    }
+   ]
+  },
+  "tungsten-karbur-buton": {
+   "text": [
+    {
+     "tr": "Matkap yüzeyindeki tungsten karbür butonlardır. Bir veya birkaç buton düşer ya da kırılırsa matkap çalışmaya devam eder, ancak ilerleme hızı yavaşlar; çok sayıda kırık buton olan matkap delikten çıkarılmalı ve kırık butonların üst yüzeyleri taşlanmalıdır.",
+     "en": "Tungsten carbide buttons on the bit face. If one or a few buttons fall out or break, the bit keeps working but penetration slows somewhat; a bit with several broken buttons must be pulled out of the hole and the top surfaces of the broken buttons ground.",
+     "ru": "Твердосплавные кнопки на лицевой поверхности коронки. Если одна или несколько кнопок выпадут или сломаются, коронка продолжает работать, но скорость проходки несколько снижается; коронку с несколькими сломанными кнопками нужно поднять из скважины, а верхние поверхности сломанных кнопок — зашлифовать."
+    }
+   ]
+  },
+  "emprenye-elmas-karot-biti": {
+   "imgs": [
+    "f-p14-impregnated-bit-bronze",
+    "f-p14-impregnated-bit-silver-bronze",
+    "f-p14-impregnated-blue-bit-large",
+    "h:core-impreg",
+    "impreg-set"
+   ],
+   "caps": [
+    {
+     "tr": "Emprenye elmas bit (bronz)",
+     "en": "Impregnated diamond bit (bronze)",
+     "ru": "Импрегнированная алмазная коронка (бронза)"
+    },
+    {
+     "tr": "Emprenye elmas bit (gümüş-bronz)",
+     "en": "Impregnated diamond bit (silver-bronze)",
+     "ru": "Импрегнированная алмазная коронка (серебристо-бронзовая)"
+    },
+    {
+     "tr": "Emprenye elmas bit (mavi gövde, büyük boy)",
+     "en": "Impregnated diamond bit (blue body, large size)",
+     "ru": "Импрегнированная алмазная коронка (синий корпус, крупный размер)"
+    },
+    {
+     "tr": "Emprenye elmas bitler",
+     "en": "Impregnated diamond bits",
+     "ru": "Импрегнированные алмазные коронки"
+    },
+    {
+     "tr": "Emprenye elmas bit seti",
+     "en": "Impregnated diamond bit set",
+     "ru": "Набор импрегнированных алмазных коронок"
+    }
+   ]
+  },
+  "yuzeyi-elmas-dizili-karot-biti": {
+   "imgs": [
+    "f-p15-surface-set-core-bit"
+   ],
+   "caps": [
+    {
+     "tr": "Yüzeyi elmas dizili karot biti (NMLC)",
+     "en": "Surface set diamond core bit (NMLC)",
+     "ru": "Коронка с поверхностной посадкой алмазов (NMLC)"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Yüzeyi elmas dizili karot biti; elmaslar bitin yüzeyine dizilidir. Kablolu sondajda overşot gereklidir.",
+     "en": "Surface set diamond core bit, with the diamonds set on the surface of the bit. Wireline drilling needs an overshot.",
+     "ru": "Керновая коронка с поверхностной посадкой алмазов: алмазы расположены на поверхности коронки. Для бурения со съёмным керноприёмником нужен овершот."
+    }
+   ]
+  },
+  "tungsten-karbur-karot-biti": {
+   "imgs": [
+    "h:core-tc"
+   ],
+   "caps": [
+    {
+     "tr": "Tungsten karbür karot bitleri (T.C.)",
+     "en": "Tungsten carbide core bits (T.C.)",
+     "ru": "Твердосплавные керновые коронки (T.C.)"
+    }
+   ]
+  },
+  "pdc-karot-biti": {
+   "imgs": [
+    "f-p15-pdc-core-bit"
+   ],
+   "caps": [
+    {
+     "tr": "PDC karot biti (WL N)",
+     "en": "PDC core bit (WL N)",
+     "ru": "Коронка PDC (WL N)"
+    }
+   ]
+  },
+  "tsp-karot-biti": {
+   "imgs": [
+    "h:core-tsp"
+   ],
+   "caps": [
+    {
+     "tr": "TSP (Geocube) karot biti",
+     "en": "TSP (Geocube) core bit",
+     "ru": "Коронка TSP (Geocube)"
+    }
+   ]
+  },
+  "elektrolitik-elmas-karot-biti": {
+   "imgs": [
+    "f-p15-electroplated-core-bits"
+   ],
+   "caps": [
+    {
+     "tr": "Elektrolitik elmas karot bitleri",
+     "en": "Electroplated diamond core bits",
+     "ru": "Коронки с электроосаждённым алмазным покрытием"
+    }
+   ]
+  },
+  "tek-tup-elmas-karot-biti": {
+   "imgs": [
+    "f-p11-single-tube-diamond-core-bit"
+   ],
+   "caps": [
+    {
+     "tr": "Tek tüp elmas karot biti (NQ TC)",
+     "en": "Single tube diamond core bit (NQ TC)",
+     "ru": "Алмазная коронка для одинарного снаряда (NQ TC)"
+    }
+   ]
+  },
+  "pdc-karot-almayan-matkap": {
+   "text": [
+    {
+     "tr": "PDC tipte karot almayan matkap; 46, 56, 60, 65, 93, 98, 102, 114 ve 120 mm ölçülerde mevcuttur.",
+     "en": "PDC non-coring bit, available in sizes 46, 56, 60, 65, 93, 98, 102, 114 and 120 mm.",
+     "ru": "Бескерновое долото PDC, выпускается размерами 46, 56, 60, 65, 93, 98, 102, 114 и 120 мм."
+    }
+   ]
+  },
+  "yuzeyi-elmas-karot-almayan-matkap": {
+   "text": [
+    {
+     "tr": "Yüzeyi elmas dizili karot almayan matkap; 46, 56, 60, 65, 93, 98, 102, 114 ve 120 mm ölçülerde mevcuttur.",
+     "en": "Surface set diamond non-coring bit, available in sizes 46, 56, 60, 65, 93, 98, 102, 114 and 120 mm.",
+     "ru": "Бескерновое алмазное долото с поверхностной посадкой алмазов, выпускается размерами 46, 56, 60, 65, 93, 98, 102, 114 и 120 мм."
+    }
+   ]
+  },
+  "karotiyerler": {
+   "imgs": [
+    "core-barrel"
+   ],
+   "caps": [
+    {
+     "tr": "Karotiyer parçaları (ayrık görünüm)",
+     "en": "Core barrel parts (exploded view)",
+     "ru": "Детали колонкового снаряда (разобранный вид)"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Wireline (AWL–PWL), metrik ve DCDMA standartlarına göre tek ve çift tüplü karotiyerler.",
+     "en": "Single and double tube core barrels to Wireline (AWL–PWL), metric and DCDMA standards.",
+     "ru": "Одинарные и двойные колонковые снаряды по стандартам Wireline (AWL–PWL), метрическому и DCDMA."
+    }
+   ]
+  },
+  "karotiyer-yedekleri": {
+   "imgs": [
+    "cb-spares",
+    "corelifter"
+   ],
+   "caps": [
+    {
+     "tr": "Karotiyer yedek parçaları (etiketli)",
+     "en": "Core barrel spare parts (labelled)",
+     "ru": "Запчасти колонковых снарядов (с подписями)"
+    },
+    {
+     "tr": "Segman ve yedek parçalar",
+     "en": "Core lifter and related spare parts",
+     "ru": "Керноподъёмники и запасные детали"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Karotiyerler için yedek parçalar: iç tüp başlığı (üst ve alt kısım), vidyeli portkron, iç tüp kepi, segman, segman durdurucu, segman yuvası, zırh altı, köşeli zırh, durdurucu bilezik, başlık ayar contası, dengeleyici sarı bilezik ve vidyeli zırh ile portkron.",
+     "en": "Core barrel spare parts: head assembly (upper and lower part), TC reaming shell, inner tube cap assembly, core lifter, core lifter stop ring, core lifter case, adapter coupling, F/H tanged locking coupling, landing ring, head shut-off valve, inner tube stabilizer, and TC locking coupling and reaming shell.",
+     "ru": "Запасные части колонковых снарядов: головка в сборе (верхняя и нижняя части), твердосплавный расширитель, узел крышки внутренней трубы, керноотрыватель, стопор керноотрывателя, корпус керноотрывателя, переходная муфта, замковая муфта F/H, посадочное кольцо, запорный клапан головки, стабилизатор внутренней трубы, твердосплавная замковая муфта и расширитель."
+    }
+   ]
+  },
+  "elmasli-protkorn": {
+   "imgs": [
+    "reaming-shells"
+   ],
+   "caps": [
+    {
+     "tr": "Elmaslı protkorn tipleri",
+     "en": "Diamond reaming shells",
+     "ru": "Алмазные расширители"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Elmaslı protkorn, karotiyerin protkron (rayba) parçasıdır. Yüzeyi elmas dizili, tungsten karbür, PCD ve elektrolitik elmas tiplerinde üretilir.",
+     "en": "The diamond reaming shell is the reaming part of the core barrel. It is made in surface set diamond, tungsten carbide, PCD and electroplated diamond types.",
+     "ru": "Алмазный расширитель — расширительная деталь колонкового снаряда. Выпускается с поверхностной посадкой алмазов, из твердого сплава, тип PCD и с электроосаждённым алмазным покрытием."
+    }
+   ]
+  },
+  "vidyeli-zirh-ve-portkron": {
+   "imgs": [
+    "f-p39-zirh-locking-coupling",
+    "f-p13-vidyeli-zirh-portkron-row"
+   ],
+   "caps": [
+    {
+     "tr": "Zırh (locking coupling)",
+     "en": "Locking coupling",
+     "ru": "Замковая муфта"
+    },
+    {
+     "tr": "Vidyeli zırh ve portkron tipleri",
+     "en": "Armour and reaming shell types",
+     "ru": "Типы брони и расширителей"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Vidyeli zırh ve vidyeli portkron, karotiyerin tungsten karbür (TC) zırh ve portkron parçalarıdır.",
+     "en": "TC locking coupling and reaming shell, the threaded armour and reaming parts of the core barrel.",
+     "ru": "Твердосплавная замковая муфта и расширитель колонкового снаряда с резьбой."
+    }
+   ]
+  },
+  "segman-sari-bilezik": {
+   "imgs": [
+    "f-p38-core-lifter-split-ring",
+    "corelifter"
+   ],
+   "caps": [
+    {
+     "tr": "Segman / core lifter (bölünmüş halka)",
+     "en": "Core lifter (split ring)",
+     "ru": "Керноподъёмник (разрезное кольцо)"
+    },
+    {
+     "tr": "Segman ve sarı bilezikler",
+     "en": "Core lifters and yellow rings",
+     "ru": "Керноподъёмники и жёлтые кольца"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Karotiyerin segman ve sarı bilezik parçalarıdır.",
+     "en": "Corelifter segment and yellow ring, parts of the core barrel.",
+     "ru": "Керноподъёмный сегмент и жёлтое кольцо — детали колонкового снаряда."
+    }
+   ]
+  },
+  "ic-tup-kepi-basligi": {
+   "imgs": [
+    "f-p38-inner-tube-cap",
+    "f-p39-head-assembly",
+    "cb-spares"
+   ],
+   "caps": [
+    {
+     "tr": "İç tüp kepi",
+     "en": "Inner tube cap assembly",
+     "ru": "Узел колпачка внутренней трубы"
+    },
+    {
+     "tr": "İç tüp başlığı",
+     "en": "Head assembly",
+     "ru": "Головка в сборе"
+    },
+    {
+     "tr": "Karotiyer parçaları (etiketli)",
+     "en": "Core barrel parts (labelled)",
+     "ru": "Детали колонкового снаряда (с подписями)"
+    }
+   ],
+   "text": [
+    {
+     "tr": "İç tüp kepi ve iç tüp başlığı, karotiyerin iç tüp parçalarıdır. İç tüp başlığı üst ve alt kısım olarak üretilir.",
+     "en": "Inner tube cap assembly and head assembly, parts of the core barrel. The head assembly is made in an upper and a lower part.",
+     "ru": "Узел колпачка внутренней трубы и головка внутренней трубы — детали колонкового снаряда. Головка выпускается в верхней и нижней частях."
+    }
+   ]
+  },
+  "overshot": {
+   "imgs": [
+    "f-p12-overshot-full"
+   ],
+   "caps": [
+    {
+     "tr": "Overşot",
+     "en": "Overshot",
+     "ru": "Овершот"
+    }
+   ]
+  },
+  "varlain-tijler": {
+   "text": [
+    {
+     "tr": "Kablolu sondajda kullanılan tijler; NWG, HQ, NQ ve BWG ölçülerinde mevcuttur.",
+     "en": "Wireline drill rods, available in NWG, HQ, NQ and BWG sizes.",
+     "ru": "Бурильные штанги wireline, выпускаются размерами NWG, HQ, NQ и BWG."
+    }
+   ]
+  },
+  "karot-tijleri": {
+   "text": [
+    {
+     "tr": "Tijler, HQ, NQ ve BWG ölçülerinde mevcuttur.",
+     "en": "Drill rods, available in HQ, NQ and BWG sizes.",
+     "ru": "Бурильные штанги, выпускаются размерами HQ, NQ и BWG."
+    }
+   ]
+  },
+  "muhafaza-borulari": {
+   "imgs": [
+    "casings"
+   ],
+   "caps": [
+    {
+     "tr": "Muhafaza boruları",
+     "en": "Casings",
+     "ru": "Обсадные трубы"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Muhafaza boruları, 89 mm (NWG) ölçüde.",
+     "en": "Casings, 89 mm (NWG) size.",
+     "ru": "Обсадные трубы, размер 89 мм (NWG)."
+    }
+   ]
+  },
+  "su-ve-manevra-basliklari": {
+   "text": [
+    {
+     "tr": "Su başlıkları ve manevra başlıkları.",
+     "en": "Water swivels and hoisting plugs.",
+     "ru": "Водяные вертлюги и подъёмные пробки."
+    }
+   ],
+   "name": {
+    "tr": "Su ve manevra başlıkları",
+    "en": "Water swivels and hoisting plugs",
+    "ru": "Водяные вертлюги и подъёмные пробки"
+   }
+  },
+  "karot-sandiklari": {
+   "text": [
+    {
+     "tr": "Karotların yerleştirildiği sandıklar.",
+     "en": "Core tray boxes for placing the cores.",
+     "ru": "Ящики для размещения керна."
+    }
+   ]
+  },
+  "tahlisiyeler": {
+   "text": [
+    {
+     "tr": "Tahlisiyeler, El kitabında ayrı bir ürün grubu olarak yer alır. Fotoğrafta farklı boy ve tipte tahlisiyeler gösterilmektedir.",
+     "en": "Fishing tools are listed in the handbook as a separate product group. The photo shows fishing tools of different sizes and types.",
+     "ru": "Ловильный инструмент представлен в справочнике как отдельная группа изделий. На фото показаны ловильные инструменты разных размеров и типов."
+    }
+   ]
+  },
+  "adaptorler-ve-reduksiyonlar": {
+   "text": [
+    {
+     "tr": "Adaptörler ve redüksiyonlar El kitabında ayrı bir ürün grubu olarak yer alır. Fotoğraflarda pirinç, çelik ve koyu gövdeli adaptörler ile farklı uçlu redüksiyonlar gösterilmektedir.",
+     "en": "Adapters and subs are listed in the handbook as a separate product group. The photos show brass, steel and dark-bodied adapters, and subs with different ends.",
+     "ru": "Адаптеры и переходники представлены в справочнике как отдельная группа изделий. На фото показаны латунные, стальные и тёмные адаптеры, а также переходники с разными концами."
+    }
+   ]
+  },
+  "ic-tup-basligi-ust-kisim": {
+   "imgs": [
+    "f-p38-head-assembly-upper",
+    "cb-spares"
+   ],
+   "caps": [
+    {
+     "tr": "İç tüp başlığı (üst kısım)",
+     "en": "Head assembly (upper part)",
+     "ru": "Головка в сборе (верхняя часть)"
+    },
+    {
+     "tr": "Karotiyer yedekleri",
+     "en": "Core barrel spares",
+     "ru": "Запчасти колонковых снарядов"
+    }
+   ]
+  },
+  "ic-tup-basligi-alt-kisim": {
+   "imgs": [
+    "f-p38-head-assembly-lower",
+    "cb-spares"
+   ],
+   "caps": [
+    {
+     "tr": "İç tüp başlığı (alt kısım)",
+     "en": "Head assembly (lower part)",
+     "ru": "Головка в сборе (нижняя часть)"
+    },
+    {
+     "tr": "Karotiyer yedekleri",
+     "en": "Core barrel spares",
+     "ru": "Запчасти колонковых снарядов"
+    }
+   ]
+  },
+  "zirh-alti": {
+   "imgs": [
+    "f-p38-adapter-coupling",
+    "cb-spares"
+   ],
+   "caps": [
+    {
+     "tr": "Zırh altı",
+     "en": "Adapter coupling",
+     "ru": "Переходная муфта"
+    },
+    {
+     "tr": "Karotiyer yedekleri",
+     "en": "Core barrel spares",
+     "ru": "Запчасти колонковых снарядов"
+    }
+   ]
+  },
+  "durdurucu-bilezik": {
+   "imgs": [
+    "f-p38-landing-ring",
+    "cb-spares"
+   ],
+   "caps": [
+    {
+     "tr": "Durdurucu bilezik",
+     "en": "Landing ring",
+     "ru": "Посадочное кольцо"
+    },
+    {
+     "tr": "Karotiyer yedekleri",
+     "en": "Core barrel spares",
+     "ru": "Запчасти колонковых снарядов"
+    }
+   ]
+  },
+  "segman-durdurucu": {
+   "imgs": [
+    "f-p38-stop-ring",
+    "cb-spares"
+   ],
+   "caps": [
+    {
+     "tr": "Segman durdurucu",
+     "en": "Stop ring",
+     "ru": "Стопорное кольцо"
+    },
+    {
+     "tr": "Karotiyer yedekleri",
+     "en": "Core barrel spares",
+     "ru": "Запчасти колонковых снарядов"
+    }
+   ]
+  },
+  "segman-yuvasi": {
+   "imgs": [
+    "f-p38-core-lifter-case",
+    "cb-spares"
+   ],
+   "caps": [
+    {
+     "tr": "Segman yuvası",
+     "en": "Core lifter case",
+     "ru": "Корпус керноотрывателя"
+    },
+    {
+     "tr": "Karotiyer yedekleri",
+     "en": "Core barrel spares",
+     "ru": "Запчасти колонковых снарядов"
+    }
+   ]
+  },
+  "baslik-ayar-contasi": {
+   "imgs": [
+    "f-p38-shut-off-valve",
+    "cb-spares"
+   ],
+   "caps": [
+    {
+     "tr": "Başlık ayar contası",
+     "en": "Shut-off valve",
+     "ru": "Запорный клапан"
+    },
+    {
+     "tr": "Karotiyer yedekleri",
+     "en": "Core barrel spares",
+     "ru": "Запчасти колонковых снарядов"
+    }
+   ]
+  },
+  "koseli-zirh": {
+   "imgs": [
+    "f-p38-tanged-locking-coupling",
+    "cb-spares"
+   ],
+   "caps": [
+    {
+     "tr": "Köşeli zırh",
+     "en": "F/H tanged locking coupling",
+     "ru": "Фиксирующая муфта F/H с лапками"
+    },
+    {
+     "tr": "Karotiyer yedekleri",
+     "en": "Core barrel spares",
+     "ru": "Запчасти колонковых снарядов"
+    }
+   ]
+  },
+  "dengeleyici-sari-bilezik": {
+   "imgs": [
+    "f-p38-inner-tube-stabilizer",
+    "cb-spares"
+   ],
+   "caps": [
+    {
+     "tr": "Dengeleyici sarı bilezik",
+     "en": "Inner tube stabilizer",
+     "ru": "Стабилизатор внутренней трубы"
+    },
+    {
+     "tr": "Karotiyer yedekleri",
+     "en": "Core barrel spares",
+     "ru": "Запчасти колонковых снарядов"
+    }
+   ]
+  },
+  "zirh-alti-adaptor-kaplini": {
+   "imgs": [
+    "f-p39-adapter-coupling",
+    "core-barrel"
+   ],
+   "caps": [
+    {
+     "tr": "Zırh altı (adaptör kaplin)",
+     "en": "Adapter coupling",
+     "ru": "Переходная муфта"
+    },
+    {
+     "tr": "Karotiyer parçaları",
+     "en": "Core barrel parts",
+     "ru": "Детали колонковых снарядов"
+    }
+   ]
+  },
+  "dis-tup-karotiyer": {
+   "imgs": [
+    "f-p39-outer-tube-top",
+    "f-p39-outer-tube-lower",
+    "core-barrel"
+   ],
+   "caps": [
+    {
+     "tr": "Dış tüp, yakın çekim",
+     "en": "Outer tube, close-up",
+     "ru": "Наружная труба, крупный план"
+    },
+    {
+     "tr": "Dış tüp, uzun parça",
+     "en": "Outer tube, long piece",
+     "ru": "Наружная труба, длинная деталь"
+    },
+    {
+     "tr": "Karotiyer parçaları",
+     "en": "Core barrel parts",
+     "ru": "Детали колонковых снарядов"
+    }
+   ]
+  },
+  "ic-tup-karotiyer": {
+   "imgs": [
+    "f-p39-inner-tube",
+    "f-p39-inner-tube-long",
+    "core-barrel"
+   ],
+   "caps": [
+    {
+     "tr": "İç tüp, yakın çekim",
+     "en": "Inner tube, close-up",
+     "ru": "Внутренняя труба, крупный план"
+    },
+    {
+     "tr": "İç tüp, uzun parça",
+     "en": "Inner tube, long piece",
+     "ru": "Внутренняя труба, длинная деталь"
+    },
+    {
+     "tr": "Karotiyer parçaları",
+     "en": "Core barrel parts",
+     "ru": "Детали колонковых снарядов"
+    }
+   ]
+  },
+  "uzanti-tupu-karotiyer": {
+   "imgs": [
+    "f-p39-extension-tube",
+    "core-barrel"
+   ],
+   "caps": [
+    {
+     "tr": "Uzantı tüpü",
+     "en": "Extension tube",
+     "ru": "Удлинительная труба"
+    },
+    {
+     "tr": "Karotiyer parçaları",
+     "en": "Core barrel parts",
+     "ru": "Детали колонковых снарядов"
+    }
+   ]
+  },
+  "karotiyer-baslik": {
+   "imgs": [
+    "f-p39-head",
+    "core-barrel"
+   ],
+   "caps": [
+    {
+     "tr": "Başlık (head)",
+     "en": "Head",
+     "ru": "Головка"
+    },
+    {
+     "tr": "Karotiyer parçaları",
+     "en": "Core barrel parts",
+     "ru": "Детали колонковых снарядов"
+    }
+   ]
+  },
+  "pdc-fd-366sm-a59": {
+   "imgs": [
+    "f-p31-pdc-366sm-a59-side",
+    "f-p31-fd-366sm-a59-face"
+   ],
+   "caps": [
+    {
+     "tr": "8 1/2″ FD 366SM-A59 PDC matkap, yan görünüm",
+     "en": "8 1/2″ FD 366SM-A59 PDC bit, side view",
+     "ru": "Долото PDC 8 1/2″ FD 366SM-A59, вид сбоку"
+    },
+    {
+     "tr": "8 1/2″ FD 366SM-A59 PDC matkap, kesici yüzü",
+     "en": "8 1/2″ FD 366SM-A59 PDC bit, cutter face view",
+     "ru": "8 1/2″ FD 366SM-A59 PDC, вид на торец с резцами"
+    }
+   ]
+  },
+  "pdc-fd-388mh-a66": {
+   "imgs": [
+    "f-p32-pdc-388mh-a66-side",
+    "f-p32-pdc-388mh-a66-bottom-view"
+   ],
+   "caps": [
+    {
+     "tr": "11 5/8″ FD 388MH-A66 PDC matkap, yan görünüm",
+     "en": "11 5/8″ FD 388MH-A66 PDC bit, side view",
+     "ru": "Долото PDC 11 5/8″ FD 388MH-A66, вид сбоку"
+    },
+    {
+     "tr": "11 5/8″ FD 388MH-A66 PDC matkap, kesici yüzü",
+     "en": "11 5/8″ FD 388MH-A66 PDC bit, cutter face view",
+     "ru": "11 5/8″ FD 388MH-A66 PDC, вид на торец с резцами"
+    }
+   ]
+  },
+  "pdc-fd-288sm-a36": {
+   "imgs": [
+    "f-p32-pdc-288sm-a36-side",
+    "f-p32-pdc-288sm-a36-bottom-view"
+   ],
+   "caps": [
+    {
+     "tr": "12 1/4″ FD 288SM-A36 PDC matkap, yan görünüm",
+     "en": "12 1/4″ FD 288SM-A36 PDC bit, side view",
+     "ru": "Долото PDC 12 1/4″ FD 288SM-A36, вид сбоку"
+    },
+    {
+     "tr": "12 1/4″ FD 288SM-A36 PDC matkap, kesici yüzü",
+     "en": "12 1/4″ FD 288SM-A36 PDC bit, cutter face view",
+     "ru": "12 1/4″ FD 288SM-A36 PDC, вид на торец с резцами"
+    }
+   ]
+  },
+  "pdc-fd-258sm-a64": {
+   "imgs": [
+    "f-p33-pdc-258sm-a64-side",
+    "f-p33-pdc-258sm-a64-bottom-view"
+   ],
+   "caps": [
+    {
+     "tr": "12 1/4″ FD 258SM-A64 PDC matkap, yan görünüm",
+     "en": "12 1/4″ FD 258SM-A64 PDC bit, side view",
+     "ru": "Долото PDC 12 1/4″ FD 258SM-A64, вид сбоку"
+    },
+    {
+     "tr": "12 1/4″ FD 258SM-A64 PDC matkap, kesici yüzü",
+     "en": "12 1/4″ FD 258SM-A64 PDC bit, cutter face view",
+     "ru": "12 1/4″ FD 258SM-A64 PDC, вид на торец с резцами"
+    }
+   ]
+  },
+  "pdc-fd-268sm-a56": {
+   "imgs": [
+    "f-p33-pdc-268sm-a56-side",
+    "f-p33-pdc-268sm-a56-bottom-view"
+   ],
+   "caps": [
+    {
+     "tr": "15 1/2″ FD 268SM-A56 PDC matkap, yan görünüm",
+     "en": "15 1/2″ FD 268SM-A56 PDC bit, side view",
+     "ru": "Долото PDC 15 1/2″ FD 268SM-A56, вид сбоку"
+    },
+    {
+     "tr": "15 1/2″ FD 268SM-A56 PDC matkap, kesici yüzü",
+     "en": "15 1/2″ FD 268SM-A56 PDC bit, cutter face view",
+     "ru": "15 1/2″ FD 268SM-A56 PDC, вид на торец с резцами"
+    }
+   ]
+  },
+  "pdc-duz-yuzlu-karotsuz-bit": {
+   "imgs": [
+    "f-p29-flat-face-bit-gold-side",
+    "f-p29-flat-face-bit-gold-holes",
+    "f-p29-flat-face-bit-small"
+   ],
+   "caps": [
+    {
+     "tr": "Düz yüzlü karot almayan PDC bit (yeni dizayn), görünüm 1",
+     "en": "Flat face PDC non-coring bit (new design), view 1",
+     "ru": "Бескерновое долото PDC с плоским торцом (новая конструкция), вид 1"
+    },
+    {
+     "tr": "Düz yüzlü karot almayan PDC bit (yeni dizayn), görünüm 2",
+     "en": "Flat face PDC non-coring bit (new design), view 2",
+     "ru": "Бескерновое долото PDC с плоским торцом (новая конструкция), вид 2"
+    },
+    {
+     "tr": "Düz yüzlü karot almayan PDC bit (yeni dizayn), görünüm 3",
+     "en": "Flat face PDC non-coring bit (new design), view 3",
+     "ru": "Бескерновое долото PDC с плоским торцом (новая конструкция), вид 3"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Karot almayan PDC bit (yeni dizayn). Hızlı delme ve güçlü aşınma direnci ile çeşitli kaya oluşumlarında iyi performans verir; genel sondaj için ilk tercih olabilir.",
+     "en": "Non-coring PDC bit (new design). Fast penetration and strong abrasion resistance give good performance in various rock formations; it can be the first choice for general drilling.",
+     "ru": "Бескерновое долото PDC (новая конструкция). Быстрая проходка и высокая стойкость к абразивному износу обеспечивают хорошие показатели в различных горных породах; может быть первым выбором для общего бурения."
+    }
+   ]
+  },
+  "pdc-yuzeyden-bosaltmali-karot-biti": {
+   "imgs": [
+    "f-p29-face-discharge-core-bit-blue",
+    "f-p29-face-discharge-core-bit-gold",
+    "f-p29-face-discharge-core-bit-crown"
+   ],
+   "caps": [
+    {
+     "tr": "Yüzeyden boşaltmalı PDC karot biti, görünüm 1",
+     "en": "PDC face discharge core bit, view 1",
+     "ru": "Керновая коронка PDC с торцевой промывкой, вид 1"
+    },
+    {
+     "tr": "Yüzeyden boşaltmalı PDC karot biti, görünüm 2",
+     "en": "PDC face discharge core bit, view 2",
+     "ru": "Керновая коронка PDC с торцевой промывкой, вид 2"
+    },
+    {
+     "tr": "Yüzeyden boşaltmalı PDC karot biti, kesici taç görünümü",
+     "en": "PDC face discharge core bit, cutting crown view",
+     "ru": "Керновая коронка PDC с торцевой промывкой, вид кромки с резцами"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Yüzey tahliye delikleri birbirine karşı karşıya gelecek şekilde yerleştirilmiş PDC karot bit.",
+     "en": "PDC core bit with face discharge ports placed facing each other.",
+     "ru": "Керновая коронка PDC с торцевыми промывочными каналами, расположенными напротив друг друга."
+    },
+    {
+     "tr": "İyi kesim, hızlı delme, uzun ömür, akıcı su geçişi ve yüksek karot verimi sağlar; yumuşak, orta sert ve sert kaya formasyonlarında kullanılır.",
+     "en": "Good cutting, fast penetration, long bit life, smooth water flow and high core recovery efficiency. Used in soft, medium-hard and hard rock formations.",
+     "ru": "Хорошее резание, быстрая проходка, большой срок службы, беспрепятственный проход промывочной жидкости и высокая эффективность отбора керна. Применяются в мягких, средних и твердых породах."
+    }
+   ]
+  },
+  "cok-bicakli-pdc-bit": {
+   "text": [
+    {
+     "tr": "Uygun deliklerin açılması için kullanılan çok bıçaklı PDC bit; yumuşak kayalarda hızlı delme ve yüksek sondaj verimi sağlar. Büyük çaplı delikleri açmak için de kullanılır.",
+     "en": "Multi-blade PDC bit for opening holes; it gives fast penetration and high drilling efficiency in soft rock. It can also be used to drill large-diameter holes.",
+     "ru": "Многолопастное долото PDC для раскрытия скважин; обеспечивает быструю проходку и высокую эффективность бурения в мягких породах. Может использоваться для бурения скважин большого диаметра."
+    }
+   ]
+  },
+  "yuvarlak-profil-pdc-bit": {
+   "text": [
+    {
+     "tr": "Kayayla temas yüzeyi küçük olan yuvarlak profilli PDC bit. Yumuşak, orta sert ve sert kaya formasyonlarında kullanılır.",
+     "en": "Round profile PDC bit with only a small contact area with the rock. Used in soft, medium-hard and hard rock formations.",
+     "ru": "Долото PDC с круглым профилем, контактирующее с породой малой поверхностью. Применяется в мягких, средних и твердых породах."
+    }
+   ]
+  },
+  "taramali-elmas-bit": {
+   "imgs": [
+    "f-p34-bicentric-body",
+    "f-p34-bicentric-bit-bottom-view"
+   ],
+   "caps": [
+    {
+     "tr": "Taramalı elmas bit, yan görünüm",
+     "en": "Bicentric diamond bit, side view",
+     "ru": "Бицентричное алмазное долото, вид сбоку"
+    },
+    {
+     "tr": "Taramalı elmas bit, kesici yüzü",
+     "en": "Bicentric diamond bit, cutter face view",
+     "ru": "Бицентричное алмазное долото, вид на торец"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Taramalı (bisentrik) sondaj için tasarlanmış elmas bit; petrol, gaz, su ve dekapaj (delme-patlatma) sondajlarında dikey delme ve kuyu açmayı tek sürekli işlemde yapar. Çamur pompalarıyla çalışır ve delik dibini temizler.",
+     "en": "Bicentric diamond bit designed for drilling and borehole opening in one continuous operation. Used in oil and gas vertical and directional wells, and in water and dekapaj (drill-and-blast) drilling; it works with mud pumps and cleans the bottom of the hole.",
+     "ru": "Бицентрическое алмазное долото для бурения и расширения ствола скважины за одну непрерывную операцию в нефтяных и газовых вертикальных и наклонно направленных скважинах с очисткой забоя буровым раствором. Применяется также при бурении на воду и при вскрышных работах (декапаж)."
+    }
+   ]
+  },
+  "api-tij-2-38": {
+   "imgs": [
+    "pipes-stack",
+    "h:friction-weld",
+    "f-p24-api-schematic-v2"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных груб (групповое фото)"
+    },
+    {
+     "tr": "Sürtünme kaynak makinesinde tij üretimi",
+     "en": "Drill pipe production on a friction welding machine",
+     "ru": "Производство труб на машине сварки трением"
+    },
+    {
+     "tr": "API sondaj tijinin kesit çizimi (tij gövdesi ve iki ucu)",
+     "en": "Cutaway drawing of an API drill pipe (pipe body and tool joint ends)",
+     "ru": "Схема бурильной трубы API (тело трубы и концы с замковыми соединениями)"
+    }
+   ]
+  },
+  "api-tij-2-78": {
+   "imgs": [
+    "pipes-stack",
+    "h:friction-weld",
+    "f-p24-api-schematic-v2"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    },
+    {
+     "tr": "Sürtünme kaynak makinesinde tij üretimi",
+     "en": "Drill pipe production on a friction welding machine",
+     "ru": "Производство труб на машине сварки трением"
+    },
+    {
+     "tr": "API sondaj tijinin kesit çizimi (tij gövdesi ve iki ucu)",
+     "en": "Cutaway drawing of an API drill pipe (pipe body and tool joint ends)",
+     "ru": "Схема бурильной трубы API (тело трубы и концы с замковыми соединениями)"
+    }
+   ]
+  },
+  "api-tij-3-12": {
+   "imgs": [
+    "pipes-stack",
+    "h:friction-weld",
+    "f-p24-api-schematic-v2"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    },
+    {
+     "tr": "Sürtünme kaynak makinesinde tij üretimi",
+     "en": "Drill pipe production on a friction welding machine",
+     "ru": "Производство труб на машине сварки трением"
+    },
+    {
+     "tr": "API sondaj tijinin kesit çizimi (tij gövdesi ve iki ucu)",
+     "en": "Cutaway drawing of an API drill pipe (pipe body and tool joint ends)",
+     "ru": "Схема бурильной трубы API (тело трубы и концы с замковыми соединениями)"
+    }
+   ]
+  },
+  "surtunme-kaynakli-tijler": {
+   "text": [
+    {
+     "tr": "Tamrock, Speed Star, Ingersoll Rand, Maseretti, petrol, jeotermal ve maden makinesi sondaj tijleri ile yerli su sondaj makinelerinin 6 ve 9 metrelik tijlerinin her çapta tamamı, sürtünme kaynak makinesiyle orijinal şekilde üretilmektedir.",
+     "en": "Drill pipes from Tamrock, Speed Star, Ingersoll Rand, Maseretti, petroleum, geothermal and mining machine drill pipes, and the full range of 6-metre and 9-metre pipes in all diameters for domestic water drilling machines are produced in original form on friction welding machines.",
+     "ru": "Бурильные трубы Tamrock, Speed Star, Ingersoll Rand, Maseretti, нефтяные бурильные трубы, геотермальные бурильные трубы, бурильные трубы для горного оборудования, а также полный ряд труб длиной 6 и 9 метров всех диаметров для отечественных станков водяного бурения производятся в оригинальном исполнении на машинах сварки трением."
+    },
+    {
+     "tr": "Türkiye’de sürtünme kaynağı ile tij üreten ilk firmayız.",
+     "en": "We are the first company in Turkey to produce drill pipes by friction welding.",
+     "ru": "Мы — первая компания в Турции, производящая бурильные трубы методом сварки трением."
+    },
+    {
+     "tr": "Eski tijleriniz tooljointleri kesilerek yenilenir.",
+     "en": "Your old pipes are renewed by cutting off their tool joints.",
+     "ru": "Ваши старые бурильные трубы обновляются путём отрезания их замков (tool joint)."
+    }
+   ]
+  },
+  "jeotermal-sondaj-tijleri": {
+   "imgs": [
+    "pipes-stack"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    }
+   ]
+  },
+  "petrol-sondaj-tijleri": {
+   "imgs": [
+    "pipes-stack"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    }
+   ]
+  },
+  "maden-makinesi-sondaj-tijleri": {
+   "imgs": [
+    "pipes-stack"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    }
+   ]
+  },
+  "su-sondaj-tijleri-6-9-m": {
+   "imgs": [
+    "pipes-stack"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    }
+   ]
+  },
+  "tamrock-sondaj-tijleri": {
+   "imgs": [
+    "pipes-stack"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Tamrock marka sondaj tijleri; 4 1/2″ çap ve 6.10 m boyda, sürtünme kaynak makinesiyle orijinal şekilde üretilmektedir.",
+     "en": "Tamrock drill pipes, 4 1/2″ diameter and 6.10 m long, are produced in original form on friction welding machines.",
+     "ru": "Бурильные трубы Tamrock диаметром 4 1/2″ и длиной 6.10 м производятся в оригинальном исполнении на машинах сварки трением."
+    }
+   ]
+  },
+  "speed-star-sondaj-tijleri": {
+   "imgs": [
+    "pipes-stack"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Speed Star marka sondaj tijleri; 4 1/2″ çap ve 6.10 m boyda, sürtünme kaynak makinesiyle orijinal şekilde üretilmektedir.",
+     "en": "Speed Star drill pipes, 4 1/2″ diameter and 6.10 m long, are produced in original form on friction welding machines.",
+     "ru": "Бурильные трубы Speed Star диаметром 4 1/2″ и длиной 6.10 м производятся в оригинальном исполнении на машинах сварки трением."
+    }
+   ]
+  },
+  "ingersoll-rand-sondaj-tijleri": {
+   "imgs": [
+    "pipes-stack"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Ingersoll Rand marka sondaj tijleri; 4 1/2″ çap ve 7.62 m boyda, sürtünme kaynak makinesiyle orijinal şekilde üretilmektedir.",
+     "en": "Ingersoll Rand drill pipes, 4 1/2″ diameter and 7.62 m long, are produced in original form on friction welding machines.",
+     "ru": "Бурильные трубы Ingersoll Rand диаметром 4 1/2″ и длиной 7.62 м производятся в оригинальном исполнении на машинах сварки трением."
+    }
+   ]
+  },
+  "maseretti-sondaj-tijleri": {
+   "imgs": [
+    "pipes-stack"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    }
+   ]
+  },
+  "spiral-sondaj-agirligi": {
+   "imgs": [
+    "f-p26-spiral-collar"
+   ],
+   "caps": [
+    {
+     "tr": "Tam ve yarı spiral sondaj ağırlığı çizimleri",
+     "en": "Full and half spiral drill collar drawings",
+     "ru": "Чертежи утяжелённых труб с полной и частичной спиралью"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Spiral oluklu sondaj ağırlığı; 140 mm ile 203 mm arasındaki her çapta.",
+     "en": "Spiral-grooved drill collar in every size from 140 mm to 203 mm.",
+     "ru": "Утяжелённая бурильная труба со спиральными канавками, всех диаметров от 140 до 203 мм."
+    }
+   ]
+  },
+  "duz-sondaj-agirligi": {
+   "imgs": [
+    "f-p26-plain-collar"
+   ],
+   "caps": [
+    {
+     "tr": "Düz gövdeli sondaj ağırlığı çizimi",
+     "en": "Plain-body drill collar drawing",
+     "ru": "Чертёж утяжелённой трубы с гладким корпусом"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Düz gövdeli sondaj ağırlığı; 140 mm ile 203 mm arasındaki her çapta.",
+     "en": "Plain-body drill collar in every size from 140 mm to 203 mm.",
+     "ru": "Утяжелённая бурильная труба с гладким корпусом, всех диаметров от 140 до 203 мм."
+    }
+   ]
+  },
+  "etut-makinasi-tijleri": {
+   "imgs": [
+    "pipes-stack"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    }
+   ]
+  },
+  "yatay-sondaj-tijleri": {
+   "imgs": [
+    "pipes-stack"
+   ],
+   "caps": [
+    {
+     "tr": "Dizilmiş sondaj tijleri (grup fotoğrafı)",
+     "en": "Stacked drill pipes (group photo)",
+     "ru": "Штабели бурильных труб (групповое фото)"
+    }
+   ]
+  },
+  "mud-collar": {
+   "text": [
+    {
+     "tr": "Mud collar, üfleme arızasının nedenlerinden biridir: yer altı suyu mud collar nedeniyle deliğe ulaşırsa döküntülerin üflenmesi azalır ya da tamamen durur.",
+     "en": "Mud collar is one of the causes of blowing failure: when ground water reaches the hole because of the mud collar, cuttings blow out less or stop completely.",
+     "ru": "Mud collar — одна из причин неисправности продувки: если грунтовая вода попадает в скважину из-за mud collar, вынос выбуренной породы уменьшается или полностью прекращается."
+    }
+   ]
+  },
+  "kil-kovasi": {
+   "text": [
+    {
+     "tr": "Kil zeminler için kova. Kovalar ve adaptörler grubunda yer alır.",
+     "en": "Bucket for clay soils. Listed in the buckets and casing drivers group.",
+     "ru": "Ковш для глинистых грунтов. Входит в группу ковшей и адаптеров обсадных труб."
+    }
+   ]
+  },
+  "kaya-kovasi": {
+   "text": [
+    {
+     "tr": "Kaya zeminler için kova. Kovalar ve adaptörler grubunda yer alır.",
+     "en": "Bucket for rock soils. Listed in the buckets and casing drivers group.",
+     "ru": "Ковш для скальных грунтов. Входит в группу ковшей и адаптеров обсадных труб."
+    }
+   ]
+  },
+  "kovalar-adaptor": {
+   "text": [
+    {
+     "tr": "Muhafaza borusunu sürmek için kullanılan adaptör.",
+     "en": "Adaptor used to drive the casing pipe.",
+     "ru": "Адаптер для погружения обсадной трубы."
+    }
+   ],
+   "name": {
+    "tr": "Adaptör",
+    "en": "Casing driver",
+    "ru": "Адаптер обсадных труб"
+   }
+  },
+  "kil-burgusu": {
+   "text": [
+    {
+     "tr": "Kil zeminler için burgu (auger). Burgular grubunda yer alır.",
+     "en": "Auger for clay soils. Listed in the augers group.",
+     "ru": "Шнек для глинистых грунтов. Входит в группу шнеков."
+    }
+   ]
+  },
+  "kaya-burgusu": {
+   "imgs": [
+    "auger-rock"
+   ],
+   "caps": [
+    {
+     "tr": "Kaya burgusu",
+     "en": "Rock auger",
+     "ru": "Скальный шнек"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Kaya zeminler için burgu (auger). Burgular grubunda yer alır.",
+     "en": "Auger for rock soils. Listed in the augers group.",
+     "ru": "Шнек для скальных грунтов. Входит в группу шнеков."
+    }
+   ]
+  },
+  "augerler": {
+   "text": [
+    {
+     "tr": "Burgu (auger) tijleri. Tij boyu 1,5–3 m.",
+     "en": "Auger tools. Rod length 1.5–3 m.",
+     "ru": "Шнековые инструменты. Длина штанги 1,5–3 м."
+    }
+   ]
+  },
+  "auger-matkaplari": {
+   "text": [
+    {
+     "tr": "Auger matkaplarının başlıkları.",
+     "en": "Heads for auger drills.",
+     "ru": "Шнековые головки для буровых установок."
+    }
+   ]
+  },
+  "spt-karotiyer-ve-cariklari": {
+   "text": [
+    {
+     "tr": "SPT deneyinde kullanılan karotiyer ve çarıklar. Görselde uç, tüp ve bağlantı parçaları görülür.",
+     "en": "Core barrels and shoes used in SPT testing. The picture shows the tip, tube and connecting parts.",
+     "ru": "Колонковые трубы и башмаки для испытания SPT. На фото показаны наконечник, труба и соединительные детали."
+    }
+   ]
+  },
+  "jet-grouting-ekipmanlari": {
+   "text": [
+    {
+     "tr": "Jet-grouting yöntemi için kullanılan ekipmanlar: jet-grouting uç başlıkları ve jet sürükleyici (drag) matkap uçları.",
+     "en": "Equipment for jet-grouting: jet-grouting heads and jet drag bits.",
+     "ru": "Оборудование для струйной цементации: головки для jet-grouting и лопастные коронки для струйной цементации."
+    }
+   ]
+  },
+  "enjeksiyon-delgi-tijleri": {
+   "text": [
+    {
+     "tr": "Çimento enjeksiyonu (grouting) çalışmalarında kullanılan delgi tijleri. Uçta dişli bağlantı bulunur.",
+     "en": "Drilling rods used in cement grouting work, with a threaded connection at the end.",
+     "ru": "Буровые штанги для цементационных работ с резьбовым соединением на конце."
+    }
+   ]
+  },
+  "sondaj-ve-enjeksiyon-pakerleri": {
+   "imgs": [
+    "f-p39-packers-full",
+    "f-p39-packer-diagram-full"
+   ],
+   "caps": [
+    {
+     "tr": "Paker seti",
+     "en": "Packer set",
+     "ru": "Комплект пакеров"
+    },
+    {
+     "tr": "Su testi paker çizimi",
+     "en": "Water test packer diagram",
+     "ru": "Схема пакера для испытания водой"
+    }
+   ]
+  },
+  "merkezleyiciler-stabilizorler": {
+   "imgs": [
+    "f-p41-stabilizers-full",
+    "lasercarb"
+   ],
+   "caps": [
+    {
+     "tr": "Merkezleyici (stabilizör) parçaları",
+     "en": "Stabilizer parts",
+     "ru": "Детали стабилизатора"
+    },
+    {
+     "tr": "Lasercarb kaplamalı bıçaklar",
+     "en": "Lasercarb-coated blades",
+     "ru": "Лопасти с покрытием Lasercarb"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Tungsten karbür eklentili merkezleyiciler (stabilizörler); bıçak yüzeyleri Lasercarb lazer kaplama ile sertleştirilir.",
+     "en": "Stabilizers with tungsten carbide inserts; blade surfaces are hardened with Lasercarb laser cladding.",
+     "ru": "Центраторы с твердосплавными вставками; рабочие поверхности упрочняются лазерной наплавкой Lasercarb."
+    },
+    {
+     "tr": "Lasercarb, Technogenia'nın Ar-Ge bölümü tarafından geliştirilmiştir. Sürekli 5 kW CO2 lazer ışınıyla ana metalin yüzeyi ve toz dolgu malzemesi eritilir; dolgu malzemesi ana metale metalürjik olarak bağlanır. Gözeneksiz yapı oluşur ve parçalar seri üretilebilir.",
+     "en": "Lasercarb was developed by Technogenia's R&D department. A continuous 5 kW CO2 laser melts the base metal surface and the powder filler, which bonds metallurgically to the base metal. It produces pore-free structures and parts can be made in series.",
+     "ru": "Lasercarb разработан отделом НИОКР компании Technogenia. Непрерывный CO2-лазер мощностью 5 кВт расплавляет поверхность основного металла и порошковый наполнитель, который металлургически соединяется с основой. Структура без пор, детали можно выпускать серийно."
+    },
+    {
+     "tr": "Tungsten karbür taneleri, işlem sırasındaki kontrollü ısı sayesinde ergimez; sertlikleri değişmez ve aşınmaya karşı mükemmel dayanım sağlanır.",
+     "en": "Thanks to the controlled heat of the process, tungsten carbide grains do not melt; their hardness is unchanged and wear resistance is excellent.",
+     "ru": "Благодаря контролируемому нагреву в процессе частицы карбида вольфрама не плавятся, их твердость не меняется, износостойкость отличная."
+    }
+   ]
+  },
+  "ters-sirkulasyon-sondaj-sistemi": {
+   "imgs": [
+    "f-p46-reverse-circulation-system-cutaway"
+   ],
+   "caps": [
+    {
+     "tr": "Ters sirkülasyon sondaj sistemi (kesit)",
+     "en": "Reverse circulation drilling system (cutaway)",
+     "ru": "Система обратной циркуляции (разрез)"
+    }
+   ]
+  },
+  "ters-sirkulasyon-matkaplari": {
+   "imgs": [
+    "rc-bits",
+    "rc-tools"
+   ],
+   "caps": [
+    {
+     "tr": "RC drill bits",
+     "en": "RC drill bits",
+     "ru": "Долота для обратной циркуляции"
+    },
+    {
+     "tr": "RC aletleri",
+     "en": "RC tools",
+     "ru": "Инструменты RC"
+    }
+   ]
+  },
+  "lasercarb-yuzey-sertlestirme": {
+   "text": [
+    {
+     "tr": "Technogenia Ar-Ge bölümünün geliştirdiği, ana metal yüzeyini ve toz dolgu malzemesini eriten 5 kW CO2 lazerle uygulanan yüzey sertleştirmedir; gözeneksiz yapı oluşturur ve seri üretime uygundur. Tungsten karbür taneleri ergimez, sertlik ve aşınma dayanımı korunur.",
+     "en": "Surface hardening developed by Technogenia R&D; a continuous 5 kW CO2 laser melts the base metal surface and powder filler, bonding metallurgically. Produces pore-free structures; suitable for serial production. Tungsten carbide particles do not melt, keeping hardness and wear resistance.",
+     "ru": "Поверхностное упрочнение, разработанное отделом НИОКР компании Technogenia; непрерывный CO2-лазер 5 кВт расплавляет поверхность основного металла и порошковый наполнитель, образуя металлургическое соединение. Структура без пор; возможно серийное производство. Частицы карбида вольфрама не плавятся, твёрдость и износостойкость сохраняются."
+    }
+   ]
+  },
+  "guc-vertlugu-power-swivel": {
+   "imgs": [
+    "f-p46-power-swivel"
+   ],
+   "caps": [
+    {
+     "tr": "Güç vertlüğü (kesit)",
+     "en": "Power swivel (cutaway)",
+     "ru": "Силовой вертлюг (разрез)"
+    }
+   ],
+   "name": {
+    "tr": "Güç vertlüğü",
+    "en": "Power swivel",
+    "ru": "Силовой вертлюг"
+   }
+  },
+  "hava-besleme-hortumu": {
+   "imgs": [
+    "f-p46-air-hose"
+   ],
+   "caps": [
+    {
+     "tr": "Hava besleme hortumu (kesit)",
+     "en": "Air supply hose (cutaway)",
+     "ru": "Воздушный шланг подачи (разрез)"
+    }
+   ]
+  },
+  "desarj-hortumu-ters-sirkulasyon": {
+   "imgs": [
+    "f-p46-discharge-hose"
+   ],
+   "caps": [
+    {
+     "tr": "Deşarj hortumu (kesit)",
+     "en": "Discharge hose (cutaway)",
+     "ru": "Шланг отвода шлама (разрез)"
+    }
+   ]
+  },
+  "ters-sirkulasyon-sondaj-tiji": {
+   "imgs": [
+    "f-p46-drill-rod-pipe"
+   ],
+   "caps": [
+    {
+     "tr": "Sondaj tij (kesit)",
+     "en": "Drill rod pipe (cutaway)",
+     "ru": "Бурильная труба (разрез)"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Ters sirkülasyon kolonunda kuyu içinde yer alan sondaj tij.",
+     "en": "Drill rod pipe in the downhole string of the reverse circulation system cutaway.",
+     "ru": "Бурильная труба в скважинной колонне системы обратной циркуляции, показанной на разрезе."
+    }
+   ],
+   "name": {
+    "tr": "Ters sirkülasyon sondaj tij",
+    "en": "Drill rod pipe",
+    "ru": "Бурильная труба"
+   }
+  },
+  "rod-pipe-stabilizer": {
+   "imgs": [
+    "f-p46-rod-pipe-stab"
+   ],
+   "caps": [
+    {
+     "tr": "Tij stabilizatörü (kesit)",
+     "en": "Rod pipe stabilizer (cutaway)",
+     "ru": "Стабилизатор бурильной трубы (разрез)"
+    }
+   ]
+  },
+  "sub-drill-pipe": {
+   "imgs": [
+    "f-p46-sub-drill-pipe"
+   ],
+   "caps": [
+    {
+     "tr": "Ara sondaj tij (kesit)",
+     "en": "Sub drill pipe (cutaway)",
+     "ru": "Переводник бурильной трубы (разрез)"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Ters sirkülasyon kolonunda kuyu içinde yer alan ara sondaj tij.",
+     "en": "Sub drill pipe in the downhole string of the reverse circulation system cutaway.",
+     "ru": "Переводник бурильной трубы в скважинной колонне системы обратной циркуляции, показанной на разрезе."
+    }
+   ],
+   "name": {
+    "tr": "Ara sondaj tij",
+    "en": "Sub drill pipe",
+    "ru": "Переводник бурильной трубы"
+   }
+  },
+  "heavy-duty-stabilizer": {
+   "imgs": [
+    "f-p46-heavy-stab"
+   ],
+   "caps": [
+    {
+     "tr": "Ağır hizmet stabilizatörü (kesit)",
+     "en": "Heavy duty stabilizer (cutaway)",
+     "ru": "Усиленный стабилизатор (разрез)"
+    }
+   ]
+  },
+  "heavy-duty-space-pipe": {
+   "imgs": [
+    "f-p46-space-pipe"
+   ],
+   "caps": [
+    {
+     "tr": "Ağır hizmet distans borusu (kesit)",
+     "en": "Heavy duty space pipe (cutaway)",
+     "ru": "Усиленная распорная труба (разрез)"
+    }
+   ],
+   "name": {
+    "tr": "Ağır hizmet distans borusu",
+    "en": "Heavy duty space pipe",
+    "ru": "Усиленная распорная труба"
+   }
+  },
+  "drum-stabilizer": {
+   "imgs": [
+    "f-p46-drum-stab"
+   ],
+   "caps": [
+    {
+     "tr": "Tambur stabilizatörü (kesit)",
+     "en": "Drum stabilizer (cutaway)",
+     "ru": "Барабанный стабилизатор (разрез)"
+    }
+   ]
+  },
+  "uc-bicakli-drag-bit": {
+   "imgs": [
+    "drag-bits",
+    "drag-step"
+   ],
+   "caps": [
+    {
+     "tr": "Üç bıçaklı drag bitler",
+     "en": "Three-blade drag bits",
+     "ru": "Трёхлопастные долота"
+    },
+    {
+     "tr": "Basamaklı drag bit",
+     "en": "Step type drag bit",
+     "ru": "Ступенчатое лопастное долото"
+    }
+   ],
+   "text": [
+    {
+     "tr": "Üç bıçaklı ve basamaklı tip drag bit. Çap aralığı 3 1/2″–17 1/2″, sap bağlantısı 2 3/8″–6 5/8″ API REG; çap ve sap standartları tabloda verilmiştir.",
+     "en": "Three-blade and step-type drag bit. Diameter range 3 1/2″–17 1/2″, shank connection 2 3/8″–6 5/8″ API REG; diameter and shank standards are listed in the table.",
+     "ru": "Трёхлопастное и ступенчатое долото. Диаметр 3 1/2″–17 1/2″, резьба хвостовика 2 3/8″–6 5/8″ API REG; диаметры и стандарты хвостовиков приведены в таблице."
+    }
+   ]
+  },
+  "jet-drag-bit": {
+   "text": [
+    {
+     "tr": "Jet grouting uygulamaları için tasarlanmış drag bit.",
+     "en": "Drag bit designed for jet grouting.",
+     "ru": "Лопастное долото для струйной цементации (jet grouting)."
+    }
+   ]
+  },
+  "icten-delikli-drag-bit": {
+   "text": [
+    {
+     "tr": "Kuyuda bırakılan tipte drag bit.",
+     "en": "Lost-in-the-hole drag bit: it stays in the hole.",
+     "ru": "Лопастное долото, остающееся в скважине."
+    }
+   ]
+  },
+  "penceli-bit": {
+   "text": [
+    {
+     "tr": "Kesici uçlu (pençeli) drag tipi bit.",
+     "en": "Claw bit: a drag-type bit with cutting tips.",
+     "ru": "Когтевое долото с режущими наконечниками."
+    }
+   ]
+  },
+  "rayba": {
+   "text": [
+    {
+     "tr": "Kuyu çapını genişletmek için kullanılan rayba.",
+     "en": "Reamer used to enlarge the hole diameter.",
+     "ru": "Расширитель для увеличения диаметра скважины."
+    }
+   ]
+  },
+  "drag-bit-bicagi": {
+   "text": [
+    {
+     "tr": "Drag bitlerin kesici bıçağı.",
+     "en": "Cutting blade for drag bits.",
+     "ru": "Лопасть для лопастных долот."
+    }
+   ]
+  },
+  "delik-genisletici-matkap": {
+   "text": [
+    {
+     "tr": "Delik genişletici matkap, özel ürünler grubundan.",
+     "en": "Hole opener, from the special products range.",
+     "ru": "Расширитель скважины из линейки специальных изделий."
+    }
+   ]
+  },
+  "klav-kesme-basliklari": {
+   "text": [
+    {
+     "tr": "Pençe (klav) tipi kesici başlıklar, özel ürünler grubundan.",
+     "en": "Claw-type cutting heads, from the special products range.",
+     "ru": "Режущие головки типа «коготь» из линейки специальных изделий."
+    }
+   ]
+  },
+  "uc-konili-celik-disli-matkap": {
+   "imgs": [
+    "f-p17-steel-tooth-single",
+    "f-p42-tricone-cutaway-1",
+    "f-p42-tricone-body"
+   ],
+   "caps": [
+    {
+     "tr": "Çelik dişli bit",
+     "en": "Steel-tooth bit",
+     "ru": "Долото со стальными зубьями"
+    },
+    {
+     "tr": "Üç konili matkap kesit görünümü (1)",
+     "en": "Tricone bit cross-section (1)",
+     "ru": "Разрез шарошечного долота (1)"
+    },
+    {
+     "tr": "Üç konili matkap gövde fotoğrafı",
+     "en": "Tricone bit body photo",
+     "ru": "Фото корпуса шарошечного долота"
+    }
+   ]
+  },
+  "uc-konili-karbur-gecmeli-matkap": {
+   "imgs": [
+    "f-p17-tci-bit-photo",
+    "f-p04-tci-tricone-blue",
+    "gauge-p",
+    "gauge-pd",
+    "insert-shapes",
+    "tci-cutaway",
+    "f-p04-steel-tooth-tricone"
+   ],
+   "caps": [
+    {
+     "tr": "Tungsten karbür geçmeli bit",
+     "en": "Tungsten carbide insert bit",
+     "ru": "Долото с твердосплавными вставками"
+    },
+    {
+     "tr": "Tungsten karbür geçmeli üç konili matkaplar",
+     "en": "Tungsten carbide insert tricone bits",
+     "ru": "Трёхшарошечные долота с твердосплавными вставками"
+    },
+    {
+     "tr": "Stabilizör tip (P): tungsten karbür geçmeli",
+     "en": "Stabilization pad, type P (tungsten carbide compacts)",
+     "ru": "Стабилизаторный тип P (твёрдосплавные вставки)"
+    },
+    {
+     "tr": "Stabilizör tip (PD): elmas geçmeli",
+     "en": "Stabilization pad, type PD (diamond compacts)",
+     "ru": "Стабилизаторный тип PD (алмазные вставки)"
+    },
+    {
+     "tr": "Keski, konik ve diğer şekilli insertler",
+     "en": "Chisel, conical and other shape inserts (X, Y, Z)",
+     "ru": "Формы вставок: зубильные, конические и другие (X, Y, Z)"
+    },
+    {
+     "tr": "Tungsten karbür geçmeli konilerin kesit çizimi",
+     "en": "Cross-section drawing of TCI cones",
+     "ru": "Разрез конусов с твердосплавными вставками"
+    },
+    {
+     "tr": "Tungsten karbür geçmeli üç konili matkap, detay",
+     "en": "Tungsten carbide insert tricone bit, close-up",
+     "ru": "Трёхшарошечное долото с твердосплавными вставками, крупный план"
+    }
+   ]
+  },
+  "dga517gt": {
+   "imgs": [
+    "p:dga517gt-01.webp",
+    "p:dga517gt-04.webp",
+    "p:dga517gt-05.webp",
+    "p:dga517gt-06.webp"
+   ],
+   "caps": [
+    {
+     "tr": "Üç koni, üstten üç çeyrek görünüm",
+     "en": "Three cones, three-quarter view from above",
+     "ru": "Три шарошки, вид сверху под углом"
+    },
+    {
+     "tr": "Yandan görünüm, pin bağlantısı ve konilerdeki insertler",
+     "en": "Side view with the pin and cone inserts",
+     "ru": "Вид сбоку: ниппель и вставки шарошек"
+    },
+    {
+     "tr": "Pin yüzü işareti: 7 5/8 REG, 03-2026, 15 DGA517GT",
+     "en": "Pin-face marking: 7 5/8 REG, 03-2026, 15 DGA517GT",
+     "ru": "Маркировка ниппеля: 7 5/8 REG, 03-2026, 15 DGA517GT"
+    },
+    {
+     "tr": "Ambalaj etiketi: IADC 517, API Spec 7-1",
+     "en": "Packing label: IADC 517, API Spec 7-1",
+     "ru": "Упаковочная этикетка: IADC 517, API Spec 7-1"
+    }
+   ],
+   "text": [
+    {
+     "tr": "15″ (381 mm) çapında, karbür insertli üç konili kaya matkabı. IADC kodu 517; pin bağlantısı 7 5/8″ API REG, API Spec 7-1 standardına uygun.",
+     "en": "15″ (381 mm) tungsten carbide insert three-cone rock bit. IADC code 517; pin connection 7 5/8″ API REG, per API Spec 7-1.",
+     "ru": "Трёхшарошечное долото с твердосплавными вставками, диаметр 15″ (381 мм). Код IADC 517; ниппель 7 5/8″ API REG, стандарт API Spec 7-1."
+    }
+   ]
+  },
+  "dga537gkt": {
+   "imgs": [
+    "p:dga537gkt-01.webp",
+    "p:dga537gkt-03.webp",
+    "p:dga537gkt-05.webp"
+   ],
+   "caps": [
+    {
+     "tr": "Üç koni, önden görünüm",
+     "en": "Three cones, front view",
+     "ru": "Три шарошки, вид спереди"
+    },
+    {
+     "tr": "Üç çeyrek görünüm",
+     "en": "Three-quarter view",
+     "ru": "Вид под углом"
+    },
+    {
+     "tr": "Pin yüzü işareti: 15 DGA537GKT, 7 5/8 REG, 03-2026",
+     "en": "Pin-face marking: 15 DGA537GKT, 7 5/8 REG, 03-2026",
+     "ru": "Маркировка ниппеля: 15 DGA537GKT, 7 5/8 REG, 03-2026"
+    }
+   ],
+   "text": [
+    {
+     "tr": "15″ (381 mm) çapında, karbür insertli üç konili kaya matkabı. Pin bağlantısı 7 5/8″ API REG, API Spec 7-1 standardına uygun.",
+     "en": "15″ (381 mm) tungsten carbide insert three-cone rock bit. Pin connection 7 5/8″ API REG, to API Spec 7-1.",
+     "ru": "Трёхшарошечное долото с твердосплавными вставками, диаметр 15″ (381 мм). Ниппель 7 5/8″ API REG, стандарт API Spec 7-1."
+    }
+   ]
+  },
+  "dugmeli-bit": {
+   "imgs": [
+    "h:button-bit",
+    "f-p76-orange-button-bit",
+    "f-p60-button-bit-photo"
+   ],
+   "caps": [
+    {
+     "tr": "Düğmeli bit",
+     "en": "Button bit",
+     "ru": "Кнопочная буровая коронка"
+    },
+    {
+     "tr": "Düğmeli bit (turuncu)",
+     "en": "Orange button bit",
+     "ru": "Кнопочная коронка (оранжевая)"
+    },
+    {
+     "tr": "Düğmeli bit, çizim",
+     "en": "Button bit, drawing",
+     "ru": "Кнопочная коронка, чертёж"
+    }
+   ]
+  },
+  "sondaj-kopugu": {
+   "imgs": [],
+   "caps": []
+  },
+  "dth-cekic-yagi": {
+   "text": [
+    {
+     "tr": "RC ve düz DTH çekiçler için çekiç yağıdır. Stokta AMC Biodegradable Hammer Oil ve KOV'R-KOTE etiketli ürünler bulunur.",
+     "en": "Hammer oil for RC and flat DTH hammers. In stock as AMC Biodegradable Hammer Oil and KOV'R-KOTE.",
+     "ru": "Масло для пневмоударников RC и плоских DTH. В наличии под марками AMC Biodegradable Hammer Oil и KOV'R-KOTE."
+    }
+   ]
+  },
+  "sondaj-kimyasallari": {
+   "text": [
+    {
+     "tr": "Sondaj akışkanları ve bakım için kimyasal ürün grubudur: viskozite yapıcılar, filtrasyon kontrol maddeleri, sondaj deterjanı, kaçak kontrol maddeleri, elmaslı sondaj yağları, tij gresleri, RC ve düz DTH çekiç yağları, köpük yapıcılar ve kuyu geliştiriciler.",
+     "en": "Drilling chemicals group for drilling fluids and maintenance: viscosifiers, fluid loss control agents, drilling detergent, lost circulation materials, diamond drilling oils, rod greases, RC and flat DTH hammer oils, foam agents and well developers.",
+     "ru": "Группа буровых химреагентов для буровых растворов и обслуживания: вязкостные добавки, реагенты контроля фильтрации, буровой детергент, материалы против поглощения, алмазные буровые масла, смазки для штанг, масла для пневмоударников RC и плоских DTH, пенообразователи и реагенты для освоения скважин."
+    }
+   ]
+  },
+  "tong-anahtarlari": {
+   "text": [
+    {
+     "tr": "Tong anahtarları, sondaj ekipmanları grubunda 2 7/8″–5 1/2″ ölçülerinde bulunur.",
+     "en": "Tong keys are part of the drilling equipment range, available in sizes 2 7/8″ to 5 1/2″.",
+     "ru": "Трубные ключи входят в группу бурового оборудования и выпускаются размерами от 2 7/8″ до 5 1/2″."
+    }
+   ]
+  },
+  "slipler": {
+   "imgs": [
+    "slips"
+   ],
+   "caps": [],
+   "text": [
+    {
+     "tr": "Slipler, sondaj ekipmanları grubunda 2 7/8″–5 1/2″ ölçülerinde bulunur.",
+     "en": "Slips are part of the drilling equipment range, available in sizes 2 7/8″ to 5 1/2″.",
+     "ru": "Клинья входят в группу бурового оборудования и выпускаются размерами от 2 7/8″ до 5 1/2″."
+    }
+   ]
+  },
+  "klampler": {
+   "imgs": [
+    "h:clamp"
+   ],
+   "caps": [],
+   "text": [
+    {
+     "tr": "Klamp, sondaj ekipmanları grubunda 2 7/8″–5 1/2″ ölçülerinde bulunur.",
+     "en": "Clamps are part of the drilling equipment range, available in sizes 2 7/8″ to 5 1/2″.",
+     "ru": "Хомуты входят в группу бурового оборудования и выпускаются размерами от 2 7/8″ до 5 1/2″."
+    }
+   ]
+  },
+  "elevatorler": {
+   "text": [
+    {
+     "tr": "Elevatör, sondaj ekipmanları grubunda 2 7/8″, 3 1/2″, 4 1/2″, 5″ ve 5 1/2″ ölçülerinde bulunur.",
+     "en": "Elevators are part of the drilling equipment range, available in sizes 2 7/8″, 3 1/2″, 4 1/2″, 5″ and 5 1/2″.",
+     "ru": "Элеваторы входят в группу бурового оборудования и выпускаются размерами 2 7/8″, 3 1/2″, 4 1/2″, 5″ и 5 1/2″."
+    }
+   ]
+  },
+  "anahtarlar": {
+   "imgs": [
+    "wrenches",
+    "wrench-set"
+   ],
+   "caps": []
+  },
+  "ridgid-boru-anahtari": {
+   "imgs": [
+    "f-p35-ridgid-clean",
+    "f-p35-jaw-graduations",
+    "f-p35-self-cleaning-teeth",
+    "f-p35-replaceable-jaws",
+    "f-p35-wide-flange"
+   ],
+   "caps": [],
+   "text": [
+    {
+     "tr": "18″ (457 mm) RIDGID boru anahtarı; gövdesi kırılır veya şekil değiştirirse üretici tarafından ücretsiz değiştirilir (ömür boyu garanti).",
+     "en": "18″ (457 mm) RIDGID pipe wrench with a lifetime warranty: the maker replaces the housing free of charge if it breaks or distorts.",
+     "ru": "Трубный ключ RIDGID 18″ (457 мм) с пожизненной гарантией: при поломке или деформации корпуса производитель бесплатно его заменяет."
+    },
+    {
+     "tr": "Garanti veren firma: Ridge Tool Company, Elyria, OH.",
+     "en": "Warranty issued by Ridge Tool Company, Elyria, OH.",
+     "ru": "Гарантию предоставляет компания Ridge Tool Company, Elyria, OH."
+    }
+   ]
+  },
+  "zincirli-anahtar": {
+   "imgs": [
+    "f-p35-chain-wrench"
+   ],
+   "caps": [],
+   "text": [
+    {
+     "tr": "Zincirli anahtar ve zincirli tong, anahtarlar seçkisindeki el aleti; boru ve tij işlerinde kullanılır.",
+     "en": "Chain wrench and chain tong, a hand tool from the wrench range; used for pipe and rod work.",
+     "ru": "Цепной ключ и цепной трубный ключ, ручной инструмент из набора ключей; используется для работ с трубами и штангами."
+    }
+   ]
+  },
+  "kayisli-anahtar": {
+   "imgs": [
+    "f-p35-strap-wrench"
+   ],
+   "caps": [],
+   "text": [
+    {
+     "tr": "Kayışlı anahtar, anahtarlar seçkisindeki el aleti; boru ve tij işlerinde kullanılır.",
+     "en": "Strap wrench, a hand tool from the wrench range; used for pipe and rod work.",
+     "ru": "Ременный ключ, ручной инструмент из набора ключей; используется для работ с трубами и штангами."
+    }
+   ]
+  },
+  "ayarlanabilir-anahtar": {
+   "imgs": [
+    "f-p35-adjustable-wrench"
+   ],
+   "caps": [],
+   "text": [
+    {
+     "tr": "Ayarlanabilir (kurbağacık) anahtar, anahtarlar seçkisindeki el aleti; boru ve tij işlerinde kullanılır.",
+     "en": "Adjustable wrench, a hand tool from the wrench range; used for pipe and rod work.",
+     "ru": "Разводной ключ, ручной инструмент из набора ключей; используется для работ с трубами и штангами."
+    }
+   ]
+  },
+  "aluminyum-boru-anahtari": {
+   "imgs": [
+    "f-p35-aluminium-pipe-wrench"
+   ],
+   "caps": [],
+   "text": [
+    {
+     "tr": "Alüminyum gövdeli boru anahtarı, anahtarlar seçkisindeki el aleti; boru ve tij işlerinde kullanılır.",
+     "en": "Aluminium pipe wrench, a hand tool from the wrench range; used for pipe and rod work.",
+     "ru": "Трубный ключ с алюминиевым корпусом, ручной инструмент из набора ключей; используется для работ с трубами и штангами."
+    }
+   ]
+  },
+  "sondaj-boru-anahtari": {
+   "imgs": [
+    "f-p10-red-pipe-wrench",
+    "wrenches"
+   ],
+   "caps": []
+  },
+  "zincirli-mengene": {
+   "imgs": [
+    "f-p35-chain-vise-clean"
+   ],
+   "caps": [
+    {
+     "tr": "Zincirli mengene",
+     "en": "Chain vise",
+     "ru": "Цепные тиски"
+    }
+   ]
+  },
+  "zemin-etud-makinesi": {
+   "text": [
+    {
+     "tr": "Zemin etüdü için kullanılan makine. Sayfada kendinden delmeli kaya saplaması, düğmeli bit, sap adaptörü ve matkap çubukları gibi aksesuarları da gösterilir.",
+     "en": "Machine used for ground surveys. The page also shows its accessories, including self-drilling rock bolts, button bits, shank adapters and drill rods.",
+     "ru": "Машина для изысканий грунта. На странице также показаны принадлежности: самосверлящиеся анкеры для горных пород, кнопочные долота, переходники хвостовика и буровые штанги."
+    }
+   ]
+  },
+  "mini-kazik-makinasi": {
+   "imgs": [
+    "mini-pile"
+   ],
+   "caps": [],
+   "text": [
+    {
+     "tr": "Kazık delgisi için kullanılan mini kazık makinesi.",
+     "en": "Mini pile machine used for pile drilling.",
+     "ru": "Мини-установка для бурения свай."
+    }
+   ]
+  },
+  "sp-1-santrifuj-pompa": {
+   "text": [
+    {
+     "tr": "Rotary sistemli makinelere uygun sondaj santrifüj çamur pompası; çok derin olmayan kuyularda kullanılır.",
+     "en": "Centrifugal drilling mud pump suited to rotary machines used in wells that are not very deep.",
+     "ru": "Буровой центробежный шламовый насос для станков с роторной системой, применяемых в неглубоких скважинах."
+    },
+    {
+     "tr": "Devir sayısı yükseltilmesi durumunda pompanın basıncı artmaktadır.",
+     "en": "If the rotational speed is increased, the pump pressure increases.",
+     "ru": "При увеличении числа оборотов давление насоса возрастает."
+    }
+   ]
+  },
+  "sp-2-santrifuj-pompa": {
+   "text": [
+    {
+     "tr": "Güçlü basınçlı rotary makinelere uygun sondaj santrifüj çamur pompası; kuyu dibi formasyonlarının rahat yukarı çıkmasını sağlar.",
+     "en": "Centrifugal drilling mud pump for high-pressure rotary machines, letting formations from the well bottom come up easily.",
+     "ru": "Буровой центробежный шламовый насос для мощных роторных станков; обеспечивает удобный подъём пород со дна скважины."
+    },
+    {
+     "tr": "Devir sayısı yükseltilmesi durumunda pompanın basıncı artmaktadır.",
+     "en": "If the rotational speed is increased, the pump pressure increases.",
+     "ru": "При увеличении числа оборотов давление насоса возрастает."
+    }
+   ]
+  },
+  "sp-3-santrifuj-pompa": {
+   "text": [
+    {
+     "tr": "Ağır devirli, yüksek performanslı sondaj santrifüj çamur pompası; kuyu dibi formasyonlarının rahat yukarı çıkmasını sağlayan güçlü basınçlı rotary makinelere uygundur.",
+     "en": "Low-speed, high-performance drilling centrifugal mud pump for high-pressure rotary machines, letting formations from the well bottom come up easily.",
+     "ru": "Низкооборотный высокопроизводительный буровой центробежный шламовый насос для мощных роторных станков; обеспечивает удобный подъём пород со дна скважины."
+    },
+    {
+     "tr": "Devir sayısı yükseltilmesi durumunda pompanın basıncı artmaktadır.",
+     "en": "If the rotational speed is increased, the pump pressure increases.",
+     "ru": "При увеличении числа оборотов давление насоса возрастает."
+    },
+    {
+     "tr": "1000 devirde diğer pompaların yaptığı delgi işini yapar.",
+     "en": "At low speed (1000 rpm) it does the drilling work done by other pumps.",
+     "ru": "На низких оборотах (1000 об/мин) выполняет буровые работы, которые выполняют другие насосы."
+    }
+   ]
+  },
+  "ters-sirkulasyon-sondaj-makinesi": {
+   "imgs": [
+    "f-p46-drilling-rig",
+    "f-p46-reverse-circulation-system-cutaway"
+   ],
+   "caps": [
+    {
+     "tr": "Ters sirkülasyon sondaj makinesi (yüzey kısmı)",
+     "en": "Reverse circulation drilling rig (surface part)",
+     "ru": "Буровая установка для обратной циркуляции (наземная часть)"
+    },
+    {
+     "tr": "Ters sirkülasyon sondaj sisteminin kesit çizimi: yüzey ekipmanı ve kuyu dibi dizisi",
+     "en": "Cutaway of the reverse circulation drilling system: surface equipment and downhole string",
+     "ru": "Разрез системы бурения с обратной циркуляцией: наземное оборудование и колонна в скважине"
+    }
+   ]
+  },
+  "kum-ayirici-desander": {
+   "imgs": [
+    "f-p46-desander",
+    "f-p46-reverse-circulation-system-cutaway"
+   ],
+   "caps": [
+    {
+     "tr": "Kum ayırıcı (desander)",
+     "en": "Desander",
+     "ru": "Пескоотделитель"
+    },
+    {
+     "tr": "Ters sirkülasyon sondaj sisteminin kesit çizimi: yüzey ekipmanı ve kuyu dibi dizisi",
+     "en": "Cutaway of the reverse circulation drilling system: surface equipment and downhole string",
+     "ru": "Разрез системы бурения с обратной циркуляцией: наземное оборудование и колонна в скважине"
+    }
+   ]
+  },
+  "hidrolik-guc-unitesi": {
+   "imgs": [
+    "f-p46-hydraulic-power-pack",
+    "f-p46-reverse-circulation-system-cutaway"
+   ],
+   "caps": [
+    {
+     "tr": "Hidrolik güç ünitesi",
+     "en": "Hydraulic power pack",
+     "ru": "Гидравлическая силовая станция"
+    },
+    {
+     "tr": "Ters sirkülasyon sondaj sisteminin kesit çizimi: yüzey ekipmanı ve kuyu dibi dizisi",
+     "en": "Cutaway of the reverse circulation drilling system: surface equipment and downhole string",
+     "ru": "Разрез системы бурения с обратной циркуляцией: наземное оборудование и колонна в скважине"
+    }
+   ]
+  },
+  "hava-kompresoru-ters-sirkulasyon": {
+   "imgs": [
+    "f-p46-air-compressor",
+    "f-p46-reverse-circulation-system-cutaway"
+   ],
+   "caps": [
+    {
+     "tr": "Hava kompresörü",
+     "en": "Air compressor",
+     "ru": "Воздушный компрессор"
+    },
+    {
+     "tr": "Ters sirkülasyon sondaj sisteminin kesit çizimi: yüzey ekipmanı ve kuyu dibi dizisi",
+     "en": "Cutaway of the reverse circulation drilling system: surface equipment and downhole string",
+     "ru": "Разрез системы бурения с обратной циркуляцией: наземное оборудование и колонна в скважине"
+    }
+   ]
+  },
+  "donme-basligi": {
+   "text": [
+    {
+     "tr": "Dönme başlığı için uyarı: yanlış dönme başlığı, dönmenin kolaylıkla sertleşip durmasına neden olabilir. Dönme başlığı tamir edilmeli veya ayarlanmalıdır.",
+     "en": "Rotation head warning: a wrong rotation head can make rotation stiffen and stop easily. The rotation head must be repaired or adjusted.",
+     "ru": "Предупреждение о головке вращения: неправильная головка может привести к заеданию и остановке вращения. Головку необходимо отремонтировать или отрегулировать."
     }
    ]
   }

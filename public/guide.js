@@ -55,6 +55,7 @@ export function createGuide({ lang, t, esc, href }) {
     factor: pick('Çarpan', 'Factor', 'Множитель'),
     mmin: pick('Milimetre – inç tablosu', 'Millimetre – inch table', 'Таблица миллиметры – дюймы'),
     mminHint: pick('Satır tam inç, sütun inç kesridir; hücre milimetre karşılığıdır. Bir milimetre değeri yazın, en yakın inç ölçüsü işaretlenir.', 'Rows are whole inches, columns are inch fractions; each cell is the millimetre value. Type a millimetre value to mark the nearest inch size.', 'Строки — целые дюймы, столбцы — доли дюйма; в ячейке значение в миллиметрах. Введите миллиметры, чтобы выделить ближайший размер в дюймах.'),
+    inch: pick('inç', 'inch', 'дюйм'),
     nearest: pick('En yakın inç ölçüsü', 'Nearest inch size', 'Ближайший размер в дюймах'),
     iadc: pick('IADC kod çözücü (üç konili matkaplar)', 'IADC code decoder (tricone bits)', 'Расшифровка кода IADC (шарошечные долота)'),
     iadcHint: pick('Üç haneli kodu ve varsa harf eklerini yazın (örnek: 517X, 325, 637GG).', 'Type the three-digit code and any letter suffix (for example 517X, 325, 637GG).', 'Введите трёхзначный код и буквенные индексы, если есть (например 517X, 325, 637GG).'),
@@ -69,6 +70,43 @@ export function createGuide({ lang, t, esc, href }) {
     bits: pick('DTH bitler', 'DTH bits', 'Коронки DTH'),
     hammers: pick('DTH çekiçler', 'DTH hammers', 'Пневмоударники DTH'),
     none: pick('Bu çapta kayıt yok.', 'Nothing at this size.', 'Для этого диаметра ничего нет.'),
+    calc: pick('Saha hesaplayıcıları', 'Field calculators', 'Полевые калькуляторы'),
+    calcHint: pick('El kitabındaki tablo ve kurallarla hesaplar. Sonuçlar katalog verisidir; uygulamadan önce bizimle teyit edin.', 'Calculations from the handbook tables and rules. Results are catalog data; confirm with us before use.', 'Расчёты по таблицам и правилам справочника. Результаты — каталожные данные; перед применением уточните у нас.'),
+    air: pick('Kompresör hangi çekici çalıştırır?', 'Which hammers can my compressor run?', 'Какие пневмоударники потянет компрессор?'),
+    airHint: pick('Çalışma basıncını ve kompresör kapasitesini girin; deniz seviyesindeki hava tüketimi bu kapasiteye sığan CS çekiçler listelenir.', 'Enter the working pressure and compressor capacity; CS hammers whose air consumption at sea level fits are listed.', 'Введите рабочее давление и производительность компрессора — будут показаны пневмоударники CS, расход воздуха которых на уровне моря укладывается в неё.'),
+    pressure: pick('Basınç', 'Pressure', 'Давление'),
+    capacity: pick('Kompresör kapasitesi (CFM)', 'Compressor capacity (CFM)', 'Производительность компрессора (CFM)'),
+    needs: pick('ihtiyaç', 'needs', 'нужно'),
+    noFit: pick('Bu kapasiteye sığan çekiç yok.', 'No hammer fits this capacity.', 'Ни один пневмоударник не укладывается в эту производительность.'),
+    pipe: pick('Tij dizisi ağırlığı', 'Drill string weight', 'Масса бурильной колонны'),
+    pipeHint: pick('API sondaj tijinin ölçüsünü, kalitesini ve boyunu seçin, derinliği yazın; gereken tij sayısı ve dizinin ağırlığı hesaplanır (el kitabındaki 6, 9 ve 12 m tij ağırlıkları).', 'Pick the API drill pipe size, grade and length and type the depth; the number of pipes and the string weight are calculated (handbook weights for 6, 9 and 12 m pipes).', 'Выберите размер, группу прочности и длину бурильной трубы API и введите глубину — будут рассчитаны число труб и масса колонны (масса труб 6, 9 и 12 м по справочнику).'),
+    size: pick('Ölçü', 'Size', 'Размер'),
+    grade: pick('Kalite', 'Grade', 'Группа прочности'),
+    len: pick('Tij boyu', 'Pipe length', 'Длина трубы'),
+    depth: pick('Derinlik (m)', 'Depth (m)', 'Глубина (м)'),
+    pipes: pick('Tij sayısı', 'Number of pipes', 'Число труб'),
+    pipeW: pick('Bir tijin ağırlığı', 'Weight of one pipe', 'Масса одной трубы'),
+    stringW: pick('Dizi ağırlığı', 'String weight', 'Масса колонны'),
+    pump: pick('Çamur pompası seçimi', 'Mud pump selection', 'Подбор шламового насоса'),
+    pumpHint: pick('Kuyu derinliğini ve pompa devrini girin; derinlik basma kapasitesi yeten SP pompaları listelenir. Devir arttıkça pompa basıncı artar.', 'Enter the well depth and pump speed; SP pumps whose depth pumping capacity reaches it are listed. Pump pressure rises with speed.', 'Введите глубину скважины и частоту вращения насоса — будут показаны насосы SP, способные подать на эту глубину. С ростом оборотов давление насоса растёт.'),
+    rpm: pick('Devir (dev/dk)', 'Speed (rpm)', 'Обороты (об/мин)'),
+    reach: pick('basma kapasitesi', 'pumping capacity', 'глубина подачи'),
+    foam: pick('Köpük dozajı', 'Foam dosage', 'Дозировка пены'),
+    foamHint: pick('Su miktarını ton olarak yazın (1 ton su ≈ 1 m³). El kitabına göre 1 ton suya kuyu çapı, derinliği ve formasyona göre 2–6 kg köpük katılır.', 'Type the water in tonnes (1 tonne of water ≈ 1 m³). The handbook gives 2–6 kg of foam per tonne of water, depending on hole diameter, depth and formation.', 'Введите количество воды в тоннах (1 т воды ≈ 1 м³). По справочнику на 1 т воды добавляют 2–6 кг пены в зависимости от диаметра, глубины и породы.'),
+    water: pick('Su (ton)', 'Water (tonnes)', 'Вода (т)'),
+    foamOut: pick('Gereken köpük', 'Foam needed', 'Нужно пены'),
+    wear: pick('Buton bit aşınma kontrolü', 'Button bit wear check', 'Проверка износа штыревой коронки'),
+    wearHint: pick('Ölçtüğünüz değerleri girin; el kitabındaki kurallara göre matkabın durumu gösterilir.', 'Enter what you measured; the bit is checked against the handbook rules.', 'Введите измеренные значения — коронка будет проверена по правилам справочника.'),
+    body: pick('Gövde çapı (mm)', 'Body diameter (mm)', 'Диаметр корпуса (мм)'),
+    outer: pick('Butonların dıştan dışa ölçüsü (mm)', 'Outer button to outer button (mm)', 'Размер по наружным штырям (мм)'),
+    protr: pick('Buton çıkıntısı (mm)', 'Button protrusion (mm)', 'Выступ штырей (мм)'),
+    worn: pick('Yüzey aşınması (%)', 'Face wear (%)', 'Износ поверхности (%)'),
+    okGauge: pick('Çap payı yeterli: butonlar gövdeden en az 0,8 mm büyük.', 'Gauge margin is fine: buttons are at least 0.8 mm over the body.', 'Запас по калибру достаточен: штыри больше корпуса не менее чем на 0,8 мм.'),
+    badGauge: pick('Çap payı bitti: butonlar gövdeden 0,8 mm büyük olmalı; aşınma artık doğrudan gövdeye gelir.', 'Gauge margin is gone: buttons must be 0.8 mm over the body; wear now goes straight into the body.', 'Запас по калибру исчерпан: штыри должны быть больше корпуса на 0,8 мм; износ идёт прямо на корпус.'),
+    okProt: pick('Buton çıkıntısı 9 mm sınırının altında.', 'Button protrusion is under the 9 mm limit.', 'Выступ штырей меньше предела 9 мм.'),
+    badProt: pick('Butonlar 9 mm’den fazla çıkmış: matkabı kullanmayın, butonlar kırılır.', 'Buttons protrude more than 9 mm: do not use the bit, the buttons will break.', 'Штыри выступают более 9 мм: не используйте коронку, штыри сломаются.'),
+    okWear: pick('Yüzey aşınması %25’in altında.', 'Face wear is under 25%.', 'Износ поверхности меньше 25%.'),
+    badWear: pick('Aşınma yüzeyin %25’ine ulaştı: matkabı yeniden bileyin.', 'Wear has reached 25% of the face: regrind the bit.', 'Износ достиг 25% поверхности: перешлифуйте коронку.'),
     misprint: pick('* Basılı tabloda 1 m/dk = 3,0167 m/sn yazılı; doğrusu 0,0167’dir (örnek satır 1000 m/dk = 16,7 m/sn ile uyumlu). Tablolardaki değerler hesapla gösterilmiştir.', '* The printed table reads 1 m/min = 3.0167 m/s; the correct value is 0.0167 (consistent with its example 1000 m/min = 16.7 m/s). Table values are calculated.', '* В печатной таблице указано 1 м/мин = 3,0167 м/с; верно 0,0167 (согласуется с примером 1000 м/мин = 16,7 м/с). Значения в таблицах рассчитаны.')
   };
 
@@ -147,6 +185,7 @@ export function createGuide({ lang, t, esc, href }) {
     }
     return `<section class="gd-block" aria-labelledby="gd-mmin"><h2 class="sub" id="gd-mmin">${esc(C.mmin)}</h2><p class="gd-hint">${esc(C.mminHint)}</p>
       <p class="gd-inline"><label><span>mm</span><input id="gd-mm" type="number" inputmode="decimal" step="any" placeholder="152" /></label> <output id="gd-near" class="gd-near"></output></p>
+      <p class="gd-inline"><label><span>${esc(C.inch)}</span><input id="gd-in" type="text" inputmode="decimal" placeholder="7 7/8" autocomplete="off" spellcheck="false" /></label> <output id="gd-in-out" class="gd-near"></output></p>
       <div class="table-wrap gd-mmtable"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div></section>`;
   }
 
@@ -165,13 +204,97 @@ export function createGuide({ lang, t, esc, href }) {
       <div id="gd-find-out" class="gd-find" aria-live="polite"></div></section>`;
   }
 
+  /* Handbook data for the calculators: API drill pipes [size, thread, grade, kg at 6 m, 9 m, 12 m]; SP pumps [model, m at 1400 rpm, m at 1000 rpm, kg, Hp]. */
+  const PIPES = [
+    ['2 3/8″', 'API 2 3/8 IF', 'E-75', 67, 94, 121], ['2 3/8″', 'API 2 3/8 IF', 'X-95', 67, 94, 121], ['2 3/8″', 'API 2 3/8 IF', 'G-105', 67, 94, 121], ['2 3/8″', 'API 2 3/8 IF', 'S-135', 67, 94, 121],
+    ['2 7/8″', 'API 2 7/8 IF', 'E-75', 110, 155, 200], ['2 7/8″', 'API 2 7/8 IF', 'X-95', 113, 158, 203], ['2 7/8″', 'API 2 7/8 IF', 'G-105', 113, 158, 203], ['2 7/8″', 'API 2 7/8 IF', 'S-135', 122, 167, 212],
+    ['3 1/2″', 'API 3 1/2 IF', 'E-75', 135, 190, 245], ['3 1/2″', 'API 3 1/2 IF', 'X-95', 144, 198, 252], ['3 1/2″', 'API 3 1/2 IF', 'G-105', 146, 201, 256], ['3 1/2″', 'API 3 1/2 IF', 'S-135', 153, 207, 261],
+    ['4″', 'API 4 IF', 'E-75', 169, 226, 283], ['4″', 'API 4 IF', 'X-95', 169, 226, 283], ['4″', 'API 4 IF', 'G-105', 170, 227, 284], ['4″', 'API 4 IF', 'S-135', 172, null, null],
+    ['4 1/2″', 'API 4 1/2 IF', 'E-75', 196, 262, 328], ['4 1/2″', 'API 4 1/2 IF', 'X-95', 193, 259, 325], ['4 1/2″', 'API 4 1/2 IF', 'G-105', 187, 253, 319], ['4 1/2″', 'API 4 1/2 IF', 'S-135', 200, 266, 332],
+    ['5″', 'API 4 1/2 IF', 'E-75', 213, 293, 373], ['5″', 'API 4 1/2 IF', 'X-95', 223, 303, 383], ['5″', 'API 4 1/2 IF', 'G-105', 220, 300, 380], ['5″', 'API 4 1/2 IF', 'S-135', 220, 300, 380], ['5″', 'API 5 1/2 FH', 'S-135', 250, 330, 410]
+  ];
+  const PUMPS = [['sp-1-santrifuj-pompa', 'SP-1', 400, 200, 160, 25], ['sp-2-santrifuj-pompa', 'SP-2', 600, 300, 220, 30], ['sp-3-santrifuj-pompa', 'SP-3', 900, 500, 300, 50]];
+  const field = (id, label, value, attrs = 'type="number" inputmode="decimal" step="any" min="0"') => `<label><span>${esc(label)}</span><input id="${id}" ${attrs} value="${value}" /></label>`;
+
+  function calcHtml() {
+    const pipeOpt = PIPES.map((r, i) => `<option value="${i}">${r[0]} · ${r[1]} · ${r[2]}</option>`).join('');
+    return `<section class="gd-block" aria-labelledby="gd-calc"><h2 class="sub" id="gd-calc">${esc(C.calc)}</h2><p class="gd-hint">${esc(C.calcHint)}</p>
+      <div class="gd-calcs">
+        <div class="gd-calc"><h3>${esc(C.air)}</h3><p class="gd-hint">${esc(C.airHint)}</p>
+          <div class="gd-conv"><label><span>${esc(C.pressure)}</span><select id="gd-air-p">${[100, 150, 200, 250, 300, 350].map((v) => `<option value="${v}"${v === 200 ? ' selected' : ''}>${v} psi (${num(convert('pressure', v, 'psi', 'bar'), 1)} bar)</option>`).join('')}</select></label>
+          ${field('gd-air-cap', C.capacity, 750)}</div><div id="gd-air-out" class="gd-list" aria-live="polite"></div></div>
+        <div class="gd-calc"><h3>${esc(C.pipe)}</h3><p class="gd-hint">${esc(C.pipeHint)}</p>
+          <div class="gd-conv"><label><span>${esc(C.size)} · ${esc(C.grade)}</span><select id="gd-pipe">${pipeOpt}</select></label>
+          <label><span>${esc(C.len)}</span><select id="gd-pipe-l"><option value="3">6 m</option><option value="4" selected>9 m</option><option value="5">12 m</option></select></label>
+          ${field('gd-pipe-d', C.depth, 300)}</div><dl class="gd-out" id="gd-pipe-out" aria-live="polite"></dl></div>
+        <div class="gd-calc"><h3>${esc(C.pump)}</h3><p class="gd-hint">${esc(C.pumpHint)}</p>
+          <div class="gd-conv">${field('gd-pump-d', C.depth, 350)}<label><span>${esc(C.rpm)}</span><select id="gd-pump-r"><option value="1400">1400</option><option value="1000">1000</option></select></label></div>
+          <div id="gd-pump-out" class="gd-list" aria-live="polite"></div></div>
+        <div class="gd-calc"><h3>${esc(C.foam)}</h3><p class="gd-hint">${esc(C.foamHint)}</p>
+          <div class="gd-conv">${field('gd-foam-w', C.water, 10)}</div><dl class="gd-out" id="gd-foam-out" aria-live="polite"></dl></div>
+        <div class="gd-calc"><h3>${esc(C.wear)}</h3><p class="gd-hint">${esc(C.wearHint)}</p>
+          <div class="gd-conv">${field('gd-w-body', C.body, 152)}${field('gd-w-outer', C.outer, 153)}${field('gd-w-prot', C.protr, 6)}${field('gd-w-wear', C.worn, 10)}</div>
+          <ul id="gd-wear-out" class="gd-checks" aria-live="polite"></ul></div>
+      </div></section>`;
+  }
+
+  function wireCalcs(root, data) {
+    const $ = (id) => root.querySelector(`#${id}`);
+    const val = (id) => parseFloat($(id).value);
+    const link = (id, label) => `<a href="${href({ u: id })}">${esc(label)}</a>`;
+    // CS hammers: air consumption table rows "100 psi (6.8 bar)" -> "270 (6.8)" (CFM, printed m3/min)
+    const cs = data.products.filter((p) => p.cat === 'dth-hammer' && p.tables.some((tb) => /CFM/.test(t(tb.title))));
+    const airAt = (p, psi) => {
+      const row = p.tables.find((tb) => /CFM/.test(t(tb.title))).rows.find((r) => parseInt(t(r[0]), 10) === psi);
+      const m = row && String(t(row[1])).match(/([\d.]+)\s*\(([\d.]+)\)/);
+      return m ? { cfm: Number(m[1]), m3: Number(m[2]) } : null;
+    };
+    const air = () => {
+      const psi = Number($('gd-air-p').value);
+      const cap = val('gd-air-cap');
+      const fits = cs.map((p) => ({ p, a: airAt(p, psi) })).filter((x) => x.a && Number.isFinite(cap) && x.a.cfm <= cap).sort((a, b) => b.a.cfm - a.a.cfm);
+      $('gd-air-out').innerHTML = fits.length ? `<ul>${fits.map(({ p, a }) => `<li>${link(p.id, t(p.name))} — ${esc(C.needs)} ${num(a.cfm, 1)} CFM (${num(a.m3, 2)} ${pick('m³/dk', 'm³/min', 'м³/мин')})</li>`).join('')}</ul>` : `<p>${esc(C.noFit)}</p>`;
+    };
+    const pipe = () => {
+      const r = PIPES[Number($('gd-pipe').value)];
+      const li = Number($('gd-pipe-l').value);
+      const m = [0, 0, 0, 6, 9, 12][li];
+      const kg = r[li];
+      const d = val('gd-pipe-d');
+      if (kg == null) { $('gd-pipe-out').innerHTML = `<div><dt>${esc(C.pipeW)}</dt><dd>—</dd></div>`; return; }
+      const n = Number.isFinite(d) && d > 0 ? Math.ceil(d / m) : 0;
+      $('gd-pipe-out').innerHTML = `<div><dt>${esc(C.pipeW)}</dt><dd>${num(kg, 0)} kg</dd></div><div><dt>${esc(C.pipes)}</dt><dd>${n}</dd></div><div><dt>${esc(C.stringW)}</dt><dd>${num(n * kg, 0)} kg (${num((n * kg) / 1000, 2)} t)</dd></div>`;
+    };
+    const pump = () => {
+      const d = val('gd-pump-d');
+      const k = $('gd-pump-r').value === '1400' ? 2 : 3;
+      const ok = PUMPS.filter((r) => Number.isFinite(d) && r[k] >= d);
+      $('gd-pump-out').innerHTML = ok.length ? `<ul>${ok.map((r) => `<li>${link(r[0], r[1])} — ${esc(C.reach)} ${r[k]} m · ${r[4]} kg · ${r[5]} Hp</li>`).join('')}</ul>` : `<p>${esc(C.none)}</p>`;
+    };
+    const foam = () => {
+      const w = val('gd-foam-w');
+      $('gd-foam-out').innerHTML = Number.isFinite(w) && w > 0 ? `<div><dt>${esc(C.foamOut)}</dt><dd>${num(w * 2, 1)} – ${num(w * 6, 1)} kg</dd></div>` : '';
+    };
+    const wear = () => {
+      const out = [];
+      const b = val('gd-w-body'); const o = val('gd-w-outer'); const pr = val('gd-w-prot'); const w = val('gd-w-wear');
+      if (Number.isFinite(b) && Number.isFinite(o)) out.push(o - b >= 0.8 ? ['ok', C.okGauge] : ['bad', C.badGauge]);
+      if (Number.isFinite(pr)) out.push(pr > 9 ? ['bad', C.badProt] : ['ok', C.okProt]);
+      if (Number.isFinite(w)) out.push(w >= 25 ? ['bad', C.badWear] : ['ok', C.okWear]);
+      $('gd-wear-out').innerHTML = out.map(([k, m]) => `<li class="gd-${k}">${esc(m)}</li>`).join('');
+    };
+    [['gd-air-p', air], ['gd-air-cap', air], ['gd-pipe', pipe], ['gd-pipe-l', pipe], ['gd-pipe-d', pipe], ['gd-pump-d', pump], ['gd-pump-r', pump], ['gd-foam-w', foam],
+      ['gd-w-body', wear], ['gd-w-outer', wear], ['gd-w-prot', wear], ['gd-w-wear', wear]].forEach(([id, fn]) => $(id).addEventListener('input', fn));
+    [air, pipe, pump, foam, wear].forEach((fn) => fn());
+  }
+
   function view({ inline = false } = {}) {
     const heading = inline
       ? `<h2 id="rehber-title">${esc(C.title)}</h2>`
       : `<h1 id="ct-title">${esc(C.title)}</h1>`;
     return `${heading}<p class="lede">${esc(C.lede)}</p>
-      <nav class="gd-toc" aria-label="${esc(C.title)}"><a href="#gd-conv">${esc(C.conv)}</a><a href="#gd-tables">${esc(C.tables)}</a><a href="#gd-mmin">${esc(C.mmin)}</a><a href="#gd-iadc">IADC</a><a href="#gd-find">${esc(C.finder)}</a></nav>
-      ${convHtml()}${tablesHtml()}${mmInHtml()}${iadcHtml()}${finderHtml()}`;
+      <nav class="gd-toc" aria-label="${esc(C.title)}"><a href="#gd-conv">${esc(C.conv)}</a><a href="#gd-tables">${esc(C.tables)}</a><a href="#gd-mmin">${esc(C.mmin)}</a><a href="#gd-iadc">IADC</a><a href="#gd-find">${esc(C.finder)}</a><a href="#gd-calc">${esc(C.calc)}</a></nav>
+      ${convHtml()}${tablesHtml()}${mmInHtml()}${iadcHtml()}${finderHtml()}${calcHtml()}`;
   }
 
   function wire(root, data) {
@@ -206,6 +329,15 @@ export function createGuide({ lang, t, esc, href }) {
       near.textContent = `${C.nearest}: ${best.dataset.l} = ${num(best.dataset.mm, 2)} mm`;
     });
 
+    // inch -> mm: "7 7/8", "8 1/2", "12" or "8.5"
+    const inch = root.querySelector('#gd-in');
+    const inOut = root.querySelector('#gd-in-out');
+    inch.addEventListener('input', () => {
+      const m = inch.value.trim().replace(',', '.').match(/^(\d+(?:\.\d+)?)?(?:\s*(\d+)\/(\d+))?\s*(?:″|"|in)?$/);
+      const v = m && (m[1] || m[2]) ? Number(m[1] || 0) + (m[2] ? Number(m[2]) / Number(m[3]) : 0) : NaN;
+      inOut.textContent = Number.isFinite(v) && v > 0 ? `${inch.value.trim()}″ = ${num(convert('length', v, 'in', 'mm'), 2)} mm` : '';
+    });
+
     const code = root.querySelector('#gd-code');
     const codeOut = root.querySelector('#gd-code-out');
     const decode = () => {
@@ -234,6 +366,7 @@ export function createGuide({ lang, t, esc, href }) {
     };
     hole.addEventListener('input', find);
     find();
+    wireCalcs(root, data);
   }
 
   return { title: C.title, view, wire };
