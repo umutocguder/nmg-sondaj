@@ -1,0 +1,687 @@
+/**
+ * Created by 11Hopem
+ * Copyright (c) 2026 11Hopem. All rights reserved.
+ * Licensed under 11Hopem Proprietary License.
+ */
+
+const state = {
+  authenticated: false,
+  tab: 'products',
+  cats: [],
+  products: [],
+  deletedProducts: [],
+  mediaAssets: [],
+  editingId: null,
+  draftImages: [],
+  draftSpecs: []
+};
+
+const $ = (id) => document.getElementById(id);
+
+function esc(raw) {
+  return String(raw ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function trText(val) {
+  if (val && typeof val === 'object') {
+    return String(val.tr || val.en || val.ru || '');
+  }
+  return String(val ?? '');
+}
+
+function resolveImgSrc(src) {
+  const s = String(src || '').trim();
+  if (!s) return '';
+  if (s.startsWith('/api/media/') || s.startsWith('https://')) return s;
+  if (s.startsWith('/assets/catalog/')) return `${s}-t.webp`;
+  if (/\.(webp|png|jpe?g)$/i.test(s)) return s;
+  return `${s}.webp`;
+}
+
+function formatBytes(bytes) {
+  const n = Number(bytes || 0);
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+let toastTimer = null;
+function showToast(msg, isError = false) {
+  const el = $('adm-toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle('is-err', isError);
+  el.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 3600);
+}
+
+async function apiJson(url, options = {}) {
+  const res = await fetch(url, {
+    credentials: 'same-origin',
+    ...options
+  });
+  let data = {};
+  try {
+    data = await res.json();
+  } catch {
+    data = {};
+  }
+  if (!res.ok) {
+    throw new Error(data.error || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+/**
+ * Optimizes an image File in-browser to max 1800px WebP before upload.
+ * Falls back to the original file if canvas conversion is unsupported.
+ * @param {File} file
+ * @returns {Promise<File>}
+ */
+async function optimizeImageFile(file) {
+  if (!file || !file.type.startsWith('image/')) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxDim = 1800;
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.86));
+    if (!blob || blob.size === 0) return file;
+    const stem = file.name.replace(/\.[^.]+$/, '');
+    return new File([blob], `${stem}.webp`, { type: 'image/webp' });
+  } catch {
+    return file;
+  }
+}
+
+function updateStats() {
+  $('st-active').textContent = String(state.products.length);
+  $('st-cats').textContent = String(state.cats.length);
+  $('st-deleted').textContent = String(state.deletedProducts.length);
+  $('st-media').textContent = String(state.mediaAssets.length);
+}
+
+function renderCategorySelects() {
+  const filter = $('adm-cat-filter');
+  const currentFilter = filter.value || 'ALL';
+  filter.innerHTML = `<option value="ALL">Tüm Kategoriler (${state.products.length})</option>` +
+    state.cats.map((c) => `<option value="${esc(c.id)}">${esc(trText(c.name))} (${c.count})</option>`).join('');
+  filter.value = currentFilter;
+
+  const edCat = $('ed-cat');
+  const currentEd = edCat.value;
+  edCat.innerHTML = state.cats
+    .map((c) => `<option value="${esc(c.id)}">${esc(trText(c.name))}</option>`)
+    .join('');
+  if (currentEd && state.cats.some((c) => c.id === currentEd)) {
+    edCat.value = currentEd;
+  }
+}
+
+function renderProductGrid() {
+  const grid = $('adm-grid');
+  const query = ($('adm-search').value || '').trim().toLowerCase();
+  const catFilter = $('adm-cat-filter').value || 'ALL';
+  const onlyCustom = $('adm-only-custom').checked;
+
+  const source = state.tab === 'deleted' ? state.deletedProducts : state.products;
+  const catMap = new Map(state.cats.map((c) => [c.id, trText(c.name)]));
+
+  const items = source.filter((p) => {
+    if (catFilter !== 'ALL' && p.cat !== catFilter) return false;
+    if (onlyCustom && !p._custom && !p._overridden) return false;
+    if (query) {
+      const hay = `${p.id} ${p.code || ''} ${trText(p.name)}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  if (!items.length) {
+    grid.innerHTML = '<p class="adm-muted">Bu filtreyle eşleşen ürün bulunamadı.</p>';
+    return;
+  }
+
+  grid.innerHTML = items.map((p) => {
+    const thumbSrc = p.imgs?.[0] ? resolveImgSrc(p.imgs[0]) : '';
+    const isCustom = Boolean(p._custom || p._overridden);
+    const imgCount = Array.isArray(p.imgs) ? p.imgs.length : 0;
+    const catName = catMap.get(p.cat) || p.cat;
+
+    const actions = state.tab === 'deleted'
+      ? `<button type="button" class="btn-ghost btn-sm" data-restore="${esc(p.id)}">Geri Yükle</button>
+         ${p._custom ? `<button type="button" class="btn-danger btn-sm" data-hard-del="${esc(p.id)}">Kalıcı Sil</button>` : ''}`
+      : `<button type="button" class="btn-ghost btn-sm" data-edit="${esc(p.id)}">Düzenle</button>
+         <button type="button" class="btn-danger btn-sm" data-del="${esc(p.id)}">Çıkar</button>`;
+
+    return `
+      <article class="adm-card">
+        <div class="adm-card-media">
+          ${thumbSrc ? `<img src="${esc(thumbSrc)}" alt="" loading="lazy" decoding="async" />` : '<span class="adm-card-noimg">FOTO YOK</span>'}
+          <div class="adm-card-badges">
+            <span class="adm-badge">${imgCount} foto</span>
+            ${isCustom ? '<span class="adm-badge is-custom">Panel</span>' : ''}
+          </div>
+        </div>
+        <div class="adm-card-body">
+          <div class="adm-card-cat">${esc(catName)}</div>
+          <h3 class="adm-card-title">${esc(trText(p.name))}</h3>
+          <div class="adm-card-code">${esc(p.code || p.id)}</div>
+        </div>
+        <div class="adm-card-actions">${actions}</div>
+      </article>
+    `;
+  }).join('');
+}
+
+function renderMediaGrid() {
+  const grid = $('adm-media-grid');
+  if (!state.mediaAssets.length) {
+    grid.innerHTML = '<p class="adm-muted">R2 medya deposunda henüz yüklenmiş fotoğraf yok.</p>';
+    return;
+  }
+  grid.innerHTML = state.mediaAssets.map((a) => `
+    <article class="adm-media-card">
+      <img src="${esc(a.url)}" alt="${esc(a.filename)}" loading="lazy" />
+      <div class="adm-media-meta">
+        <strong>${esc(a.filename)}</strong>
+        <span>${formatBytes(a.size_bytes)} · ${esc(a.product_id || 'genel')}</span>
+        <code>${esc(a.url)}</code>
+      </div>
+      <div class="adm-media-actions">
+        <button type="button" class="btn-ghost btn-sm" data-copy-url="${esc(a.url)}">Linki Kopyala</button>
+        <button type="button" class="btn-danger btn-sm" data-del-media="${esc(a.key)}">Sil</button>
+      </div>
+    </article>
+  `).join('');
+}
+
+function switchTab(nextTab) {
+  state.tab = nextTab;
+  document.querySelectorAll('.adm-tab').forEach((btn) => {
+    btn.setAttribute('aria-selected', String(btn.dataset.tab === nextTab));
+  });
+  const isMedia = nextTab === 'media';
+  $('adm-products-panel').hidden = isMedia;
+  $('adm-media-panel').hidden = !isMedia;
+  if (isMedia) {
+    renderMediaGrid();
+  } else {
+    renderProductGrid();
+  }
+}
+
+async function refreshWorkspaceData() {
+  const [prodData, mediaData] = await Promise.all([
+    apiJson('/api/admin/products'),
+    apiJson('/api/admin/media')
+  ]);
+  state.cats = prodData.cats || [];
+  state.products = prodData.products || [];
+  state.deletedProducts = prodData.deletedProducts || [];
+  state.mediaAssets = mediaData.assets || [];
+  updateStats();
+  renderCategorySelects();
+  if (state.tab === 'media') {
+    renderMediaGrid();
+  } else {
+    renderProductGrid();
+  }
+}
+
+function renderEditorColumns(catId, colValues = {}) {
+  const cat = state.cats.find((c) => c.id === catId) || state.cats[0];
+  const host = $('ed-cols-grid');
+  if (!cat || !Array.isArray(cat.cols)) {
+    host.innerHTML = '';
+    return;
+  }
+  host.innerHTML = cat.cols.map((col) => `
+    <label>
+      <span>${esc(trText(col.label))} (${esc(col.key)})</span>
+      <input type="text" data-col-key="${esc(col.key)}" value="${esc(trText(colValues[col.key] || ''))}" placeholder="—" />
+    </label>
+  `).join('');
+}
+
+function renderEditorSpecs() {
+  const host = $('ed-specs-list');
+  if (!state.draftSpecs.length) {
+    host.innerHTML = '<p class="adm-muted">Ek teknik satır yok; gerekirse "+ Satır Ekle" ile ekleyin.</p>';
+    return;
+  }
+  host.innerHTML = state.draftSpecs.map(([label, val], idx) => `
+    <div class="adm-spec-row">
+      <input type="text" data-spec-label="${idx}" value="${esc(label)}" placeholder="Özellik (ör. Pin bağlantısı)" />
+      <input type="text" data-spec-val="${idx}" value="${esc(val)}" placeholder="Değer (ör. 7 5/8″ API REG)" />
+      <button type="button" class="btn-danger btn-sm" data-spec-del="${idx}">Sil</button>
+    </div>
+  `).join('');
+}
+
+function renderEditorGallery() {
+  $('ed-img-count').textContent = String(state.draftImages.length);
+  const host = $('ed-gallery');
+  if (!state.draftImages.length) {
+    host.innerHTML = '';
+    return;
+  }
+  host.innerHTML = state.draftImages.map((img, idx) => `
+    <div class="adm-ed-photo">
+      <div class="adm-ed-photo-img">
+        <img src="${esc(resolveImgSrc(img.url))}" alt="" />
+        <span class="adm-ed-photo-idx">${idx === 0 ? 'KAPAK' : `#${idx + 1}`}</span>
+      </div>
+      <input type="text" data-cap-idx="${idx}" value="${esc(img.cap || '')}" placeholder="Fotoğraf açıklaması (opsiyonel)" />
+      <div class="adm-ed-photo-bar">
+        <button type="button" data-img-cover="${idx}" title="Kapak Yap">Kapak</button>
+        <button type="button" data-img-left="${idx}" title="Sola Taşı">←</button>
+        <button type="button" data-img-right="${idx}" title="Sağa Taşı">→</button>
+        <button type="button" class="is-del" data-img-remove="${idx}" title="Üründen Çıkar">Çıkar</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openProductEditor(product = null) {
+  const isNew = !product;
+  state.editingId = product ? product.id : null;
+  $('adm-ed-mode').textContent = isNew ? 'YENİ ÜRÜN EKLE' : `DÜZENLE · ${product.id}`;
+  $('adm-ed-title').textContent = isNew ? 'Yeni Ürün Kartı' : trText(product.name);
+
+  const catId = product?.cat || state.cats[0]?.id || 'tricone';
+  $('ed-cat').value = catId;
+  $('ed-code').value = product?.code || '';
+  $('ed-name-tr').value = trText(product?.name || '');
+  $('ed-name-en').value = product?.name?.en && product.name.en !== product.name.tr ? product.name.en : '';
+  $('ed-name-ru').value = product?.name?.ru && product.name.ru !== product.name.en ? product.name.ru : '';
+  $('ed-id').value = product?.id || '';
+  $('ed-id').readOnly = !isNew;
+  $('ed-desc').value = Array.isArray(product?.text) ? product.text.map((x) => trText(x)).join('\n\n') : '';
+
+  renderEditorColumns(catId, product?.cols || {});
+
+  state.draftSpecs = Array.isArray(product?.specs)
+    ? product.specs.map(([l, v]) => [trText(l), trText(v)])
+    : [];
+  renderEditorSpecs();
+
+  const imgs = Array.isArray(product?.imgs) ? product.imgs : [];
+  const caps = Array.isArray(product?.caps) ? product.caps : [];
+  state.draftImages = imgs.map((url, i) => ({ url, cap: trText(caps[i] || '') }));
+  renderEditorGallery();
+
+  const liveLink = $('adm-ed-live-link');
+  if (product?.id) {
+    liveLink.href = `/urunler/?u=${encodeURIComponent(product.id)}`;
+    liveLink.hidden = false;
+  } else {
+    liveLink.hidden = true;
+  }
+  $('adm-ed-delete').hidden = isNew;
+  $('ed-upload-progress').hidden = true;
+  $('adm-editor').showModal();
+}
+
+async function uploadBatchFiles(files, productId, progressEl, onEachUploaded) {
+  const list = [...files].filter((f) => f.type.startsWith('image/'));
+  if (!list.length) return;
+  progressEl.hidden = false;
+  let uploaded = 0;
+
+  for (let i = 0; i < list.length; i += 1) {
+    const rawFile = list[i];
+    progressEl.textContent = `Optimize ediliyor ve yükleniyor: ${i + 1} / ${list.length} (${rawFile.name})…`;
+    const optimized = await optimizeImageFile(rawFile);
+    const fd = new FormData();
+    fd.append('file', optimized);
+    if (productId) fd.append('productId', productId);
+
+    const res = await fetch('/api/admin/media', {
+      method: 'POST',
+      credentials: 'same-origin',
+      body: fd
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || `${rawFile.name} yüklenemedi`);
+    }
+    uploaded += 1;
+    if (onEachUploaded) onEachUploaded(data);
+  }
+
+  progressEl.textContent = `${uploaded} fotoğraf başarıyla yüklendi.`;
+}
+
+function setAuthState(authenticated) {
+  state.authenticated = authenticated;
+  $('adm-login-view').hidden = authenticated;
+  $('adm-app-view').hidden = !authenticated;
+  $('adm-logout').hidden = !authenticated;
+}
+
+function bindEvents() {
+  $('adm-login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = $('adm-login-err');
+    errEl.hidden = true;
+    const password = $('adm-password').value;
+    try {
+      await apiJson('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      $('adm-password').value = '';
+      setAuthState(true);
+      await refreshWorkspaceData();
+      showToast('Yönetim paneline giriş yapıldı.');
+    } catch (err) {
+      errEl.textContent = err.message || 'Giriş başarısız.';
+      errEl.hidden = false;
+    }
+  });
+
+  $('adm-logout').addEventListener('click', async () => {
+    await apiJson('/api/admin/logout', { method: 'POST' });
+    setAuthState(false);
+    showToast('Oturum kapatıldı.');
+  });
+
+  document.querySelectorAll('.adm-tab').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  $('adm-search').addEventListener('input', renderProductGrid);
+  $('adm-cat-filter').addEventListener('change', renderProductGrid);
+  $('adm-only-custom').addEventListener('change', renderProductGrid);
+  $('adm-new-btn').addEventListener('click', () => openProductEditor(null));
+
+  $('adm-grid').addEventListener('click', async (e) => {
+    const editId = e.target.closest('[data-edit]')?.dataset.edit;
+    if (editId) {
+      const p = state.products.find((x) => x.id === editId);
+      if (p) openProductEditor(p);
+      return;
+    }
+    const delId = e.target.closest('[data-del]')?.dataset.del;
+    if (delId) {
+      if (!window.confirm(`"${delId}" ürününü canlı katalogdan çıkarmak istediğinize emin misiniz?`)) return;
+      try {
+        await apiJson(`/api/admin/products?id=${encodeURIComponent(delId)}`, { method: 'DELETE' });
+        await refreshWorkspaceData();
+        showToast('Ürün canlı katalogdan çıkarıldı.');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+      return;
+    }
+    const restoreId = e.target.closest('[data-restore]')?.dataset.restore;
+    if (restoreId) {
+      try {
+        await apiJson('/api/admin/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'restore', id: restoreId })
+        });
+        await refreshWorkspaceData();
+        showToast('Ürün tekrar yayına alındı.');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+      return;
+    }
+    const hardDelId = e.target.closest('[data-hard-del]')?.dataset.hardDel;
+    if (hardDelId) {
+      if (!window.confirm(`"${hardDelId}" kaydını kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+      try {
+        await apiJson(`/api/admin/products?id=${encodeURIComponent(hardDelId)}&hard=1`, { method: 'DELETE' });
+        await refreshWorkspaceData();
+        showToast('Kayıt kalıcı olarak silindi.');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+  });
+
+  $('adm-media-grid').addEventListener('click', async (e) => {
+    const copyUrl = e.target.closest('[data-copy-url]')?.dataset.copyUrl;
+    if (copyUrl) {
+      await navigator.clipboard.writeText(window.location.origin + copyUrl);
+      showToast('Fotoğraf adresi kopyalandı.');
+      return;
+    }
+    const delKey = e.target.closest('[data-del-media]')?.dataset.delMedia;
+    if (delKey) {
+      if (!window.confirm('Bu fotoğrafı R2 deposundan kalıcı olarak silmek istiyor musunuz?')) return;
+      try {
+        await apiJson(`/api/admin/media?key=${encodeURIComponent(delKey)}`, { method: 'DELETE' });
+        await refreshWorkspaceData();
+        showToast('Fotoğraf R2 deposundan silindi.');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+  });
+
+  $('adm-lib-upload').addEventListener('change', async (e) => {
+    try {
+      await uploadBatchFiles(e.target.files, 'library', $('adm-lib-progress'));
+      e.target.value = '';
+      await refreshWorkspaceData();
+      showToast('Fotoğraflar R2 deposuna yüklendi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  /* Product Editor events */
+  $('ed-cat').addEventListener('change', (e) => renderEditorColumns(e.target.value, {}));
+  $('adm-ed-close').addEventListener('click', () => $('adm-editor').close());
+  $('adm-ed-cancel').addEventListener('click', () => $('adm-editor').close());
+
+  $('ed-add-spec').addEventListener('click', () => {
+    state.draftSpecs.push(['', '']);
+    renderEditorSpecs();
+  });
+
+  $('ed-specs-list').addEventListener('input', (e) => {
+    const li = e.target.dataset.specLabel;
+    const vi = e.target.dataset.specVal;
+    if (li !== undefined) state.draftSpecs[Number(li)][0] = e.target.value;
+    if (vi !== undefined) state.draftSpecs[Number(vi)][1] = e.target.value;
+  });
+
+  $('ed-specs-list').addEventListener('click', (e) => {
+    const idx = e.target.closest('[data-spec-del]')?.dataset.specDel;
+    if (idx !== undefined) {
+      state.draftSpecs.splice(Number(idx), 1);
+      renderEditorSpecs();
+    }
+  });
+
+  $('ed-gallery').addEventListener('input', (e) => {
+    const idx = e.target.dataset.capIdx;
+    if (idx !== undefined) state.draftImages[Number(idx)].cap = e.target.value;
+  });
+
+  $('ed-gallery').addEventListener('click', (e) => {
+    const coverIdx = e.target.closest('[data-img-cover]')?.dataset.imgCover;
+    if (coverIdx !== undefined) {
+      const i = Number(coverIdx);
+      const [item] = state.draftImages.splice(i, 1);
+      state.draftImages.unshift(item);
+      renderEditorGallery();
+      return;
+    }
+    const leftIdx = e.target.closest('[data-img-left]')?.dataset.imgLeft;
+    if (leftIdx !== undefined) {
+      const i = Number(leftIdx);
+      if (i > 0) {
+        [state.draftImages[i - 1], state.draftImages[i]] = [state.draftImages[i], state.draftImages[i - 1]];
+        renderEditorGallery();
+      }
+      return;
+    }
+    const rightIdx = e.target.closest('[data-img-right]')?.dataset.imgRight;
+    if (rightIdx !== undefined) {
+      const i = Number(rightIdx);
+      if (i < state.draftImages.length - 1) {
+        [state.draftImages[i + 1], state.draftImages[i]] = [state.draftImages[i], state.draftImages[i + 1]];
+        renderEditorGallery();
+      }
+      return;
+    }
+    const remIdx = e.target.closest('[data-img-remove]')?.dataset.imgRemove;
+    if (remIdx !== undefined) {
+      state.draftImages.splice(Number(remIdx), 1);
+      renderEditorGallery();
+    }
+  });
+
+  const handleEditorFiles = async (files) => {
+    const slug = $('ed-id').value.trim() || $('ed-name-tr').value.trim() || 'product';
+    try {
+      await uploadBatchFiles(files, slug, $('ed-upload-progress'), (res) => {
+        state.draftImages.push({ url: res.url, cap: '' });
+        renderEditorGallery();
+      });
+      await refreshWorkspaceData();
+      showToast('Fotoğraflar ürüne eklendi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  };
+
+  $('ed-file-input').addEventListener('change', async (e) => {
+    await handleEditorFiles(e.target.files);
+    e.target.value = '';
+  });
+
+  const dropzone = $('ed-dropzone');
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('is-over');
+  });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-over'));
+  dropzone.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('is-over');
+    if (e.dataTransfer?.files?.length) {
+      await handleEditorFiles(e.dataTransfer.files);
+    }
+  });
+
+  $('ed-pick-library').addEventListener('click', () => {
+    const grid = $('adm-picker-grid');
+    grid.innerHTML = state.mediaAssets.length
+      ? state.mediaAssets.map((a) => `
+          <button type="button" class="adm-pick-item" data-pick-url="${esc(a.url)}">
+            <img src="${esc(a.url)}" alt="" />
+            <span>${esc(a.filename)}</span>
+          </button>
+        `).join('')
+      : '<p class="adm-muted">Henüz R2 medya kütüphanesinde fotoğraf yok.</p>';
+    $('adm-picker').showModal();
+  });
+
+  $('adm-pick-close').addEventListener('click', () => $('adm-picker').close());
+  $('adm-picker-grid').addEventListener('click', (e) => {
+    const url = e.target.closest('[data-pick-url]')?.dataset.pickUrl;
+    if (!url) return;
+    if (!state.draftImages.some((img) => img.url === url)) {
+      state.draftImages.push({ url, cap: '' });
+      renderEditorGallery();
+    }
+    $('adm-picker').close();
+  });
+
+  $('adm-ed-delete').addEventListener('click', async () => {
+    if (!state.editingId) return;
+    if (!window.confirm(`"${state.editingId}" ürününü canlı katalogdan çıkarmak istiyor musunuz?`)) return;
+    try {
+      await apiJson(`/api/admin/products?id=${encodeURIComponent(state.editingId)}`, { method: 'DELETE' });
+      $('adm-editor').close();
+      await refreshWorkspaceData();
+      showToast('Ürün canlı katalogdan çıkarıldı.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $('adm-ed-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cols = {};
+    $('ed-cols-grid').querySelectorAll('[data-col-key]').forEach((inp) => {
+      cols[inp.dataset.colKey] = inp.value.trim();
+    });
+
+    const descRaw = $('ed-desc').value.trim();
+    const text = descRaw
+      ? descRaw.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+      : [];
+
+    const payload = {
+      id: $('ed-id').value.trim() || undefined,
+      cat: $('ed-cat').value,
+      code: $('ed-code').value.trim(),
+      nameTr: $('ed-name-tr').value.trim(),
+      nameEn: $('ed-name-en').value.trim(),
+      nameRu: $('ed-name-ru').value.trim(),
+      cols,
+      text,
+      specs: state.draftSpecs.filter(([l, v]) => l.trim() || v.trim()),
+      imgs: state.draftImages.map((x) => x.url),
+      caps: state.draftImages.map((x) => x.cap || '')
+    };
+
+    try {
+      const res = await apiJson('/api/admin/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      $('adm-editor').close();
+      await refreshWorkspaceData();
+      showToast(`"${res.id}" kaydedildi ve canlı katalogda güncellendi.`);
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+}
+
+async function boot() {
+  bindEvents();
+  try {
+    const sess = await apiJson('/api/admin/session');
+    if (sess.authenticated) {
+      setAuthState(true);
+      await refreshWorkspaceData();
+    } else {
+      setAuthState(false);
+    }
+  } catch (err) {
+    setAuthState(false);
+    const errEl = $('adm-login-err');
+    errEl.textContent = err.message || 'Yönetim servisine ulaşılamadı.';
+    errEl.hidden = false;
+  }
+}
+
+boot();

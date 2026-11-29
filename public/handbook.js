@@ -80,14 +80,31 @@ const link = (params) => {
   const q = out.toString();
   return `/urunler/${q ? `?${q}` : ''}`;
 };
-const thumb = (src) => (src.startsWith('/assets/catalog/') ? `${src}-t.webp` : `${src}.webp`);
+const thumb = (src) => {
+  if (src.startsWith('/api/media/') || src.startsWith('https://')) return src;
+  return src.startsWith('/assets/catalog/') ? `${src}-t.webp` : `${src}.webp`;
+};
+
+async function fetchLiveCatalog() {
+  for (const endpoint of ['/api/catalog', '/data/catalog.json']) {
+    try {
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data && Array.isArray(data.cats)) return data;
+    } catch {
+      // Fallback to static catalog
+    }
+  }
+  throw new Error('Catalog unavailable');
+}
 
 async function hydrateCatalogData() {
   const tilesHost = document.getElementById('hb-tiles');
   const guideHost = document.getElementById('guide-root');
   if (!tilesHost && !guideHost) return;
   try {
-    const data = await (await fetch('/data/catalog.json')).json();
+    const data = await fetchLiveCatalog();
     if (tilesHost) {
       tilesHost.innerHTML = data.cats.map((c) => `<a class="ct-tile" href="${link({ k: c.id })}"><img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`).join('')
         + `<a class="ct-tile ct-tile-guide" href="#rehber"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(COPY.guide)}</b><small>${esc(COPY.guideSub)}</small></span></a>`

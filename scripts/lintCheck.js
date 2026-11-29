@@ -23,6 +23,17 @@ const CODE_FILES = [
   'public/dth3d.data.js',
   'public/dth3d.css',
   'public/index.html',
+  'public/yonetim/index.html',
+  'public/yonetim/admin.css',
+  'public/yonetim/admin.js',
+  'functions/_lib/adminUtils.js',
+  'functions/api/catalog.js',
+  'functions/api/media/[[key]].js',
+  'functions/api/admin/login.js',
+  'functions/api/admin/logout.js',
+  'functions/api/admin/session.js',
+  'functions/api/admin/products.js',
+  'functions/api/admin/media.js',
   'scripts/build.js',
   'scripts/backupService.js',
   'scripts/lintCheck.js'
@@ -49,7 +60,7 @@ export function runStaticLintCheck() {
       errors.push(`Forbidden corporate string found in: ${relPath}`);
     }
 
-    if ((relPath.startsWith('src/') || relPath === 'public/site.js' || relPath === 'public/site.i18n.js' || relPath === 'public/theme.js' || relPath === 'public/i18n.js') && /localStorage|sessionStorage|indexedDB/.test(content)) {
+    if ((relPath.startsWith('src/') || relPath.startsWith('functions/') || relPath === 'public/site.js' || relPath === 'public/site.i18n.js' || relPath === 'public/theme.js' || relPath === 'public/i18n.js' || relPath === 'public/yonetim/admin.js') && /localStorage|sessionStorage|indexedDB/.test(content)) {
       errors.push(`Forbidden browser storage API found in: ${relPath}`);
     }
 
