@@ -397,14 +397,53 @@ DGA_CAPS = {
                L('Üç çeyrek görünüm', 'Three-quarter view', 'Вид под углом'),
                L('Palet üzerinde, boydan görünüm', 'Full view on the pallet', 'Общий вид на поддоне'),
                L('Pin yüzü işareti: 15 DGA537GKT, 7 5/8 REG, 03-2026', 'Pin-face marking: 15 DGA537GKT, 7 5/8 REG, 03-2026', 'Маркировка ниппеля: 15 DGA537GKT, 7 5/8 REG, 03-2026')]}
-for code, n, iadc in (('DGA517GT', 6, '517'), ('DGA537GKT', 5, '5x7')):
+for code, n, iadc in (('DGA517GT', 17, '517'), ('DGA537GKT', 16, '5x7')):
     k = code.lower()
+    caps = list(DGA_CAPS[k])
+    while len(caps) < n:
+        idx = len(caps) + 1
+        caps.append(L(f'Depo stoğu detay görünümü #{idx}', f'In-stock detail view #{idx}', f'Детальный вид со склада #{idx}'))
     add(k, 'tricone', L(f'15″ {code} üç konili matkap', f'15″ {code} tricone rock bit', f'Трёхшарошечное долото 15″ {code}'),
         imgs=[f'p:{k}-{i:02d}.webp' for i in range(1, n + 1)], code=code, cols={'size': '15″ (381 mm)', 'iadc': iadc, 'conn': '7 5/8″ API REG'},
         text=[L('Karbür insertli üç konili kaya matkabı; depomuzdaki ürünün detaylı fotoğrafları. Bilgiler ürün üzerindeki işaretten ve ambalaj etiketinden okunmuştur.',
                 'Tungsten carbide insert three-cone rock bit; photos of the unit in stock. Facts are read from the product marking and the packing label.',
                 'Трёхшарошечное долото с твердосплавными вставками; фото изделия со склада. Данные взяты из маркировки и упаковочной этикетки.')],
-        specs=DGA_FACTS[k], related=['uc-konili-karbur-gecmeli-matkap'], caps=DGA_CAPS[k])
+        specs=DGA_FACTS[k], related=['uc-konili-karbur-gecmeli-matkap'], caps=caps)
+
+STOCK_TRICONES = [
+    ('tricone-8-5-537', '8 1/2″', '215,9 mm', '215.9 mm', '537', 26),
+    ('tricone-9-78-417', '9 7/8″', '250,8 mm', '250.8 mm', '417', 19),
+    ('tricone-9-78-437', '9 7/8″', '250,8 mm', '250.8 mm', '437', 23),
+    ('tricone-9-78-517', '9 7/8″', '250,8 mm', '250.8 mm', '517', 23),
+    ('tricone-9-78-537', '9 7/8″', '250,8 mm', '250.8 mm', '537', 23),
+    ('tricone-10-58-417', '10 5/8″', '269,9 mm', '269.9 mm', '417', 38),
+    ('tricone-10-58-437', '10 5/8″', '269,9 mm', '269.9 mm', '437', 30),
+    ('tricone-10-58-517', '10 5/8″', '269,9 mm', '269.9 mm', '517', 23),
+    ('tricone-11-58-517', '11 5/8″', '295,3 mm', '295.3 mm', '517', 21),
+    ('tricone-12-14-417', '12 1/4″', '311,2 mm', '311.2 mm', '417', 19),
+    ('tricone-12-14-437', '12 1/4″', '311,2 mm', '311.2 mm', '437', 23),
+    ('tricone-12-14-517', '12 1/4″', '311,2 mm', '311.2 mm', '517', 23),
+    ('tricone-12-14-537', '12 1/4″', '311,2 mm', '311.2 mm', '537', 27),
+    ('tricone-13-34-517', '13 3/4″', '349,3 mm', '349.3 mm', '517', 26),
+    ('tricone-13-34-537', '13 3/4″', '349,3 mm', '349.3 mm', '537', 19),
+    ('tricone-16-437', '16″', '406,4 mm', '406.4 mm', '437', 11),
+    ('tricone-16-517', '16″', '406,4 mm', '406.4 mm', '517', 18),
+    ('tricone-16-537', '16″', '406,4 mm', '406.4 mm', '537', 12),
+    ('tricone-17-5-437', '17 1/2″', '444,5 mm', '444.5 mm', '437', 19),
+    ('tricone-17-5-517', '17 1/2″', '444,5 mm', '444.5 mm', '517', 15),
+    ('tricone-17-5-537', '17 1/2″', '444,5 mm', '444.5 mm', '537', 32),
+]
+for pid, inch, mm_tr, mm_en, iadc, count in STOCK_TRICONES:
+    add(pid, 'tricone',
+        L(f'{inch} IADC {iadc} TCI üç konili matkap', f'{inch} IADC {iadc} TCI tricone rock bit', f'Трёхшарошечное долото TCI {inch} IADC {iadc}'),
+        imgs=[f'p:{pid}-{i:02d}.webp' for i in range(1, count + 1)],
+        code=f'IADC {iadc}',
+        cols={'size': L(f'{inch} ({mm_tr})', f'{inch} ({mm_en})', f'{inch} ({mm_en})'), 'iadc': iadc, 'conn': 'API REG pin'},
+        text=[L(f'{inch} ({mm_tr}) çapında, IADC {iadc} kodlu tungsten karbür insertli (TCI) üç konili kaya matkabı. Depomuzdaki ürünün {count} adet yüksek çözünürlüklü detay fotoğrafı.',
+                f'{inch} ({mm_en}) tungsten carbide insert (TCI) three-cone rock bit, IADC {iadc}. Includes {count} high-resolution studio photos of the unit in stock.',
+                f'Трёхшарошечное долото с твердосплавными вставками (TCI) диаметром {inch} ({mm_en}), код IADC {iadc}. Включает {count} детальных фотографий изделия со склада.')],
+        specs=[('dia', L(f'{inch} ({mm_tr})', f'{inch} ({mm_en})', f'{inch} ({mm_en})')), ('iadc', iadc), ('std', 'API Spec 7-1')],
+        related=['uc-konili-karbur-gecmeli-matkap'])
 add('tek-konili-matkap', 'tricone', L('Tek kafalı (tek konili) matkap', 'Single bit (single cone)', 'Одношарошечное долото'), imgs=['h:rockbit-single'], code='Single cone',
     cols={'size': '—', 'iadc': '—', 'conn': 'API REG pin'},
     text=[L('Özel ürünler grubundaki tek konili (tek kafalı) kaya matkabı.', 'Single cone rock bit from the special products range.', 'Одношарошечное долото из линейки специальных изделий.')])
