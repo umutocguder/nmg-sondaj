@@ -87,8 +87,12 @@ function carryParams() {
   });
 }
 
-const thumb = (src) => (src.startsWith('/assets/catalog/') ? `${src}-t.webp` : src.endsWith('.webp') ? src : `${src}.webp`);
-const full = (src) => (src.endsWith('.webp') ? src : `${src}.webp`);
+const thumb = (src) => {
+  if (src.startsWith('/api/media/') || src.startsWith('https://')) return src;
+  if (src.startsWith('/assets/catalog/')) return `${src}-t.webp`;
+  return /\.(webp|png|jpe?g)$/i.test(src) ? src : `${src}.webp`;
+};
+const full = (src) => (src.startsWith('/api/media/') || src.startsWith('https://') || /\.(webp|png|jpe?g)$/i.test(src) ? src : `${src}.webp`);
 const catOf = (id) => DATA.cats.find((c) => c.id === id);
 
 function sidebar(active) {
@@ -347,10 +351,24 @@ root.addEventListener('submit', (e) => {
 });
 window.addEventListener('popstate', route);
 
+async function loadLiveCatalog() {
+  for (const endpoint of ['/api/catalog', '/data/catalog.json']) {
+    try {
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data && Array.isArray(data.products)) return data;
+    } catch {
+      // Try static fallback when dynamic API is unavailable
+    }
+  }
+  throw new Error('Catalog unavailable');
+}
+
 async function init() {
   carryParams();
   try {
-    DATA = await (await fetch('/data/catalog.json')).json();
+    DATA = await loadLiveCatalog();
   } catch {
     root.innerHTML = `<h1 id="ct-title">${esc(COPY.title)}</h1><p class="lede">${esc(COPY.failed)}</p>`;
     return;

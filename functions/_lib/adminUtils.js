@@ -1,0 +1,390 @@
+/**
+ * Created by 11Hopem
+ * Copyright (c) 2026 11Hopem. All rights reserved.
+ * Licensed under 11Hopem Proprietary License.
+ */
+
+const FIREBASE_PROJECT_ID = 'hopem-software-cloud';
+const FIRESTORE_BASE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents`;
+const COOKIE_NAME = 'nmg_admin';
+const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
+
+/**
+ * Builds a JSON HTTP response with no-store cache headers.
+ * @param {unknown} data
+ * @param {number} status
+ * @param {Record<string, string>} extraHeaders
+ * @returns {Response}
+ */
+export function jsonResponse(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...extraHeaders
+    }
+  });
+}
+
+/**
+ * Parses HTTP Cookie header into key-value pairs.
+ * @param {Request} request
+ * @returns {Record<string, string>}
+ */
+export function parseCookies(request) {
+  const header = request.headers.get('Cookie') || '';
+  const cookies = {};
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    try {
+      cookies[key] = decodeURIComponent(val);
+    } catch {
+      cookies[key] = val;
+    }
+  }
+  return cookies;
+}
+
+/**
+ * Constant-time string comparison using UTF-8 byte lengths.
+ * @param {string} a
+ * @param {string} b
+ * @returns {boolean}
+ */
+export function timingSafeEqual(a, b) {
+  const enc = new TextEncoder();
+  const ba = enc.encode(String(a || ''));
+  const bb = enc.encode(String(b || ''));
+  const len = Math.max(ba.length, bb.length);
+  let diff = ba.length ^ bb.length;
+  for (let i = 0; i < len; i += 1) {
+    diff |= (ba[i] || 0) ^ (bb[i] || 0);
+  }
+  return diff === 0;
+}
+
+function toBase64Url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(str) {
+  const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+  const bin = atob(padded);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return bytes;
+}
+
+async function importHmacKey(secret) {
+  return crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify']
+  );
+}
+
+/**
+ * Signs an admin session payload using HMAC-SHA256.
+ * @param {Record<string, unknown>} payload
+ * @param {string} secret
+ * @returns {Promise<string>}
+ */
+export async function signSessionToken(payload, secret) {
+  const body = {
+    ...payload,
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS
+  };
+  const data = toBase64Url(new TextEncoder().encode(JSON.stringify(body)));
+  const key = await importHmacKey(secret);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data));
+  return `${data}.${toBase64Url(new Uint8Array(sig))}`;
+}
+
+/**
+ * Verifies an HMAC-SHA256 signed session token and checks expiration.
+ * @param {string} token
+ * @param {string} secret
+ * @returns {Promise<Record<string, unknown> | null>}
+ */
+export async function verifySessionToken(token, secret) {
+  if (!token || !secret || !token.includes('.')) return null;
+  const [data, sigStr] = token.split('.');
+  if (!data || !sigStr) return null;
+  try {
+    const key = await importHmacKey(secret);
+    const sigBytes = fromBase64Url(sigStr);
+    const valid = await crypto.subtle.verify(
+      'HMAC',
+      key,
+      sigBytes,
+      new TextEncoder().encode(data)
+    );
+    if (!valid) return null;
+    const decoded = JSON.parse(new TextDecoder().decode(fromBase64Url(data)));
+    if (!decoded || typeof decoded.exp !== 'number' || decoded.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Builds the Set-Cookie header value for admin authentication.
+ * @param {string} token
+ * @param {Request} request
+ * @param {number} maxAge
+ * @returns {string}
+ */
+export function buildSessionCookie(token, request, maxAge = SESSION_TTL_SECONDS) {
+  const isHttps = new URL(request.url).protocol === 'https:';
+  const parts = [
+    `${COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'HttpOnly',
+    'SameSite=Strict',
+    'Path=/',
+    `Max-Age=${maxAge}`
+  ];
+  if (isHttps) parts.push('Secure');
+  return parts.join('; ');
+}
+
+/**
+ * Returns the effective signing secret from environment variables.
+ * @param {Record<string, unknown>} env
+ * @returns {string}
+ */
+export function getSessionSecret(env) {
+  return String(env?.SESSION_SECRET || env?.ADMIN_PASSWORD || '');
+}
+
+/**
+ * Verifies that the request carries a valid admin session cookie.
+ * @param {{ request: Request, env: Record<string, any> }} context
+ * @returns {Promise<{ ok: boolean, response?: Response, session?: Record<string, unknown> }>}
+ */
+export async function requireAdmin(context) {
+  const { request, env } = context;
+  const password = String(env?.ADMIN_PASSWORD || '');
+  const secret = getSessionSecret(env);
+  if (!password || !secret) {
+    return {
+      ok: false,
+      response: jsonResponse({ ok: false, error: 'Admin authentication is not configured.' }, 503)
+    };
+  }
+  const cookies = parseCookies(request);
+  const session = await verifySessionToken(cookies[COOKIE_NAME] || '', secret);
+  if (!session) {
+    return {
+      ok: false,
+      response: jsonResponse({ ok: false, error: 'Unauthorized' }, 401)
+    };
+  }
+  return { ok: true, session };
+}
+
+/**
+ * Logs an audit or telemetry event to Cloud Firestore without blocking.
+ * @param {string} collection
+ * @param {string} eventName
+ * @param {Record<string, unknown>} data
+ */
+export async function logCloudAudit(collection, eventName, data = {}) {
+  try {
+    const fields = {
+      appId: { stringValue: 'nmg-sondaj' },
+      appName: { stringValue: 'NMG Sondaj Admin Panel' },
+      eventName: { stringValue: String(eventName).slice(0, 100) },
+      timestamp: { stringValue: new Date().toISOString() }
+    };
+    for (const [key, val] of Object.entries(data)) {
+      if (val === null || val === undefined) continue;
+      if (typeof val === 'number') {
+        fields[key] = Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+      } else if (typeof val === 'boolean') {
+        fields[key] = { booleanValue: val };
+      } else {
+        fields[key] = { stringValue: String(val).slice(0, 500) };
+      }
+    }
+    await fetch(`${FIRESTORE_BASE_URL}/${collection}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields })
+    });
+  } catch {
+    // Non-blocking audit resilience
+  }
+}
+
+function safeJsonParse(raw, fallback) {
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Normalizes a D1 catalog_products row into the frontend catalog product shape.
+ * @param {Record<string, any>} row
+ * @returns {Record<string, any>}
+ */
+export function rowToCatalogProduct(row) {
+  const trName = String(row.name_tr || '').trim();
+  const enName = String(row.name_en || '').trim() || trName;
+  const ruName = String(row.name_ru || '').trim() || enName || trName;
+  const rawTexts = safeJsonParse(row.text_json, []);
+  const text = Array.isArray(rawTexts)
+    ? rawTexts.map((entry) => {
+        if (entry && typeof entry === 'object' && ('tr' in entry || 'en' in entry || 'ru' in entry)) {
+          const tr = String(entry.tr || '').trim();
+          const en = String(entry.en || '').trim() || tr;
+          const ru = String(entry.ru || '').trim() || en || tr;
+          return { tr, en, ru };
+        }
+        const s = String(entry || '').trim();
+        return { tr: s, en: s, ru: s };
+      }).filter((x) => x.tr || x.en || x.ru)
+    : [];
+
+  const rawSpecs = safeJsonParse(row.specs_json, []);
+  const specs = Array.isArray(rawSpecs)
+    ? rawSpecs.map((pair) => {
+        if (!Array.isArray(pair)) return null;
+        const label = pair[0] && typeof pair[0] === 'object'
+          ? pair[0]
+          : { tr: String(pair[0] || ''), en: String(pair[0] || ''), ru: String(pair[0] || '') };
+        const value = pair[1] && typeof pair[1] === 'object'
+          ? pair[1]
+          : { tr: String(pair[1] || ''), en: String(pair[1] || ''), ru: String(pair[1] || '') };
+        return [label, value];
+      }).filter(Boolean)
+    : [];
+
+  return {
+    id: String(row.id),
+    cat: String(row.cat),
+    code: String(row.code || ''),
+    name: { tr: trName, en: enName, ru: ruName },
+    cols: safeJsonParse(row.cols_json, {}),
+    text,
+    specs,
+    imgs: safeJsonParse(row.imgs_json, []),
+    caps: safeJsonParse(row.caps_json, []),
+    related: safeJsonParse(row.related_json, []),
+    tables: [],
+    lists: [],
+    feats: [],
+    _custom: true,
+    _updatedAt: row.updated_at || ''
+  };
+}
+
+/**
+ * Merges static catalog.json data with D1 product overrides and deletions.
+ * @param {Record<string, any>} baseCatalog
+ * @param {Array<Record<string, any>>} rows
+ * @returns {Record<string, any>}
+ */
+export function mergeCatalogWithOverrides(baseCatalog, rows = []) {
+  const baseProducts = Array.isArray(baseCatalog?.products) ? baseCatalog.products : [];
+  const baseCats = Array.isArray(baseCatalog?.cats) ? baseCatalog.cats : [];
+  const rowMap = new Map();
+  const deletedIds = new Set();
+
+  for (const row of rows) {
+    if (!row || !row.id) continue;
+    if (Number(row.is_deleted) === 1) {
+      deletedIds.add(String(row.id));
+    } else {
+      rowMap.set(String(row.id), row);
+    }
+  }
+
+  const mergedProducts = [];
+  const seenIds = new Set();
+
+  // First process custom/new products sorted before static ones if sort_order < 0, otherwise keep overrides in place
+  for (const base of baseProducts) {
+    if (deletedIds.has(base.id)) {
+      seenIds.add(base.id);
+      continue;
+    }
+    const override = rowMap.get(base.id);
+    if (override) {
+      const converted = rowToCatalogProduct(override);
+      mergedProducts.push({
+        ...base,
+        ...converted,
+        tables: base.tables || [],
+        lists: base.lists || [],
+        feats: base.feats || [],
+        _overridden: true
+      });
+    } else {
+      mergedProducts.push(base);
+    }
+    seenIds.add(base.id);
+  }
+
+  // Append newly created products not present in static catalog.json
+  const newRows = rows
+    .filter((r) => r && r.id && !seenIds.has(r.id) && Number(r.is_deleted) !== 1)
+    .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+
+  for (const row of newRows) {
+    mergedProducts.unshift(rowToCatalogProduct(row));
+  }
+
+  const countsByCat = new Map();
+  for (const p of mergedProducts) {
+    countsByCat.set(p.cat, (countsByCat.get(p.cat) || 0) + 1);
+  }
+
+  const cats = baseCats.map((c) => ({
+    ...c,
+    count: countsByCat.get(c.id) || 0
+  }));
+
+  return {
+    ...baseCatalog,
+    cats,
+    products: mergedProducts
+  };
+}
+
+/**
+ * Sanitizes a string into a URL-safe lowercase slug.
+ * @param {string} raw
+ * @returns {string}
+ */
+export function slugify(raw) {
+  const map = { ç: 'c', ğ: 'g', ı: 'i', İ: 'i', ö: 'o', ş: 's', ü: 'u', Ç: 'c', Ğ: 'g', Ö: 'o', Ş: 's', Ü: 'u' };
+  const replaced = String(raw || '')
+    .split('')
+    .map((ch) => map[ch] || ch)
+    .join('')
+    .toLowerCase();
+  return replaced
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64);
+}

@@ -1,0 +1,213 @@
+<!doctype html>
+<!-- Created by 11Hopem | Copyright (c) 2026 11Hopem. All rights reserved. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ürün ve Medya Yönetim Paneli — NMG Sondaj</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;700;800&family=Fira+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/base.css" />
+  <link rel="stylesheet" href="/yonetim/admin.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><img src="/logo.svg" alt="NMG Sondaj" width="55" height="36" /></a>
+    <div class="top-name">NMG Sondaj · Yönetim Paneli</div>
+    <nav class="sections" aria-label="Panel">
+      <a href="/urunler/" target="_blank" rel="noopener">Canlı Katalog ↗</a>
+      <a href="/">Anasayfa</a>
+    </nav>
+    <div class="adm-head-actions">
+      <button id="adm-logout" class="btn-ghost" type="button" hidden>Çıkış Yap</button>
+    </div>
+  </header>
+
+  <main class="adm-main">
+    <section id="adm-login-view" class="adm-login-card" aria-labelledby="adm-login-title">
+      <div class="adm-login-badge">NMG SONDAJ · KATALOG &amp; MEDYA YÖNETİMİ</div>
+      <h1 id="adm-login-title">Yönetici Girişi</h1>
+      <p class="adm-muted">Ürün ekleme, katalogdan çıkarma ve yüksek çözünürlüklü fotoğraf yönetimi için yönetici parolanızı girin.</p>
+      <form id="adm-login-form" class="adm-login-form">
+        <label for="adm-password">Yönetici Parolası</label>
+        <input id="adm-password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" />
+        <button id="adm-login-btn" class="btn" type="submit">Panele Gir</button>
+        <p id="adm-login-err" class="adm-err" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section id="adm-app-view" class="adm-app" hidden>
+      <div class="adm-toolbar">
+        <div class="adm-stats" id="adm-stats">
+          <div class="adm-stat"><span id="st-active">—</span><small>Aktif Ürün</small></div>
+          <div class="adm-stat"><span id="st-cats">—</span><small>Kategori</small></div>
+          <div class="adm-stat"><span id="st-deleted">—</span><small>Kaldırılan</small></div>
+          <div class="adm-stat"><span id="st-media">—</span><small>R2 Medya</small></div>
+        </div>
+        <div class="adm-tabs" role="tablist">
+          <button type="button" class="adm-tab" data-tab="products" aria-selected="true">Ürün Kataloğu</button>
+          <button type="button" class="adm-tab" data-tab="deleted" aria-selected="false">Kaldırılanlar</button>
+          <button type="button" class="adm-tab" data-tab="media" aria-selected="false">Medya Kütüphanesi</button>
+          <button type="button" id="adm-new-btn" class="btn adm-new-btn">+ Yeni Ürün Ekle</button>
+        </div>
+      </div>
+
+      <div id="adm-toast" class="adm-toast" role="status" aria-live="polite" hidden></div>
+
+      <!-- Active & Deleted Products View -->
+      <section id="adm-products-panel" class="adm-panel">
+        <div class="adm-filters">
+          <label class="adm-search-wrap">
+            <span class="sr-only">Ürün ara</span>
+            <input id="adm-search" type="search" placeholder="Ürün adı, kodu veya ID ile ara…" autocomplete="off" />
+          </label>
+          <label>
+            <span class="sr-only">Kategori</span>
+            <select id="adm-cat-filter">
+              <option value="ALL">Tüm Kategoriler</option>
+            </select>
+          </label>
+          <label class="adm-check">
+            <input id="adm-only-custom" type="checkbox" />
+            <span>Sadece panelden eklenen / düzenlenenler</span>
+          </label>
+        </div>
+        <div id="adm-grid" class="adm-grid"></div>
+      </section>
+
+      <!-- Media Library View -->
+      <section id="adm-media-panel" class="adm-panel" hidden>
+        <div class="adm-media-head">
+          <div>
+            <h2>R2 Fotoğraf Deposu</h2>
+            <p class="adm-muted">Sürükle-bırak ile toplu fotoğraf yükleyin; otomatik WebP optimizasyonuyla buluta kaydedilir.</p>
+          </div>
+          <label class="btn adm-upload-label">
+            <span>+ Toplu Fotoğraf Yükle</span>
+            <input id="adm-lib-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+          </label>
+        </div>
+        <div id="adm-lib-progress" class="adm-progress" hidden></div>
+        <div id="adm-media-grid" class="adm-media-grid"></div>
+      </section>
+
+      <!-- Product Editor Modal / Drawer -->
+      <dialog id="adm-editor" class="adm-dialog" aria-labelledby="adm-ed-title">
+        <form id="adm-ed-form" class="adm-ed-form" method="dialog">
+          <div class="adm-ed-head">
+            <div>
+              <span class="adm-ed-kicker" id="adm-ed-mode">YENİ ÜRÜN</span>
+              <h2 id="adm-ed-title">Ürün Bilgileri ve Fotoğrafları</h2>
+            </div>
+            <div class="adm-ed-head-actions">
+              <a id="adm-ed-live-link" class="btn-ghost" href="/urunler/" target="_blank" rel="noopener" hidden>Sitede Gör ↗</a>
+              <button id="adm-ed-close" class="btn-ghost" type="button">Kapat</button>
+            </div>
+          </div>
+
+          <div class="adm-ed-body">
+            <div class="adm-ed-section">
+              <h3>1. Temel Bilgiler</h3>
+              <div class="adm-row-2">
+                <label>
+                  <span>Kategori *</span>
+                  <select id="ed-cat" required></select>
+                </label>
+                <label>
+                  <span>Ürün Kodu / Model</span>
+                  <input id="ed-code" type="text" placeholder="Örn: DGA517GT veya NMG-DTH 500" />
+                </label>
+              </div>
+              <div class="adm-row-2">
+                <label>
+                  <span>Ürün Adı (Türkçe) *</span>
+                  <input id="ed-name-tr" type="text" required placeholder="Örn: 17 1/2″ IADC 537 TCI üç konili matkap" />
+                </label>
+                <label>
+                  <span>Ürün Slug ID (otomatik veya sabit)</span>
+                  <input id="ed-id" type="text" placeholder="Boş bırakılırsa otomatik üretilir" />
+                </label>
+              </div>
+              <div class="adm-row-2">
+                <label>
+                  <span>Ürün Adı (İngilizce — opsiyonel)</span>
+                  <input id="ed-name-en" type="text" placeholder="Boşsa Türkçe ad kullanılır" />
+                </label>
+                <label>
+                  <span>Ürün Adı (Rusça — opsiyonel)</span>
+                  <input id="ed-name-ru" type="text" placeholder="Boşsa İngilizce/Türkçe ad kullanılır" />
+                </label>
+              </div>
+              <label>
+                <span>Ürün Açıklaması</span>
+                <textarea id="ed-desc" rows="3" placeholder="Ürünün kullanım alanı, formasyon tipi, stok ve öne çıkan özellikleri…"></textarea>
+              </label>
+            </div>
+
+            <div class="adm-ed-section">
+              <h3>2. Kategori Tablo Sütunları</h3>
+              <p class="adm-muted">Seçili kategoriye göre katalog tablosunda görünen sütun değerleri:</p>
+              <div id="ed-cols-grid" class="adm-row-2"></div>
+            </div>
+
+            <div class="adm-ed-section">
+              <div class="adm-sec-head">
+                <h3>3. Ek Teknik Özellikler</h3>
+                <button id="ed-add-spec" class="btn-ghost btn-sm" type="button">+ Satır Ekle</button>
+              </div>
+              <div id="ed-specs-list" class="adm-specs-list"></div>
+            </div>
+
+            <div class="adm-ed-section">
+              <div class="adm-sec-head">
+                <h3>4. Ürün Fotoğrafları (<span id="ed-img-count">0</span>)</h3>
+                <div class="adm-photo-tools">
+                  <button id="ed-pick-library" class="btn-ghost btn-sm" type="button">Medyadan Seç</button>
+                  <label class="btn btn-sm adm-upload-label">
+                    <span>+ Fotoğraf Ekle</span>
+                    <input id="ed-file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+                  </label>
+                </div>
+              </div>
+              <div id="ed-dropzone" class="adm-dropzone">
+                <p>Fotoğrafları buraya sürükleyip bırakın veya yukarıdan <strong>+ Fotoğraf Ekle</strong> butonunu kullanın.<br />
+                <small>Yüksek çözünürlüklü JPEG/PNG dosyalar yüklenmeden önce otomatik WebP formatına optimize edilir.</small></p>
+              </div>
+              <div id="ed-upload-progress" class="adm-progress" hidden></div>
+              <div id="ed-gallery" class="adm-ed-gallery"></div>
+            </div>
+          </div>
+
+          <div class="adm-ed-foot">
+            <button id="adm-ed-delete" class="btn-danger" type="button" hidden>Katalogdan Çıkar</button>
+            <div class="adm-ed-foot-right">
+              <button id="adm-ed-cancel" class="btn-ghost" type="button">İptal</button>
+              <button id="adm-ed-save" class="btn" type="submit">Kaydet ve Yayınla</button>
+            </div>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Pick from R2 Library Dialog -->
+      <dialog id="adm-picker" class="adm-dialog adm-dialog-sm" aria-labelledby="adm-pick-title">
+        <div class="adm-ed-head">
+          <h2 id="adm-pick-title">Yüklenmiş Fotoğraflardan Seç</h2>
+          <button id="adm-pick-close" class="btn-ghost" type="button">Kapat</button>
+        </div>
+        <div id="adm-picker-grid" class="adm-picker-grid"></div>
+      </dialog>
+    </section>
+  </main>
+
+  <footer class="adm-foot">
+    <span>NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti.</span>
+    <span>Created by <a href="https://11hopem.com" target="_blank" rel="noopener">11Hopem</a></span>
+  </footer>
+
+  <script type="module" src="/yonetim/admin.js"></script>
+</body>
+</html>
