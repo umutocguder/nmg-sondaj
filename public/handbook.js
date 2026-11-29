@@ -24,6 +24,8 @@ const COPY = {
   ),
   guide: pick('Birim ve kod rehberi', 'Units and codes guide', 'Справочник единиц и кодов'),
   guideSub: pick('Birim çevirici, tablolar, kodlar', 'Converter, tables, codes', 'Конвертер, таблицы, коды'),
+  gallery: pick('Görseller', 'Images', 'Изображения'),
+  gallerySub: pick('El kitabındaki tüm fotoğraf ve çizimler', 'Every photo and drawing in the handbook', 'Все фото и чертежи из справочника'),
   all: pick('Tüm ürünleri gör', 'See all products', 'Вся продукция'),
   items: pick('ürün', 'products', 'изд.'),
   dlTitle: pick('Katalog PDF', 'Catalog PDF', 'Каталог в PDF'),
@@ -88,7 +90,8 @@ async function hydrateCatalogData() {
     const data = await (await fetch('/data/catalog.json')).json();
     if (tilesHost) {
       tilesHost.innerHTML = data.cats.map((c) => `<a class="ct-tile" href="${link({ k: c.id })}"><img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`).join('')
-        + `<a class="ct-tile ct-tile-guide" href="#rehber"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(COPY.guide)}</b><small>${esc(COPY.guideSub)}</small></span></a>`;
+        + `<a class="ct-tile ct-tile-guide" href="#rehber"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(COPY.guide)}</b><small>${esc(COPY.guideSub)}</small></span></a>`
+        + (data.figures?.length ? `<a class="ct-tile" href="${link({ galeri: '1' })}"><img src="${thumb(data.figures[Math.min(8, data.figures.length - 1)].img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(COPY.gallery)}</b><small>${data.figures.length} · ${esc(COPY.gallerySub)}</small></span></a>` : '');
     }
     if (guideHost) {
       const guide = createGuide({ lang, t, esc, href: link });

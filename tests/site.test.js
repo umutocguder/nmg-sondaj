@@ -12,7 +12,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { FACTORS, convert, parseIadc } from '../public/guide.js';
+import { FACTORS, convert, parseIadc, createGuide } from '../public/guide.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = path.join(ROOT, 'public');
@@ -127,6 +127,40 @@ test('catalog: key handbook facts are present', () => {
   assert.equal(pipe.rows[0].at(-1), 'IEU');
 });
 
+test('gallery: every handbook figure is listed once with an existing image, trilingual caption and valid product links', () => {
+  const figs = catalog.figures;
+  assert.ok(Array.isArray(figs) && figs.length >= 150, `only ${figs?.length} figures`);
+  const imgs = figs.map((f) => f.img);
+  assert.equal(new Set(imgs).size, imgs.length, 'duplicate gallery image');
+  const ids = new Set(catalog.products.map((p) => p.id));
+  const topics = new Set([...catalog.cats.map((c) => c.id), 'tech', 'company', 'stock']);
+  const missing = [];
+  for (const f of figs) {
+    if (!fs.existsSync(fileFor(f.img))) missing.push(f.img);
+    if (f.img.startsWith('/assets/catalog/') && !fs.existsSync(path.join(PUB, `${f.img}-t.webp`))) missing.push(`${f.img}-t`);
+    assert.ok(isTri(f.cap), `caption ${f.img}`);
+    assert.ok(topics.has(f.topic), `topic ${f.img}`);
+    for (const r of f.products) assert.ok(ids.has(r), `${f.img} -> ${r}`);
+  }
+  assert.deepEqual(missing, []);
+  // every product image on a product page is also in the gallery, so the gallery is the complete visual inventory
+  const inGallery = new Set(imgs);
+  const notListed = catalog.products.flatMap((p) => p.imgs).filter((s) => !inGallery.has(s) && !s.startsWith('/assets/products/'));
+  assert.deepEqual([...new Set(notListed)], []);
+});
+
+test('catalog: spec values shown in every language carry no Turkish text', () => {
+  const trChars = /[çğıöşüÇĞİÖŞÜ]/;
+  const bad = catalog.products.flatMap((p) => p.specs.filter(([, v]) => typeof v === 'string' && trChars.test(v)).map(([, v]) => `${p.id}: ${v}`));
+  assert.deepEqual(bad, []);
+});
+
+test('gallery: captions in English and Russian carry no untranslated Turkish', () => {
+  const trChars = /[çğıöşüÇĞİÖŞÜ]/;
+  const bad = catalog.figures.flatMap((f) => ['en', 'ru'].filter((l) => trChars.test(f.cap[l])).map((l) => `${f.img} ${l}: ${f.cap[l]}`));
+  assert.deepEqual(bad, []);
+});
+
 /* Units and codes guide */
 
 test('guide: converter factors agree with the handbook conversion tables', () => {
@@ -145,6 +179,14 @@ test('guide: converter factors agree with the handbook conversion tables', () =>
     assert.ok(Math.abs(got - v) / v < 0.006, `${g} 1 ${a} = ${got} ${b}, handbook ${v}`);
   }
   assert.equal(Object.keys(FACTORS).length, 6);
+});
+
+test('guide: the field calculators and the inch-to-mm input are rendered in every language', () => {
+  for (const lang of LANGS) {
+    const g = createGuide({ lang, t: (v) => (v && typeof v === 'object' ? v[lang] : v), esc: (x) => String(x), href: () => '#' });
+    const html = g.view();
+    for (const id of ['gd-calc', 'gd-air-cap', 'gd-pipe', 'gd-pump-d', 'gd-foam-w', 'gd-w-body', 'gd-in']) assert.match(html, new RegExp(`id="${id}"`), `${lang} ${id}`);
+  }
 });
 
 test('guide: IADC codes decode digit by digit with the handbook letter suffixes', () => {
@@ -201,6 +243,10 @@ test('pages: every translated element has English and Russian text', () => {
     }
   }
   assert.deepEqual(missing, []);
+});
+
+test('pages: both headers link the image gallery', () => {
+  for (const page of ['index.html', 'urunler/index.html']) assert.match(read(page), /href="\/urunler\/\?galeri=1" data-t="nav.gallery"/, page);
 });
 
 test('pages: header holds the catalog button and the quote button on both pages', () => {

@@ -795,6 +795,37 @@ for p in P:
 bits = [(int(p['id'].split('-')[2]), p['id']) for p in P if re.match(r'dth-bit-\d+-', p['id'])]
 for hid, lo, hi in NMG_DTH_IDS:
     upd(hid)['related'] = [b for mm, b in sorted(bits) if lo <= mm <= hi][:4] + ['sd1080-dth-cekic' if hid == 'nmg-dth-100' else 'dth-cekic-yagi']
+# Every other product and visual of the handbook (page-by-page inventory): new products, extra images on existing
+# products and the full image gallery. Source: scripts/catalog/extra.json.
+EXTRA = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'extra.json')))
+for x in EXTRA['products']:
+    keys = next(c[3] for c in CATS if c[0] == x['cat'])
+    cols = {k: '—' for k in keys}; cols.update({k: v for k, v in (x.get('cols') or {}).items() if k in keys})
+    add(x['id'], x['cat'], x['name'], imgs=x.get('imgs', []), code=x.get('code', ''), cols=cols,
+        text=x.get('text', []), specs=[(lab, val) for lab, val in x.get('specs', [])], tables=x.get('tables', []), lists=x.get('lists', []),
+        related=x.get('related', []), caps=x.get('caps'))
+for pid, extra_imgs in EXTRA['attach'].items():
+    p = upd(pid)
+    have = set(p['imgs'])
+    caps = list(p['caps']) + [''] * (len(p['imgs']) - len(p['caps']))
+    for e in extra_imgs:
+        if img(e['img']) in have: continue
+        p['imgs'].append(img(e['img'])); caps.append(e['cap']); have.add(img(e['img']))
+    p['caps'] = caps if any(caps) else []
+# Facts of the handbook that an existing product page lacked (product-by-product comparison with the PDF).
+for pid, add_ in EXTRA.get('patch', {}).items():
+    p = upd(pid)
+    p['text'] += add_.get('text', [])
+    p['specs'] += [[sp['label'], sp['value']] for sp in add_.get('specs', [])]
+    p['tables'] += add_.get('tables', [])
+    p['lists'] += [{'title': l['title'], 'items': l['items'], 'ordered': False} for l in add_.get('lists', [])]
+# Per-product review of photos and descriptions: final image list and captions, rewritten description, corrected name.
+for pid, o in EXTRA.get('pages', {}).items():
+    p = upd(pid)
+    if 'imgs' in o: p['imgs'] = [img(n) for n in o['imgs']]; p['caps'] = o.get('caps') or []
+    if o.get('text'): p['text'] = o['text']
+    if o.get('name'): p['name'] = o['name']
+FIGURES = [{'img': img(f['img']), 'cap': f['cap'], 'topic': f['topic'], 'products': f.get('products', [])} for f in EXTRA['figures']]
 ids = {p['id'] for p in P}
 assert len(ids) == len(P), 'duplicate ids'
 for p in P:
@@ -810,6 +841,13 @@ for c in CATS:
 cats = [{'id': c[0], 'name': c[1], 'intro': c[2], 'cols': [{'key': k, 'label': COLS[k]} for k in c[3]], 'img': img(c[4]), 'count': sum(1 for p in P if p['cat'] == c[0])} for c in CATS]
 SHARED = {'dth-faces': {'title': L('Ayna profilleri', 'Face designs', 'Профили торца'), 'pairs': FACE_TXT},
           'dth-inserts': {'title': L('Buton (insört) tipleri', 'Insert types', 'Типы штырей'), 'pairs': INS_TXT}}
-out = typo({'cats': cats, 'shared': SHARED, 'products': P})
+# gallery links follow the final product pages: a figure links to every product that shows it
+for f in FIGURES:
+    f['products'] = [p['id'] for p in P if f['img'] in p['imgs']]
+for f in FIGURES:
+    assert os.path.exists(os.path.join(ROOT, 'public') + f['img'] + ('' if f['img'].endswith('.webp') else '.webp')), f['img']
+    assert all(r in ids for r in f['products']), f
+    assert f['topic'] in {c[0] for c in CATS} | {'tech', 'company', 'stock'}, f
+out = typo({'cats': cats, 'shared': SHARED, 'products': P, 'figures': FIGURES})
 json.dump(out, open(os.environ.get('CATALOG_OUT') or os.path.join(ROOT, 'public', 'data', 'catalog.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('products', len(P), 'missing', MISSING)
