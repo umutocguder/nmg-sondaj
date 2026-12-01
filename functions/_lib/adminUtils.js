@@ -243,6 +243,34 @@ function safeJsonParse(raw, fallback) {
 }
 
 /**
+ * Serializes a string or trilingual {tr, en, ru} code field safely for D1 TEXT storage.
+ * @param {unknown} rawCode
+ * @returns {string}
+ */
+export function serializeCodeField(rawCode) {
+  if (rawCode && typeof rawCode === 'object') {
+    return JSON.stringify(rawCode);
+  }
+  return String(rawCode ?? '').trim().slice(0, 500);
+}
+
+/**
+ * Parses a stored D1 code string back into string or trilingual {tr, en, ru} object.
+ * @param {unknown} rawCode
+ * @returns {string | Record<string, string>}
+ */
+export function parseCodeField(rawCode) {
+  const s = String(rawCode ?? '');
+  if (s.startsWith('{') && s.endsWith('}')) {
+    const parsed = safeJsonParse(s, null);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed;
+    }
+  }
+  return s;
+}
+
+/**
  * Normalizes a D1 catalog_products row into the frontend catalog product shape.
  * @param {Record<string, any>} row
  * @returns {Record<string, any>}
@@ -282,7 +310,7 @@ export function rowToCatalogProduct(row) {
   return {
     id: String(row.id),
     cat: String(row.cat),
-    code: String(row.code || ''),
+    code: parseCodeField(row.code),
     name: { tr: trName, en: enName, ru: ruName },
     cols: safeJsonParse(row.cols_json, {}),
     text,

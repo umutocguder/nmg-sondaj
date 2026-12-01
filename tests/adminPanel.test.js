@@ -12,12 +12,15 @@ import { fileURLToPath } from 'node:url';
 
 import {
   mergeCatalogWithOverrides,
+  parseCodeField,
+  serializeCodeField,
   signSessionToken,
   slugify,
   timingSafeEqual,
   verifySessionToken
 } from '../functions/_lib/adminUtils.js';
 import { onRequestPost as loginPost } from '../functions/api/admin/login.js';
+import { onRequestDelete as productsDelete } from '../functions/api/admin/products.js';
 import { onRequestGet as mediaGet } from '../functions/api/media/[[key]].js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -177,3 +180,95 @@ test('R2 media endpoint rejects traversal and streams stored WebP objects', asyn
   assert.equal(okRes.headers.get('Content-Type'), 'image/webp');
   assert.equal(okRes.headers.get('ETag'), '"etag-123"');
 });
+
+test('Deleting a static product with trilingual object code succeeds without D1 type errors', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin' }, secret);
+  const trilingualCode = { tr: 'Yedek parça', en: 'Spare part', ru: 'Запчасть' };
+  const fakeCatalog = {
+    cats: [{ id: 'core', name: { tr: 'Karot' }, count: 1 }],
+    products: [
+      {
+        id: 'bit-tutucu-halkalar',
+        cat: 'core',
+        code: trilingualCode,
+        name: { tr: 'Bit tutucu halkalar', en: 'Bit retaining rings', ru: 'Стопорные кольца' },
+        cols: { type: { tr: 'Yedek parça', en: 'Spare part', ru: 'Запчасть' } },
+        text: [],
+        specs: [],
+        imgs: [],
+        caps: [],
+        related: []
+      }
+    ]
+  };
+
+  const storedRows = [];
+  const fakeDb = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          for (const arg of args) {
+            assert.notEqual(typeof arg, 'object', `D1 bind received object argument for SQL: ${sql}`);
+            assert.notEqual(arg, undefined, `D1 bind received undefined argument for SQL: ${sql}`);
+          }
+          return {
+            first: async () => null,
+            run: async () => {
+              if (sql.includes('INSERT INTO catalog_products')) {
+                storedRows.push({
+                  id: args[0],
+                  cat: args[1],
+                  code: args[2],
+                  name_tr: args[3],
+                  name_en: args[4],
+                  name_ru: args[5],
+                  cols_json: args[6],
+                  text_json: args[7],
+                  specs_json: args[8],
+                  imgs_json: args[9],
+                  caps_json: args[10],
+                  related_json: args[11],
+                  is_deleted: 1
+                });
+              }
+              return { success: true };
+            }
+          };
+        }
+      };
+    }
+  };
+
+  const res = await productsDelete({
+    request: new Request('https://sondaj.11hopem.com/api/admin/products?id=bit-tutucu-halkalar', {
+      method: 'DELETE',
+      headers: { Cookie: `nmg_admin=${encodeURIComponent(token)}` }
+    }),
+    env: {
+      ADMIN_PASSWORD: 'correct-password-123',
+      SESSION_SECRET: secret,
+      DB: fakeDb,
+      ASSETS: { fetch: async () => new Response(JSON.stringify(fakeCatalog), { status: 200 }) }
+    },
+    waitUntil: () => {}
+  });
+
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.deleted, 'soft');
+  assert.equal(storedRows.length, 1);
+  assert.deepEqual(parseCodeField(serializeCodeField(trilingualCode)), trilingualCode);
+  assert.deepEqual(parseCodeField(storedRows[0].code), trilingualCode);
+
+  const mergedDeleted = mergeCatalogWithOverrides(fakeCatalog, storedRows);
+  assert.equal(mergedDeleted.products.length, 0);
+
+  const restored = mergeCatalogWithOverrides(fakeCatalog, [{ ...storedRows[0], is_deleted: 0 }]);
+  assert.deepEqual(restored.products[0].code, trilingualCode);
+
+  const adminJs = fs.readFileSync(path.join(ROOT_DIR, 'public/yonetim/admin.js'), 'utf8');
+  assert.doesNotMatch(adminJs, /\$\{esc\(p\.code/);
+});
+

@@ -10,6 +10,7 @@ import {
   mergeCatalogWithOverrides,
   requireAdmin,
   rowToCatalogProduct,
+  serializeCodeField,
   slugify
 } from '../../_lib/adminUtils.js';
 
@@ -132,7 +133,7 @@ export async function onRequestPost(context) {
     id = `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
   }
 
-  const code = String(body?.code || '').trim().slice(0, 120);
+  const code = serializeCodeField(body?.code);
   const cols = body?.cols && typeof body.cols === 'object' ? body.cols : {};
   const cleanCols = {};
   for (const [k, v] of Object.entries(cols)) {
@@ -265,38 +266,42 @@ export async function onRequestDelete(context) {
   }
 
   const now = new Date().toISOString();
-  const existing = await env.DB.prepare('SELECT id FROM catalog_products WHERE id = ?').bind(id).first();
-  if (existing) {
-    await env.DB.prepare('UPDATE catalog_products SET is_deleted = 1, updated_at = ? WHERE id = ?')
-      .bind(now, id)
-      .run();
-  } else if (baseProduct) {
-    await env.DB.prepare(`
-      INSERT INTO catalog_products (
-        id, cat, code, name_tr, name_en, name_ru,
-        cols_json, text_json, specs_json, imgs_json, caps_json, related_json,
-        is_deleted, sort_order, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)
-    `)
-      .bind(
-        baseProduct.id,
-        baseProduct.cat,
-        baseProduct.code || '',
-        baseProduct.name?.tr || baseProduct.id,
-        baseProduct.name?.en || baseProduct.id,
-        baseProduct.name?.ru || baseProduct.id,
-        JSON.stringify(baseProduct.cols || {}),
-        JSON.stringify(baseProduct.text || []),
-        JSON.stringify(baseProduct.specs || []),
-        JSON.stringify(baseProduct.imgs || []),
-        JSON.stringify(baseProduct.caps || []),
-        JSON.stringify(baseProduct.related || []),
-        now,
-        now
-      )
-      .run();
-  } else {
-    return jsonResponse({ ok: false, error: 'Product not found.' }, 404);
+  try {
+    const existing = await env.DB.prepare('SELECT id FROM catalog_products WHERE id = ?').bind(id).first();
+    if (existing) {
+      await env.DB.prepare('UPDATE catalog_products SET is_deleted = 1, updated_at = ? WHERE id = ?')
+        .bind(now, id)
+        .run();
+    } else if (baseProduct) {
+      await env.DB.prepare(`
+        INSERT INTO catalog_products (
+          id, cat, code, name_tr, name_en, name_ru,
+          cols_json, text_json, specs_json, imgs_json, caps_json, related_json,
+          is_deleted, sort_order, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)
+      `)
+        .bind(
+          String(baseProduct.id),
+          String(baseProduct.cat),
+          serializeCodeField(baseProduct.code),
+          String(baseProduct.name?.tr || baseProduct.id),
+          String(baseProduct.name?.en || baseProduct.name?.tr || baseProduct.id),
+          String(baseProduct.name?.ru || baseProduct.name?.en || baseProduct.name?.tr || baseProduct.id),
+          JSON.stringify(baseProduct.cols || {}),
+          JSON.stringify(baseProduct.text || []),
+          JSON.stringify(baseProduct.specs || []),
+          JSON.stringify(baseProduct.imgs || []),
+          JSON.stringify(baseProduct.caps || []),
+          JSON.stringify(baseProduct.related || []),
+          now,
+          now
+        )
+        .run();
+    } else {
+      return jsonResponse({ ok: false, error: 'Product not found.' }, 404);
+    }
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err?.message || 'Failed to delete product.' }, 500);
   }
 
   context.waitUntil(logCloudAudit('security_audit_logs', 'admin_product_delete', { productId: id }));

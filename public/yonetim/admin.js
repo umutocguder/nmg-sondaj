@@ -19,7 +19,8 @@ const state = {
 const $ = (id) => document.getElementById(id);
 
 function esc(raw) {
-  return String(raw ?? '')
+  const val = raw && typeof raw === 'object' ? trText(raw) : raw;
+  return String(val ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -147,7 +148,7 @@ function renderProductGrid() {
     if (catFilter !== 'ALL' && p.cat !== catFilter) return false;
     if (onlyCustom && !p._custom && !p._overridden) return false;
     if (query) {
-      const hay = `${p.id} ${p.code || ''} ${trText(p.name)}`.toLowerCase();
+      const hay = `${p.id} ${trText(p.code)} ${trText(p.name)}`.toLowerCase();
       if (!hay.includes(query)) return false;
     }
     return true;
@@ -182,7 +183,7 @@ function renderProductGrid() {
         <div class="adm-card-body">
           <div class="adm-card-cat">${esc(catName)}</div>
           <h3 class="adm-card-title">${esc(trText(p.name))}</h3>
-          <div class="adm-card-code">${esc(p.code || p.id)}</div>
+          <div class="adm-card-code">${esc(trText(p.code) || p.id)}</div>
         </div>
         <div class="adm-card-actions">${actions}</div>
       </article>
@@ -307,7 +308,7 @@ function openProductEditor(product = null) {
 
   const catId = product?.cat || state.cats[0]?.id || 'tricone';
   $('ed-cat').value = catId;
-  $('ed-code').value = product?.code || '';
+  $('ed-code').value = trText(product?.code);
   $('ed-name-tr').value = trText(product?.name || '');
   $('ed-name-en').value = product?.name?.en && product.name.en !== product.name.tr ? product.name.en : '';
   $('ed-name-ru').value = product?.name?.ru && product.name.ru !== product.name.en ? product.name.ru : '';
