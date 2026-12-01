@@ -202,6 +202,13 @@
   margin-bottom: 18px;
 }
 
+.adm-filter-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
 .adm-check {
   display: inline-flex;
   align-items: center;

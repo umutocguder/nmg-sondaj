@@ -71,10 +71,16 @@
               <option value="ALL">Tüm Kategoriler</option>
             </select>
           </label>
-          <label class="adm-check">
-            <input id="adm-only-custom" type="checkbox" />
-            <span>Sadece panelden eklenen / düzenlenenler</span>
-          </label>
+          <div class="adm-filter-checks">
+            <label class="adm-check">
+              <input id="adm-only-custom" type="checkbox" />
+              <span>Sadece panelden eklenen / düzenlenenler</span>
+            </label>
+            <label class="adm-check">
+              <input id="adm-no-img" type="checkbox" />
+              <span>Sadece fotoğrafsızlar</span>
+            </label>
+          </div>
         </div>
         <div id="adm-grid" class="adm-grid"></div>
       </section>
@@ -164,7 +170,7 @@
 
             <div class="adm-ed-section">
               <div class="adm-sec-head">
-                <h3>4. Ürün Fotoğrafları (<span id="ed-img-count">0</span>)</h3>
+                <h3>4. Ürün Fotoğrafları (<span id="ed-img-count">0</span> · Opsiyonel)</h3>
                 <div class="adm-photo-tools">
                   <button id="ed-pick-library" class="btn-ghost btn-sm" type="button">Medyadan Seç</button>
                   <label class="btn btn-sm adm-upload-label">
@@ -174,7 +180,8 @@
                 </div>
               </div>
               <div id="ed-dropzone" class="adm-dropzone">
-                <p>Fotoğrafları buraya sürükleyip bırakın veya yukarıdan <strong>+ Fotoğraf Ekle</strong> butonunu kullanın.<br />
+                <p>Fotoğraf eklemek zorunlu değildir — dilerseniz fotoğrafsız ürün kaydedebilirsiniz.<br />
+                Fotoğrafları buraya sürükleyip bırakın veya yukarıdan <strong>+ Fotoğraf Ekle</strong> butonunu kullanın.<br />
                 <small>Yüksek çözünürlüklü JPEG/PNG dosyalar yüklenmeden önce otomatik WebP formatına optimize edilir.</small></p>
               </div>
               <div id="ed-upload-progress" class="adm-progress" hidden></div>

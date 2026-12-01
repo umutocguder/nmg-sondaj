@@ -347,6 +347,33 @@ for h in hammers:
     pr = next(p for p in P if p['id'] == h['id'])
     pr['related'] = [b['id'] for b in bits if h['lo'] <= b['mm'] <= h['hi']]
 
+# Photo-less DTH bits grouped by shank series (DHD340, DHD350, DHD360, DHD380, SD10, SD12)
+SHANK_DTH_BITS = [
+    ('DHD340', '4″', [105, 110, 115, 127, 140, 145]),
+    ('DHD350', '5″', [127, 133, 140, 145, 152, 160, 165, 171, 178]),
+    ('DHD360', '6″', [152, 160, 165, 171, 178, 190, 203, 216, 220, 225]),
+    ('DHD380', '8″', [203, 216, 220, 225, 228, 240, 245, 254, 270, 280, 295, 305]),
+    ('SD10', '10″', [254, 270, 280, 295, 305, 311, 330, 340, 350, 375, 381, 393]),
+    ('SD12', '12″', [302, 311, 350, 375, 381, 445]),
+]
+K['shank'] = L('Şank tipi', 'Shank type', 'Тип хвостовика')
+for shank, cls, diameters in SHANK_DTH_BITS:
+    shank_slug = shank.lower()
+    for mm in diameters:
+        pid = f'dth-bit-{mm}-{shank_slug}'
+        rel = [h['id'] for h in hammers if h['lo'] <= mm <= h['hi']]
+        add(pid, 'dth-bit',
+            L(f'DTH bit {mm} mm ({shank})', f'DTH bit {mm} mm ({shank})', f'Коронка DTH {mm} мм ({shank})'),
+            imgs=[], code=f'{shank} · {mm} mm',
+            cols={'size': '—', 'mm': str(mm), 'weight': '—', 'hammer': f'{shank} ({cls})', 'hammer_od': '—'},
+            text=[L(f'{mm} mm çaplı {shank} ({cls}) şanklı delik dibi (DTH) buton biti.',
+                    f'{mm} mm down-the-hole (DTH) button bit with {shank} ({cls}) shank.',
+                    f'Штыревая коронка DTH {mm} мм с хвостовиком {shank} ({cls}).')],
+            specs=[('dia', f'{mm} mm'), ('hammer', f'{shank} ({cls})'), ('shank', shank)],
+            feats=[FACE_NAMES[k] for k in ('concave', 'flat', 'convex', 'step')],
+            lists=[{'ref': 'dth-faces'}, {'ref': 'dth-inserts'}],
+            related=rel)
+
 # ---------- Tricone ----------
 IADC_TABLES = [
  {'title': L('IADC kodu — 1. hane: matkap tipi', 'IADC code — 1st digit: bit type', 'Код IADC — 1-я цифра: тип долота'),

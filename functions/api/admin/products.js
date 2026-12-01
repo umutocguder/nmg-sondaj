@@ -137,7 +137,15 @@ export async function onRequestPost(context) {
   const cols = body?.cols && typeof body.cols === 'object' ? body.cols : {};
   const cleanCols = {};
   for (const [k, v] of Object.entries(cols)) {
-    cleanCols[String(k).slice(0, 40)] = String(v ?? '').trim().slice(0, 160);
+    const key = String(k).slice(0, 40);
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      const tr = String(v.tr || '').trim().slice(0, 160);
+      const en = String(v.en || '').trim().slice(0, 160) || tr;
+      const ru = String(v.ru || '').trim().slice(0, 160) || en;
+      cleanCols[key] = { tr, en, ru };
+    } else {
+      cleanCols[key] = String(v ?? '').trim().slice(0, 160);
+    }
   }
 
   const textArr = Array.isArray(body?.text)

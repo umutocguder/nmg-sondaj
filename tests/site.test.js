@@ -127,6 +127,26 @@ test('catalog: key handbook facts are present', () => {
   assert.equal(pipe.rows[0].at(-1), 'IEU');
 });
 
+test('catalog: all 55 shank-grouped DTH bits are present without photos', () => {
+  const expected = {
+    dhd340: [105, 110, 115, 127, 140, 145],
+    dhd350: [127, 133, 140, 145, 152, 160, 165, 171, 178],
+    dhd360: [152, 160, 165, 171, 178, 190, 203, 216, 220, 225],
+    dhd380: [203, 216, 220, 225, 228, 240, 245, 254, 270, 280, 295, 305],
+    sd10: [254, 270, 280, 295, 305, 311, 330, 340, 350, 375, 381, 393],
+    sd12: [302, 311, 350, 375, 381, 445]
+  };
+  for (const [shank, sizes] of Object.entries(expected)) {
+    for (const mm of sizes) {
+      const item = catalog.products.find((x) => x.id === `dth-bit-${mm}-${shank}`);
+      assert.ok(item, `missing dth-bit-${mm}-${shank}`);
+      assert.equal(item.cat, 'dth-bit');
+      assert.equal(item.cols.mm, String(mm));
+      assert.deepEqual(item.imgs, []);
+    }
+  }
+});
+
 test('gallery: every handbook figure is listed once with an existing image, trilingual caption and valid product links', () => {
   const figs = catalog.figures;
   assert.ok(Array.isArray(figs) && figs.length >= 150, `only ${figs?.length} figures`);

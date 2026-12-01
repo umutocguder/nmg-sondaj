@@ -20,7 +20,10 @@ import {
   verifySessionToken
 } from '../functions/_lib/adminUtils.js';
 import { onRequestPost as loginPost } from '../functions/api/admin/login.js';
-import { onRequestDelete as productsDelete } from '../functions/api/admin/products.js';
+import {
+  onRequestDelete as productsDelete,
+  onRequestPost as productsPost
+} from '../functions/api/admin/products.js';
 import { onRequestGet as mediaGet } from '../functions/api/media/[[key]].js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -270,5 +273,88 @@ test('Deleting a static product with trilingual object code succeeds without D1 
 
   const adminJs = fs.readFileSync(path.join(ROOT_DIR, 'public/yonetim/admin.js'), 'utf8');
   assert.doesNotMatch(adminJs, /\$\{esc\(p\.code/);
+});
+
+test('Admin API allows creating and merging a catalog product without photos', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin' }, secret);
+  const fakeCatalog = {
+    cats: [
+      { id: 'dth-bit', name: { tr: 'DTH bitler' }, count: 0 }
+    ],
+    products: []
+  };
+
+  const storedRows = [];
+  const fakeDb = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            run: async () => {
+              if (sql.includes('INSERT INTO catalog_products')) {
+                storedRows.push({
+                  id: args[0],
+                  cat: args[1],
+                  code: args[2],
+                  name_tr: args[3],
+                  name_en: args[4],
+                  name_ru: args[5],
+                  cols_json: args[6],
+                  text_json: args[7],
+                  specs_json: args[8],
+                  imgs_json: args[9],
+                  caps_json: args[10],
+                  related_json: args[11],
+                  is_deleted: 0,
+                  sort_order: args[12],
+                  created_at: args[13],
+                  updated_at: args[14]
+                });
+              }
+              return { success: true };
+            }
+          };
+        }
+      };
+    }
+  };
+
+  const res = await productsPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/products', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: `nmg_admin=${encodeURIComponent(token)}`
+      },
+      body: JSON.stringify({
+        cat: 'dth-bit',
+        code: 'DHD340 · 110 mm',
+        nameTr: 'DTH bit 110 mm (DHD340)',
+        cols: { size: '—', mm: '110', weight: '—', hammer: 'DHD340 (4″)', hammer_od: '—' },
+        imgs: [],
+        caps: []
+      })
+    }),
+    env: {
+      ADMIN_PASSWORD: 'correct-password-123',
+      SESSION_SECRET: secret,
+      DB: fakeDb,
+      ASSETS: { fetch: async () => new Response(JSON.stringify(fakeCatalog), { status: 200 }) }
+    },
+    waitUntil: () => {}
+  });
+
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.imageCount, 0);
+  assert.equal(storedRows.length, 1);
+  assert.equal(storedRows[0].imgs_json, '[]');
+
+  const merged = mergeCatalogWithOverrides(fakeCatalog, storedRows);
+  assert.equal(merged.products.length, 1);
+  assert.deepEqual(merged.products[0].imgs, []);
+  assert.equal(merged.cats[0].count, 1);
 });
 

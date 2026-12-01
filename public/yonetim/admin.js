@@ -140,6 +140,7 @@ function renderProductGrid() {
   const query = ($('adm-search').value || '').trim().toLowerCase();
   const catFilter = $('adm-cat-filter').value || 'ALL';
   const onlyCustom = $('adm-only-custom').checked;
+  const onlyNoImg = $('adm-no-img')?.checked;
 
   const source = state.tab === 'deleted' ? state.deletedProducts : state.products;
   const catMap = new Map(state.cats.map((c) => [c.id, trText(c.name)]));
@@ -147,6 +148,7 @@ function renderProductGrid() {
   const items = source.filter((p) => {
     if (catFilter !== 'ALL' && p.cat !== catFilter) return false;
     if (onlyCustom && !p._custom && !p._overridden) return false;
+    if (onlyNoImg && Array.isArray(p.imgs) && p.imgs.length > 0) return false;
     if (query) {
       const hay = `${p.id} ${trText(p.code)} ${trText(p.name)}`.toLowerCase();
       if (!hay.includes(query)) return false;
@@ -280,7 +282,7 @@ function renderEditorGallery() {
   $('ed-img-count').textContent = String(state.draftImages.length);
   const host = $('ed-gallery');
   if (!state.draftImages.length) {
-    host.innerHTML = '';
+    host.innerHTML = '<p class="adm-muted">Henüz fotoğraf eklenmedi. Fotoğrafsız olarak kaydedip yayınlayabilirsiniz.</p>';
     return;
   }
   host.innerHTML = state.draftImages.map((img, idx) => `
@@ -412,6 +414,7 @@ function bindEvents() {
   $('adm-search').addEventListener('input', renderProductGrid);
   $('adm-cat-filter').addEventListener('change', renderProductGrid);
   $('adm-only-custom').addEventListener('change', renderProductGrid);
+  $('adm-no-img')?.addEventListener('change', renderProductGrid);
   $('adm-new-btn').addEventListener('click', () => openProductEditor(null));
 
   $('adm-grid').addEventListener('click', async (e) => {

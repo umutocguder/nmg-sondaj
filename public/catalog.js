@@ -113,8 +113,8 @@ function productTable(cat, products, withCat = false) {
   const cols = cat ? cat.cols : [];
   const head = `<tr><th scope="col">${esc(COPY.product)}</th>${withCat ? `<th scope="col">${esc(COPY.category)}</th>` : ''}${cols.map((c) => `<th scope="col">${esc(t(c.label))}</th>`).join('')}</tr>`;
   const rows = products.map((p) => {
-    const im = p.imgs[0];
-    return `<tr><th scope="row" data-l="${esc(COPY.product)}"><a class="ct-pl" href="${href({ u: p.id })}">${im ? `<img src="${thumb(im)}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-noimg"></span>'}<span>${esc(t(p.name))}</span></a></th>${withCat ? `<td data-l="${esc(COPY.category)}">${esc(t(catOf(p.cat).name))}</td>` : ''}${cols.map((c) => `<td data-l="${esc(t(c.label))}">${esc(t(p.cols[c.key]) || '—')}</td>`).join('')}</tr>`;
+    const im = (p.imgs || [])[0];
+    return `<tr><th scope="row" data-l="${esc(COPY.product)}"><a class="ct-pl" href="${href({ u: p.id })}">${im ? `<img src="${thumb(im)}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}</span></a></th>${withCat ? `<td data-l="${esc(COPY.category)}">${esc(t(catOf(p.cat).name))}</td>` : ''}${cols.map((c) => `<td data-l="${esc(t(c.label))}">${esc(t((p.cols || {})[c.key]) || '—')}</td>`).join('')}</tr>`;
   }).join('');
   return `<div class="table-wrap ct-table"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -200,7 +200,7 @@ const norm = (s) => String(s).toLocaleLowerCase(lang === 'tr' ? 'tr' : lang).rep
 function viewSearch(q) {
   document.title = `${COPY.results} — NMG Sondaj`;
   const words = norm(q).split(' ').filter(Boolean);
-  const hay = (p) => norm([t(p.name), t(p.code), ...Object.values(p.cols).map(t), ...p.specs.map(([, v]) => t(v)), t(catOf(p.cat).name)].join(' '));
+  const hay = (p) => norm([t(p.name), t(p.code), ...Object.values(p.cols || {}).map(t), ...(p.specs || []).map(([, v]) => t(v)), t(catOf(p.cat)?.name)].join(' '));
   const hits = DATA.products.filter((p) => { const h = hay(p); return words.every((w) => h.includes(w)); });
   return `<nav class="ct-crumbs" aria-label="breadcrumb"><a href="${href({})}">${esc(COPY.title)}</a> <span aria-hidden="true">›</span> <span>${esc(COPY.results)}</span></nav>
     <h1 id="ct-title">${esc(COPY.results)}: “${esc(q)}”</h1>${searchBox(q)}
@@ -224,44 +224,51 @@ function listHtml(l) {
   return `<div class="ct-block"><h3>${esc(t(item.title))}</h3><${tag} class="${item.inline ? 'ct-chips' : 'ct-list'}">${item.items.map((i) => `<li>${esc(t(i))}</li>`).join('')}</${tag}></div>`;
 }
 function cards(ids) {
-  return `<div class="ct-cards">${ids.map((id) => byId.get(id)).filter(Boolean).map((p) => `<a class="ct-card" href="${href({ u: p.id })}">${p.imgs[0] ? `<img src="${thumb(p.imgs[0])}" alt="" loading="lazy" decoding="async" />` : ''}<span>${esc(t(p.name))}</span></a>`).join('')}</div>`;
+  return `<div class="ct-cards">${ids.map((id) => byId.get(id)).filter(Boolean).map((p) => `<a class="ct-card" href="${href({ u: p.id })}">${(p.imgs || [])[0] ? `<img src="${thumb(p.imgs[0])}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-card-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}</span></a>`).join('')}</div>`;
 }
 
 function viewProduct(p) {
   const c = catOf(p.cat);
   const name = t(p.name);
+  const imgs = Array.isArray(p.imgs) ? p.imgs : [];
+  const text = Array.isArray(p.text) ? p.text : [];
+  const specs = Array.isArray(p.specs) ? p.specs : [];
+  const feats = Array.isArray(p.feats) ? p.feats : [];
+  const tables = Array.isArray(p.tables) ? p.tables : [];
+  const lists = Array.isArray(p.lists) ? p.lists : [];
+  const related = Array.isArray(p.related) ? p.related : [];
   document.title = `${name} — NMG Sondaj`;
   const meta = document.querySelector('meta[name="description"]');
-  if (meta) meta.setAttribute('content', `${name}. ${t(p.text[0] || c.intro)}`.slice(0, 300));
+  if (meta) meta.setAttribute('content', `${name}. ${t(text[0] || c.intro)}`.slice(0, 300));
   const siblings = DATA.products.filter((x) => x.cat === p.cat);
   const i = siblings.indexOf(p);
   const prev = siblings[i - 1];
   const next = siblings[i + 1];
-  const gallery = p.imgs.length ? `<div class="ct-gallery">
-      <button type="button" class="ct-main-img" data-i="0" aria-label="${esc(COPY.open)}"><img src="${full(p.imgs[0])}" alt="${esc(name)}" decoding="async" /></button>
+  const gallery = imgs.length ? `<div class="ct-gallery">
+      <button type="button" class="ct-main-img" data-i="0" aria-label="${esc(COPY.open)}"><img src="${full(imgs[0])}" alt="${esc(name)}" decoding="async" /></button>
       ${p.caps?.length ? `<p class="ct-cap">${esc(t(p.caps[0]))}</p>` : ''}
-      ${p.imgs.length > 1 ? `<ul class="ct-thumbs">${p.imgs.map((s, k) => `<li><button type="button" data-i="${k}" aria-label="${esc(COPY.photo)} ${k + 1}"${k === 0 ? ' aria-current="true"' : ''}><img src="${thumb(s)}" alt="" loading="lazy" decoding="async" /></button></li>`).join('')}</ul>` : ''}
+      ${imgs.length > 1 ? `<ul class="ct-thumbs">${imgs.map((s, k) => `<li><button type="button" data-i="${k}" aria-label="${esc(COPY.photo)} ${k + 1}"${k === 0 ? ' aria-current="true"' : ''}><img src="${thumb(s)}" alt="" loading="lazy" decoding="async" /></button></li>`).join('')}</ul>` : ''}
     </div>` : '';
   const quote = `${href({ urun: name }, '/')}#teklif-al`;
-  const keySpecs = p.specs.length ? `<table class="ct-keyspecs"><caption>${esc(COPY.specs)}</caption><tbody>${specRows(p.specs)}</tbody></table>` : '';
+  const keySpecs = specs.length ? `<table class="ct-keyspecs"><caption>${esc(COPY.specs)}</caption><tbody>${specRows(specs)}</tbody></table>` : '';
   return `<nav class="ct-crumbs" aria-label="breadcrumb"><a href="${href({})}">${esc(COPY.title)}</a> <span aria-hidden="true">›</span> <a href="${href({ k: c.id })}">${esc(t(c.name))}</a> <span aria-hidden="true">›</span> <span>${esc(name)}</span></nav>
     <div class="ct-layout">${sidebar(c.id)}<article class="ct-content ct-product">
-      <div class="ct-hero">
+      <div class="ct-hero${imgs.length ? '' : ' ct-hero-noimg'}">
         ${gallery}
         <div class="ct-summary">
           <p class="ct-kicker">${esc(t(c.name))}</p>
           <h1 id="ct-title">${esc(name)}</h1>
           ${t(p.code) ? `<p class="ct-code">${esc(t(p.code))}</p>` : ''}
-          ${p.text.map((x) => `<p>${esc(t(x))}</p>`).join('')}
+          ${text.map((x) => `<p>${esc(t(x))}</p>`).join('')}
           <div class="ct-actions"><a class="btn" href="${quote}">${esc(COPY.quote)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a><a class="btn btn-line" href="tel:4444889">${esc(COPY.call)}</a></div>
         </div>
       </div>
       ${keySpecs ? `<div class="ct-block">${keySpecs}</div>` : ''}
-      ${p.feats.length ? `<div class="ct-block"><h3>${esc(COPY.feats)}</h3><ul class="ct-chips">${p.feats.map((f) => `<li>${esc(t(f))}</li>`).join('')}</ul></div>` : ''}
-      ${p.tables.map(tableHtml).join('')}
-      ${p.lists.map(listHtml).join('')}
+      ${feats.length ? `<div class="ct-block"><h3>${esc(COPY.feats)}</h3><ul class="ct-chips">${feats.map((f) => `<li>${esc(t(f))}</li>`).join('')}</ul></div>` : ''}
+      ${tables.map(tableHtml).join('')}
+      ${lists.map(listHtml).join('')}
       ${p.note ? `<p class="ct-note">${esc(t(p.note))}</p>` : ''}
-      ${p.related.length ? `<div class="ct-block"><h3>${esc(COPY.related)}</h3>${cards(p.related)}</div>` : ''}
+      ${related.length ? `<div class="ct-block"><h3>${esc(COPY.related)}</h3>${cards(related)}</div>` : ''}
       <nav class="ct-pager" aria-label="${esc(COPY.same)}">
         ${prev ? `<a href="${href({ u: prev.id })}" rel="prev"><small>← ${esc(COPY.prev)}</small><span>${esc(t(prev.name))}</span></a>` : '<span></span>'}
         ${next ? `<a href="${href({ u: next.id })}" rel="next"><small>${esc(COPY.next)} →</small><span>${esc(t(next.name))}</span></a>` : '<span></span>'}
