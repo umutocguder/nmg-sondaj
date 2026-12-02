@@ -106,13 +106,13 @@ class TriconeBitViewer {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(width, height, false);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.22;
+    this.renderer.toneMappingExposure = 1.06;
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
     keyLight.position.set(8, 14, 10);
     this.scene.add(keyLight);
 
@@ -266,13 +266,17 @@ class TriconeBitViewer {
 
   setXray(enabled) {
     this.xrayEnabled = enabled;
-    for (const [id, entry] of this.partMap) {
-      const isCone = id !== 'bit_base';
+    for (const [, entry] of this.partMap) {
       entry.object.traverse((child) => {
         if (!child.isMesh || !child.material) return;
-        if (enabled && isCone) {
+        const matName = child.material.name || '';
+        const isConeShell = matName === 'ConeShellCharcoal';
+        const isTeeth = matName === 'CarbideInsertGold';
+        const isBodyShell = matName === 'ForgedBodySteel';
+
+        if (enabled && (isConeShell || isTeeth || isBodyShell)) {
           child.material.transparent = true;
-          child.material.opacity = 0.25;
+          child.material.opacity = isConeShell ? 0.22 : isTeeth ? 0.45 : 0.62;
           child.material.depthWrite = false;
         } else {
           child.material.transparent = child.userData.baseTransparent;
