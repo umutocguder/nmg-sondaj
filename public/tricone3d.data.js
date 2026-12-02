@@ -9,11 +9,11 @@ export const TRICONE_PARTS = [
     id: 'cone_1',
     order: 1,
     weightKg: 6.4,
-    specs: ['IADC 537 Profile', 'Spearpoint Nose', '22x TCI Buttons'],
+    specs: ['TCI Cutter #1', 'Intermeshing Teeth', 'Journal Mounted'],
     name: {
-      tr: '1. Koni (Merkez Burunlu Koni)',
-      en: 'Cone #1 (Spearpoint Center Cone)',
-      ru: 'Шарошка №1 (с центральным конусом)'
+      tr: '1. Koni (Döner Kesici Başlık #1)',
+      en: 'Cone #1 (Roller Cutter #1)',
+      ru: 'Шарошка №1 (режущая головка №1)'
     },
     material: {
       tr: 'Sementasyon Çeliği + Tungsten Karbür (TCI)',
@@ -21,20 +21,20 @@ export const TRICONE_PARTS = [
       ru: 'Цементируемая сталь + твёрдый сплав (TCI)'
     },
     role: {
-      tr: 'Merkez burun (spearpoint) dişleriyle kuyu eksenini kırar ve dış sıra butonlarıyla çap kalibrasyonuna katılır.',
-      en: 'Breaks the borehole center axis with its spearpoint nose inserts while contributing to outer gage cutting.',
-      ru: 'Разрушает центр забоя вершинной вставкой и участвует в калибровке диаметра скважины.'
+      tr: 'Kendi rulman yatağı ekseninde dönerek kuyu merkezini ve taban kayasını karbür dişlerle kırar.',
+      en: 'Rotates freely on its angled bearing journal to crush bottom-hole and center rock with carbide inserts.',
+      ru: 'Вращается на наклонной цапфе и разрушает породу забоя твердосплавными зубьями.'
     }
   },
   {
     id: 'cone_2',
     order: 2,
     weightKg: 6.2,
-    specs: ['Intermeshing Rows', 'Conical TCI', 'Self-Cleaning'],
+    specs: ['TCI Cutter #2', 'Staggered Rows', 'Self-Cleaning'],
     name: {
-      tr: '2. Koni (Orta Kesici Koni)',
-      en: 'Cone #2 (Intermediate Cutter Cone)',
-      ru: 'Шарошка №2 (промежуточная)'
+      tr: '2. Koni (Döner Kesici Başlık #2)',
+      en: 'Cone #2 (Roller Cutter #2)',
+      ru: 'Шарошка №2 (режущая головка №2)'
     },
     material: {
       tr: 'Sementasyon Çeliği + Tungsten Karbür (TCI)',
@@ -42,20 +42,20 @@ export const TRICONE_PARTS = [
       ru: 'Цементируемая сталь + твёрдый сплав (TCI)'
     },
     role: {
-      tr: '1. ve 3. konilerin diş sıraları arasına çarpmadan geçecek şekilde kademeli yerleştirilmiş orta kırma konisidir.',
-      en: 'Staggered intermediate drive rows intermesh cleanly between Cone #1 and Cone #3 without tooth interference.',
-      ru: 'Смещённые средние венцы входят в зацепление между шарошками №1 и №3 без взаимного касания.'
+      tr: '1. ve 3. konilerin diş sıraları arasına kademeli olarak yerleşir ve sıkışmayı önleyen kendi kendini temizleyen diş geometrisi sunar.',
+      en: 'Staggered drive rows intermesh smoothly between Cone #1 and Cone #3 with self-cleaning tooth spacing.',
+      ru: 'Смещённые венцы входят в зацепление между шарошками №1 и №3 без взаимного заклинивания.'
     }
   },
   {
     id: 'cone_3',
     order: 3,
     weightKg: 6.3,
-    specs: ['Beveled Gage Heel', '60 HRC Cone Shell', '20x TCI Buttons'],
+    specs: ['TCI Cutter #3', 'Gage Heel Row', '60 HRC Surface'],
     name: {
-      tr: '3. Koni (Dış Çap ve Ara Koni)',
-      en: 'Cone #3 (Gage & Drive Cone)',
-      ru: 'Шарошка №3 (калибрующая и приводная)'
+      tr: '3. Koni (Döner Kesici Başlık #3)',
+      en: 'Cone #3 (Roller Cutter #3)',
+      ru: 'Шарошка №3 (режущая головка №3)'
     },
     material: {
       tr: 'Sementasyon Çeliği + Tungsten Karbür (TCI)',
@@ -63,114 +63,30 @@ export const TRICONE_PARTS = [
       ru: 'Цементируемая сталь + твёрдый сплав (TCI)'
     },
     role: {
-      tr: 'Pahlı topuk sırasıyla 215,9 mm (8 1/2″) kuyu duvar çapını sabit tutar ve taban kayasını parçalar.',
-      en: 'Maintains exact 215.9 mm (8 1/2″) borehole gage with its beveled heel row while crushing bottom-hole rock.',
-      ru: 'Поддерживает точный диаметр скважины 215,9 мм (8 1/2″) калибрующим венцом и дробит забой.'
+      tr: 'Pahlı topuk diş sırasıyla kuyu duvar çapını kalibre eder ve yüksek basınç altında kaya parçalama yükünü paylaşır.',
+      en: 'Maintains accurate borehole wall gage via its heel row while sharing bottom-hole rock crushing load.',
+      ru: 'Калибрует стенку скважины периферийным венцом и распределяет нагрузку разрушения породы.'
     }
   },
   {
-    id: 'bearing_journals',
+    id: 'bit_base',
     order: 4,
-    weightKg: 5.4,
-    specs: ['3x Stepped Spindle', 'HNBR O-Ring Seal', 'Pilot Nose'],
+    weightKg: 41.0,
+    specs: ['API Reg Pin', '3x Angled Journals', '3x Jet Nozzles'],
     name: {
-      tr: '3× Rulman Yatağı Mili ve Keçe',
-      en: '3x Bearing Journals & O-Ring Seals',
-      ru: '3× Цапфы подшипников и уплотнения'
+      tr: 'Ana Gövde, API Pin ve 3× Rulman Mili',
+      en: 'Bit Body, API Pin & 3x Bearing Journals',
+      ru: 'Корпус долота, ниппель API и 3× цапфы'
     },
     material: {
-      tr: 'Krom-Molibden Alaşımlı Çelik + HNBR O-Ring',
-      en: 'Cr-Mo Alloy Steel + HNBR Elastomer O-Ring',
-      ru: 'Хромомолибденовая сталь + уплотнение HNBR'
+      tr: 'Dövme 4145H / 42CrMo4 Alaşımlı Çelik',
+      en: 'Forged 4145H / 42CrMo4 Alloy Steel',
+      ru: 'Кованая легированная сталь 4145H / 42CrMo4'
     },
     role: {
-      tr: 'Her ayağın ucunda 32° açılı kademeli mil, keçe kanalı ve kılavuz burun bulunur; konilerin yüksek yük altında dönmesini sağlar.',
-      en: 'Angled stepped spindles protruding from each bit leg with seal grooves and pilot noses to support high-load cone rotation.',
-      ru: 'Ступенчатые цапфы под углом на каждой лапе с канавками под сальник и упорным носком для вращения шарошек.'
-    }
-  },
-  {
-    id: 'bearing_rollers',
-    order: 5,
-    weightKg: 2.6,
-    specs: ['Roller + Ball Lock', 'Grease Compensated', '58-62 HRC'],
-    name: {
-      tr: 'Rulman Makaraları ve Kilit Bilyaları',
-      en: 'Roller Bearings & Retention Balls',
-      ru: 'Роликовые подшипники и замковые шарики'
-    },
-    material: {
-      tr: 'Sertleştirilmiş Rulman Çeliği (100Cr6)',
-      en: 'Hardened Bearing Steel (100Cr6)',
-      ru: 'Закалённая подшипниковая сталь (100Cr6)'
-    },
-    role: {
-      tr: 'Silindirik makaralar radyal delgi yükünü taşırken kilit bilya sırası koniyi mil üzerinde eksenel olarak sabitler.',
-      en: 'Cylindrical rollers carry heavy radial bit weight while the ball race locks each cone axially onto its journal.',
-      ru: 'Цилиндрические ролики воспринимают радиальную нагрузку, а шарики фиксируют шарошку от схода с цапфы.'
-    }
-  },
-  {
-    id: 'jet_nozzles',
-    order: 6,
-    weightKg: 1.8,
-    specs: ['3x Carbide Jet', 'Snap-Ring Lock', 'High-Velocity Flush'],
-    name: {
-      tr: '3× Sirkülasyon Nozulu ve Akış Kanalı',
-      en: '3x Jet Nozzles & Internal Airways',
-      ru: '3× Промывочные насадки и каналы'
-    },
-    material: {
-      tr: 'Sinterlenmiş Tungsten Karbür + Çelik Segman',
-      en: 'Sintered Tungsten Carbide + Retaining Circlip',
-      ru: 'Спечённый твёрдый сплав + стопорное кольцо'
-    },
-    role: {
-      tr: 'Matkap ayakları arasındaki üç cebin içine yerleşir; basınçlı hava veya sondaj çamurunu koni dişlerine yönlendirerek kırıntıyı tahliye eder.',
-      en: 'Seated between the three bit legs to direct high-velocity air or drilling mud onto cone teeth and sweep cuttings upward.',
-      ru: 'Установлены в карманах между лапами; направляют поток воздуха или раствора для очистки зубьев и выноса шлама.'
-    }
-  },
-  {
-    id: 'bit_head_legs',
-    order: 7,
-    weightKg: 21.4,
-    specs: ['3x Forged Legs (120°)', 'Shirttail Carbide', 'Grease Reservoir'],
-    name: {
-      tr: 'Üç Ayaklı Matkap Gövdesi',
-      en: 'Forged 3-Leg Bit Body & Shirttails',
-      ru: 'Трёхсекционный корпус с лапами'
-    },
-    material: {
-      tr: 'Dövme 4145H / 42CrMo4 Çelik + Karbür Koruma',
-      en: 'Forged 4145H / 42CrMo4 Steel + Carbide Wear Buttons',
-      ru: 'Кованая сталь 4145H / 42CrMo4 + твёрдосплавная защита'
-    },
-    role: {
-      tr: '120° aralıklı üç dövme ayaktan oluşur; etek yüzeyindeki gömme karbür butonlar ve gres dengeleme tapası aşınmayı önler.',
-      en: 'Three symmetric forged legs spaced 120° apart with flush shirttail carbide wear buttons and lubricant compensator caps.',
-      ru: 'Три симметричные кованые лапы под 120° с твёрдосплавной защитой спинок и компенсатором смазки.'
-    }
-  },
-  {
-    id: 'api_pin_shank',
-    order: 8,
-    weightKg: 9.8,
-    specs: ['4 1/2″ API Reg Pin', 'API Spec 7-1', 'Breaker Slots'],
-    name: {
-      tr: 'API Konik Dişli Pin (Üst Bağlantı)',
-      en: 'API Regular Tapered Pin Shank',
-      ru: 'Конический ниппель API Regular'
-    },
-    material: {
-      tr: 'Isıl İşlemli Alaşımlı Çelik (32-36 HRC)',
-      en: 'Heat-Treated Alloy Steel (32-36 HRC)',
-      ru: 'Термообработанная легированная сталь (32-36 HRC)'
-    },
-    role: {
-      tr: 'Matkabı API Spec 7-1 konik dişliyle ağır baskı tijine (drill collar) bağlar ve anahtarla sıkma oluklarını taşır.',
-      en: 'Connects the tricone bit to the drill collar string via API Spec 7-1 tapered pin threads and bit-breaker shoulders.',
-      ru: 'Соединяет долото с бурильной колонной конической резьбой API Spec 7-1 и имеет пазы под отворотный ключ.'
+      tr: 'Konik API dişli bağlantıyı, üç sirkülasyon jet nozul yuvasını ve konilerin oturduğu üç adet açılı rulman milini tek dövme gövdede birleştirir.',
+      en: 'Integrates the tapered API pin connection, three circulation jet nozzle bosses, and three angled bearing journals in one forged body.',
+      ru: 'Объединяет коническую резьбу API, три кармана промывочных насадок и три наклонные цапфы подшипников.'
     }
   }
 ];
