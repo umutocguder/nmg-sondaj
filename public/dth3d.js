@@ -54,8 +54,8 @@ class DthHammerViewer {
     this.targetExplode = 0;
     this.currentExplode = 0;
     this.selectedId = null;
-    this.xrayEnabled = false;
-    this.pistonRunning = false;
+    this.xrayEnabled = true;
+    this.pistonRunning = true;
     this.pistonPhase = 0;
     this.targetCameraFocusY = 0;
 
@@ -153,6 +153,10 @@ class DthHammerViewer {
             baseY: obj.position.y,
             meta
           });
+        }
+
+        if (this.xrayEnabled) {
+          this.setXray(true);
         }
 
         if (this.onLoaded) this.onLoaded(HAMMER_PARTS);
@@ -442,6 +446,7 @@ function initDth3dSection() {
   }
 
   if (xrayBtn) {
+    xrayBtn.setAttribute('aria-pressed', 'true');
     xrayBtn.addEventListener('click', () => {
       const next = xrayBtn.getAttribute('aria-pressed') !== 'true';
       xrayBtn.setAttribute('aria-pressed', String(next));
@@ -451,6 +456,7 @@ function initDth3dSection() {
   }
 
   if (impactBtn) {
+    impactBtn.setAttribute('aria-pressed', 'true');
     impactBtn.addEventListener('click', () => {
       const next = impactBtn.getAttribute('aria-pressed') !== 'true';
       impactBtn.setAttribute('aria-pressed', String(next));
@@ -467,13 +473,13 @@ function initDth3dSection() {
       }
       viewer.isolatePart(null);
       viewer.setExplode(0);
-      viewer.setXray(false);
-      viewer.setPistonSimulation(false);
+      viewer.setXray(true);
+      viewer.setPistonSimulation(true);
       viewer.resetCamera();
       if (explodeInput) explodeInput.value = '0';
       if (explodeOut) explodeOut.textContent = '0%';
-      if (xrayBtn) xrayBtn.setAttribute('aria-pressed', 'false');
-      if (impactBtn) impactBtn.setAttribute('aria-pressed', 'false');
+      if (xrayBtn) xrayBtn.setAttribute('aria-pressed', 'true');
+      if (impactBtn) impactBtn.setAttribute('aria-pressed', 'true');
       updateIsolateButton();
       renderPartList();
       logTelemetryEvent('dth_3d_reset', {});
