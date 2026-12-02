@@ -334,7 +334,8 @@ test('3d: tricone and DTH viewers are stacked vertically with default simulation
   const triJs = read('tricone3d.js');
   assert.match(triJs, /this\.rotaryRunning\s*=\s*true/);
 
-  assert.equal(TRICONE_PARTS.length, 8);
+  assert.equal(TRICONE_PARTS.length, 4);
+  assert.ok(fs.existsSync(path.join(PUB, 'models/tricone-bit.glb')));
   for (const part of TRICONE_PARTS) {
     assert.ok(isTri(part.name), `tricone part name ${part.id}`);
     assert.ok(isTri(part.material), `tricone part material ${part.id}`);
