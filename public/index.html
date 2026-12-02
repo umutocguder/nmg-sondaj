@@ -101,6 +101,7 @@
     <div class="top-name">NMG Sondaj · Ankara</div>
     <nav class="sections" aria-label="Bölümler" data-t-attr="aria-label=nav.label">
       <a href="#gruplar" data-t="nav.groups">Ürün grupları</a>
+      <a href="#tricone-3d" data-t="nav.tricone3d">3D Tricone</a>
       <a href="#dth-3d" data-t="nav.dth3d">3D DTH</a>
       <a href="#katalog" data-t="nav.catalog">Katalog</a>
       <a href="#rehber" data-t="nav.guide">Birim ve kodlar</a>
@@ -208,6 +209,59 @@
       </div>
     </section>
 
+    <section class="interval" id="tricone-3d" aria-labelledby="tricone3d-title">
+      <div class="strip lit-hard" aria-hidden="true"></div>
+      <div class="body">
+        <h2 id="tricone3d-title" data-t="tricone3d.title">8 1/2″ Tricone Matkap Başlığı — 3D Mekanizma ve Koni Hareketi</h2>
+        <p class="lede" data-t="tricone3d.lede">Üç konili TCI sondaj başlığının döner kesme mekanizmasını canlı izleyin, patlatma sürgüsüyle rulman yatakları ile nozulları inceleyin veya X-Ray modunda iç akış kanallarını görün.</p>
+        <div class="dth3d-wrap">
+          <div class="dth3d-stage">
+            <div class="dth3d-hud-top">
+              <span class="dth3d-badge">8 1/2″ IADC 537 TCI · 8 PARTS · LIVE ROTARY</span>
+              <span class="dth3d-hint" data-t="dth3d.hint">Sol tık: Döndür · Sağ tık: Kaydır · Tekerlek: Yakınlaş</span>
+            </div>
+            <canvas id="tricone3d-canvas" class="dth3d-canvas" aria-label="8.5 inch TCI Tricone Drill Bit 3D viewer"></canvas>
+            <div id="tricone3d-loading" class="dth3d-loading" data-t="dth3d.loading">3D CAD MODEL YÜKLENİYOR…</div>
+            <div class="dth3d-controls">
+              <div class="dth3d-slider-group">
+                <label for="tricone3d-explode" data-t="dth3d.explode">Patlatma</label>
+                <input id="tricone3d-explode" type="range" min="0" max="100" value="0" />
+                <span id="tricone3d-explode-pct" class="dth3d-pct">0%</span>
+              </div>
+              <div class="dth3d-actions">
+                <button id="tricone3d-xray" class="dth3d-btn" type="button" aria-pressed="false" data-t="dth3d.xray">X-Ray Kesit</button>
+                <button id="tricone3d-rotary" class="dth3d-btn" type="button" aria-pressed="true" data-t="tricone3d.rotary">Dönüş Simülasyonu</button>
+                <button id="tricone3d-view" class="dth3d-btn" type="button" aria-pressed="false">Üstten Bakış</button>
+                <button id="tricone3d-reset" class="dth3d-btn" type="button" data-t="dth3d.reset">Sıfırla</button>
+                <button id="tricone3d-download" class="dth3d-btn" type="button" data-t="dth3d.download">.GLB İndir</button>
+              </div>
+            </div>
+          </div>
+          <aside class="dth3d-sidebar" aria-label="Tricone Parça Hiyerarşisi">
+            <div class="dth3d-side-head">
+              <strong data-t="dth3d.parts">Montaj Parçaları</strong>
+              <span>59.9 kg</span>
+            </div>
+            <ul id="tricone3d-parts" class="dth3d-parts"></ul>
+            <div class="dth3d-inspector">
+              <div class="dth3d-insp-head">
+                <h3 id="tricone3d-insp-title"></h3>
+                <button id="tricone3d-isolate" class="dth3d-btn" type="button" aria-pressed="false"></button>
+              </div>
+              <p id="tricone3d-insp-role" class="dth3d-insp-role"></p>
+              <dl class="dth3d-insp-meta">
+                <dt data-t="dth3d.material">Malzeme</dt>
+                <dd id="tricone3d-insp-material"></dd>
+                <dt data-t="dth3d.weight">Ağırlık</dt>
+                <dd id="tricone3d-insp-weight"></dd>
+              </dl>
+              <div id="tricone3d-insp-specs" class="dth3d-specs"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <section class="interval" id="dth-3d" aria-labelledby="dth3d-title">
       <div class="strip lit-vhard" aria-hidden="true"></div>
       <div class="body">
@@ -228,8 +282,8 @@
                 <span id="dth3d-explode-pct" class="dth3d-pct">0%</span>
               </div>
               <div class="dth3d-actions">
-                <button id="dth3d-xray" class="dth3d-btn" type="button" aria-pressed="false" data-t="dth3d.xray">X-Ray Kesit</button>
-                <button id="dth3d-impact" class="dth3d-btn" type="button" aria-pressed="false" data-t="dth3d.impact">Darbe Simülasyonu</button>
+                <button id="dth3d-xray" class="dth3d-btn" type="button" aria-pressed="true" data-t="dth3d.xray">X-Ray Kesit</button>
+                <button id="dth3d-impact" class="dth3d-btn" type="button" aria-pressed="true" data-t="dth3d.impact">Darbe Simülasyonu</button>
                 <button id="dth3d-reset" class="dth3d-btn" type="button" data-t="dth3d.reset">Sıfırla</button>
                 <a class="dth3d-btn" href="/models/dth-hammer.glb" download="nmg-dth-hammer-5in.glb" data-t="dth3d.download">.GLB İndir</a>
               </div>
@@ -403,6 +457,7 @@
   <script type="module" src="/handbook.js"></script>
   <script type="module" src="/recommend.js"></script>
   <script type="module" src="/tech.js"></script>
+  <script type="module" src="/tricone3d.js"></script>
   <script type="module" src="/dth3d.js"></script>
 </body>
 </html>

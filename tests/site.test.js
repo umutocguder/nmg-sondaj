@@ -13,6 +13,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { FACTORS, convert, parseIadc, createGuide } from '../public/guide.js';
+import { TRICONE_PARTS } from '../public/tricone3d.data.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = path.join(ROOT, 'public');
@@ -313,6 +314,32 @@ test('brand: one company name and one navy everywhere', () => {
   }
   assert.match(read('base.css'), /--accent: #020d6f;/);
   assert.match(read('index.html'), /NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd\. Şti\./);
+});
+
+/* 3D viewers */
+
+test('3d: tricone and DTH viewers are stacked vertically with default simulation and DTH X-Ray active', () => {
+  const html = read('index.html');
+  const triIdx = html.indexOf('id="tricone-3d"');
+  const dthIdx = html.indexOf('id="dth-3d"');
+  assert.ok(triIdx > 0 && dthIdx > triIdx, 'tricone-3d should appear above dth-3d');
+  assert.match(html, /id="tricone3d-rotary"[^>]*aria-pressed="true"/);
+  assert.match(html, /id="dth3d-xray"[^>]*aria-pressed="true"/);
+  assert.match(html, /id="dth3d-impact"[^>]*aria-pressed="true"/);
+
+  const dthJs = read('dth3d.js');
+  assert.match(dthJs, /this\.xrayEnabled\s*=\s*true/);
+  assert.match(dthJs, /this\.pistonRunning\s*=\s*true/);
+
+  const triJs = read('tricone3d.js');
+  assert.match(triJs, /this\.rotaryRunning\s*=\s*true/);
+
+  assert.equal(TRICONE_PARTS.length, 8);
+  for (const part of TRICONE_PARTS) {
+    assert.ok(isTri(part.name), `tricone part name ${part.id}`);
+    assert.ok(isTri(part.material), `tricone part material ${part.id}`);
+    assert.ok(isTri(part.role), `tricone part role ${part.id}`);
+  }
 });
 
 /* Local server */
