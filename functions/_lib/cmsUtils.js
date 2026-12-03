@@ -9,7 +9,7 @@ import { slugify } from './adminUtils.js';
 export const DEFAULT_SECTIONS = [
   { id: 'giris', label: 'Giriş & Kuyu Simülatörü (Hero)', visible: true },
   { id: 'el-kitabi', label: 'Ürün Kataloğu & Gruplar', visible: true },
-  { id: 'gruplar', label: 'Dört Ekipman Grubu', visible: true },
+  { id: 'gruplar', label: 'Ekipman Grupları', visible: true },
   { id: 'tricone-3d', label: '8 1/2" Tricone 3D İnceleme', visible: true },
   { id: 'dth-3d', label: '5" DTH Tabanca 3D İnceleme', visible: true },
   { id: 'rehber', label: 'Birim ve Kod Rehberi', visible: true },
