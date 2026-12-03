@@ -373,7 +373,6 @@ export const STRINGS = {
     'dth3d.material': 'Material',
     'dth3d.weight': 'Weight'
   }
-  }
 };
 
 let runtimeOverrides = {};

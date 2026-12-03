@@ -271,7 +271,7 @@ for (id, cls, qual, shank, length, wt, od, thread, (lo, hi), (plo, phi), rot, ai
             L('Verimli enerji aktarımı: daha hızlı delme, daha az hava ve yağ tüketimi.', 'Efficient energy transfer: faster drilling, lower air and oil consumption.', 'Эффективная передача энергии: выше скорость бурения, ниже расход воздуха и масла.'),
             L('Az iç parça ve sade yapı; bütün parçalar ısıl işlemli olduğu için arıza az, ömür uzun, bakım kolay.', 'Few internal parts and a simple structure; all parts are heat treated, so failures are rare, life is long and maintenance is easy.', 'Мало внутренних деталей и простая конструкция; все детали термообработаны, поэтому отказов мало, срок службы долгий, обслуживание простое.'),
             L('Üst bağlantı ve tahrik kovanı dış gövdeye dişle bağlanır; sökmesi kolaydır.', 'The top sub and the drive chuck are threaded to the outer cylinder, so it is easy to dismantle.', 'Верхний переходник и шлицевая букса соединены с наружным цилиндром резьбой, поэтому разборка простая.')]})
-    add(id, 'dth-hammer', L(f'NMG-DTH {cls} DTH çekiç' + q('tr'), f'NMG-DTH {cls} DTH hammer' + q('en'), f'Пневмоударник NMG-DTH {cls}' + q('ru')),
+    add(id, 'dth-hammer', L(f'NMG-DTH {cls} DTH çekiç' + q('tr'), f'NMG-DTH {cls} DTH hammer' + q('en')),
         imgs=['dth-cutaway', 'dth-site'], code=code,
         cols={'code': code, 'bitrange': f'{lo}–{hi} mm', 'od': U(od, 'mm'), 'conn': conn},
         text=text,

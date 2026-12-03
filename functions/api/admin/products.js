@@ -129,7 +129,7 @@ export async function onRequestPost(context) {
 
   const nameTr = String(body?.nameTr || body?.name?.tr || '').trim();
   const nameEn = String(body?.nameEn || body?.name?.en || '').trim() || nameTr;
-  const nameRu = String(body?.nameRu || body?.name?.ru || '').trim() || nameEn;
+  const nameRu = nameEn;
   if (!nameTr) {
     return jsonResponse({ ok: false, error: 'Product name (TR) is required.' }, 400);
   }
