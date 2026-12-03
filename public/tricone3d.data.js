@@ -8,7 +8,6 @@ export const TRICONE_PARTS = [
   {
     id: 'cone_1',
     order: 1,
-    weightKg: 6.4,
     specs: ['TCI Cutter #1', 'Intermeshing Teeth', 'Journal Mounted'],
     name: {
       tr: '1. Koni (Döner Kesici Başlık #1)',
@@ -29,7 +28,6 @@ export const TRICONE_PARTS = [
   {
     id: 'cone_2',
     order: 2,
-    weightKg: 6.2,
     specs: ['TCI Cutter #2', 'Staggered Rows', 'Self-Cleaning'],
     name: {
       tr: '2. Koni (Döner Kesici Başlık #2)',
@@ -50,7 +48,6 @@ export const TRICONE_PARTS = [
   {
     id: 'cone_3',
     order: 3,
-    weightKg: 6.3,
     specs: ['TCI Cutter #3', 'Gage Heel Row', '60 HRC Surface'],
     name: {
       tr: '3. Koni (Döner Kesici Başlık #3)',
@@ -71,7 +68,6 @@ export const TRICONE_PARTS = [
   {
     id: 'bit_base',
     order: 4,
-    weightKg: 41.0,
     specs: ['API Reg Pin', '3x Angled Journals', '3x Jet Nozzles'],
     name: {
       tr: 'Ana Gövde, API Pin ve 3× Rulman Mili',

@@ -13,6 +13,7 @@ import {
   serializeCodeField,
   slugify
 } from '../../_lib/adminUtils.js';
+import { ensureCmsSchema } from '../../_lib/cmsUtils.js';
 
 async function loadBaseCatalog(request, env) {
   const assetUrl = new URL('/data/catalog.json', request.url);
@@ -53,12 +54,15 @@ export async function onRequestGet(context) {
     return jsonResponse({ ok: false, error: 'Database binding missing.' }, 503);
   }
 
+  await ensureCmsSchema(env.DB);
   const baseCatalog = await loadBaseCatalog(request, env);
-  const res = await env.DB.prepare(
-    'SELECT * FROM catalog_products ORDER BY sort_order ASC, updated_at DESC'
-  ).all();
+  const [res, catRes] = await Promise.all([
+    env.DB.prepare('SELECT * FROM catalog_products ORDER BY sort_order ASC, updated_at DESC').all(),
+    env.DB.prepare('SELECT * FROM catalog_categories ORDER BY sort_order ASC, updated_at DESC').all()
+  ]);
   const rows = Array.isArray(res?.results) ? res.results : [];
-  const merged = mergeCatalogWithOverrides(baseCatalog, rows);
+  const catRows = Array.isArray(catRes?.results) ? catRes.results : [];
+  const merged = mergeCatalogWithOverrides(baseCatalog, rows, catRows, { includeHidden: true });
   const baseById = new Map((baseCatalog.products || []).map((p) => [p.id, p]));
 
   const deletedProducts = rows
@@ -93,8 +97,11 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Invalid JSON payload.' }, 400);
   }
 
+  await ensureCmsSchema(env.DB);
   const baseCatalog = await loadBaseCatalog(request, env);
-  const validCatIds = new Set((baseCatalog.cats || []).map((c) => c.id));
+  const catRes = await env.DB.prepare('SELECT id FROM catalog_categories').all();
+  const customCatIds = (catRes?.results || []).map((r) => String(r.id));
+  const validCatIds = new Set([...(baseCatalog.cats || []).map((c) => c.id), ...customCatIds]);
   const baseIds = new Set((baseCatalog.products || []).map((p) => p.id));
 
   if (body?.action === 'restore') {

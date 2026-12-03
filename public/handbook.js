@@ -6,8 +6,10 @@
 
 import { getLanguage } from './i18n.js';
 import { createGuide } from './guide.js';
+import { getEffectiveString } from './site.i18n.js';
+import { loadSiteConfig } from './site-cms.js';
 
-/* Homepage catalog section: product group tiles linking to the catalog page, the friction welding line, stock photos and the PDF download. */
+/* Homepage catalog section: product group tiles linking to the catalog page, featured products, friction welding line, stock photos and the PDF download. */
 
 const PDF = '/katalog/nmg-el-kitabi-2014.pdf';
 const IMG = '/assets/handbook/';
@@ -15,30 +17,27 @@ const lang = getLanguage();
 const pick = (tr, en, ru) => ({ tr, en, ru })[lang] || tr;
 const t = (v) => (v && typeof v === 'object' ? v[lang] || v.tr : v ?? '');
 
-const COPY = {
-  title: pick('Ürün kataloğu', 'Product catalog', 'Каталог продукции'),
-  lede: pick(
-    'Ürün gruplarımız; her ürünün ölçüleri, bağlantıları ve teknik özellikleri kendi sayfasında. Bir gruba tıklayın.',
-    'Our product groups; the sizes, connections and technical specifications of every product are on its own page. Pick a group.',
-    'Группы продукции; размеры, присоединения и технические характеристики каждого изделия — на его странице. Выберите группу.'
-  ),
-  guide: pick('Birim ve kod rehberi', 'Units and codes guide', 'Справочник единиц и кодов'),
-  guideSub: pick('Birim çevirici, tablolar, kodlar', 'Converter, tables, codes', 'Конвертер, таблицы, коды'),
-  gallery: pick('Görseller', 'Images', 'Изображения'),
-  gallerySub: pick('El kitabındaki tüm fotoğraf ve çizimler', 'Every photo and drawing in the handbook', 'Все фото и чертежи из справочника'),
-  all: pick('Tüm ürünleri gör', 'See all products', 'Вся продукция'),
-  items: pick('ürün', 'products', 'изд.'),
-  dlTitle: pick('Katalog PDF', 'Catalog PDF', 'Каталог в PDF'),
-  dlMeta: pick('Türkçe ve İngilizce · PDF, 10 MB', 'Turkish and English · PDF, 10 MB', 'Турецкий и английский · PDF, 10 МБ'),
-  dlBtn: pick('PDF’i indir', 'Download PDF', 'Скачать PDF'),
-  stockTitle: pick('Stok deposu', 'Our stock', 'Наш склад'),
-  weldTitle: pick('Sürtünme kaynağı hattı', 'Friction welding line', 'Линия сварки трением'),
-  weldText: pick(
-    'Türkiye’de sürtünme kaynağı ile API standartlarında tij üreten ilk firmayız. Eski tijlerinizin tooljointleri kesilerek yenilenir.',
-    'We are the first company in Türkiye to make API standard drill pipe by friction welding. Worn tool joints on your old pipe are cut off and renewed.',
-    'Мы первая компания в Турции, выпускающая бурильные трубы по стандарту API сваркой трением. Изношенные замки старых труб срезаются и заменяются.'
-  )
-};
+function getCopy() {
+  return {
+    title: getEffectiveString('hb.title', lang),
+    lede: getEffectiveString('hb.lede', lang),
+    guide: pick('Birim ve kod rehberi', 'Units and codes guide', 'Справочник единиц и кодов'),
+    guideSub: pick('Birim çevirici, tablolar, kodlar', 'Converter, tables, codes', 'Конвертер, таблицы, коды'),
+    gallery: pick('Görseller', 'Images', 'Изображения'),
+    gallerySub: pick('El kitabındaki tüm fotoğraf ve çizimler', 'Every photo and drawing in the handbook', 'Все фото и чертежи из справочника'),
+    all: getEffectiveString('hb.all', lang),
+    items: pick('ürün', 'products', 'изд.'),
+    featuredTitle: pick('Öne çıkan ana ürünler', 'Featured primary products', 'Основные изделия'),
+    dlTitle: getEffectiveString('hb.dlTitle', lang),
+    dlMeta: getEffectiveString('hb.dlMeta', lang),
+    dlBtn: getEffectiveString('hb.dlBtn', lang),
+    stockTitle: getEffectiveString('hb.stockTitle', lang),
+    weldTitle: getEffectiveString('hb.weldTitle', lang),
+    weldText: getEffectiveString('hb.weldText', lang)
+  };
+}
+
+let COPY = getCopy();
 
 const STOCK = [
   ['stock-01', 67, 'Depo genel görünüm', 'Warehouse overview', 'Общий вид склада'],
@@ -101,14 +100,34 @@ async function fetchLiveCatalog() {
 
 async function hydrateCatalogData() {
   const tilesHost = document.getElementById('hb-tiles');
+  const featuredHost = document.getElementById('hb-featured');
   const guideHost = document.getElementById('guide-root');
-  if (!tilesHost && !guideHost) return;
+  if (!tilesHost && !guideHost && !featuredHost) return;
   try {
     const data = await fetchLiveCatalog();
     if (tilesHost) {
-      tilesHost.innerHTML = data.cats.map((c) => `<a class="ct-tile" href="${link({ k: c.id })}"><img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`).join('')
+      tilesHost.innerHTML = data.cats.map((c) => {
+        const media = c.img
+          ? `<img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" />`
+          : `<span class="ct-tile-catmark" aria-hidden="true">${esc(t(c.name))}</span>`;
+        return `<a class="ct-tile" href="${link({ k: c.id })}">${media}<span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`;
+      }).join('')
         + `<a class="ct-tile ct-tile-guide" href="#rehber"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(COPY.guide)}</b><small>${esc(COPY.guideSub)}</small></span></a>`
         + (data.figures?.length ? `<a class="ct-tile" href="${link({ galeri: '1' })}"><img src="${thumb(data.figures[Math.min(8, data.figures.length - 1)].img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(COPY.gallery)}</b><small>${data.figures.length} · ${esc(COPY.gallerySub)}</small></span></a>` : '');
+    }
+    if (featuredHost) {
+      const featured = (data.products || []).filter((p) => p._featured).slice(0, 8);
+      if (featured.length) {
+        featuredHost.hidden = false;
+        featuredHost.innerHTML = `<h3 class="sub">${esc(COPY.featuredTitle)}</h3>
+          <div class="hb-featured-grid">${featured.map((p) => {
+            const im = (p.imgs || [])[0];
+            return `<a class="ct-card" href="${link({ u: p.id })}">${im ? `<img src="${thumb(im)}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-card-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}</span></a>`;
+          }).join('')}</div>`;
+      } else {
+        featuredHost.hidden = true;
+        featuredHost.innerHTML = '';
+      }
     }
     if (guideHost) {
       const guide = createGuide({ lang, t, esc, href: link });
@@ -120,11 +139,14 @@ async function hydrateCatalogData() {
   }
 }
 
-function render() {
+async function render() {
   const host = document.getElementById('hb-root');
   if (!host) return;
+  await loadSiteConfig();
+  COPY = getCopy();
   host.innerHTML = `
     <div class="ct-tiles" id="hb-tiles"></div>
+    <div class="hb-featured" id="hb-featured" hidden></div>
     <p><a class="btn" href="${link({})}">${esc(COPY.all)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a></p>
     <div class="hb-weld">${img('friction-weld', COPY.weldTitle)}<div><h3>${esc(COPY.weldTitle)}</h3><p>${esc(COPY.weldText)}</p></div></div>
     <h3 class="sub">${esc(COPY.stockTitle)}</h3>

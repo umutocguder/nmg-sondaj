@@ -26,7 +26,6 @@ const DICTIONARY = {
     'card.hole': 'Önerilen Delgi Çapı:',
     'card.pressure': 'Çalışma Basıncı:',
     'card.air': 'Hava Tüketimi:',
-    'card.weight': 'Net Ağırlık:',
     'card.topSub': 'Bağlantı Pini (Top Sub):',
     'card.quote': 'Teklif Al',
     'card.empty': 'Arama kriterinize uygun ekipman bulunamadı. Filtreleri değiştirip tekrar deneyin.',
@@ -46,11 +45,10 @@ const DICTIONARY = {
 
   en: {
     'meta.title': 'NMG Sondaj — Drilling Equipment, Rock Drilling & DTH Technology',
-    'meta.description': 'NMG Sondaj — manufacturing and exporting rock drilling and tunnelling tools, water well drill pipe, well development systems and DTH hammers & bits since 1995.',
+    'meta.description': 'NMG Sondaj — manufacturing and exporting rock drilling and tunnelling tools, water well drill pipe and DTH hammers & bits since 1995.',
     'nav.skip': 'Skip to content',
     'top.aria': 'Quick contact details',
     'top.location': 'ANKARA · SINCE 1995',
-    'top.callCenter': 'Call center',
     'top.switchboard': 'Switchboard',
     'top.social': 'Social media channels',
     'nav.home': 'NMG Sondaj home',
@@ -78,7 +76,7 @@ const DICTIONARY = {
     'ticker.1': 'DTH HAMMERS',
     'ticker.2': 'CARBIDE BUTTON BITS',
     'ticker.3': 'SHANK ADAPTERS',
-    'cat.title': 'Four core drilling equipment groups',
+    'cat.title': 'Three core drilling equipment groups',
     'cat.desc': 'Heavy-duty drilling tools made from world-standard alloy steel and designed around what you need on site.',
     'cat.1.title': 'Rock Drilling & Tunnelling Equipment',
     'cat.1.desc': 'High-torque drilling tools for tunnelling (NATM / TBM), dam grouting, ground anchoring and open-pit mining.',
@@ -90,11 +88,6 @@ const DICTIONARY = {
     'cat.2.f1': 'API Regular friction-welded drill pipe',
     'cat.2.f2': 'Drill collars and stabilisers',
     'cat.2.f3': 'Tricone roller bits and PDC cutters',
-    'cat.3.title': 'Well Development & Discharge',
-    'cat.3.desc': 'Reverse-circulation airlift systems to clean formation mud from the borehole wall, develop the well and run aquifer yield tests.',
-    'cat.3.f1': 'Dual-line high-flow air discharge manifold',
-    'cat.3.f2': 'Bentonite flushing and gravel-packing tools',
-    'cat.3.f3': 'Calibrated orifice flow and pressure panel',
     'cat.4.title': 'Down-the-Hole Hammers & Bits',
     'cat.4.desc': 'High- and medium-pressure DTH hammers from 3″ to 12″, with high-penetration button bits for hard granite and quartzite.',
     'cat.4.f1': 'Hammers compatible with DHD, Mission, QL and SD shanks',
@@ -129,7 +122,6 @@ const DICTIONARY = {
     'catalog.dth': 'DTH Hammers & Bits',
     'catalog.rock': 'Rock Drilling & Tunnelling',
     'catalog.water': 'Water Well Pipe',
-    'catalog.discharge': 'Well Discharge',
     'catalog.searchLabel': 'Search the catalog',
     'catalog.searchPlaceholder': 'Search model, shank or size...',
     'factory.title': 'Our integrated plant in İvedik, Ankara',
@@ -167,7 +159,6 @@ const DICTIONARY = {
     'rfq.optDth': 'DTH hammers & button bits',
     'rfq.optRock': 'Rock drilling & tunnelling equipment',
     'rfq.optWater': 'Water well drill pipe & drill collars',
-    'rfq.optDischarge': 'Well discharge & airlift systems',
     'rfq.optCustom': 'Custom project / contract manufacturing',
     'rfq.diameter': 'Planned hole diameter (mm)',
     'rfq.notes': 'Project notes, site geology and quantities',
@@ -190,7 +181,6 @@ const DICTIONARY = {
     'footer.dth': 'DTH Hammers',
     'footer.bits': 'Carbide Button Bits',
     'footer.rods': 'Water Well Drill Pipe',
-    'footer.discharge': 'Well Discharge Systems',
     'footer.corporate': 'Company',
     'footer.about2': 'About us',
     'footer.factory': 'Our plant',
@@ -223,7 +213,6 @@ const DICTIONARY = {
     'card.hole': 'Recommended hole size:',
     'card.pressure': 'Operating pressure:',
     'card.air': 'Air consumption:',
-    'card.weight': 'Net weight:',
     'card.topSub': 'Top sub connection:',
     'card.quote': 'Get a quote',
     'card.empty': 'No equipment matches your search. Try changing the filters.',
@@ -236,11 +225,10 @@ const DICTIONARY = {
 
   ru: {
     'meta.title': 'NMG Sondaj — буровое оборудование, бурение горных пород и DTH-технологии',
-    'meta.description': 'NMG Sondaj — с 1995 года производство и экспорт оборудования для бурения горных пород и тоннелей, бурильных труб для водяных скважин, систем освоения скважин, пневмоударников и коронок DTH.',
+    'meta.description': 'NMG Sondaj — с 1995 года производство и экспорт оборудования для бурения горных пород и тоннелей, бурильных труб для водяных скважин, пневмоударников и коронок DTH.',
     'nav.skip': 'Перейти к содержанию',
     'top.aria': 'Контакты',
     'top.location': 'АНКАРА · С 1995 ГОДА',
-    'top.callCenter': 'Колл-центр',
     'top.switchboard': 'Коммутатор',
     'top.social': 'Социальные сети',
     'nav.home': 'Главная NMG Sondaj',
@@ -268,7 +256,7 @@ const DICTIONARY = {
     'ticker.1': 'ПНЕВМОУДАРНИКИ DTH',
     'ticker.2': 'ТВЕРДОСПЛАВНЫЕ КОРОНКИ',
     'ticker.3': 'ХВОСТОВИКИ',
-    'cat.title': 'Четыре основные группы бурового оборудования',
+    'cat.title': 'Три основные группы бурового оборудования',
     'cat.desc': 'Буровой инструмент для тяжёлых условий из легированной стали мирового стандарта, созданный под задачи вашего объекта.',
     'cat.1.title': 'Оборудование для бурения пород и тоннелей',
     'cat.1.desc': 'Буровой инструмент с высокой передачей крутящего момента для проходки тоннелей (NATM / TBM), цементации плотин, анкерного крепления и открытых горных работ.',
@@ -280,11 +268,6 @@ const DICTIONARY = {
     'cat.2.f1': 'Бурильные трубы API Regular, сварка трением',
     'cat.2.f2': 'Утяжелённые бурильные трубы и стабилизаторы',
     'cat.2.f3': 'Трёхшарошечные долота и PDC-резцы',
-    'cat.3.title': 'Освоение и откачка скважин',
-    'cat.3.desc': 'Эрлифтные системы обратной циркуляции для очистки стенок скважины от бурового шлама, освоения скважины и опытных откачек.',
-    'cat.3.f1': 'Двухлинейный воздушный коллектор высокой производительности',
-    'cat.3.f2': 'Оснастка для промывки бентонита и гравийной обсыпки',
-    'cat.3.f3': 'Калиброванная панель измерения дебита и давления',
     'cat.4.title': 'Погружные пневмоударники и коронки',
     'cat.4.desc': 'Пневмоударники DTH высокого и среднего давления от 3″ до 12″ и штыревые коронки для крепких гранитов и кварцитов.',
     'cat.4.f1': 'Пневмоударники под хвостовики DHD, Mission, QL и SD',
@@ -319,7 +302,6 @@ const DICTIONARY = {
     'catalog.dth': 'Пневмоударники и коронки',
     'catalog.rock': 'Бурение пород и тоннели',
     'catalog.water': 'Трубы для водяных скважин',
-    'catalog.discharge': 'Откачка скважин',
     'catalog.searchLabel': 'Поиск по каталогу',
     'catalog.searchPlaceholder': 'Модель, хвостовик или диаметр...',
     'factory.title': 'Наш завод полного цикла в Ивидике, Анкара',
@@ -357,7 +339,6 @@ const DICTIONARY = {
     'rfq.optDth': 'Пневмоударники DTH и штыревые коронки',
     'rfq.optRock': 'Оборудование для бурения пород и тоннелей',
     'rfq.optWater': 'Бурильные и утяжелённые трубы для водяных скважин',
-    'rfq.optDischarge': 'Откачка скважин и эрлифтные системы',
     'rfq.optCustom': 'Индивидуальный проект / контрактное производство',
     'rfq.diameter': 'Планируемый диаметр скважины (мм)',
     'rfq.notes': 'Описание проекта, геология и количество',
@@ -380,7 +361,6 @@ const DICTIONARY = {
     'footer.dth': 'Пневмоударники DTH',
     'footer.bits': 'Твердосплавные коронки',
     'footer.rods': 'Трубы для водяных скважин',
-    'footer.discharge': 'Системы откачки',
     'footer.corporate': 'Компания',
     'footer.about2': 'О нас',
     'footer.factory': 'Наш завод',
@@ -416,7 +396,6 @@ const DICTIONARY = {
     'card.hole': 'Рекомендуемый диаметр:',
     'card.pressure': 'Рабочее давление:',
     'card.air': 'Расход воздуха:',
-    'card.weight': 'Масса нетто:',
     'card.topSub': 'Присоединительная резьба:',
     'card.quote': 'Запросить цену',
     'card.empty': 'По вашему запросу ничего не найдено. Измените фильтры.',
@@ -465,8 +444,7 @@ const CATALOG_TEXT = {
     'nmg-dth-100-numa100a': { modelName: 'NMG-DTH 10" Hammer', highlight: 'Length 1475 mm, recommended rotation 25–50 rpm, working pressure 15–33 bar' },
     'nmg-bit-concave-165': { modelName: 'NMG-Bit 165 mm Concave Carbide Button Bit', highlight: 'Concave face keeps the hole straight in fractured formations' },
     'nmg-rod-t51-speed': { modelName: 'NMG-SpeedRod T51 MF Tunnelling Rod', highlight: 'Patented thread geometry that minimises torque loss on high-frequency hydraulic drifters' },
-    'nmg-drillpipe-89': { modelName: 'NMG-Pipe 89 mm Friction-Welded Drill Pipe', highlight: 'Vacuum induction-hardened thread body for zero downhole breakage risk' },
-    'nmg-airlift-discharge-200': { modelName: 'NMG-AirLift 200 Reverse-Circulation Discharge Head', highlight: 'Venturi air nozzle that clears 100% of silt, sand and drilling mud' }
+    'nmg-drillpipe-89': { modelName: 'NMG-Pipe 89 mm Friction-Welded Drill Pipe', highlight: 'Vacuum induction-hardened thread body for zero downhole breakage risk' }
   },
   ru: {
     'nmg-dth-400': { modelName: 'NMG-DTH 400 — пневмоударник для тяжёлых условий', highlight: 'Лучшая в отрасли скорость проходки в кварцитах и андезитах' },
@@ -482,8 +460,7 @@ const CATALOG_TEXT = {
     'nmg-dth-100-numa100a': { modelName: 'NMG-DTH 10" — пневмоударник', highlight: 'Длина 1475 мм, рекомендуемая скорость вращения 25–50 об/мин, рабочее давление 15–33 бар' },
     'nmg-bit-concave-165': { modelName: 'NMG-Bit 165 мм — коронка с вогнутым торцом', highlight: 'Вогнутый торец сохраняет прямолинейность скважины в трещиноватых породах' },
     'nmg-rod-t51-speed': { modelName: 'NMG-SpeedRod T51 MF — тоннельная штанга', highlight: 'Запатентованная геометрия резьбы минимизирует потери момента на высокочастотных гидроперфораторах' },
-    'nmg-drillpipe-89': { modelName: 'NMG-Pipe 89 мм — бурильная труба, сварка трением', highlight: 'Резьба с вакуумной индукционной закалкой — нулевой риск обрыва в скважине' },
-    'nmg-airlift-discharge-200': { modelName: 'NMG-AirLift 200 — эрлифтная головка обратной циркуляции', highlight: 'Сопло Вентури полностью удаляет ил, песок и буровой раствор' }
+    'nmg-drillpipe-89': { modelName: 'NMG-Pipe 89 мм — бурильная труба, сварка трением', highlight: 'Резьба с вакуумной индукционной закалкой — нулевой риск обрыва в скважине' }
   }
 };
 
@@ -493,16 +470,14 @@ const MEDIA_TEXT = {
     'media-ig-01': { badgeText: 'INSTAGRAM • FIELD OPERATION', title: 'DTH Drilling Test in Hard Granite and Andesite', description: 'Live penetration rate (ROP) measurement on an Ankara site with 16 bar high-pressure air and a 6-inch carbide button bit.', tag: 'SITE TEST', stats: 'Live field footage' },
     'media-yt-02': { badgeText: 'YOUTUBE • ENGINEERING', title: 'Balancing Compressor Pressure (bar) and Air Flow (CFM)', description: 'How to calculate the air flow a DTH hammer needs at depth and balance it against hole-cleaning velocity.', tag: 'CALCULATION & OPTIMISATION', stats: 'Engineering guide' },
     'media-ig-02': { badgeText: 'INSTAGRAM • MANUFACTURING', title: 'API Spec 7-1 Friction-Welded Water Well Drill Pipe', description: 'Machining heavy-duty friction-welded drill pipe with maximised torque strength at our İvedikköy plant.', tag: 'MANUFACTURING & QUALITY', stats: 'Plant tour' },
-    'media-fb-01': { badgeText: 'FACEBOOK • PROJECT SHIPMENT', title: 'T51 Tooling Shipped for a Dam Grouting Project', description: 'Top-hammer T51 drill rods and retrac bits prepared for dam-body grouting holes in Eastern Anatolia, on their way to site.', tag: 'EXPORT & SHIPPING', stats: 'Industrial shipment' },
-    'media-ig-03': { badgeText: 'INSTAGRAM • SITE SUPPORT', title: 'Airlift Well Discharge and Gravel Packing', description: 'Air-lifting water from a deep well, clearing fine sand and packing quartz gravel around the screen.', tag: 'WELL CLEANING', stats: 'From the field' }
+    'media-fb-01': { badgeText: 'FACEBOOK • PROJECT SHIPMENT', title: 'T51 Tooling Shipped for a Dam Grouting Project', description: 'Top-hammer T51 drill rods and retrac bits prepared for dam-body grouting holes in Eastern Anatolia, on their way to site.', tag: 'EXPORT & SHIPPING', stats: 'Industrial shipment' }
   },
   ru: {
     'media-yt-01': { badgeText: 'YOUTUBE • ТЕХНИЧЕСКОЕ ОБУЧЕНИЕ', title: 'Ошибки установки подшипников и сборки пневмоударника DTH', description: 'Самые частые ошибки установки подшипников на буровых, защита от перегрева и принципы сборки, продлевающие ресурс пневмоударника.', tag: 'ОБУЧЕНИЕ И СБОРКА', stats: 'Техническое руководство' },
     'media-ig-01': { badgeText: 'INSTAGRAM • РАБОТА НА ОБЪЕКТЕ', title: 'Испытание DTH-бурения в крепком граните и андезите', description: 'Замер скорости проходки (ROP) на объекте в Анкаре при давлении воздуха 16 бар и 6-дюймовой твердосплавной коронке.', tag: 'ИСПЫТАНИЕ НА ОБЪЕКТЕ', stats: 'Съёмка с объекта' },
     'media-yt-02': { badgeText: 'YOUTUBE • ИНЖЕНЕРИЯ', title: 'Баланс давления компрессора (бар) и расхода воздуха (CFM)', description: 'Как рассчитать расход воздуха для пневмоударника на заданной глубине и сбалансировать его со скоростью очистки скважины.', tag: 'РАСЧЁТ И ОПТИМИЗАЦИЯ', stats: 'Инженерное руководство' },
     'media-ig-02': { badgeText: 'INSTAGRAM • ПРОИЗВОДСТВО', title: 'Бурильные трубы API Spec 7-1 со сваркой трением', description: 'Механическая обработка тяжёлых бурильных труб со сваркой трением и максимальной прочностью на кручение на нашем заводе в Ивидиккёй.', tag: 'ПРОИЗВОДСТВО И КАЧЕСТВО', stats: 'Экскурсия по заводу' },
-    'media-fb-01': { badgeText: 'FACEBOOK • ОТГРУЗКА', title: 'Отгрузка инструмента T51 для цементации плотины', description: 'Штанги T51 для перфораторов и коронки retrac для цементационных скважин плотины в Восточной Анатолии отправлены на объект.', tag: 'ЭКСПОРТ И ДОСТАВКА', stats: 'Промышленная отгрузка' },
-    'media-ig-03': { badgeText: 'INSTAGRAM • ПОДДЕРЖКА НА ОБЪЕКТЕ', title: 'Эрлифтная откачка и гравийная обсыпка скважины', description: 'Откачка воды сжатым воздухом из глубокой скважины, удаление мелкого песка и обсыпка фильтра кварцевым гравием.', tag: 'ОЧИСТКА СКВАЖИНЫ', stats: 'С объекта' }
+    'media-fb-01': { badgeText: 'FACEBOOK • ОТГРУЗКА', title: 'Отгрузка инструмента T51 для цементации плотины', description: 'Штанги T51 для перфораторов и коронки retrac для цементационных скважин плотины в Восточной Анатолии отправлены на объект.', tag: 'ЭКСПОРТ И ДОСТАВКА', stats: 'Промышленная отгрузка' }
   }
 };
 

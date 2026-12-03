@@ -327,14 +327,46 @@ export function rowToCatalogProduct(row) {
 }
 
 /**
- * Merges static catalog.json data with D1 product overrides and deletions.
- * @param {Record<string, any>} baseCatalog
- * @param {Array<Record<string, any>>} rows
+ * Normalizes a D1 catalog_categories row into the catalog category shape.
+ * @param {Record<string, any>} row
  * @returns {Record<string, any>}
  */
-export function mergeCatalogWithOverrides(baseCatalog, rows = []) {
+export function rowToCatalogCategory(row) {
+  const trName = String(row.name_tr || '').trim();
+  const enName = String(row.name_en || '').trim() || trName;
+  const ruName = String(row.name_ru || '').trim() || enName || trName;
+  const trIntro = String(row.intro_tr || '').trim();
+  const enIntro = String(row.intro_en || '').trim() || trIntro;
+  const ruIntro = String(row.intro_ru || '').trim() || enIntro || trIntro;
+  const cols = safeJsonParse(row.cols_json, []);
+  const featuredIds = safeJsonParse(row.featured_ids_json, []);
+
+  return {
+    id: String(row.id),
+    name: { tr: trName, en: enName, ru: ruName },
+    intro: { tr: trIntro, en: enIntro, ru: ruIntro },
+    img: String(row.img || '').trim(),
+    cols: Array.isArray(cols) ? cols : [],
+    featuredIds: Array.isArray(featuredIds) ? featuredIds.map(String) : [],
+    sortOrder: Number.isFinite(Number(row.sort_order)) ? Number(row.sort_order) : 0,
+    isHidden: Number(row.is_hidden) === 1,
+    _custom: true,
+    _updatedAt: row.updated_at || ''
+  };
+}
+
+/**
+ * Merges static catalog.json data with D1 product overrides, deletions, and category settings.
+ * @param {Record<string, any>} baseCatalog
+ * @param {Array<Record<string, any>>} rows
+ * @param {Array<Record<string, any>>} [categoryRows]
+ * @param {{ includeHidden?: boolean }} [options]
+ * @returns {Record<string, any>}
+ */
+export function mergeCatalogWithOverrides(baseCatalog, rows = [], categoryRows = [], options = {}) {
   const baseProducts = Array.isArray(baseCatalog?.products) ? baseCatalog.products : [];
   const baseCats = Array.isArray(baseCatalog?.cats) ? baseCatalog.cats : [];
+  const includeHidden = Boolean(options?.includeHidden);
   const rowMap = new Map();
   const deletedIds = new Set();
 
@@ -350,7 +382,6 @@ export function mergeCatalogWithOverrides(baseCatalog, rows = []) {
   const mergedProducts = [];
   const seenIds = new Set();
 
-  // First process custom/new products sorted before static ones if sort_order < 0, otherwise keep overrides in place
   for (const base of baseProducts) {
     if (deletedIds.has(base.id)) {
       seenIds.add(base.id);
@@ -382,12 +413,93 @@ export function mergeCatalogWithOverrides(baseCatalog, rows = []) {
     mergedProducts.unshift(rowToCatalogProduct(row));
   }
 
+  // Merge category overrides and custom categories
+  const catRowMap = new Map();
+  for (const crow of categoryRows || []) {
+    if (crow?.id) catRowMap.set(String(crow.id), crow);
+  }
+
+  const seenCats = new Set();
+  const allCats = [];
+  baseCats.forEach((base, idx) => {
+    seenCats.add(base.id);
+    const override = catRowMap.get(base.id);
+    if (override) {
+      const converted = rowToCatalogCategory(override);
+      allCats.push({
+        ...base,
+        name: converted.name.tr ? converted.name : base.name,
+        intro: converted.intro.tr ? converted.intro : base.intro,
+        img: override.img !== undefined && override.img !== null ? converted.img : base.img,
+        cols: converted.cols.length ? converted.cols : base.cols,
+        featuredIds: converted.featuredIds,
+        sortOrder: Number.isFinite(Number(override.sort_order)) ? Number(override.sort_order) : idx * 10,
+        isHidden: converted.isHidden,
+        _overridden: true
+      });
+    } else {
+      allCats.push({
+        ...base,
+        featuredIds: Array.isArray(base.featuredIds) ? base.featuredIds : [],
+        sortOrder: idx * 10,
+        isHidden: false
+      });
+    }
+  });
+
+  const customCats = (categoryRows || [])
+    .filter((crow) => crow?.id && !seenCats.has(String(crow.id)))
+    .map((crow, idx) => {
+      const converted = rowToCatalogCategory(crow);
+      return {
+        ...converted,
+        cols: converted.cols.length ? converted.cols : [
+          { key: 'code', label: { tr: 'Model / kod', en: 'Model / code', ru: 'Модель / код' } },
+          { key: 'size', label: { tr: 'Ölçü', en: 'Size', ru: 'Размер' } }
+        ],
+        sortOrder: Number.isFinite(Number(crow.sort_order)) ? Number(crow.sort_order) : 1000 + idx * 10
+      };
+    });
+
+  allCats.push(...customCats);
+  allCats.sort((a, b) => a.sortOrder - b.sortOrder);
+
+  // Mark featured products per category and prioritize them in product order
+  const featuredRankByCat = new Map();
+  for (const c of allCats) {
+    if (Array.isArray(c.featuredIds) && c.featuredIds.length) {
+      featuredRankByCat.set(c.id, new Map(c.featuredIds.map((pid, idx) => [String(pid), idx])));
+    }
+  }
+
+  let finalProducts = mergedProducts.map((p) => {
+    const rankMap = featuredRankByCat.get(p.cat);
+    const rank = rankMap?.get(p.id);
+    return rank !== undefined ? { ...p, _featured: true, _featuredRank: rank } : p;
+  });
+
+  if (featuredRankByCat.size > 0) {
+    const featured = [];
+    const regular = [];
+    for (const p of finalProducts) {
+      if (p._featured) featured.push(p);
+      else regular.push(p);
+    }
+    featured.sort((a, b) => (a._featuredRank ?? 9999) - (b._featuredRank ?? 9999));
+    finalProducts = [...featured, ...regular];
+  }
+
+  const visibleCatSet = new Set(allCats.filter((c) => !c.isHidden).map((c) => c.id));
+  if (!includeHidden) {
+    finalProducts = finalProducts.filter((p) => visibleCatSet.has(p.cat));
+  }
+
   const countsByCat = new Map();
-  for (const p of mergedProducts) {
+  for (const p of finalProducts) {
     countsByCat.set(p.cat, (countsByCat.get(p.cat) || 0) + 1);
   }
 
-  const cats = baseCats.map((c) => ({
+  const cats = (includeHidden ? allCats : allCats.filter((c) => !c.isHidden)).map((c) => ({
     ...c,
     count: countsByCat.get(c.id) || 0
   }));
@@ -395,7 +507,7 @@ export function mergeCatalogWithOverrides(baseCatalog, rows = []) {
   return {
     ...baseCatalog,
     cats,
-    products: mergedProducts
+    products: finalProducts
   };
 }
 

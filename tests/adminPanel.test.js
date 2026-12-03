@@ -24,7 +24,11 @@ import {
   onRequestDelete as productsDelete,
   onRequestPost as productsPost
 } from '../functions/api/admin/products.js';
+import { onRequestPost as categoriesPost } from '../functions/api/admin/categories.js';
+import { onRequestPost as siteConfigPost } from '../functions/api/admin/site-config.js';
+import { onRequestGet as publicSiteConfigGet } from '../functions/api/site-config.js';
 import { onRequestGet as mediaGet } from '../functions/api/media/[[key]].js';
+import { buildSiteConfigFromRows, DEFAULT_SECTIONS } from '../functions/_lib/cmsUtils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -210,6 +214,7 @@ test('Deleting a static product with trilingual object code succeeds without D1 
   const fakeDb = {
     prepare(sql) {
       return {
+        all: async () => ({ results: [] }),
         bind(...args) {
           for (const arg of args) {
             assert.notEqual(typeof arg, 'object', `D1 bind received object argument for SQL: ${sql}`);
@@ -289,6 +294,7 @@ test('Admin API allows creating and merging a catalog product without photos', a
   const fakeDb = {
     prepare(sql) {
       return {
+        all: async () => ({ results: [] }),
         bind(...args) {
           return {
             run: async () => {
@@ -356,5 +362,238 @@ test('Admin API allows creating and merging a catalog product without photos', a
   assert.equal(merged.products.length, 1);
   assert.deepEqual(merged.products[0].imgs, []);
   assert.equal(merged.cats[0].count, 1);
+});
+
+test('mergeCatalogWithOverrides reorders categories, adds custom categories, hides hidden categories, and prioritizes featured products', () => {
+  const base = {
+    cats: [
+      { id: 'dth-hammer', name: { tr: 'DTH' }, img: '/assets/catalog/a', cols: [], count: 2 },
+      { id: 'dth-bit', name: { tr: 'Bit' }, img: '/assets/catalog/b', cols: [], count: 2 }
+    ],
+    products: [
+      { id: 'h1', cat: 'dth-hammer', name: { tr: 'Hammer 1' }, imgs: [] },
+      { id: 'h2', cat: 'dth-hammer', name: { tr: 'Hammer 2' }, imgs: [] },
+      { id: 'b1', cat: 'dth-bit', name: { tr: 'Bit 1' }, imgs: [] },
+      { id: 'b2', cat: 'dth-bit', name: { tr: 'Bit 2' }, imgs: [] }
+    ]
+  };
+
+  const catRows = [
+    {
+      id: 'dth-bit',
+      name_tr: 'DTH Bitler Özel',
+      name_en: 'DTH Bits Special',
+      name_ru: 'Коронки DTH',
+      intro_tr: 'Yeni açıklama',
+      intro_en: 'New intro',
+      intro_ru: 'Новое описание',
+      img: '',
+      cols_json: '[]',
+      featured_ids_json: '["b2"]',
+      sort_order: 5,
+      is_hidden: 0,
+      updated_at: '2026-12-04T00:00:00Z'
+    },
+    {
+      id: 'dth-hammer',
+      name_tr: 'DTH',
+      img: '/assets/catalog/a',
+      cols_json: '[]',
+      featured_ids_json: '[]',
+      sort_order: 20,
+      is_hidden: 1,
+      updated_at: '2026-12-04T00:00:00Z'
+    },
+    {
+      id: 'custom-accessories',
+      name_tr: 'Özel Aksesuar',
+      name_en: 'Custom Accessories',
+      name_ru: 'Аксессуары',
+      intro_tr: 'Özel grup',
+      intro_en: 'Custom group',
+      intro_ru: 'Группа',
+      img: '',
+      cols_json: '[]',
+      featured_ids_json: '[]',
+      sort_order: 10,
+      is_hidden: 0,
+      updated_at: '2026-12-04T00:00:00Z'
+    }
+  ];
+
+  const publicMerged = mergeCatalogWithOverrides(base, [], catRows);
+  assert.deepEqual(publicMerged.cats.map((c) => c.id), ['dth-bit', 'custom-accessories']);
+  assert.equal(publicMerged.cats[0].name.tr, 'DTH Bitler Özel');
+  assert.equal(publicMerged.cats[0].img, '');
+  assert.equal(publicMerged.products.length, 2);
+  assert.equal(publicMerged.products[0].id, 'b2');
+  assert.equal(publicMerged.products[0]._featured, true);
+
+  const adminMerged = mergeCatalogWithOverrides(base, [], catRows, { includeHidden: true });
+  assert.equal(adminMerged.cats.length, 3);
+  assert.equal(adminMerged.cats[2].isHidden, true);
+});
+
+test('Admin site-config API updates section order, custom sections, and text overrides and serves them publicly', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin' }, secret);
+  const settingsStore = new Map();
+
+  const fakeDb = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            run: async () => {
+              if (sql.includes('INSERT INTO site_settings')) {
+                settingsStore.set(args[0], { key: args[0], value_json: args[1], updated_at: args[2] });
+              }
+              return { success: true };
+            }
+          };
+        },
+        all: async () => ({ results: [...settingsStore.values()] })
+      };
+    }
+  };
+
+  const reorderedSections = [
+    { id: 'el-kitabi', visible: true },
+    { id: 'giris', visible: true },
+    { id: 'dth-3d', visible: false }
+  ];
+
+  const postRes = await siteConfigPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/site-config', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: `nmg_admin=${encodeURIComponent(token)}`
+      },
+      body: JSON.stringify({
+        layout: {
+          sections: reorderedSections,
+          customSections: [
+            {
+              title: { tr: 'Yeni Kampanya', en: 'New Campaign', ru: 'Акция' },
+              lede: { tr: 'Özel stok', en: 'Special stock', ru: 'Склад' },
+              body: { tr: 'Detay metni', en: 'Body copy', ru: 'Текст' },
+              ctaLabel: { tr: 'Teklif Al', en: 'Get Quote', ru: 'Запрос' },
+              ctaUrl: '#teklif-al',
+              lith: 'hard'
+            }
+          ]
+        },
+        texts: {
+          'hero.desc': { tr: 'Güncel açıklama', en: 'Updated description', ru: 'Обновлённое описание' },
+          'bad key with spaces': { tr: 'ignored' }
+        }
+      })
+    }),
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: fakeDb },
+    waitUntil: () => {}
+  });
+
+  assert.equal(postRes.status, 200);
+  const postData = await postRes.json();
+  assert.equal(postData.ok, true);
+  assert.equal(postData.layout.sections[0].id, 'el-kitabi');
+  assert.equal(postData.layout.sections.find((s) => s.id === 'dth-3d').visible, false);
+  assert.equal(postData.layout.customSections.length, 1);
+  assert.equal(postData.layout.customSections[0].id, 'custom-yeni-kampanya');
+  assert.equal(postData.texts['hero.desc'].tr, 'Güncel açıklama');
+  assert.equal(postData.texts['bad key with spaces'], undefined);
+
+  const pubRes = await publicSiteConfigGet({ env: { DB: fakeDb } });
+  assert.equal(pubRes.status, 200);
+  const pubData = await pubRes.json();
+  assert.equal(pubData.layout.sections[0].id, 'el-kitabi');
+  assert.equal(pubData.texts['hero.desc'].en, 'Updated description');
+
+  const fallback = buildSiteConfigFromRows([]);
+  assert.equal(fallback.layout.sections.length, DEFAULT_SECTIONS.length);
+  assert.equal(fallback.layout.sections[0].id, 'giris');
+});
+
+test('Admin categories API creates custom category and toggles featured product', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin' }, secret);
+  const fakeCatalog = {
+    cats: [{ id: 'dth-bit', name: { tr: 'DTH bitler' }, cols: [], count: 1 }],
+    products: [{ id: 'b1', cat: 'dth-bit', name: { tr: 'Bit 1' }, imgs: [] }]
+  };
+  const catStore = new Map();
+
+  const fakeDb = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            run: async () => {
+              if (sql.includes('INSERT INTO catalog_categories')) {
+                catStore.set(args[0], {
+                  id: args[0],
+                  name_tr: args[1],
+                  name_en: args[2],
+                  name_ru: args[3],
+                  intro_tr: args[4],
+                  intro_en: args[5],
+                  intro_ru: args[6],
+                  img: args[7],
+                  cols_json: args[8],
+                  featured_ids_json: args[9],
+                  sort_order: args[10],
+                  is_hidden: args[11],
+                  updated_at: args[12]
+                });
+              }
+              return { success: true };
+            }
+          };
+        },
+        all: async () => {
+          if (sql.includes('catalog_categories')) return { results: [...catStore.values()] };
+          return { results: [] };
+        }
+      };
+    }
+  };
+
+  const createRes = await categoriesPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/categories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({ nameTr: 'Özel Başlıklar', introTr: 'Yeni kategori', img: '' })
+    }),
+    env: {
+      ADMIN_PASSWORD: 'correct-password-123',
+      SESSION_SECRET: secret,
+      DB: fakeDb,
+      ASSETS: { fetch: async () => new Response(JSON.stringify(fakeCatalog), { status: 200 }) }
+    },
+    waitUntil: () => {}
+  });
+  assert.equal(createRes.status, 200);
+  const created = await createRes.json();
+  assert.equal(created.id, 'ozel-basliklar');
+
+  const toggleRes = await categoriesPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/categories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({ action: 'toggle_featured_product', cat: 'dth-bit', productId: 'b1' })
+    }),
+    env: {
+      ADMIN_PASSWORD: 'correct-password-123',
+      SESSION_SECRET: secret,
+      DB: fakeDb,
+      ASSETS: { fetch: async () => new Response(JSON.stringify(fakeCatalog), { status: 200 }) }
+    },
+    waitUntil: () => {}
+  });
+  assert.equal(toggleRes.status, 200);
+  const toggled = await toggleRes.json();
+  assert.equal(toggled.featured, true);
+  assert.deepEqual(toggled.featuredIds, ['b1']);
 });
 

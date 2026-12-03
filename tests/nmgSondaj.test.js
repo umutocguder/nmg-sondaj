@@ -83,8 +83,12 @@ test('HTML contains SEO metadata, JSON-LD Schema, TBB/KVKK notice, and 11Hopem a
   assert.equal(htmlContent.includes('https://11hopem.com'), true);
   assert.equal(htmlContent.includes('application/ld+json'), true);
   assert.equal(htmlContent.includes('NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti.'), true);
-  assert.equal(htmlContent.includes('444 4 889'), true);
+  assert.equal(htmlContent.includes('0312 354 58 24'), true);
+  assert.equal(htmlContent.includes('444 4 889'), false);
+  assert.equal(htmlContent.includes('395 69 68'), false);
   assert.equal(htmlContent.includes('+90 (312) 354 58 24'), true);
+  assert.equal(htmlContent.includes('id="katalog"'), false);
+  assert.equal(htmlContent.toLowerCase().includes('kuyu tahliye'), false);
   assert.equal(htmlContent.includes('favicon.svg'), true);
 });
 
@@ -214,7 +218,8 @@ test('Official social media channels and field operations media feed are valid a
   assert.equal(Boolean(SOCIAL_MEDIA_CHANNELS.youtube.primaryUrl), true);
   assert.equal(Boolean(SOCIAL_MEDIA_CHANNELS.facebook.primaryUrl), true);
 
-  assert.equal(FIELD_MEDIA_FEED.length >= 6, true);
+  assert.equal(FIELD_MEDIA_FEED.length >= 5, true);
+  assert.equal(PRODUCT_CATEGORIES.some((c) => c.id === 'kuyu-tahliyesi-ekipmanlari'), false);
   const ytVideos = filterMediaFeed(FIELD_MEDIA_FEED, 'youtube');
   const igPosts = filterMediaFeed(FIELD_MEDIA_FEED, 'instagram');
   const fbPosts = filterMediaFeed(FIELD_MEDIA_FEED, 'facebook');
