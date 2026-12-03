@@ -4,8 +4,8 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage } from './i18n.js';
-import { applyPageTranslations, setRuntimeTextOverrides } from './site.i18n.js';
+import { getLanguage } from './i18n.js?v=20261204c';
+import { applyPageTranslations, setRuntimeTextOverrides } from './site.i18n.js?v=20261204c';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

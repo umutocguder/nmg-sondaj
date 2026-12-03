@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage, t } from './i18n.js';
+import { getLanguage, t } from './i18n.js?v=20261204c';
 
 const MODE_PARAM = 'mod';
 const MODE_VALUES = { dark: 'koyu', light: 'acik' };

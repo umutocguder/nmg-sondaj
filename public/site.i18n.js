@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage } from './i18n.js';
+import { getLanguage } from './i18n.js?v=20261204c';
 
 /**
  * Page strings for the borehole log site. Turkish lives in the HTML;

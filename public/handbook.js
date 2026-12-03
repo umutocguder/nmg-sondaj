@@ -4,10 +4,10 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage } from './i18n.js';
-import { createGuide } from './guide.js';
-import { getEffectiveString } from './site.i18n.js';
-import { loadSiteConfig } from './site-cms.js';
+import { getLanguage } from './i18n.js?v=20261204c';
+import { createGuide } from './guide.js?v=20261204c';
+import { getEffectiveString } from './site.i18n.js?v=20261204c';
+import { loadSiteConfig } from './site-cms.js?v=20261204c';
 
 /* Homepage catalog section: product group tiles linking to the catalog page, featured products, friction welding line, stock photos and the PDF download. */
 

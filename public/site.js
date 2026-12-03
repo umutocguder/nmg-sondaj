@@ -10,10 +10,10 @@ import {
   generateSingleUseCaptcha,
   verifySingleUseCaptcha,
   validateRfqRequest
-} from './src/lib/drillingEngine.js';
-import { logTelemetryEvent } from './src/telemetry/firebaseLogger.js';
-import { getLanguage, localizeCatalogItem, translateEngineText } from './i18n.js';
-import { L, applyPageTranslations } from './site.i18n.js';
+} from './src/lib/drillingEngine.js?v=20261204c';
+import { logTelemetryEvent } from './src/telemetry/firebaseLogger.js?v=20261204c';
+import { getLanguage, localizeCatalogItem, translateEngineText } from './i18n.js?v=20261204c';
+import { L, applyPageTranslations } from './site.i18n.js?v=20261204c';
 
 applyPageTranslations();
 
