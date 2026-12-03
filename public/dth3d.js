@@ -30,15 +30,6 @@ const UI_TEXT = {
     material: 'Material',
     weight: 'Weight',
     error: 'Failed to load 3D model.'
-  },
-  ru: {
-    show: 'Показать',
-    hide: 'Скрыть',
-    isolate: 'Изолировать',
-    unisolate: 'Показать все',
-    material: 'Материал',
-    weight: 'Масса',
-    error: 'Не удалось загрузить 3D-модель.'
   }
 };
 

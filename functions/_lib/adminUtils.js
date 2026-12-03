@@ -278,19 +278,17 @@ export function parseCodeField(rawCode) {
 export function rowToCatalogProduct(row) {
   const trName = String(row.name_tr || '').trim();
   const enName = String(row.name_en || '').trim() || trName;
-  const ruName = String(row.name_ru || '').trim() || enName || trName;
   const rawTexts = safeJsonParse(row.text_json, []);
   const text = Array.isArray(rawTexts)
     ? rawTexts.map((entry) => {
-        if (entry && typeof entry === 'object' && ('tr' in entry || 'en' in entry || 'ru' in entry)) {
+        if (entry && typeof entry === 'object' && ('tr' in entry || 'en' in entry)) {
           const tr = String(entry.tr || '').trim();
           const en = String(entry.en || '').trim() || tr;
-          const ru = String(entry.ru || '').trim() || en || tr;
-          return { tr, en, ru };
+          return { tr, en };
         }
         const s = String(entry || '').trim();
-        return { tr: s, en: s, ru: s };
-      }).filter((x) => x.tr || x.en || x.ru)
+        return { tr: s, en: s };
+      }).filter((x) => x.tr || x.en)
     : [];
 
   const rawSpecs = safeJsonParse(row.specs_json, []);
@@ -299,10 +297,10 @@ export function rowToCatalogProduct(row) {
         if (!Array.isArray(pair)) return null;
         const label = pair[0] && typeof pair[0] === 'object'
           ? pair[0]
-          : { tr: String(pair[0] || ''), en: String(pair[0] || ''), ru: String(pair[0] || '') };
+          : { tr: String(pair[0] || ''), en: String(pair[0] || '') };
         const value = pair[1] && typeof pair[1] === 'object'
           ? pair[1]
-          : { tr: String(pair[1] || ''), en: String(pair[1] || ''), ru: String(pair[1] || '') };
+          : { tr: String(pair[1] || ''), en: String(pair[1] || '') };
         return [label, value];
       }).filter(Boolean)
     : [];
@@ -311,7 +309,7 @@ export function rowToCatalogProduct(row) {
     id: String(row.id),
     cat: String(row.cat),
     code: parseCodeField(row.code),
-    name: { tr: trName, en: enName, ru: ruName },
+    name: { tr: trName, en: enName },
     cols: safeJsonParse(row.cols_json, {}),
     text,
     specs,
@@ -334,17 +332,15 @@ export function rowToCatalogProduct(row) {
 export function rowToCatalogCategory(row) {
   const trName = String(row.name_tr || '').trim();
   const enName = String(row.name_en || '').trim() || trName;
-  const ruName = String(row.name_ru || '').trim() || enName || trName;
   const trIntro = String(row.intro_tr || '').trim();
   const enIntro = String(row.intro_en || '').trim() || trIntro;
-  const ruIntro = String(row.intro_ru || '').trim() || enIntro || trIntro;
   const cols = safeJsonParse(row.cols_json, []);
   const featuredIds = safeJsonParse(row.featured_ids_json, []);
 
   return {
     id: String(row.id),
-    name: { tr: trName, en: enName, ru: ruName },
-    intro: { tr: trIntro, en: enIntro, ru: ruIntro },
+    name: { tr: trName, en: enName },
+    intro: { tr: trIntro, en: enIntro },
     img: String(row.img || '').trim(),
     cols: Array.isArray(cols) ? cols : [],
     featuredIds: Array.isArray(featuredIds) ? featuredIds.map(String) : [],
@@ -454,8 +450,8 @@ export function mergeCatalogWithOverrides(baseCatalog, rows = [], categoryRows =
       return {
         ...converted,
         cols: converted.cols.length ? converted.cols : [
-          { key: 'code', label: { tr: 'Model / kod', en: 'Model / code', ru: 'Модель / код' } },
-          { key: 'size', label: { tr: 'Ölçü', en: 'Size', ru: 'Размер' } }
+          { key: 'code', label: { tr: 'Model / kod', en: 'Model / code' } },
+          { key: 'size', label: { tr: 'Ölçü', en: 'Size' } }
         ],
         sortOrder: Number.isFinite(Number(crow.sort_order)) ? Number(crow.sort_order) : 1000 + idx * 10
       };

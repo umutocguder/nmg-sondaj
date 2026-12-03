@@ -17,7 +17,7 @@ import { L, applyPageTranslations } from './site.i18n.js';
 
 applyPageTranslations();
 
-const LOCALE = { tr: 'tr-TR', en: 'en-GB', ru: 'ru-RU' }[getLanguage()];
+const LOCALE = { tr: 'tr-TR', en: 'en-GB' }[getLanguage()] || 'tr-TR';
 const FORMATIONS = [
   { key: 'SOFT', cls: 'lit-soft' },
   { key: 'MEDIUM', cls: 'lit-medium' },

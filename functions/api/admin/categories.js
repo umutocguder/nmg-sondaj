@@ -213,11 +213,9 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Category name (TR) is required.' }, 400);
   }
   const nameEn = String(body?.nameEn || body?.name?.en || '').trim().slice(0, 120) || nameTr;
-  const nameRu = String(body?.nameRu || body?.name?.ru || '').trim().slice(0, 120) || nameEn;
 
   const introTr = String(body?.introTr || body?.intro?.tr || '').trim().slice(0, 600);
   const introEn = String(body?.introEn || body?.intro?.en || '').trim().slice(0, 600) || introTr;
-  const introRu = String(body?.introRu || body?.intro?.ru || '').trim().slice(0, 600) || introEn;
 
   let id = slugify(body?.id || '');
   if (!id) {
@@ -228,8 +226,8 @@ export async function onRequestPost(context) {
   const existing = catById.get(id);
   const img = body?.img !== undefined ? sanitizeCategoryImage(body.img) : (existing?.img || '');
   const defaultCols = existing?.cols || [
-    { key: 'code', label: { tr: 'Model / kod', en: 'Model / code', ru: 'Модель / код' } },
-    { key: 'size', label: { tr: 'Ölçü', en: 'Size', ru: 'Размер' } }
+    { key: 'code', label: { tr: 'Model / kod', en: 'Model / code' } },
+    { key: 'size', label: { tr: 'Ölçü', en: 'Size' } }
   ];
   const cols = sanitizeColumns(body?.cols, defaultCols);
   const featuredIds = Array.isArray(body?.featuredIds)
@@ -242,8 +240,8 @@ export async function onRequestPost(context) {
 
   await upsertCategoryRow({
     id,
-    name: { tr: nameTr, en: nameEn, ru: nameRu },
-    intro: { tr: introTr, en: introEn, ru: introRu },
+    name: { tr: nameTr, en: nameEn },
+    intro: { tr: introTr, en: introEn },
     img,
     cols,
     featuredIds,

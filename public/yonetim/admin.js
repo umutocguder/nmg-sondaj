@@ -37,7 +37,7 @@ function esc(raw) {
 
 function trText(val) {
   if (val && typeof val === 'object') {
-    return String(val.tr || val.en || val.ru || '');
+    return String(val.tr || val.en || '');
   }
   return String(val ?? '');
 }
@@ -333,7 +333,6 @@ function openProductEditor(product = null) {
   $('ed-code').value = trText(product?.code);
   $('ed-name-tr').value = trText(product?.name || '');
   $('ed-name-en').value = product?.name?.en && product.name.en !== product.name.tr ? product.name.en : '';
-  $('ed-name-ru').value = product?.name?.ru && product.name.ru !== product.name.en ? product.name.ru : '';
   $('ed-id').value = product?.id || '';
   $('ed-id').readOnly = !isNew;
   $('ed-desc').value = Array.isArray(product?.text) ? product.text.map((x) => trText(x)).join('\n\n') : '';
@@ -695,7 +694,6 @@ function bindEvents() {
       code: $('ed-code').value.trim(),
       nameTr: $('ed-name-tr').value.trim(),
       nameEn: $('ed-name-en').value.trim(),
-      nameRu: $('ed-name-ru').value.trim(),
       cols,
       text,
       specs: state.draftSpecs.filter(([l, v]) => l.trim() || v.trim()),

@@ -191,7 +191,7 @@ test('R2 media endpoint rejects traversal and streams stored WebP objects', asyn
 test('Deleting a static product with trilingual object code succeeds without D1 type errors', async () => {
   const secret = 'test-hmac-secret-nmg-2026';
   const token = await signSessionToken({ role: 'admin' }, secret);
-  const trilingualCode = { tr: 'Yedek parça', en: 'Spare part', ru: 'Запчасть' };
+  const trilingualCode = { tr: 'Yedek parça', en: 'Spare part' };
   const fakeCatalog = {
     cats: [{ id: 'core', name: { tr: 'Karot' }, count: 1 }],
     products: [
@@ -199,8 +199,8 @@ test('Deleting a static product with trilingual object code succeeds without D1 
         id: 'bit-tutucu-halkalar',
         cat: 'core',
         code: trilingualCode,
-        name: { tr: 'Bit tutucu halkalar', en: 'Bit retaining rings', ru: 'Стопорные кольца' },
-        cols: { type: { tr: 'Yedek parça', en: 'Spare part', ru: 'Запчасть' } },
+        name: { tr: 'Bit tutucu halkalar', en: 'Bit retaining rings' },
+        cols: { type: { tr: 'Yedek parça', en: 'Spare part' } },
         text: [],
         specs: [],
         imgs: [],
@@ -475,17 +475,17 @@ test('Admin site-config API updates section order, custom sections, and text ove
           sections: reorderedSections,
           customSections: [
             {
-              title: { tr: 'Yeni Kampanya', en: 'New Campaign', ru: 'Акция' },
-              lede: { tr: 'Özel stok', en: 'Special stock', ru: 'Склад' },
-              body: { tr: 'Detay metni', en: 'Body copy', ru: 'Текст' },
-              ctaLabel: { tr: 'Teklif Al', en: 'Get Quote', ru: 'Запрос' },
+              title: { tr: 'Yeni Kampanya', en: 'New Campaign' },
+              lede: { tr: 'Özel stok', en: 'Special stock' },
+              body: { tr: 'Detay metni', en: 'Body copy' },
+              ctaLabel: { tr: 'Teklif Al', en: 'Get Quote' },
               ctaUrl: '#teklif-al',
               lith: 'hard'
             }
           ]
         },
         texts: {
-          'hero.desc': { tr: 'Güncel açıklama', en: 'Updated description', ru: 'Обновлённое описание' },
+          'hero.desc': { tr: 'Güncel açıklama', en: 'Updated description' },
           'bad key with spaces': { tr: 'ignored' }
         }
       })

@@ -11,18 +11,18 @@ import { L } from './site.i18n.js';
 /* Compact recommendation box beside the quote form: appears after "request a quote" in the simulator and follows its selections. */
 
 const lang = getLanguage();
-const pick = (tr, en, ru) => ({ tr, en, ru })[lang] || tr;
-const LOCALE = { tr: 'tr-TR', en: 'en-GB', ru: 'ru-RU' }[lang];
+const pick = (tr, en) => ({ tr, en })[lang] || tr;
+const LOCALE = { tr: 'tr-TR', en: 'en-GB' }[lang] || 'tr-TR';
 const num = (n) => Number(n).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const COPY = {
-  title: pick('Önerilerimiz', 'Our recommendations', 'Наши рекомендации'),
-  pick: pick('Seçimlerinize göre', 'Based on your selections', 'По вашему выбору'),
-  match: pick('Bu çapa uyan tabancalar', 'Hammers that fit this hole size', 'Пневмоударники для этого диаметра'),
-  add: pick('Ekle', 'Add', 'Добавить'),
-  added: pick('Eklendi', 'Added', 'Добавлено'),
-  rop: pick('delme', 'penetration', 'бурение')
+  title: pick('Önerilerimiz', 'Our recommendations'),
+  pick: pick('Seçimlerinize göre', 'Based on your selections'),
+  match: pick('Bu çapa uyan tabancalar', 'Hammers that fit this hole size'),
+  add: pick('Ekle', 'Add'),
+  added: pick('Eklendi', 'Added'),
+  rop: pick('delme', 'penetration')
 };
 
 const host = document.getElementById('rec-root');

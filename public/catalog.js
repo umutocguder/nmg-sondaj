@@ -14,56 +14,53 @@ import { createGuide } from './guide.js';
 applyPageTranslations();
 
 const lang = getLanguage();
-const pick = (tr, en, ru) => ({ tr, en, ru })[lang] || tr;
+const pick = (tr, en) => ({ tr, en })[lang] || tr;
 const t = (v) => (v && typeof v === 'object' ? v[lang] || v.tr || '' : v ?? '');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const COPY = {
-  title: pick('Ürün kataloğu', 'Product catalog', 'Каталог продукции'),
+  title: pick('Ürün kataloğu', 'Product catalog'),
   lede: pick(
     'Ürün gruplarımız ve her ürünün ölçüleri, bağlantıları ve teknik özellikleri. Bir ürüne tıklayın, ayrıntıları ayrı sayfada açılır.',
-    'Our product groups with the sizes, connections and technical specifications of every product. Click a product to open its own page.',
-    'Группы продукции с размерами, присоединениями и техническими характеристиками каждого изделия. Нажмите на изделие, чтобы открыть его страницу.'
+    'Our product groups with the sizes, connections and technical specifications of every product. Click a product to open its own page.'
   ),
-  all: pick('Tüm ürünler', 'All products', 'Вся продукция'),
-  groups: pick('Ürün grupları', 'Product groups', 'Группы продукции'),
-  search: pick('Ürün, model veya ölçü ara', 'Search product, model or size', 'Поиск по изделию, модели или размеру'),
-  results: pick('Arama sonuçları', 'Search results', 'Результаты поиска'),
-  none: pick('Eşleşen ürün yok.', 'No matching product.', 'Ничего не найдено.'),
-  product: pick('Ürün', 'Product', 'Изделие'),
-  category: pick('Grup', 'Group', 'Группа'),
-  items: pick('ürün', 'products', 'изд.'),
-  specs: pick('Teknik özellikler', 'Technical specifications', 'Технические характеристики'),
-  feats: pick('Özellikler', 'Features', 'Особенности'),
-  related: pick('İlgili ürünler', 'Related products', 'Связанные изделия'),
-  same: pick('Bu gruptaki diğer ürünler', 'Other products in this group', 'Другие изделия группы'),
-  featured: pick('Öne çıkan ana ürünler', 'Featured primary products', 'Основные изделия группы'),
-  quote: pick('Bu ürün için teklif iste', 'Request a quote for this product', 'Запросить цену на это изделие'),
-  call: pick('Ara: 0312 354 58 24', 'Call: +90 312 354 58 24', 'Звонок: +90 312 354 58 24'),
-  back: pick('Tüm ürünler', 'All products', 'Вся продукция'),
-  open: pick('Büyüt', 'Enlarge', 'Увеличить'),
-  close: pick('Kapat', 'Close', 'Закрыть'),
-  prev: pick('Önceki', 'Previous', 'Назад'),
-  next: pick('Sonraki', 'Next', 'Вперёд'),
-  photo: pick('Fotoğraf', 'Photo', 'Фото'),
-  failed: pick('Katalog yüklenemedi. Sayfayı yenileyin veya 0312 354 58 24’ü arayın.', 'The catalog could not be loaded. Reload the page or call +90 312 354 58 24.', 'Не удалось загрузить каталог. Обновите страницу или позвоните +90 312 354 58 24.'),
-  guideSub: pick('Birim çevirici, tablolar, kodlar', 'Converter, tables, codes', 'Конвертер, таблицы, коды'),
-  gallery: pick('Görseller', 'Images', 'Изображения'),
-  gallerySub: pick('El kitabındaki tüm fotoğraf ve çizimler', 'Every photo and drawing in the handbook', 'Все фото и чертежи из справочника'),
+  all: pick('Tüm ürünler', 'All products'),
+  groups: pick('Ürün grupları', 'Product groups'),
+  search: pick('Ürün, model veya ölçü ara', 'Search product, model or size'),
+  results: pick('Arama sonuçları', 'Search results'),
+  none: pick('Eşleşen ürün yok.', 'No matching product.'),
+  product: pick('Ürün', 'Product'),
+  category: pick('Grup', 'Group'),
+  items: pick('ürün', 'products'),
+  specs: pick('Teknik özellikler', 'Technical specifications'),
+  feats: pick('Özellikler', 'Features'),
+  related: pick('İlgili ürünler', 'Related products'),
+  same: pick('Bu gruptaki diğer ürünler', 'Other products in this group'),
+  featured: pick('Öne çıkan ana ürünler', 'Featured primary products'),
+  quote: pick('Bu ürün için teklif iste', 'Request a quote for this product'),
+  call: pick('Ara: 0312 354 58 24', 'Call: +90 312 354 58 24'),
+  back: pick('Tüm ürünler', 'All products'),
+  open: pick('Büyüt', 'Enlarge'),
+  close: pick('Kapat', 'Close'),
+  prev: pick('Önceki', 'Previous'),
+  next: pick('Sonraki', 'Next'),
+  photo: pick('Fotoğraf', 'Photo'),
+  failed: pick('Katalog yüklenemedi. Sayfayı yenileyin veya 0312 354 58 24’ü arayın.', 'The catalog could not be loaded. Reload the page or call +90 312 354 58 24.'),
+  guideSub: pick('Birim çevirici, tablolar, kodlar', 'Converter, tables, codes'),
+  gallery: pick('Görseller', 'Images'),
+  gallerySub: pick('El kitabındaki tüm fotoğraf ve çizimler', 'Every photo and drawing in the handbook'),
   galleryLede: pick(
     'El kitabımızdaki bütün fotoğraf, çizim ve şemalar konularına göre. Bir görsele tıklayın, büyük açılır; ürün görsellerinden ürün sayfasına geçebilirsiniz.',
-    'Every photo, drawing and diagram from our handbook, by topic. Click an image to enlarge it; product images link to their product page.',
-    'Все фотографии, чертежи и схемы из нашего справочника по темам. Нажмите на изображение, чтобы увеличить; фото изделий ведут на страницу изделия.'
+    'Every photo, drawing and diagram from our handbook, by topic. Click an image to enlarge it; product images link to their product page.'
   ),
-  openProduct: pick('Ürün sayfasını aç', 'Open product page', 'Открыть страницу изделия'),
-  topicTech: pick('Teknik çizimler ve arıza şemaları', 'Technical drawings and troubleshooting diagrams', 'Технические чертежи и схемы неисправностей'),
-  topicCompany: pick('Firma ve market', 'Company and store', 'Компания и магазин'),
-  topicStock: pick('Stok fotoğrafları', 'Stock photos', 'Фото склада'),
-  notFound: pick('Bu ürün bulunamadı.', 'This product was not found.', 'Изделие не найдено.'),
+  openProduct: pick('Ürün sayfasını aç', 'Open product page'),
+  topicTech: pick('Teknik çizimler ve arıza şemaları', 'Technical drawings and troubleshooting diagrams'),
+  topicCompany: pick('Firma ve market', 'Company and store'),
+  topicStock: pick('Stok fotoğrafları', 'Stock photos'),
+  notFound: pick('Bu ürün bulunamadı.', 'This product was not found.'),
   disclaimer: pick(
     'Ölçü ve değerler katalog verisidir; güncel stok, ölçü ve fiyat için bizi arayın.',
-    'Sizes and values are catalog data; call us for current stock, sizes and prices.',
-    'Размеры и значения — каталожные данные; актуальные наличие, размеры и цены уточняйте по телефону.'
+    'Sizes and values are catalog data; call us for current stock, sizes and prices.'
   )
 };
 
@@ -112,12 +109,14 @@ function searchBox(q = '') {
 }
 
 function productTable(cat, products, withCat = false) {
-  const cols = cat ? cat.cols : [];
+  if (!products.length) return `<p class="ct-none">${esc(COPY.none)}</p>`;
+  const cols = Array.isArray(cat?.cols) ? cat.cols : [];
   const head = `<tr><th scope="col">${esc(COPY.product)}</th>${withCat ? `<th scope="col">${esc(COPY.category)}</th>` : ''}${cols.map((c) => `<th scope="col">${esc(t(c.label))}</th>`).join('')}</tr>`;
   const rows = products.map((p) => {
     const im = (p.imgs || [])[0];
     const star = p._featured ? '<em class="ct-feat-star" aria-label="Featured">★</em>' : '';
-    return `<tr><th scope="row" data-l="${esc(COPY.product)}"><a class="ct-pl" href="${href({ u: p.id })}">${im ? `<img src="${thumb(im)}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}${star}</span></a></th>${withCat ? `<td data-l="${esc(COPY.category)}">${esc(t(catOf(p.cat).name))}</td>` : ''}${cols.map((c) => `<td data-l="${esc(t(c.label))}">${esc(t((p.cols || {})[c.key]) || '—')}</td>`).join('')}</tr>`;
+    const catName = catOf(p.cat)?.name || p.cat;
+    return `<tr><th scope="row" data-l="${esc(COPY.product)}"><a class="ct-pl" href="${href({ u: p.id })}">${im ? `<img src="${thumb(im)}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}${star}</span></a></th>${withCat ? `<td data-l="${esc(COPY.category)}">${esc(t(catName))}</td>` : ''}${cols.map((c) => `<td data-l="${esc(t(c.label))}">${esc(t((p.cols || {})[c.key]) || '—')}</td>`).join('')}</tr>`;
   }).join('');
   return `<div class="table-wrap ct-table"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -373,14 +372,18 @@ root.addEventListener('submit', (e) => {
 window.addEventListener('popstate', route);
 
 async function loadLiveCatalog() {
-  for (const endpoint of ['/api/catalog', '/data/catalog.json']) {
+  for (const [endpoint, timeoutMs] of [['/api/catalog', 4500], ['/data/catalog.json', 6000]]) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const res = await fetch(endpoint, { cache: 'no-store' });
+      const res = await fetch(endpoint, { cache: 'no-store', signal: controller.signal });
       if (!res.ok) continue;
       const data = await res.json();
       if (data && Array.isArray(data.products)) return data;
     } catch {
-      // Try static fallback when dynamic API is unavailable
+      // Try static fallback when dynamic API is unavailable or slow
+    } finally {
+      window.clearTimeout(timer);
     }
   }
   throw new Error('Catalog unavailable');
@@ -388,17 +391,24 @@ async function loadLiveCatalog() {
 
 async function init() {
   carryParams();
-  await loadSiteConfig();
+  const siteCfgPromise = loadSiteConfig();
+  const catalogPromise = loadLiveCatalog();
+
+  try {
+    const [, catalogData] = await Promise.all([siteCfgPromise, catalogPromise]);
+    DATA = catalogData;
+  } catch {
+    await siteCfgPromise;
+    COPY.title = getEffectiveString('catpage.title', lang);
+    COPY.failed = COPY.failed;
+    root.innerHTML = `<h1 id="ct-title">${esc(COPY.title)}</h1><p class="lede">${esc(COPY.failed)}</p>`;
+    return;
+  }
+
   COPY.title = getEffectiveString('catpage.title', lang);
   COPY.lede = getEffectiveString('catpage.lede', lang);
   COPY.quote = getEffectiveString('catpage.quote', lang);
   COPY.disclaimer = getEffectiveString('catpage.disclaimer', lang);
-  try {
-    DATA = await loadLiveCatalog();
-  } catch {
-    root.innerHTML = `<h1 id="ct-title">${esc(COPY.title)}</h1><p class="lede">${esc(COPY.failed)}</p>`;
-    return;
-  }
   byId = new Map(DATA.products.map((p) => [p.id, p]));
   route();
 }

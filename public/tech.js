@@ -9,7 +9,7 @@ import { getLanguage } from './i18n.js';
 /* Technical reference: every technical page of the handbook as searchable tables and text, loaded per topic on demand. */
 
 const lang = getLanguage();
-const pick = (tr, en, ru) => ({ tr, en, ru })[lang] || tr;
+const pick = (tr, en) => ({ tr, en })[lang] || tr;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const DATA = '/data/tech/';
 const IMG = '/assets/tech/';
@@ -63,7 +63,7 @@ function tableHtml(b) {
   const rawCols = b.columns || [];
   const drop = new Set(rawCols.map((c, i) => (isWeightLabel(item(c)) ? i : -1)).filter((i) => i >= 0));
   const cols = rawCols.map((c, i) => (drop.has(i) ? '' : `<th scope="col">${esc(/^[-–—]$/.test(item(c)) ? '' : item(c))}</th>`)).join('');
-  const rawRows = (lang === 'tr' ? b.rows : b.rows_ru && lang === 'ru' ? b.rows_ru : b.rows_en || b.rows) || [];
+  const rawRows = (lang === 'tr' ? b.rows : b.rows_en || b.rows) || [];
   const rows = rawRows.filter((r) => !isWeightLabel(r[0]));
   const body = rows.map((r) => `<tr>${r.map((c, i) => (drop.has(i) ? '' : i === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`).join('');
   const title = f(b, 'title');
