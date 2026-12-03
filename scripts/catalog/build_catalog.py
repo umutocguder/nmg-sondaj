@@ -147,7 +147,7 @@ def length_val(s):
     return ' · '.join(f'{n} mm ({t})' for t, n in parts) if parts else s + ' mm'
 def conn_val(s):
     s = clean(s).replace('API ', '').replace(' REG PIN', '')
-    return {'tr': f'API {s} REG pin', 'en': f'API {s} REG pin', 'ru': f'API {s} REG ниппель'}
+    return {'tr': f'API {s} REG pin', 'en': f'API {s} REG pin'}
 hammers = []
 for tb, at in ((block(44, 0), block(45, 1)), (block(44, 1), block(45, 2))):
     models = [clean(c['en']).replace('- ', '-').replace(' (LOW)', ' (LOW)') for c in tb['columns'][1:]]
@@ -256,7 +256,7 @@ NMG_DTH_IDS = []
 for (id, cls, qual, shank, length, wt, od, thread, (lo, hi), (plo, phi), rot, air, parts) in NMG_DTH:
     q = (lambda lang: f" ({qual if isinstance(qual, str) else qual[lang]})") if qual else (lambda lang: '')
     code = f'NMG-DTH {cls}' + (' FV' if qual is FV else f' · {qual}' if qual else '')
-    conn = {'tr': f'API {thread} REG pin', 'en': f'API {thread} REG pin', 'ru': f'API {thread} REG ниппель'}
+    conn = {'tr': f'API {thread} REG pin', 'en': f'API {thread} REG pin'}
     text = [L(f'{cls} sınıfı yüksek basınçlı NMG-DTH kuyu dibi çekici. {lo}–{hi} mm çaplı deliklerde, {plo}–{phi} MPa basınçla çalışır; dış çapı {od} mm, bitsiz boyu {length} mm.',
               f'{cls} class high pressure NMG-DTH down-the-hole hammer. Drills {lo}–{hi} mm holes at {plo}–{phi} MPa; outside diameter {od} mm, length without bit {length} mm.',
               f'Пневмоударник высокого давления NMG-DTH класса {cls}. Бурит скважины {lo}–{hi} мм при давлении {plo}–{phi} МПа; наружный диаметр {od} мм, длина без коронки {length} мм.')]
@@ -284,14 +284,14 @@ for (id, cls, qual, shank, length, wt, od, thread, (lo, hi), (plo, phi), rot, ai
 
 add('sd1080-dth-cekic', 'dth-hammer', L('SD1080 10″ DTH çekiç (6 5/8″ REG)', 'SD1080 10″ DTH hammer (6 5/8″ REG)', 'Пневмоударник SD1080 10″ (6 5/8″ REG)'),
     imgs=['dth-cutaway', 'dth-site'], code='SD1080',
-    cols={'code': 'SD1080', 'bitrange': '—', 'od': '225 mm', 'conn': {'tr': 'API 6 5/8″ REG pin', 'en': 'API 6 5/8″ REG pin', 'ru': 'API 6 5/8″ REG ниппель'}},
+    cols={'code': 'SD1080', 'bitrange': '—', 'od': '225 mm', 'conn': {'tr': 'API 6 5/8″ REG pin', 'en': 'API 6 5/8″ REG pin'}},
     text=[L('10″ sınıfı SD1080 kuyu dibi çekici; SD10A şanklı bitlerle çalışır. Kesit çiziminde 13 parçası numaralı olarak gösterilir.',
             '10″ class SD1080 down-the-hole hammer; works with SD10A shank bits. The section drawing shows its 13 numbered parts.',
             'Пневмоударник SD1080 класса 10″; работает с коронками с хвостовиком SD10A. На чертеже в разрезе показаны 13 пронумерованных деталей.'),
           L('Çek valf, çek valf yayı, üst bağlantı O-ringi ve tutucu halka O-ringi NMG-DTH 10″ çekiçle ortaktır.',
             'The check valve, its spring, the top sub O-ring and the retainer ring O-ring are shared with the NMG-DTH 10″ hammer.',
             'Обратный клапан, его пружина, уплотнительное кольцо переходника и кольцо удерживающего кольца общие с пневмоударником NMG-DTH 10″.')],
-    specs=[('backhead', {'tr': 'API 6 5/8″ REG pin', 'en': 'API 6 5/8″ REG pin', 'ru': 'API 6 5/8″ REG ниппель'}), ('chuck', 'SD10A'),
+    specs=[('backhead', {'tr': 'API 6 5/8″ REG pin', 'en': 'API 6 5/8″ REG pin'}), ('chuck', 'SD10A'),
            ('length', '1477 mm'), ('od', '225 mm'), (L('Pin boyu', 'Pin length', 'Длина ниппеля'), '127 mm')],
     tables=[{'title': L('Parça listesi', 'Parts list', 'Перечень деталей'), 'cols': [L('No.', 'No.', '№'), L('Parça', 'Part', 'Деталь'), L('Adet', 'Qty', 'Кол-во')],
              'rows': [[f'{i:02d}', n, '1'] for i, n in enumerate([
@@ -309,7 +309,7 @@ FACES = [(N('İç bükey yumuşak formasyon'), 'concave'), (N('Düz taban sert f
 FACE_NAMES = {'concave': L('İç bükey (concave) ayna', 'Concave face', 'Вогнутый торец'), 'flat': L('Düz (flat) ayna', 'Flat face', 'Плоский торец'),
               'convex': L('Dış bükey (convex) ayna', 'Convex face', 'Выпуклый торец'), 'step': L('Basamaklı (double step) ayna', 'Double step face', 'Двухступенчатый торец')}
 p22 = PAGES[22]['blocks']
-def tx(b): return {'tr': b['text_tr'], 'en': b['text_en'], 'ru': b['text_ru']}
+def tx(b): return {'tr': b['text_tr'], 'en': b['text_en']}
 FACE_TXT = [(FACE_NAMES['flat'], tx(p22[2])), (FACE_NAMES['concave'], tx(p22[4])), (FACE_NAMES['convex'], tx(p22[6]))]
 INS_TXT = [(L('Balistik buton', 'Ballistic inserts', 'Баллистические штыри'), tx(p22[9])), (L('Küresel (domed) buton', 'Domed inserts', 'Сферические штыри'), tx(p22[11])),
            (L('Yarı balistik buton', 'Semi-ballistic inserts', 'Полубаллистические штыри'), tx(p22[13]))]
@@ -506,7 +506,7 @@ for cap, feats in pdc_models:
         lab = PDC_F[f]
         if lab not in fl: fl.append(lab)
     add('pdc-' + model.lower().replace(' ', '-'), 'pdc', L(f'{size}″ {model} PDC matkap', f'{size}″ {model} PDC bit', f'Долото PDC {size}″ {model}'),
-        imgs=[IMGMAP[key]], code=model, cols={'size': f'{size}″ ({mm} mm)', 'code': model, 'feat': {lg: ' · '.join(x[lg] for x in fl) for lg in ('tr', 'en', 'ru')}},
+        imgs=[IMGMAP[key]], code=model, cols={'size': f'{size}″ ({mm} mm)', 'code': model, 'feat': {lg: ' · '.join(x[lg] for x in fl) for lg in ('tr', 'en')}},
         text=[L(f'PDC kater kesicili elmas matkap, {size}″ ({mm} mm).', f'Diamond bit with PDC cutters, {size}″ ({mm} mm).', f'Алмазное долото с резцами PDC, {size}″ ({mm} мм).')],
         specs=[('dia', f'{size}″ ({mm} mm)'), ('model', model)], feats=fl)
 PDC_SIZES = [x['tr'] for x in PAGES[32]['blocks'][7]['items']]
@@ -722,7 +722,7 @@ for pm in pumps:
         specs.append((lab, vv))
     cap = specs[0][1]
     add(f'{m.lower()}-santrifuj-pompa', 'machine', L(f'{m} santrifüj çamur pompası', f'{m} centrifugal mud pump', f'Центробежный шламовый насос {m}'), imgs=[sp_imgs[m]], code=m,
-        cols={'cap': cap}, text=[desc, pm['text'][-1]] + ([L(*[ ' '.join(x[k] for x in pm['list']) for k in ('tr', 'en', 'ru')])] if pm['list'] else []), specs=specs)
+        cols={'cap': cap}, text=[desc, pm['text'][-1]] + ([L(*[ ' '.join(x[k] for x in pm['list']) for k in ('tr', 'en')])] if pm['list'] else []), specs=specs)
 
 # ---------- Chemicals ----------
 FOAM_SPECS = [
@@ -843,7 +843,9 @@ def fixL(d):
     return {k: sc(v, k) for k, v in d.items()} if isinstance(d, dict) else d
 TYPO = {'Reamig': 'Reaming', 'Ingersol ': 'Ingersoll ', 'Tamrok ': 'Tamrock ', 'tüp anahtarı.': 'tüp anahtarı', 'Elektirolitik': 'Elektrolitik', 'Kopmresör': 'Kompresör'}
 def typo(x):
-    if isinstance(x, dict): return {k: typo(v) for k, v in x.items()}
+    if isinstance(x, dict):
+        items = ((k, typo(v)) for k, v in x.items() if not (k == 'ru' and 'tr' in x and 'en' in x))
+        return dict(items)
     if isinstance(x, list): return [typo(v) for v in x]
     if isinstance(x, str):
         for a, b in TYPO.items(): x = x.replace(a, b)

@@ -148,8 +148,7 @@ export async function onRequestPost(context) {
     if (v && typeof v === 'object' && !Array.isArray(v)) {
       const tr = String(v.tr || '').trim().slice(0, 160);
       const en = String(v.en || '').trim().slice(0, 160) || tr;
-      const ru = String(v.ru || '').trim().slice(0, 160) || en;
-      cleanCols[key] = { tr, en, ru };
+      cleanCols[key] = { tr, en };
     } else {
       cleanCols[key] = String(v ?? '').trim().slice(0, 160);
     }
@@ -160,11 +159,10 @@ export async function onRequestPost(context) {
         if (entry && typeof entry === 'object') {
           const tr = String(entry.tr || '').trim();
           const en = String(entry.en || '').trim() || tr;
-          const ru = String(entry.ru || '').trim() || en;
-          return { tr, en, ru };
+          return { tr, en };
         }
         const s = String(entry || '').trim();
-        return { tr: s, en: s, ru: s };
+        return { tr: s, en: s };
       }).filter((x) => x.tr)
     : [];
 
@@ -185,11 +183,10 @@ export async function onRequestPost(context) {
         if (cap && typeof cap === 'object') {
           const tr = String(cap.tr || '').trim();
           const en = String(cap.en || '').trim() || tr;
-          const ru = String(cap.ru || '').trim() || en;
-          return { tr, en, ru };
+          return { tr, en };
         }
         const s = String(cap || '').trim();
-        return { tr: s, en: s, ru: s };
+        return { tr: s, en: s };
       })
     : [];
 

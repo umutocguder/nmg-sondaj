@@ -23,17 +23,24 @@ export async function onRequestGet(context) {
     return jsonResponse(baseCatalog, 200);
   }
 
-  try {
-    await ensureCmsSchema(env.DB);
+  const queryLiveCatalog = async () => {
     const [prodRes, catRes] = await Promise.all([
       env.DB.prepare('SELECT * FROM catalog_products ORDER BY sort_order ASC, updated_at DESC').all(),
       env.DB.prepare('SELECT * FROM catalog_categories ORDER BY sort_order ASC, updated_at DESC').all()
     ]);
     const rows = Array.isArray(prodRes?.results) ? prodRes.results : [];
     const catRows = Array.isArray(catRes?.results) ? catRes.results : [];
-    const merged = mergeCatalogWithOverrides(baseCatalog, rows, catRows);
-    return jsonResponse(merged, 200);
+    return mergeCatalogWithOverrides(baseCatalog, rows, catRows);
+  };
+
+  try {
+    return jsonResponse(await queryLiveCatalog(), 200);
   } catch {
-    return jsonResponse(baseCatalog, 200);
+    try {
+      await ensureCmsSchema(env.DB);
+      return jsonResponse(await queryLiveCatalog(), 200);
+    } catch {
+      return jsonResponse(baseCatalog, 200);
+    }
   }
 }

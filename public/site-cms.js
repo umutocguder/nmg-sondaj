@@ -19,8 +19,10 @@ let cachedConfigPromise = null;
 export function loadSiteConfig() {
   if (!cachedConfigPromise) {
     cachedConfigPromise = (async () => {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 2000);
       try {
-        const res = await fetch('/api/site-config', { cache: 'no-store' });
+        const res = await fetch('/api/site-config', { cache: 'no-store', signal: controller.signal });
         if (!res.ok) throw new Error('Config HTTP error');
         const data = await res.json();
         return {
@@ -29,6 +31,8 @@ export function loadSiteConfig() {
         };
       } catch {
         return { layout: { sections: [], customSections: [] }, texts: {} };
+      } finally {
+        window.clearTimeout(timer);
       }
     })();
   }

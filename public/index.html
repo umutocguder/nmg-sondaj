@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>NMG Sondaj — DTH tabanca, buton bit ve sondaj ekipmanları</title>
   <meta name="description" content="NMG Sondaj 1995'ten beri Ankara'da DTH tabanca, buton bit, kaya delgi ve su sondaj ekipmanı üretir." data-t-attr="content=meta.desc" />
-  <meta name="keywords" content="NMG Sondaj, sondaj ekipmanları, kaya delgi, DTH tabanca, DTH bit, su sondaj tiji, Ankara sondaj, drilling equipment, DTH hammer, буровое оборудование" />
+  <meta name="keywords" content="NMG Sondaj, sondaj ekipmanları, kaya delgi, DTH tabanca, DTH bit, su sondaj tiji, Ankara sondaj, drilling equipment, DTH hammer" />
   <meta name="author" content="11Hopem" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#f4f7f8" />
@@ -22,7 +22,6 @@
   <link rel="canonical" href="https://sondaj.11hopem.com/" />
   <link rel="alternate" hreflang="tr" href="https://sondaj.11hopem.com/" />
   <link rel="alternate" hreflang="en" href="https://sondaj.11hopem.com/?lang=en" />
-  <link rel="alternate" hreflang="ru" href="https://sondaj.11hopem.com/?lang=ru" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -44,7 +43,7 @@
       "addressCountry": "TR"
     },
     "contactPoint": [
-      { "@type": "ContactPoint", "telephone": "+90-312-354-5824", "contactType": "customer service", "areaServed": ["TR", "Global"], "availableLanguage": ["Turkish", "English", "Russian"] }
+      { "@type": "ContactPoint", "telephone": "+90-312-354-5824", "contactType": "customer service", "areaServed": ["TR", "Global"], "availableLanguage": ["Turkish", "English"] }
     ],
     "sameAs": ["https://www.instagram.com/nmgsondaj/", "https://www.youtube.com/@nmgsondajankara2888", "https://www.facebook.com/nmgsondajj/"]
   }
@@ -60,7 +59,7 @@
       }
       root.setAttribute('data-mode', mode === 'koyu' ? 'dark' : 'light');
       var lang = params.get('lang');
-      if (lang === 'en' || lang === 'ru') {
+      if (lang === 'en') {
         root.setAttribute('lang', lang);
         root.classList.add('i18n-pending');
         window.setTimeout(function () { root.classList.remove('i18n-pending'); }, 1500);
@@ -112,7 +111,6 @@
     <nav class="lang lang-switch" aria-label="Dil" data-t-attr="aria-label=nav.lang">
       <a href="?lang=tr" hreflang="tr" data-lang="tr">TR</a>
       <a href="?lang=en" hreflang="en" data-lang="en">EN</a>
-      <a href="?lang=ru" hreflang="ru" data-lang="ru">RU</a>
     </nav>
     <div class="mode">
       <button id="modeToggle" type="button" aria-label="Koyu moda geç">

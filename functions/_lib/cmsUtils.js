@@ -20,12 +20,15 @@ export const DEFAULT_SECTIONS = [
 
 const DEFAULT_SECTION_MAP = new Map(DEFAULT_SECTIONS.map((s) => [s.id, s]));
 
+const ensuredDbs = new WeakSet();
+
 /**
  * Ensures dynamic CMS tables exist in D1 without requiring manual migration runs.
+ * Runs at most once per database binding instance.
  * @param {Record<string, any>} db
  */
 export async function ensureCmsSchema(db) {
-  if (!db) return;
+  if (!db || ensuredDbs.has(db)) return;
   const statements = [
     `CREATE TABLE IF NOT EXISTS catalog_categories (
       id TEXT PRIMARY KEY,
@@ -55,6 +58,7 @@ export async function ensureCmsSchema(db) {
       // Ignore if database mock or read-only context does not support DDL
     }
   }
+  ensuredDbs.add(db);
 }
 
 function safeParseJson(raw, fallback) {
@@ -66,15 +70,14 @@ function safeParseJson(raw, fallback) {
   }
 }
 
-function cleanTriText(raw, maxLen = 4000) {
+function cleanBiText(raw, maxLen = 4000) {
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     const tr = String(raw.tr || '').trim().slice(0, maxLen);
     const en = String(raw.en || '').trim().slice(0, maxLen);
-    const ru = String(raw.ru || '').trim().slice(0, maxLen);
-    return { tr, en: en || tr, ru: ru || en || tr };
+    return { tr, en: en || tr };
   }
   const s = String(raw ?? '').trim().slice(0, maxLen);
-  return { tr: s, en: s, ru: s };
+  return { tr: s, en: s };
 }
 
 /**
@@ -84,7 +87,7 @@ function cleanTriText(raw, maxLen = 4000) {
  */
 export function sanitizeCustomSection(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const title = cleanTriText(raw.title, 240);
+  const title = cleanBiText(raw.title, 240);
   if (!title.tr) return null;
   let id = slugify(String(raw.id || '').replace(/^custom-/, ''));
   if (!id) id = slugify(title.tr) || `section-${Date.now().toString(36).slice(-4)}`;
@@ -105,10 +108,10 @@ export function sanitizeCustomSection(raw) {
   return {
     id: fullId,
     title,
-    lede: cleanTriText(raw.lede, 600),
-    body: cleanTriText(raw.body, 4000),
+    lede: cleanBiText(raw.lede, 600),
+    body: cleanBiText(raw.body, 4000),
     img: safeImg,
-    ctaLabel: cleanTriText(raw.ctaLabel, 120),
+    ctaLabel: cleanBiText(raw.ctaLabel, 120),
     ctaUrl: safeUrl,
     lith
   };
@@ -172,9 +175,9 @@ export function normalizeLayoutConfig(rawLayout = {}) {
 }
 
 /**
- * Normalizes trilingual text override entries keyed by i18n identifier.
+ * Normalizes bilingual text override entries keyed by i18n identifier.
  * @param {Record<string, any>} rawTexts
- * @returns {Record<string, { tr: string, en: string, ru: string }>}
+ * @returns {Record<string, { tr: string, en: string }>}
  */
 export function normalizeTextOverrides(rawTexts = {}) {
   if (!rawTexts || typeof rawTexts !== 'object' || Array.isArray(rawTexts)) {
@@ -187,12 +190,10 @@ export function normalizeTextOverrides(rawTexts = {}) {
     if (!val || typeof val !== 'object') continue;
     const tr = String(val.tr ?? '').trim().slice(0, 4000);
     const en = String(val.en ?? '').trim().slice(0, 4000);
-    const ru = String(val.ru ?? '').trim().slice(0, 4000);
-    if (!tr && !en && !ru) continue;
+    if (!tr && !en) continue;
     clean[k] = {
       tr,
-      en: en || tr,
-      ru: ru || en || tr
+      en: en || tr
     };
   }
   return clean;

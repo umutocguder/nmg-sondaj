@@ -16,12 +16,20 @@ export async function onRequestGet(context) {
     return jsonResponse({ ok: true, ...buildSiteConfigFromRows([]) }, 200);
   }
 
-  try {
-    await ensureCmsSchema(env.DB);
+  const readConfig = async () => {
     const res = await env.DB.prepare('SELECT key, value_json, updated_at FROM site_settings').all();
     const rows = Array.isArray(res?.results) ? res.results : [];
-    return jsonResponse({ ok: true, ...buildSiteConfigFromRows(rows) }, 200);
+    return buildSiteConfigFromRows(rows);
+  };
+
+  try {
+    return jsonResponse({ ok: true, ...(await readConfig()) }, 200);
   } catch {
-    return jsonResponse({ ok: true, ...buildSiteConfigFromRows([]) }, 200);
+    try {
+      await ensureCmsSchema(env.DB);
+      return jsonResponse({ ok: true, ...(await readConfig()) }, 200);
+    } catch {
+      return jsonResponse({ ok: true, ...buildSiteConfigFromRows([]) }, 200);
+    }
   }
 }

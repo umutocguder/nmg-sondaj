@@ -34,8 +34,8 @@ export function parseIadc(code) {
 }
 
 export function createGuide({ lang, t, esc, href }) {
-  const pick = (tr, en, ru) => ({ tr, en, ru })[lang] || tr;
-  const LOCALE = { tr: 'tr-TR', en: 'en-GB', ru: 'ru-RU' }[lang] || 'tr-TR';
+  const pick = (tr, en) => ({ tr, en })[lang] || tr;
+  const LOCALE = { tr: 'tr-TR', en: 'en-GB' }[lang] || 'tr-TR';
   const num = (v, d = 4) => Number(v).toLocaleString(LOCALE, { maximumFractionDigits: d });
 
   const C = {

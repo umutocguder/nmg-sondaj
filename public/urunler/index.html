@@ -30,7 +30,7 @@
       }
       root.setAttribute('data-mode', mode === 'koyu' ? 'dark' : 'light');
       var lang = params.get('lang');
-      if (lang === 'en' || lang === 'ru') {
+      if (lang === 'en') {
         root.setAttribute('lang', lang);
         root.classList.add('i18n-pending');
         window.setTimeout(function () { root.classList.remove('i18n-pending'); }, 1500);
@@ -61,7 +61,6 @@
     <nav class="lang lang-switch" aria-label="Dil" data-t-attr="aria-label=nav.lang">
       <a href="?lang=tr" hreflang="tr" data-lang="tr">TR</a>
       <a href="?lang=en" hreflang="en" data-lang="en">EN</a>
-      <a href="?lang=ru" hreflang="ru" data-lang="ru">RU</a>
     </nav>
     <div class="mode">
       <button id="modeToggle" type="button" aria-label="Koyu moda geç">

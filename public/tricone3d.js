@@ -34,17 +34,6 @@ const UI_TEXT = {
     faceView: 'Face View',
     isoView: '3/4 View',
     error: 'Failed to load 3D model.'
-  },
-  ru: {
-    show: 'Показать',
-    hide: 'Скрыть',
-    isolate: 'Изолировать',
-    unisolate: 'Показать все',
-    material: 'Материал',
-    weight: 'Масса',
-    faceView: 'Вид сверху',
-    isoView: 'Вид 3/4',
-    error: 'Не удалось загрузить 3D-модель.'
   }
 };
 

@@ -116,18 +116,16 @@ export function initCmsAdmin(ctx) {
     $('cat-ed-id').readOnly = !isNew;
     $('cat-ed-name-tr').value = trText(cat?.name || '');
     $('cat-ed-name-en').value = cat?.name?.en && cat.name.en !== cat.name.tr ? cat.name.en : '';
-    $('cat-ed-name-ru').value = cat?.name?.ru && cat.name.ru !== cat.name.en ? cat.name.ru : '';
     $('cat-ed-intro-tr').value = trText(cat?.intro || '');
     $('cat-ed-intro-en').value = cat?.intro?.en && cat.intro.en !== cat.intro.tr ? cat.intro.en : '';
-    $('cat-ed-intro-ru').value = cat?.intro?.ru && cat.intro.ru !== cat.intro.en ? cat.intro.ru : '';
     $('cat-ed-img').value = cat?.img || '';
     $('cat-ed-hidden').checked = Boolean(cat?.isHidden);
 
     draftCatCols = Array.isArray(cat?.cols) && cat.cols.length
-      ? cat.cols.map((c) => ({ key: c.key, label: { ...(typeof c.label === 'object' ? c.label : { tr: c.label, en: c.label, ru: c.label }) } }))
+      ? cat.cols.map((c) => ({ key: c.key, label: { ...(typeof c.label === 'object' ? c.label : { tr: c.label, en: c.label }) } }))
       : [
-          { key: 'code', label: { tr: 'Model / kod', en: 'Model / code', ru: 'Модель / код' } },
-          { key: 'size', label: { tr: 'Ölçü', en: 'Size', ru: 'Размер' } }
+          { key: 'code', label: { tr: 'Model / kod', en: 'Model / code' } },
+          { key: 'size', label: { tr: 'Ölçü', en: 'Size' } }
         ];
     renderCategoryColumnsEditor();
 
@@ -262,18 +260,14 @@ export function initCmsAdmin(ctx) {
     $('adm-csec-title').textContent = customSec ? `Özel Alanı Düzenle · ${customSec.id}` : 'Yeni Özel Sayfa Alanı Ekle';
     $('csec-title-tr').value = customSec?.title?.tr || '';
     $('csec-title-en').value = customSec?.title?.en && customSec.title.en !== customSec.title.tr ? customSec.title.en : '';
-    $('csec-title-ru').value = customSec?.title?.ru && customSec.title.ru !== customSec.title.en ? customSec.title.ru : '';
     $('csec-lede-tr').value = customSec?.lede?.tr || '';
     $('csec-lede-en').value = customSec?.lede?.en && customSec.lede.en !== customSec.lede.tr ? customSec.lede.en : '';
-    $('csec-lede-ru').value = customSec?.lede?.ru && customSec.lede.ru !== customSec.lede.en ? customSec.lede.ru : '';
     $('csec-body-tr').value = customSec?.body?.tr || '';
     $('csec-body-en').value = customSec?.body?.en && customSec.body.en !== customSec.body.tr ? customSec.body.en : '';
-    $('csec-body-ru').value = customSec?.body?.ru && customSec.body.ru !== customSec.body.en ? customSec.body.ru : '';
     $('csec-lith').value = customSec?.lith || 'medium';
     $('csec-img').value = customSec?.img || '';
     $('csec-cta-tr').value = customSec?.ctaLabel?.tr || '';
     $('csec-cta-en').value = customSec?.ctaLabel?.en && customSec.ctaLabel.en !== customSec.ctaLabel.tr ? customSec.ctaLabel.en : '';
-    $('csec-cta-ru').value = customSec?.ctaLabel?.ru && customSec.ctaLabel.ru !== customSec.ctaLabel.en ? customSec.ctaLabel.ru : '';
     $('csec-cta-url').value = customSec?.ctaUrl || '';
     $('adm-custom-sec-editor').showModal();
   }
@@ -308,10 +302,9 @@ export function initCmsAdmin(ctx) {
 
         const trVal = ov?.tr ?? getFieldDefault(f.key, 'tr');
         const enVal = ov?.en ?? getFieldDefault(f.key, 'en');
-        const ruVal = ov?.ru ?? getFieldDefault(f.key, 'ru');
 
         if (query) {
-          const hay = `${f.key} ${f.label} ${grp.label} ${trVal} ${enVal} ${ruVal}`.toLowerCase();
+          const hay = `${f.key} ${f.label} ${grp.label} ${trVal} ${enVal}`.toLowerCase();
           if (!hay.includes(query)) continue;
         }
 
@@ -337,7 +330,6 @@ export function initCmsAdmin(ctx) {
             <div class="adm-text-langs">
               ${inputHtml('tr', 'Türkçe (TR)', trVal)}
               ${inputHtml('en', 'İngilizce (EN)', enVal)}
-              ${inputHtml('ru', 'Rusça (RU)', ruVal)}
             </div>
           </article>
         `);
@@ -356,7 +348,7 @@ export function initCmsAdmin(ctx) {
   $('adm-cat-ed-cancel')?.addEventListener('click', () => $('adm-cat-editor').close());
 
   $('cat-ed-add-col')?.addEventListener('click', () => {
-    draftCatCols.push({ key: '', label: { tr: '', en: '', ru: '' } });
+    draftCatCols.push({ key: '', label: { tr: '', en: '' } });
     renderCategoryColumnsEditor();
   });
 
@@ -366,7 +358,7 @@ export function initCmsAdmin(ctx) {
     if (ki !== undefined) draftCatCols[Number(ki)].key = e.target.value;
     if (ti !== undefined) {
       const val = e.target.value;
-      draftCatCols[Number(ti)].label = { tr: val, en: val, ru: val };
+      draftCatCols[Number(ti)].label = { tr: val, en: val };
     }
   });
 
@@ -408,10 +400,8 @@ export function initCmsAdmin(ctx) {
       id: $('cat-ed-id').value.trim() || undefined,
       nameTr: $('cat-ed-name-tr').value.trim(),
       nameEn: $('cat-ed-name-en').value.trim(),
-      nameRu: $('cat-ed-name-ru').value.trim(),
       introTr: $('cat-ed-intro-tr').value.trim(),
       introEn: $('cat-ed-intro-en').value.trim(),
-      introRu: $('cat-ed-intro-ru').value.trim(),
       img: $('cat-ed-img').value.trim(),
       isHidden: $('cat-ed-hidden').checked,
       cols: draftCatCols.filter((c) => c.key.trim() || trText(c.label).trim())
@@ -673,25 +663,21 @@ export function initCmsAdmin(ctx) {
       id: editingCustomSecId || undefined,
       title: {
         tr: titleTr,
-        en: $('csec-title-en').value.trim() || titleTr,
-        ru: $('csec-title-ru').value.trim() || $('csec-title-en').value.trim() || titleTr
+        en: $('csec-title-en').value.trim() || titleTr
       },
       lede: {
         tr: $('csec-lede-tr').value.trim(),
-        en: $('csec-lede-en').value.trim() || $('csec-lede-tr').value.trim(),
-        ru: $('csec-lede-ru').value.trim() || $('csec-lede-en').value.trim() || $('csec-lede-tr').value.trim()
+        en: $('csec-lede-en').value.trim() || $('csec-lede-tr').value.trim()
       },
       body: {
         tr: $('csec-body-tr').value.trim(),
-        en: $('csec-body-en').value.trim() || $('csec-body-tr').value.trim(),
-        ru: $('csec-body-ru').value.trim() || $('csec-body-en').value.trim() || $('csec-body-tr').value.trim()
+        en: $('csec-body-en').value.trim() || $('csec-body-tr').value.trim()
       },
       lith: $('csec-lith').value,
       img: $('csec-img').value.trim(),
       ctaLabel: {
         tr: $('csec-cta-tr').value.trim(),
-        en: $('csec-cta-en').value.trim() || $('csec-cta-tr').value.trim(),
-        ru: $('csec-cta-ru').value.trim() || $('csec-cta-en').value.trim() || $('csec-cta-tr').value.trim()
+        en: $('csec-cta-en').value.trim() || $('csec-cta-tr').value.trim()
       },
       ctaUrl: $('csec-cta-url').value.trim()
     };
@@ -735,14 +721,12 @@ export function initCmsAdmin(ctx) {
     if (!state.texts) state.texts = {};
     const cur = state.texts[key] || {
       tr: getFieldDefault(key, 'tr'),
-      en: getFieldDefault(key, 'en'),
-      ru: getFieldDefault(key, 'ru')
+      en: getFieldDefault(key, 'en')
     };
     const next = { ...cur, [langCode]: e.target.value };
     const sameAsDefault =
       next.tr === getFieldDefault(key, 'tr') &&
-      next.en === getFieldDefault(key, 'en') &&
-      next.ru === getFieldDefault(key, 'ru');
+      next.en === getFieldDefault(key, 'en');
 
     if (sameAsDefault) {
       delete state.texts[key];

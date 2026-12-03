@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = path.join(ROOT, 'public');
 const read = (rel) => fs.readFileSync(path.join(PUB, rel), 'utf8');
 const catalog = JSON.parse(read('data/catalog.json'));
-const LANGS = ['tr', 'en', 'ru'];
+const LANGS = ['tr', 'en'];
 const isTri = (v) => v && typeof v === 'object' && LANGS.every((l) => typeof v[l] === 'string' && v[l].trim() !== '');
 const fileFor = (url) => path.join(PUB, /\.(webp|png|svg)$/.test(url) ? url : `${url}.webp`);
 const pngSize = (rel) => {
@@ -45,7 +45,7 @@ test('catalog: group counts match their products and every group has products', 
   assert.ok(catalog.products.length >= 181, `only ${catalog.products.length} products`);
 });
 
-test('catalog: names, group texts and spec labels exist in Turkish, English and Russian', () => {
+test('catalog: names, group texts and spec labels exist in Turkish and English', () => {
   for (const c of catalog.cats) {
     assert.ok(isTri(c.name), `group name ${c.id}`);
     assert.ok(isTri(c.intro), `group intro ${c.id}`);
@@ -61,7 +61,7 @@ test('catalog: names, group texts and spec labels exist in Turkish, English and 
   }
 });
 
-test('catalog: English and Russian texts carry no untranslated Turkish', () => {
+test('catalog: English texts carry no untranslated Turkish', () => {
   const trChars = /[çğıöşüÇĞİÖŞÜ]/;
   const allowed = /Ltd|Şti|Malzemeleri|İvedik|Pınarbaşı|Çanakkale/;
   const bad = [];
@@ -69,7 +69,7 @@ test('catalog: English and Russian texts carry no untranslated Turkish', () => {
     if (Array.isArray(v)) { v.forEach((x) => walk(x, where)); return; }
     if (!v || typeof v !== 'object') return;
     if (isTri(v)) {
-      for (const l of ['en', 'ru']) if (trChars.test(v[l]) && !allowed.test(v[l])) bad.push(`${where} ${l}: ${v[l].slice(0, 50)}`);
+      if (trChars.test(v.en) && !allowed.test(v.en)) bad.push(`${where} en: ${v.en.slice(0, 50)}`);
       return;
     }
     Object.values(v).forEach((x) => walk(x, where));
@@ -180,9 +180,9 @@ test('catalog: spec values shown in every language carry no Turkish text', () =>
   assert.deepEqual(bad, []);
 });
 
-test('gallery: captions in English and Russian carry no untranslated Turkish', () => {
+test('gallery: captions in English carry no untranslated Turkish', () => {
   const trChars = /[çğıöşüÇĞİÖŞÜ]/;
-  const bad = catalog.figures.flatMap((f) => ['en', 'ru'].filter((l) => trChars.test(f.cap[l])).map((l) => `${f.img} ${l}: ${f.cap[l]}`));
+  const bad = catalog.figures.filter((f) => trChars.test(f.cap.en)).map((f) => `${f.img} en: ${f.cap.en}`);
   assert.deepEqual(bad, []);
 });
 
@@ -259,11 +259,13 @@ test('pages: every local link, script, style and image resolves to a file', () =
   assert.deepEqual(missing, []);
 });
 
-test('pages: every translated element has English and Russian text', () => {
+test('pages: every translated element has English text and no Russian language remains', () => {
   const dict = read('site.i18n.js');
   const missing = [];
   for (const page of ['index.html', 'urunler/index.html']) {
-    for (const [, key] of read(page).matchAll(/data-t(?:-html)?="([^"]+)"/g)) {
+    const html = read(page);
+    assert.equal(html.includes('lang=ru'), false, `${page} must not expose Russian switcher`);
+    for (const [, key] of html.matchAll(/data-t(?:-html)?="([^"]+)"/g)) {
       if (dict.split(`'${key}':`).length - 1 < 2) missing.push(`${page}: ${key}`);
     }
   }
