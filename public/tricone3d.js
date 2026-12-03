@@ -8,9 +8,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { TRICONE_PARTS } from './tricone3d.data.js';
-import { getLanguage } from './i18n.js';
-import { logTelemetryEvent } from './src/telemetry/firebaseLogger.js';
+import { TRICONE_PARTS } from './tricone3d.data.js?v=20261204c';
+import { getLanguage } from './i18n.js?v=20261204c';
+import { logTelemetryEvent } from './src/telemetry/firebaseLogger.js?v=20261204c';
 
 const UI_TEXT = {
   tr: {

@@ -4,10 +4,10 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage } from './i18n.js';
-import { applyPageTranslations, getEffectiveString } from './site.i18n.js';
-import { loadSiteConfig } from './site-cms.js';
-import { createGuide } from './guide.js';
+import { getLanguage } from './i18n.js?v=20261204c';
+import { applyPageTranslations, getEffectiveString } from './site.i18n.js?v=20261204c';
+import { loadSiteConfig } from './site-cms.js?v=20261204c';
+import { createGuide } from './guide.js?v=20261204c';
 
 /* Product catalog page: category list, full product tables, search, one detail view per product and the image gallery (?k=category, ?u=product, ?q=search, ?galeri=1). */
 

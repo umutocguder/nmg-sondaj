@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { initCmsAdmin } from './cms-admin.js';
+import { initCmsAdmin } from './cms-admin.js?v=20261204c';
 
 const state = {
   authenticated: false,

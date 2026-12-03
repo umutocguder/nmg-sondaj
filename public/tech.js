@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage } from './i18n.js';
+import { getLanguage } from './i18n.js?v=20261204c';
 
 /* Technical reference: every technical page of the handbook as searchable tables and text, loaded per topic on demand. */
 
