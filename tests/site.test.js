@@ -370,3 +370,11 @@ test('server: /urunler/ serves the catalog page and data files have the right ty
     child.kill();
   }
 });
+
+test('js: every client module parses with valid ES syntax', () => {
+  const files = ['site.i18n.js', 'site.js', 'i18n.js', 'catalog.js', 'handbook.js', 'guide.js', 'tech.js', 'recommend.js', 'dth3d.js', 'dth3d.data.js', 'tricone3d.js', 'tricone3d.data.js', 'site-cms.js'];
+  for (const f of files) {
+    const r = spawnSync('node', ['--check', path.join(PUB, f)], { encoding: 'utf8' });
+    assert.equal(r.status, 0, `${f}: ${r.stderr}`);
+  }
+});
