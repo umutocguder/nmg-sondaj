@@ -408,7 +408,6 @@ function initTricone3dSection() {
   const inspTitleEl = document.getElementById('tricone3d-insp-title');
   const inspRoleEl = document.getElementById('tricone3d-insp-role');
   const inspMaterialEl = document.getElementById('tricone3d-insp-material');
-  const inspWeightEl = document.getElementById('tricone3d-insp-weight');
   const inspSpecsEl = document.getElementById('tricone3d-insp-specs');
   const isolateBtn = document.getElementById('tricone3d-isolate');
 
@@ -432,10 +431,6 @@ function initTricone3dSection() {
       name.className = 'dth3d-part-name';
       name.textContent = part.name[lang] || part.name.tr;
 
-      const kg = document.createElement('span');
-      kg.className = 'dth3d-part-kg';
-      kg.textContent = `${part.weightKg} kg`;
-
       const visBtn = document.createElement('button');
       visBtn.type = 'button';
       visBtn.className = 'dth3d-vis-btn';
@@ -452,7 +447,7 @@ function initTricone3dSection() {
         renderPartList();
       });
 
-      li.append(num, name, kg, visBtn);
+      li.append(num, name, visBtn);
       li.addEventListener('click', () => {
         viewer.selectPart(part.id);
       });
@@ -465,7 +460,6 @@ function initTricone3dSection() {
     inspTitleEl.textContent = `${String(part.order).padStart(2, '0')} · ${part.name[lang] || part.name.tr}`;
     inspRoleEl.textContent = part.role[lang] || part.role.tr;
     inspMaterialEl.textContent = part.material[lang] || part.material.tr;
-    inspWeightEl.textContent = `${part.weightKg} kg`;
 
     inspSpecsEl.innerHTML = '';
     for (const spec of part.specs) {

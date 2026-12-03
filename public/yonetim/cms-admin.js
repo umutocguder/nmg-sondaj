@@ -1,0 +1,799 @@
+/**
+ * Created by 11Hopem
+ * Copyright (c) 2026 11Hopem. All rights reserved.
+ * Licensed under 11Hopem Proprietary License.
+ */
+
+import { STRINGS } from '../site.i18n.js';
+import { CMS_TEXT_GROUPS } from './cms-fields.js';
+
+function cleanHeroDefault(val) {
+  const s = String(val || '');
+  if (!/<span\b/i.test(s)) return s;
+  return s
+    .replace(/<\/span>\s*<span>/gi, '\n')
+    .replace(/<\/?span[^>]*>/gi, '')
+    .trim();
+}
+
+function getFieldDefault(key, lang) {
+  const raw = STRINGS[lang]?.[key] ?? STRINGS.tr?.[key] ?? '';
+  return key === 'hero.title' ? cleanHeroDefault(raw) : String(raw);
+}
+
+/**
+ * Initializes dynamic CMS tabs and dialogs in the admin panel.
+ * @param {Record<string, any>} ctx
+ */
+export function initCmsAdmin(ctx) {
+  const {
+    state,
+    $,
+    esc,
+    trText,
+    resolveImgSrc,
+    apiJson,
+    showToast,
+    refreshWorkspaceData,
+    uploadSingleImage,
+    openMediaPicker
+  } = ctx;
+
+  let draftCatCols = [];
+  let editingCatId = null;
+  let featCatId = null;
+  let draftFeaturedIds = [];
+  let editingCustomSecId = null;
+
+  /* ---------------- Categories & Featured Primary Products ---------------- */
+
+  function renderCategoriesPanel() {
+    const list = $('adm-cat-list');
+    if (!list) return;
+    if (!state.cats.length) {
+      list.innerHTML = '<p class="adm-muted">Henüz kategori yok.</p>';
+      return;
+    }
+
+    list.innerHTML = state.cats
+      .map((c, idx) => {
+        const thumb = c.img ? resolveImgSrc(c.img) : '';
+        const featCount = Array.isArray(c.featuredIds) ? c.featuredIds.length : 0;
+        return `
+          <article class="adm-row-card${c.isHidden ? ' is-hidden-item' : ''}" data-cat-id="${esc(c.id)}">
+            <div class="adm-row-left">
+              <span class="adm-row-order">#${idx + 1}</span>
+              ${thumb ? `<img class="adm-row-thumb" src="${esc(thumb)}" alt="" />` : '<span class="adm-row-nothumb">FOTO YOK</span>'}
+              <div class="adm-row-meta">
+                <strong>${esc(trText(c.name))}</strong>
+                <small>
+                  <code>${esc(c.id)}</code> · ${c.count || 0} ürün
+                  · <span class="adm-pill is-star">★ ${featCount} ana ürün</span>
+                  ${c.isHidden ? '<span class="adm-pill is-warn">Gizli</span>' : '<span class="adm-pill">Yayında</span>'}
+                </small>
+              </div>
+            </div>
+            <div class="adm-row-actions">
+              <button type="button" class="btn-ghost btn-sm" data-cat-top="${idx}" ${idx === 0 ? 'disabled' : ''}>En Üste</button>
+              <button type="button" class="btn-ghost btn-sm" data-cat-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn-ghost btn-sm" data-cat-down="${idx}" ${idx === state.cats.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn-ghost btn-sm" data-cat-feat="${esc(c.id)}">★ Ana Ürünleri Seç</button>
+              <button type="button" class="btn-ghost btn-sm" data-cat-edit="${esc(c.id)}">Düzenle</button>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function renderCategoryColumnsEditor() {
+    const host = $('cat-ed-cols');
+    if (!host) return;
+    if (!draftCatCols.length) {
+      host.innerHTML = '<p class="adm-muted">Sütun yok; "+ Sütun Ekle" ile tablo sütunu ekleyin.</p>';
+      return;
+    }
+    host.innerHTML = draftCatCols
+      .map(
+        (col, idx) => `
+      <div class="adm-spec-row">
+        <input type="text" data-ccol-key="${idx}" value="${esc(col.key)}" placeholder="Anahtar (ör. size)" />
+        <input type="text" data-ccol-tr="${idx}" value="${esc(trText(col.label))}" placeholder="Başlık TR (ör. Ölçü)" />
+        <button type="button" class="btn-danger btn-sm" data-ccol-del="${idx}">Sil</button>
+      </div>
+    `
+      )
+      .join('');
+  }
+
+  function openCategoryEditor(cat = null) {
+    const isNew = !cat;
+    editingCatId = cat ? cat.id : null;
+    $('adm-cat-ed-mode').textContent = isNew ? 'YENİ KATEGORİ EKLE' : `KATEGORİ DÜZENLE · ${cat.id}`;
+    $('adm-cat-ed-title').textContent = isNew ? 'Yeni Ürün Kategorisi' : trText(cat.name);
+
+    $('cat-ed-id').value = cat?.id || '';
+    $('cat-ed-id').readOnly = !isNew;
+    $('cat-ed-name-tr').value = trText(cat?.name || '');
+    $('cat-ed-name-en').value = cat?.name?.en && cat.name.en !== cat.name.tr ? cat.name.en : '';
+    $('cat-ed-name-ru').value = cat?.name?.ru && cat.name.ru !== cat.name.en ? cat.name.ru : '';
+    $('cat-ed-intro-tr').value = trText(cat?.intro || '');
+    $('cat-ed-intro-en').value = cat?.intro?.en && cat.intro.en !== cat.intro.tr ? cat.intro.en : '';
+    $('cat-ed-intro-ru').value = cat?.intro?.ru && cat.intro.ru !== cat.intro.en ? cat.intro.ru : '';
+    $('cat-ed-img').value = cat?.img || '';
+    $('cat-ed-hidden').checked = Boolean(cat?.isHidden);
+
+    draftCatCols = Array.isArray(cat?.cols) && cat.cols.length
+      ? cat.cols.map((c) => ({ key: c.key, label: { ...(typeof c.label === 'object' ? c.label : { tr: c.label, en: c.label, ru: c.label }) } }))
+      : [
+          { key: 'code', label: { tr: 'Model / kod', en: 'Model / code', ru: 'Модель / код' } },
+          { key: 'size', label: { tr: 'Ölçü', en: 'Size', ru: 'Размер' } }
+        ];
+    renderCategoryColumnsEditor();
+
+    $('adm-cat-ed-delete').hidden = isNew || !cat?._custom;
+    $('adm-cat-editor').showModal();
+  }
+
+  function renderFeaturedEditor() {
+    const catProducts = state.products.filter((p) => p.cat === featCatId);
+    const byId = new Map(catProducts.map((p) => [p.id, p]));
+    const selectedHost = $('adm-feat-selected');
+    const selectedSet = new Set(draftFeaturedIds);
+
+    if (!draftFeaturedIds.length) {
+      selectedHost.innerHTML = '<p class="adm-muted">Henüz ana ürün seçilmedi. Aşağıdaki listeden "+ Ana Ürün Yap" ile ekleyin.</p>';
+    } else {
+      selectedHost.innerHTML = draftFeaturedIds
+        .map((pid, idx) => {
+          const p = byId.get(pid);
+          if (!p) return '';
+          const thumb = p.imgs?.[0] ? resolveImgSrc(p.imgs[0]) : '';
+          return `
+            <div class="adm-row-card">
+              <div class="adm-row-left">
+                <span class="adm-row-order">#${idx + 1}</span>
+                ${thumb ? `<img class="adm-row-thumb" src="${esc(thumb)}" alt="" />` : '<span class="adm-row-nothumb">FOTO YOK</span>'}
+                <div class="adm-row-meta">
+                  <strong>${esc(trText(p.name))}</strong>
+                  <small>${esc(trText(p.code) || p.id)}</small>
+                </div>
+              </div>
+              <div class="adm-row-actions">
+                <button type="button" class="btn-ghost btn-sm" data-feat-top="${idx}" ${idx === 0 ? 'disabled' : ''}>En Üste</button>
+                <button type="button" class="btn-ghost btn-sm" data-feat-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="btn-ghost btn-sm" data-feat-down="${idx}" ${idx === draftFeaturedIds.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" class="btn-danger btn-sm" data-feat-rem="${idx}">Çıkar</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    const q = ($('adm-feat-search').value || '').trim().toLowerCase();
+    const pool = catProducts.filter((p) => {
+      if (selectedSet.has(p.id)) return false;
+      if (!q) return true;
+      return `${p.id} ${trText(p.code)} ${trText(p.name)}`.toLowerCase().includes(q);
+    });
+
+    const poolHost = $('adm-feat-pool');
+    if (!pool.length) {
+      poolHost.innerHTML = '<p class="adm-muted">Listelenecek başka ürün yok.</p>';
+    } else {
+      poolHost.innerHTML = pool
+        .slice(0, 80)
+        .map((p) => {
+          const thumb = p.imgs?.[0] ? resolveImgSrc(p.imgs[0]) : '';
+          return `
+            <div class="adm-row-card">
+              <div class="adm-row-left">
+                ${thumb ? `<img class="adm-row-thumb" src="${esc(thumb)}" alt="" />` : '<span class="adm-row-nothumb">FOTO YOK</span>'}
+                <div class="adm-row-meta">
+                  <strong>${esc(trText(p.name))}</strong>
+                  <small>${esc(trText(p.code) || p.id)}</small>
+                </div>
+              </div>
+              <div class="adm-row-actions">
+                <button type="button" class="btn-ghost btn-sm" data-feat-add="${esc(p.id)}">+ Ana Ürün Yap</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+  }
+
+  function openFeaturedEditor(catId) {
+    const cat = state.cats.find((c) => c.id === catId);
+    if (!cat) return;
+    featCatId = catId;
+    draftFeaturedIds = Array.isArray(cat.featuredIds) ? [...cat.featuredIds] : [];
+    $('adm-feat-title').textContent = `${trText(cat.name)} — Ana Ürünler`;
+    $('adm-feat-search').value = '';
+    renderFeaturedEditor();
+    $('adm-feat-editor').showModal();
+  }
+
+  /* ---------------- Homepage Layout & Custom Sections ---------------- */
+
+  function renderLayoutPanel() {
+    const list = $('adm-layout-list');
+    if (!list) return;
+    const sections = state.layout?.sections || [];
+    if (!sections.length) {
+      list.innerHTML = '<p class="adm-muted">Sayfa düzeni yükleniyor…</p>';
+      return;
+    }
+
+    list.innerHTML = sections
+      .map((sec, idx) => {
+        const isVis = sec.visible !== false;
+        return `
+          <article class="adm-row-card${isVis ? '' : ' is-hidden-item'}">
+            <div class="adm-row-left">
+              <span class="adm-row-order">#${idx + 1}</span>
+              <div class="adm-row-meta">
+                <strong>${esc(sec.label || sec.id)}</strong>
+                <small>
+                  <code>#${esc(sec.id)}</code>
+                  ${sec.isCustom ? '<span class="adm-pill is-custom">Özel Alan</span>' : ''}
+                  ${isVis ? '<span class="adm-pill">Görünür</span>' : '<span class="adm-pill is-warn">Gizli</span>'}
+                </small>
+              </div>
+            </div>
+            <div class="adm-row-actions">
+              <button type="button" class="btn-ghost btn-sm" data-sec-top="${idx}" ${idx === 0 ? 'disabled' : ''}>En Üste Taşı</button>
+              <button type="button" class="btn-ghost btn-sm" data-sec-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn-ghost btn-sm" data-sec-down="${idx}" ${idx === sections.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn-ghost btn-sm" data-sec-toggle="${idx}">${isVis ? 'Gizle' : 'Göster'}</button>
+              ${sec.isCustom ? `<button type="button" class="btn-ghost btn-sm" data-csec-edit="${esc(sec.id)}">Düzenle</button>` : ''}
+              ${sec.isCustom ? `<button type="button" class="btn-danger btn-sm" data-csec-del="${esc(sec.id)}">Sil</button>` : ''}
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function openCustomSectionEditor(customSec = null) {
+    editingCustomSecId = customSec ? customSec.id : null;
+    $('adm-csec-title').textContent = customSec ? `Özel Alanı Düzenle · ${customSec.id}` : 'Yeni Özel Sayfa Alanı Ekle';
+    $('csec-title-tr').value = customSec?.title?.tr || '';
+    $('csec-title-en').value = customSec?.title?.en && customSec.title.en !== customSec.title.tr ? customSec.title.en : '';
+    $('csec-title-ru').value = customSec?.title?.ru && customSec.title.ru !== customSec.title.en ? customSec.title.ru : '';
+    $('csec-lede-tr').value = customSec?.lede?.tr || '';
+    $('csec-lede-en').value = customSec?.lede?.en && customSec.lede.en !== customSec.lede.tr ? customSec.lede.en : '';
+    $('csec-lede-ru').value = customSec?.lede?.ru && customSec.lede.ru !== customSec.lede.en ? customSec.lede.ru : '';
+    $('csec-body-tr').value = customSec?.body?.tr || '';
+    $('csec-body-en').value = customSec?.body?.en && customSec.body.en !== customSec.body.tr ? customSec.body.en : '';
+    $('csec-body-ru').value = customSec?.body?.ru && customSec.body.ru !== customSec.body.en ? customSec.body.ru : '';
+    $('csec-lith').value = customSec?.lith || 'medium';
+    $('csec-img').value = customSec?.img || '';
+    $('csec-cta-tr').value = customSec?.ctaLabel?.tr || '';
+    $('csec-cta-en').value = customSec?.ctaLabel?.en && customSec.ctaLabel.en !== customSec.ctaLabel.tr ? customSec.ctaLabel.en : '';
+    $('csec-cta-ru').value = customSec?.ctaLabel?.ru && customSec.ctaLabel.ru !== customSec.ctaLabel.en ? customSec.ctaLabel.ru : '';
+    $('csec-cta-url').value = customSec?.ctaUrl || '';
+    $('adm-custom-sec-editor').showModal();
+  }
+
+  /* ---------------- Site Texts Editor ---------------- */
+
+  function renderTextGroupFilter() {
+    const sel = $('adm-text-group');
+    if (!sel || sel.options.length > 1) return;
+    sel.innerHTML =
+      '<option value="ALL">Tüm Bölümler</option>' +
+      CMS_TEXT_GROUPS.map((g) => `<option value="${esc(g.id)}">${esc(g.label)}</option>`).join('');
+  }
+
+  function renderTextsPanel() {
+    renderTextGroupFilter();
+    const list = $('adm-texts-list');
+    if (!list) return;
+
+    const query = ($('adm-text-search')?.value || '').trim().toLowerCase();
+    const groupFilter = $('adm-text-group')?.value || 'ALL';
+    const onlyChanged = $('adm-text-only-changed')?.checked;
+    const overrides = state.texts || {};
+
+    const blocks = [];
+    for (const grp of CMS_TEXT_GROUPS) {
+      if (groupFilter !== 'ALL' && grp.id !== groupFilter) continue;
+      for (const f of grp.fields) {
+        const ov = overrides[f.key];
+        const isEdited = Boolean(ov);
+        if (onlyChanged && !isEdited) continue;
+
+        const trVal = ov?.tr ?? getFieldDefault(f.key, 'tr');
+        const enVal = ov?.en ?? getFieldDefault(f.key, 'en');
+        const ruVal = ov?.ru ?? getFieldDefault(f.key, 'ru');
+
+        if (query) {
+          const hay = `${f.key} ${f.label} ${grp.label} ${trVal} ${enVal} ${ruVal}`.toLowerCase();
+          if (!hay.includes(query)) continue;
+        }
+
+        const tag = f.type === 'textarea' ? 'textarea' : 'input';
+        const inputHtml = (langCode, label, val) =>
+          tag === 'textarea'
+            ? `<label><span>${label}</span><textarea rows="2" data-txt-key="${esc(f.key)}" data-txt-lang="${langCode}">${esc(val)}</textarea></label>`
+            : `<label><span>${label}</span><input type="text" data-txt-key="${esc(f.key)}" data-txt-lang="${langCode}" value="${esc(val)}" /></label>`;
+
+        blocks.push(`
+          <article class="adm-text-card${isEdited ? ' is-edited' : ''}" data-text-card="${esc(f.key)}">
+            <div class="adm-text-head">
+              <div>
+                <strong>${esc(f.label)}</strong>
+                <small class="adm-muted"> · ${esc(grp.label)}</small>
+                ${isEdited ? ' <span class="adm-pill">Özelleştirildi</span>' : ''}
+              </div>
+              <div class="adm-row-actions">
+                <code>${esc(f.key)}</code>
+                ${isEdited ? `<button type="button" class="btn-ghost btn-sm" data-txt-reset="${esc(f.key)}">Sıfırla</button>` : ''}
+              </div>
+            </div>
+            <div class="adm-text-langs">
+              ${inputHtml('tr', 'Türkçe (TR)', trVal)}
+              ${inputHtml('en', 'İngilizce (EN)', enVal)}
+              ${inputHtml('ru', 'Rusça (RU)', ruVal)}
+            </div>
+          </article>
+        `);
+      }
+    }
+
+    list.innerHTML = blocks.length
+      ? blocks.join('')
+      : '<p class="adm-muted">Aramayla eşleşen site yazısı bulunamadı.</p>';
+  }
+
+  /* ---------------- Event Bindings ---------------- */
+
+  $('adm-cat-new-btn')?.addEventListener('click', () => openCategoryEditor(null));
+  $('adm-cat-ed-close')?.addEventListener('click', () => $('adm-cat-editor').close());
+  $('adm-cat-ed-cancel')?.addEventListener('click', () => $('adm-cat-editor').close());
+
+  $('cat-ed-add-col')?.addEventListener('click', () => {
+    draftCatCols.push({ key: '', label: { tr: '', en: '', ru: '' } });
+    renderCategoryColumnsEditor();
+  });
+
+  $('cat-ed-cols')?.addEventListener('input', (e) => {
+    const ki = e.target.dataset.ccolKey;
+    const ti = e.target.dataset.ccolTr;
+    if (ki !== undefined) draftCatCols[Number(ki)].key = e.target.value;
+    if (ti !== undefined) {
+      const val = e.target.value;
+      draftCatCols[Number(ti)].label = { tr: val, en: val, ru: val };
+    }
+  });
+
+  $('cat-ed-cols')?.addEventListener('click', (e) => {
+    const idx = e.target.closest('[data-ccol-del]')?.dataset.ccolDel;
+    if (idx !== undefined) {
+      draftCatCols.splice(Number(idx), 1);
+      renderCategoryColumnsEditor();
+    }
+  });
+
+  $('cat-ed-pick-img')?.addEventListener('click', () => {
+    openMediaPicker((url) => {
+      $('cat-ed-img').value = url;
+    });
+  });
+
+  $('cat-ed-clear-img')?.addEventListener('click', () => {
+    $('cat-ed-img').value = '';
+  });
+
+  $('cat-ed-upload')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const res = await uploadSingleImage(file, $('cat-ed-id').value.trim() || 'category');
+      $('cat-ed-img').value = res.url;
+      await refreshWorkspaceData();
+      showToast('Kategori görseli yüklendi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+    e.target.value = '';
+  });
+
+  $('adm-cat-ed-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      id: $('cat-ed-id').value.trim() || undefined,
+      nameTr: $('cat-ed-name-tr').value.trim(),
+      nameEn: $('cat-ed-name-en').value.trim(),
+      nameRu: $('cat-ed-name-ru').value.trim(),
+      introTr: $('cat-ed-intro-tr').value.trim(),
+      introEn: $('cat-ed-intro-en').value.trim(),
+      introRu: $('cat-ed-intro-ru').value.trim(),
+      img: $('cat-ed-img').value.trim(),
+      isHidden: $('cat-ed-hidden').checked,
+      cols: draftCatCols.filter((c) => c.key.trim() || trText(c.label).trim())
+    };
+    try {
+      await apiJson('/api/admin/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      $('adm-cat-editor').close();
+      await refreshWorkspaceData();
+      showToast('Kategori kaydedildi ve sitede güncellendi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $('adm-cat-ed-delete')?.addEventListener('click', async () => {
+    if (!editingCatId) return;
+    if (!window.confirm(`"${editingCatId}" özel kategorisini kalıcı olarak silmek istiyor musunuz?`)) return;
+    try {
+      await apiJson(`/api/admin/categories?id=${encodeURIComponent(editingCatId)}&hard=1`, { method: 'DELETE' });
+      $('adm-cat-editor').close();
+      await refreshWorkspaceData();
+      showToast('Kategori silindi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $('adm-cat-list')?.addEventListener('click', (e) => {
+    const topIdx = e.target.closest('[data-cat-top]')?.dataset.catTop;
+    if (topIdx !== undefined) {
+      const i = Number(topIdx);
+      const [item] = state.cats.splice(i, 1);
+      state.cats.unshift(item);
+      renderCategoriesPanel();
+      return;
+    }
+    const upIdx = e.target.closest('[data-cat-up]')?.dataset.catUp;
+    if (upIdx !== undefined) {
+      const i = Number(upIdx);
+      if (i > 0) {
+        [state.cats[i - 1], state.cats[i]] = [state.cats[i], state.cats[i - 1]];
+        renderCategoriesPanel();
+      }
+      return;
+    }
+    const downIdx = e.target.closest('[data-cat-down]')?.dataset.catDown;
+    if (downIdx !== undefined) {
+      const i = Number(downIdx);
+      if (i < state.cats.length - 1) {
+        [state.cats[i + 1], state.cats[i]] = [state.cats[i], state.cats[i + 1]];
+        renderCategoriesPanel();
+      }
+      return;
+    }
+    const editId = e.target.closest('[data-cat-edit]')?.dataset.catEdit;
+    if (editId) {
+      const cat = state.cats.find((c) => c.id === editId);
+      if (cat) openCategoryEditor(cat);
+      return;
+    }
+    const featId = e.target.closest('[data-cat-feat]')?.dataset.catFeat;
+    if (featId) openFeaturedEditor(featId);
+  });
+
+  $('adm-cat-save-order')?.addEventListener('click', async () => {
+    try {
+      await apiJson('/api/admin/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reorder', order: state.cats.map((c) => c.id) })
+      });
+      await refreshWorkspaceData();
+      showToast('Kategori sırası yayınlandı.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  /* Featured products modal events */
+  $('adm-feat-close')?.addEventListener('click', () => $('adm-feat-editor').close());
+  $('adm-feat-cancel')?.addEventListener('click', () => $('adm-feat-editor').close());
+  $('adm-feat-search')?.addEventListener('input', renderFeaturedEditor);
+
+  $('adm-feat-selected')?.addEventListener('click', (e) => {
+    const topIdx = e.target.closest('[data-feat-top]')?.dataset.featTop;
+    if (topIdx !== undefined) {
+      const i = Number(topIdx);
+      const [item] = draftFeaturedIds.splice(i, 1);
+      draftFeaturedIds.unshift(item);
+      renderFeaturedEditor();
+      return;
+    }
+    const upIdx = e.target.closest('[data-feat-up]')?.dataset.featUp;
+    if (upIdx !== undefined) {
+      const i = Number(upIdx);
+      if (i > 0) {
+        [draftFeaturedIds[i - 1], draftFeaturedIds[i]] = [draftFeaturedIds[i], draftFeaturedIds[i - 1]];
+        renderFeaturedEditor();
+      }
+      return;
+    }
+    const downIdx = e.target.closest('[data-feat-down]')?.dataset.featDown;
+    if (downIdx !== undefined) {
+      const i = Number(downIdx);
+      if (i < draftFeaturedIds.length - 1) {
+        [draftFeaturedIds[i + 1], draftFeaturedIds[i]] = [draftFeaturedIds[i], draftFeaturedIds[i + 1]];
+        renderFeaturedEditor();
+      }
+      return;
+    }
+    const remIdx = e.target.closest('[data-feat-rem]')?.dataset.featRem;
+    if (remIdx !== undefined) {
+      draftFeaturedIds.splice(Number(remIdx), 1);
+      renderFeaturedEditor();
+    }
+  });
+
+  $('adm-feat-pool')?.addEventListener('click', (e) => {
+    const pid = e.target.closest('[data-feat-add]')?.dataset.featAdd;
+    if (!pid || draftFeaturedIds.includes(pid)) return;
+    draftFeaturedIds.push(pid);
+    renderFeaturedEditor();
+  });
+
+  $('adm-feat-save')?.addEventListener('click', async () => {
+    if (!featCatId) return;
+    try {
+      await apiJson('/api/admin/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set_featured', id: featCatId, featuredIds: draftFeaturedIds })
+      });
+      $('adm-feat-editor').close();
+      await refreshWorkspaceData();
+      showToast('Kategorinin ana ürünleri güncellendi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  /* Layout & Custom Sections events */
+  $('adm-layout-list')?.addEventListener('click', (e) => {
+    const sections = state.layout?.sections || [];
+    const topIdx = e.target.closest('[data-sec-top]')?.dataset.secTop;
+    if (topIdx !== undefined) {
+      const i = Number(topIdx);
+      const [item] = sections.splice(i, 1);
+      sections.unshift(item);
+      renderLayoutPanel();
+      return;
+    }
+    const upIdx = e.target.closest('[data-sec-up]')?.dataset.secUp;
+    if (upIdx !== undefined) {
+      const i = Number(upIdx);
+      if (i > 0) {
+        [sections[i - 1], sections[i]] = [sections[i], sections[i - 1]];
+        renderLayoutPanel();
+      }
+      return;
+    }
+    const downIdx = e.target.closest('[data-sec-down]')?.dataset.secDown;
+    if (downIdx !== undefined) {
+      const i = Number(downIdx);
+      if (i < sections.length - 1) {
+        [sections[i + 1], sections[i]] = [sections[i], sections[i + 1]];
+        renderLayoutPanel();
+      }
+      return;
+    }
+    const toggleIdx = e.target.closest('[data-sec-toggle]')?.dataset.secToggle;
+    if (toggleIdx !== undefined) {
+      const i = Number(toggleIdx);
+      sections[i].visible = sections[i].visible === false;
+      renderLayoutPanel();
+      return;
+    }
+    const editId = e.target.closest('[data-csec-edit]')?.dataset.csecEdit;
+    if (editId) {
+      const sec = (state.layout?.customSections || []).find((c) => c.id === editId);
+      if (sec) openCustomSectionEditor(sec);
+      return;
+    }
+    const delId = e.target.closest('[data-csec-del]')?.dataset.csecDel;
+    if (delId) {
+      state.layout.customSections = (state.layout.customSections || []).filter((c) => c.id !== delId);
+      state.layout.sections = sections.filter((s) => s.id !== delId);
+      renderLayoutPanel();
+    }
+  });
+
+  $('adm-layout-save')?.addEventListener('click', async () => {
+    try {
+      const res = await apiJson('/api/admin/site-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ layout: state.layout })
+      });
+      state.layout = res.layout;
+      renderLayoutPanel();
+      showToast('Sayfa düzeni kaydedildi ve anasayfada yayınlandı.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $('adm-layout-reset')?.addEventListener('click', async () => {
+    if (!window.confirm('Anasayfa sıralaması ve özel alanlar varsayılana sıfırlansın mı?')) return;
+    try {
+      const res = await apiJson('/api/admin/site-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reset_layout' })
+      });
+      state.layout = res.layout;
+      renderLayoutPanel();
+      showToast('Sayfa düzeni varsayılana döndürüldü.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $('adm-custom-sec-new')?.addEventListener('click', () => openCustomSectionEditor(null));
+  $('adm-csec-close')?.addEventListener('click', () => $('adm-custom-sec-editor').close());
+  $('adm-csec-cancel')?.addEventListener('click', () => $('adm-custom-sec-editor').close());
+
+  $('csec-pick-img')?.addEventListener('click', () => {
+    openMediaPicker((url) => {
+      $('csec-img').value = url;
+    });
+  });
+
+  $('csec-clear-img')?.addEventListener('click', () => {
+    $('csec-img').value = '';
+  });
+
+  $('csec-upload')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const res = await uploadSingleImage(file, 'custom-section');
+      $('csec-img').value = res.url;
+      await refreshWorkspaceData();
+      showToast('Bölüm görseli yüklendi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+    e.target.value = '';
+  });
+
+  $('adm-csec-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const titleTr = $('csec-title-tr').value.trim();
+    if (!titleTr) return;
+    const item = {
+      id: editingCustomSecId || undefined,
+      title: {
+        tr: titleTr,
+        en: $('csec-title-en').value.trim() || titleTr,
+        ru: $('csec-title-ru').value.trim() || $('csec-title-en').value.trim() || titleTr
+      },
+      lede: {
+        tr: $('csec-lede-tr').value.trim(),
+        en: $('csec-lede-en').value.trim() || $('csec-lede-tr').value.trim(),
+        ru: $('csec-lede-ru').value.trim() || $('csec-lede-en').value.trim() || $('csec-lede-tr').value.trim()
+      },
+      body: {
+        tr: $('csec-body-tr').value.trim(),
+        en: $('csec-body-en').value.trim() || $('csec-body-tr').value.trim(),
+        ru: $('csec-body-ru').value.trim() || $('csec-body-en').value.trim() || $('csec-body-tr').value.trim()
+      },
+      lith: $('csec-lith').value,
+      img: $('csec-img').value.trim(),
+      ctaLabel: {
+        tr: $('csec-cta-tr').value.trim(),
+        en: $('csec-cta-en').value.trim() || $('csec-cta-tr').value.trim(),
+        ru: $('csec-cta-ru').value.trim() || $('csec-cta-en').value.trim() || $('csec-cta-tr').value.trim()
+      },
+      ctaUrl: $('csec-cta-url').value.trim()
+    };
+
+    const customSections = [...(state.layout?.customSections || [])];
+    const sections = [...(state.layout?.sections || [])];
+    if (editingCustomSecId) {
+      const idx = customSections.findIndex((c) => c.id === editingCustomSecId);
+      if (idx >= 0) customSections[idx] = { ...customSections[idx], ...item, id: editingCustomSecId };
+      const sIdx = sections.findIndex((s) => s.id === editingCustomSecId);
+      if (sIdx >= 0) sections[sIdx] = { ...sections[sIdx], label: titleTr };
+    } else {
+      customSections.push(item);
+    }
+
+    try {
+      const res = await apiJson('/api/admin/site-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ layout: { sections, customSections } })
+      });
+      state.layout = res.layout;
+      $('adm-custom-sec-editor').close();
+      renderLayoutPanel();
+      showToast('Özel alan kaydedildi. Dilerseniz "En Üste Taşı" ile sırasını belirleyin.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  /* Site texts events */
+  $('adm-text-search')?.addEventListener('input', renderTextsPanel);
+  $('adm-text-group')?.addEventListener('change', renderTextsPanel);
+  $('adm-text-only-changed')?.addEventListener('change', renderTextsPanel);
+
+  $('adm-texts-list')?.addEventListener('input', (e) => {
+    const key = e.target.dataset.txtKey;
+    const langCode = e.target.dataset.txtLang;
+    if (!key || !langCode) return;
+
+    if (!state.texts) state.texts = {};
+    const cur = state.texts[key] || {
+      tr: getFieldDefault(key, 'tr'),
+      en: getFieldDefault(key, 'en'),
+      ru: getFieldDefault(key, 'ru')
+    };
+    const next = { ...cur, [langCode]: e.target.value };
+    const sameAsDefault =
+      next.tr === getFieldDefault(key, 'tr') &&
+      next.en === getFieldDefault(key, 'en') &&
+      next.ru === getFieldDefault(key, 'ru');
+
+    if (sameAsDefault) {
+      delete state.texts[key];
+    } else {
+      state.texts[key] = next;
+    }
+    e.target.closest('.adm-text-card')?.classList.toggle('is-edited', !sameAsDefault);
+  });
+
+  $('adm-texts-list')?.addEventListener('click', (e) => {
+    const resetKey = e.target.closest('[data-txt-reset]')?.dataset.txtReset;
+    if (!resetKey) return;
+    if (state.texts) delete state.texts[resetKey];
+    renderTextsPanel();
+    showToast(`"${resetKey}" varsayılana döndürüldü. Kaydetmeyi unutmayın.`);
+  });
+
+  $('adm-texts-save')?.addEventListener('click', async () => {
+    try {
+      const res = await apiJson('/api/admin/site-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texts: state.texts || {} })
+      });
+      state.texts = res.texts || {};
+      renderTextsPanel();
+      showToast('Tüm site yazıları kaydedildi ve canlıda güncellendi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $('adm-texts-reset')?.addEventListener('click', async () => {
+    if (!window.confirm('Özelleştirilmiş tüm site yazıları fabrika varsayılanına döndürülsün mı?')) return;
+    try {
+      const res = await apiJson('/api/admin/site-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reset_texts' })
+      });
+      state.texts = res.texts || {};
+      renderTextsPanel();
+      showToast('Tüm site yazıları varsayılana sıfırlandı.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  return {
+    renderCategoriesPanel,
+    renderLayoutPanel,
+    renderTextsPanel
+  };
+}

@@ -46,15 +46,15 @@ U = lambda v, u: f'{v} {u}'
 
 CATS = [
  ('dth-hammer', L('Delik dibi (DTH) çekiçler', 'Down-the-hole hammers', 'Пневмоударники DTH'),
-  L('Standart tip CS serisi kuyu dibi çekiçleri: bağlantı, bit aralığı, ölçü, ağırlık ve deniz seviyesinde hava tüketimi. Ters sirkülasyon (RC) çekici, Tornado serisi ve parça listeleriyle NMG-DTH yüksek basınç serisi de bu grupta.',
-    'Standard type CS series down-the-hole hammers: connection, bit range, dimensions, weight and air consumption at sea level. The reverse circulation (RC) hammer, the Tornado series and the NMG-DTH high pressure series with parts lists are in this group too.',
-    'Пневмоударники CS стандартного типа: присоединение, диапазон коронок, размеры, масса и расход воздуха на уровне моря. В группе также пневмоударник обратной циркуляции (RC), серия Tornado и серия высокого давления NMG-DTH с перечнями деталей.'),
-  ['code', 'bitrange', 'od', 'conn', 'weight'], 'tornado'),
+  L('Standart tip CS serisi kuyu dibi çekiçleri: bağlantı, bit aralığı, ölçü ve deniz seviyesinde hava tüketimi. Ters sirkülasyon (RC) çekici, Tornado serisi ve parça listeleriyle NMG-DTH yüksek basınç serisi de bu grupta.',
+    'Standard type CS series down-the-hole hammers: connection, bit range, dimensions and air consumption at sea level. The reverse circulation (RC) hammer, the Tornado series and the NMG-DTH high pressure series with parts lists are in this group too.',
+    'Пневмоударники CS стандартного типа: присоединение, диапазон коронок, размеры и расход воздуха на уровне моря. В группе также пневмоударник обратной циркуляции (RC), серия Tornado и серия высокого давления NMG-DTH с перечнями деталей.'),
+  ['code', 'bitrange', 'od', 'conn'], 'tornado'),
  ('dth-bit', L('DTH bitler', 'DTH bits', 'Коронки DTH'),
-  L('2 5/8″ ile 43″ arası delik dibi bitleri; her çap için bit ağırlığı, standart çekiç tipi ve çekiç dış çapı. Dört ayna profili ve üç buton tipiyle.',
-    'Down-the-hole bits from 2 5/8″ to 43″; bit weight, standard hammer type and hammer outside diameter for every size. Four face designs and three button types.',
-    'Коронки DTH от 2 5/8″ до 43″: масса коронки, стандартный пневмоударник и его наружный диаметр для каждого размера. Четыре профиля торца и три типа штырей.'),
-  ['size', 'mm', 'weight', 'hammer', 'hammer_od'], 'dth-bits-row'),
+  L('2 5/8″ ile 43″ arası delik dibi bitleri; her çap için standart çekiç tipi ve çekiç dış çapı. Dört ayna profili ve üç buton tipiyle.',
+    'Down-the-hole bits from 2 5/8″ to 43″; standard hammer type and hammer outside diameter for every size. Four face designs and three button types.',
+    'Коронки DTH от 2 5/8″ до 43″: стандартный пневмоударник и его наружный диаметр для каждого размера. Четыре профиля торца и три типа штырей.'),
+  ['size', 'mm', 'hammer', 'hammer_od'], 'dth-bits-row'),
  ('tricone', L('Üç konili ve tek konili matkaplar', 'Tricone and single-cone bits', 'Шарошечные долота'),
   L('2″ ile 36″ arası çelik dişli ve tungsten karbür geçmeli üç konili kaya matkapları, IADC kod sistemi, diş ve çap koruma seçenekleri.',
     'Steel tooth and tungsten carbide insert three-cone rock bits from 2″ to 36″, the IADC code system, cutting structure and gauge protection options.',
@@ -76,9 +76,9 @@ CATS = [
     'Импрегнированные, однослойные, твердосплавные, PDC, TSP и гальванические алмазные коронки; колонковые снаряды и запчасти, трубы, обсадные трубы и принадлежности.'),
   ['size', 'type'], 'core-bits'),
  ('pipe', L('Sondaj tijleri ve ağırlıkları', 'Drill pipes and collars', 'Бурильные трубы и УБТ'),
-  L('API standartlarında petrol, gaz, jeotermal ve su sondaj tijleri: her çap için diş tipi, kalite, tooljoint ölçüsü, boy ve ağırlık. Sürtünme kaynaklı tijler ve sondaj ağırlıkları.',
-    'API drill pipes for oil, gas, geothermal and water wells: thread, grade, tool joint size, length and weight for every size. Friction welded drill pipes and drill collars.',
-    'Бурильные трубы по API для нефтяных, газовых, геотермальных и водяных скважин: резьба, группа прочности, замок, длина и масса для каждого размера. Трубы со сваркой трением и УБТ.'),
+  L('API standartlarında petrol, gaz, jeotermal ve su sondaj tijleri: her çap için diş tipi, kalite, tooljoint ölçüsü ve boy. Sürtünme kaynaklı tijler ve sondaj ağırlıkları.',
+    'API drill pipes for oil, gas, geothermal and water wells: thread, grade, tool joint size and length for every size. Friction welded drill pipes and drill collars.',
+    'Бурильные трубы по API для нефтяных, газовых, геотермальных и водяных скважин: резьба, группа прочности, замок и длина для каждого размера. Трубы со сваркой трением и УБТ.'),
   ['size', 'thread', 'grade', 'tj', 'len'], 'collars'),
  ('rock', L('Kaya delgi takımları', 'Rock drilling tools', 'Инструмент для бурения скальных пород'),
   L('Kendinden delmeli kaya saplamaları, buton bitler, şank adaptörleri, uzatma çubukları ve konik, integral delgi çubukları.',
@@ -176,14 +176,12 @@ for h in hammers:
         note = L('* Basılı tabloda bu satırın basınç etiketi yerine "600 (15.3)" yazılı; sıralamaya göre 100 PSI (6,8 bar) satırı olduğu kabul edildi.',
                  '* The printed table shows "600 (15.3)" instead of the pressure label of this row; by its position it is taken as the 100 PSI (6.8 bar) row.',
                  '* В печатной таблице вместо давления этой строки указано «600 (15.3)»; по порядку строк принято значение 100 PSI (6,8 бар).')
-    net = h['net'].strip(); gross = h['gross'].strip()
+    net = h['net'].strip()
     specs = [('backhead', conn_val(h['conn'])), ('chuck', chuck_val(h['chuck'])), ('bitrange', f"{h['lo']}–{h['hi']} mm"),
              ('length', length_val(h['len'])), ('od', U(h['od'], 'mm')), ('bore', U(h['bore'], 'mm')), ('stroke', U(h['stroke'], 'mm'))]
-    if net: specs.append(('net', U(net, 'kg')))
-    if gross: specs.append(('gross', U(gross, 'kg')))
     add(h['id'], 'dth-hammer', L(f"{h['model']} DTH çekiç", f"{h['model']} DTH hammer", f"Пневмоударник {h['model']}"),
         imgs=['dth-cutaway', 'dth-site'], code=h['model'],
-        cols={'code': h['model'], 'bitrange': f"{h['lo']}–{h['hi']} mm", 'od': U(h['od'], 'mm'), 'conn': conn_val(h['conn']), 'weight': U(net, 'kg') if net else '—'},
+        cols={'code': h['model'], 'bitrange': f"{h['lo']}–{h['hi']} mm", 'od': U(h['od'], 'mm'), 'conn': conn_val(h['conn'])},
         text=[L(f"Standart tip {h['model']} kuyu dibi (DTH) çekici. {h['lo']}–{h['hi']} mm çaplı bitlerle çalışır; dış çapı {h['od']} mm.",
                 f"Standard type {h['model']} down-the-hole hammer. Works with {h['lo']}–{h['hi']} mm bits; outside diameter {h['od']} mm.",
                 f"Пневмоударник стандартного типа {h['model']}. Работает с коронками {h['lo']}–{h['hi']} мм; наружный диаметр {h['od']} мм.")],
@@ -195,7 +193,7 @@ for h in hammers:
 
 add('rc5-ters-sirkulasyon-cekici', 'dth-hammer', L('RC5 ters sirkülasyon çekici', 'RC5 reverse circulation hammer', 'Пневмоударник обратной циркуляции RC5'),
     imgs=['rc5'], code='RC5',
-    cols={'code': 'RC5', 'bitrange': '—', 'od': '—', 'conn': '—', 'weight': '—'},
+    cols={'code': 'RC5', 'bitrange': '—', 'od': '—', 'conn': '—'},
     text=[L('Ters sirkülasyon (RC) sondajında numunenin çekicin içinden yüzeye taşındığı çekiç. Patlatılmış görünümde 31 parçası numaralı olarak gösterilir.',
             'Hammer for reverse circulation (RC) drilling, where the sample travels up through the hammer. The exploded view shows its 31 numbered parts.',
             'Пневмоударник для бурения с обратной циркуляцией (RC), при котором шлам поднимается через пневмоударник. На покомпонентной схеме показаны 31 пронумерованная деталь.')],
@@ -203,7 +201,7 @@ add('rc5-ters-sirkulasyon-cekici', 'dth-hammer', L('RC5 ters sirkülasyon çekic
 tor = [c for c in block(20, 0)['items'] if '?' not in c['tr']]
 add('tornado-dth-cekic-serisi', 'dth-hammer', L('Tornado serisi DTH çekiçler', 'Tornado series DTH hammers', 'Пневмоударники серии Tornado'),
     imgs=['tornado', 'dth-site'], code='Tornado 400 · 450 · 800',
-    cols={'code': 'Tornado', 'bitrange': '—', 'od': '—', 'conn': '—', 'weight': '—'},
+    cols={'code': 'Tornado', 'bitrange': '—', 'od': '—', 'conn': '—'},
     text=[L('Delik dibi çekiç ve delici bit grubunda yer alan Tornado serisi çekiçler. Gövdesi okunabilen modeller: Tornado 400, Tornado 450 ve Tornado 800.',
             'Tornado series hammers from the down-the-hole hammer and bit range. Models legible on the body: Tornado 400, Tornado 450 and Tornado 800.',
             'Пневмоударники серии Tornado из линейки погружных пневмоударников и коронок. Модели, читаемые на корпусе: Tornado 400, Tornado 450 и Tornado 800.')])
@@ -275,10 +273,10 @@ for (id, cls, qual, shank, length, wt, od, thread, (lo, hi), (plo, phi), rot, ai
             L('Üst bağlantı ve tahrik kovanı dış gövdeye dişle bağlanır; sökmesi kolaydır.', 'The top sub and the drive chuck are threaded to the outer cylinder, so it is easy to dismantle.', 'Верхний переходник и шлицевая букса соединены с наружным цилиндром резьбой, поэтому разборка простая.')]})
     add(id, 'dth-hammer', L(f'NMG-DTH {cls} DTH çekiç' + q('tr'), f'NMG-DTH {cls} DTH hammer' + q('en'), f'Пневмоударник NMG-DTH {cls}' + q('ru')),
         imgs=['dth-cutaway', 'dth-site'], code=code,
-        cols={'code': code, 'bitrange': f'{lo}–{hi} mm', 'od': U(od, 'mm'), 'conn': conn, 'weight': U(wt, 'kg')},
+        cols={'code': code, 'bitrange': f'{lo}–{hi} mm', 'od': U(od, 'mm'), 'conn': conn},
         text=text,
         specs=[('backhead', conn), ('chuck', shank), ('holerange', f'{lo}–{hi} mm'), ('length', U(length, 'mm')), ('od', U(od, 'mm')),
-               ('weight', U(wt, 'kg')), ('pressure', f'{plo}–{phi} MPa ({fmt_mm(float(plo) * 10)}–{fmt_mm(float(phi) * 10)} bar)'), ('rpm', rpm(rot))],
+               ('pressure', f'{plo}–{phi} MPa ({fmt_mm(float(plo) * 10)}–{fmt_mm(float(phi) * 10)} bar)'), ('rpm', rpm(rot))],
         tables=[{'title': L('Hava tüketimi', 'Air consumption', 'Расход воздуха'), 'cols': [L('Basınç', 'Pressure', 'Давление'), L('Hava tüketimi', 'Air consumption', 'Расход воздуха')],
                  'rows': [[mpa_bar(p), m3_cfm(v)] for p, v in air]}, parts_table(parts)],
         lists=lists, note=AIR_NOTE)
@@ -286,7 +284,7 @@ for (id, cls, qual, shank, length, wt, od, thread, (lo, hi), (plo, phi), rot, ai
 
 add('sd1080-dth-cekic', 'dth-hammer', L('SD1080 10″ DTH çekiç (6 5/8″ REG)', 'SD1080 10″ DTH hammer (6 5/8″ REG)', 'Пневмоударник SD1080 10″ (6 5/8″ REG)'),
     imgs=['dth-cutaway', 'dth-site'], code='SD1080',
-    cols={'code': 'SD1080', 'bitrange': '—', 'od': '225 mm', 'conn': {'tr': 'API 6 5/8″ REG pin', 'en': 'API 6 5/8″ REG pin', 'ru': 'API 6 5/8″ REG ниппель'}, 'weight': '—'},
+    cols={'code': 'SD1080', 'bitrange': '—', 'od': '225 mm', 'conn': {'tr': 'API 6 5/8″ REG pin', 'en': 'API 6 5/8″ REG pin', 'ru': 'API 6 5/8″ REG ниппель'}},
     text=[L('10″ sınıfı SD1080 kuyu dibi çekici; SD10A şanklı bitlerle çalışır. Kesit çiziminde 13 parçası numaralı olarak gösterilir.',
             '10″ class SD1080 down-the-hole hammer; works with SD10A shank bits. The section drawing shows its 13 numbered parts.',
             'Пневмоударник SD1080 класса 10″; работает с коронками с хвостовиком SD10A. На чертеже в разрезе показаны 13 пронумерованных деталей.'),
@@ -335,11 +333,11 @@ for b in bits:
     star = '*' if b['note'] else ''
     add(b['id'], 'dth-bit', L(f"DTH bit {b['size']}″ ({b['mm']} mm)", f"DTH bit {b['size']}″ ({b['mm']} mm)", f"Коронка DTH {b['size']}″ ({b['mm']} мм)"),
         imgs=['dth-bits-row', 'dth-faces', 'h:dth-bit-face', 'h:dth-bit-side'], code=f"{b['hmodel']} · {b['size']}″",
-        cols={'size': f"{b['size']}″{star}", 'mm': f"{b['mm']}{star}", 'weight': U(b['w'], 'kg'), 'hammer': f"{b['hmodel']} ({b['hsize']})", 'hammer_od': U(b['hod'], 'mm')},
+        cols={'size': f"{b['size']}″{star}", 'mm': f"{b['mm']}{star}", 'hammer': f"{b['hmodel']} ({b['hsize']})", 'hammer_od': U(b['hod'], 'mm')},
         text=[L(f"{b['size']}″ ({b['mm']} mm) çaplı delik dibi buton biti. Standart çekiç tipi {b['hmodel']} ({b['hsize']}), çekiç dış çapı {b['hod']} mm.",
                 f"{b['size']}″ ({b['mm']} mm) down-the-hole button bit. Standard hammer type {b['hmodel']} ({b['hsize']}), hammer outside diameter {b['hod']} mm.",
                 f"Штыревая коронка DTH {b['size']}″ ({b['mm']} мм). Стандартный пневмоударник {b['hmodel']} ({b['hsize']}), наружный диаметр пневмоударника {b['hod']} мм.")],
-        specs=[('dia', f"{b['size']}″ ({b['mm']} mm){star}"), ('weight', U(b['w'], 'kg')), ('hammer', f"{b['hmodel']} ({b['hsize']})"), ('hammer_od', U(b['hod'], 'mm'))],
+        specs=[('dia', f"{b['size']}″ ({b['mm']} mm){star}"), ('hammer', f"{b['hmodel']} ({b['hsize']})"), ('hammer_od', U(b['hod'], 'mm'))],
         feats=[FACE_NAMES[k] for k in ('concave', 'flat', 'convex', 'step')],
         lists=[{'ref': 'dth-faces'}, {'ref': 'dth-inserts'}],
         note=b['note'], related=rel)
@@ -365,7 +363,7 @@ for shank, cls, diameters in SHANK_DTH_BITS:
         add(pid, 'dth-bit',
             L(f'DTH bit {mm} mm ({shank})', f'DTH bit {mm} mm ({shank})', f'Коронка DTH {mm} мм ({shank})'),
             imgs=[], code=f'{shank} · {mm} mm',
-            cols={'size': '—', 'mm': str(mm), 'weight': '—', 'hammer': f'{shank} ({cls})', 'hammer_od': '—'},
+            cols={'size': '—', 'mm': str(mm), 'hammer': f'{shank} ({cls})', 'hammer_od': '—'},
             text=[L(f'{mm} mm çaplı {shank} ({cls}) şanklı delik dibi (DTH) buton biti.',
                     f'{mm} mm down-the-hole (DTH) button bit with {shank} ({cls}) shank.',
                     f'Штыревая коронка DTH {mm} мм с хвостовиком {shank} ({cls}).')],
@@ -410,7 +408,7 @@ for id_, nm, code, iadc, im, txt in [
         feats=[o for o, _ in OPTS], tables=IADC_TABLES, lists=[{'title': L('IADC kod örnekleri', 'IADC code examples', 'Примеры кодов IADC'), 'items': IADC_EX}])
 DGA_FACTS = {
  'dga517gt': [('dia', '15″ (381 mm)'), ('iadc', '517'), (L('Pin bağlantısı', 'Pin connection', 'Резьба ниппеля'), '7 5/8″ API REG'), ('std', 'API Spec 7-1'),
-              (L('Üretim tarihi', 'Production date', 'Дата выпуска'), '03-2026'), (L('Brüt / net ağırlık', 'Gross / net weight', 'Брутто / нетто'), '174 / 156 kg'), (L('Ambalaj', 'Pack size', 'Упаковка'), '430 × 480 × 583 mm')],
+              (L('Üretim tarihi', 'Production date', 'Дата выпуска'), '03-2026'), (L('Ambalaj', 'Pack size', 'Упаковка'), '430 × 480 × 583 mm')],
  'dga537gkt': [('dia', '15″ (381 mm)'), (L('Pin bağlantısı', 'Pin connection', 'Резьба ниппеля'), '7 5/8″ API REG'), ('std', 'API Spec 7-1'), (L('Üretim tarihi', 'Production date', 'Дата выпуска'), '03-2026')]}
 DGA_CAPS = {
  'dga517gt': [L('Üç koni, üstten üç çeyrek görünüm', 'Three cones, three-quarter view from above', 'Три шарошки, вид сверху под углом'),
@@ -626,9 +624,9 @@ for (size, thr), rows in groups.items():
                 f'{size} drill pipe to API specification for oil, gas, geothermal and water drilling. Tool joints are joined by friction welding.',
                 f'Бурильная труба {size} по спецификации API для нефтяного, газового, геотермального и водяного бурения. Замки присоединяются сваркой трением.')],
         specs=[('pod', f'{pod} mm'), ('wall', f'{wall} mm'), ('thread', thr), ('upset', ' / '.join(ups)), ('grade', ', '.join(grades)), ('tj', tjv), ('len', lenv)],
-        tables=[{'title': L('Kalite, boy ve ağırlık', 'Grade, length and weight', 'Группа прочности, длина и масса'),
-                 'cols': [K['grade'], K['drg'], L('Tooljoint dış çapı, mm', 'Tool joint OD, mm', 'Наружный диаметр замка, мм'), L('Boy, mm', 'Length, mm', 'Длина, мм'), L('Ağırlık, kg', 'Weight, kg', 'Масса, кг')],
-                 'rows': [[r[0], r[1], r[2], r[4], r[5]] for r in rows]}],
+        tables=[{'title': L('Kalite ve boy', 'Grade and length', 'Группа прочности и длина'),
+                 'cols': [K['grade'], K['drg'], L('Tooljoint dış çapı, mm', 'Tool joint OD, mm', 'Наружный диаметр замка, мм'), L('Boy, mm', 'Length, mm', 'Длина, мм')],
+                 'rows': [[r[0], r[1], r[2], r[4]] for r in rows]}],
         note=L('* 3 1/2″ S-135 6 m satırında et kalınlığı basılı tabloda "935" yazılı; 9.35 mm olarak alındı.', '* The printed wall thickness of the 3 1/2″ S-135 6 m row reads "935"; taken as 9.35 mm.', '* В строке 3 1/2″ S-135 6 м толщина стенки напечатана как «935»; принято 9,35 мм.') if size == '3 1/2″' else None,
         related=['surtunme-kaynakli-tijler', 'sondaj-agirliklari'])
 FW = [x['tr'] for x in block(27, 1)['items']]
@@ -765,20 +763,20 @@ for hm, v in std.items():
                       'Есть на нашем складе — корпуса с маркировкой TOP DRILL; на коробках надпись «World Best in DTH Drilling».'))
     add(hid, 'dth-hammer', L(f'{hm} standart DTH çekiç ({v["size"]})', f'{hm} standard DTH hammer ({v["size"]})', f'Стандартный пневмоударник {hm} ({v["size"]})'),
         imgs=['td-hammers', 'dth-cutaway'] if hm in SEEN else ['dth-cutaway', 'td-hammers'], code=hm,
-        cols={'code': hm, 'bitrange': f'{lo}–{hi} mm', 'od': U(v['od'], 'mm'), 'conn': '—', 'weight': '—'},
+        cols={'code': hm, 'bitrange': f'{lo}–{hi} mm', 'od': U(v['od'], 'mm'), 'conn': '—'},
         text=text, specs=[(L('Çekiç sınıfı', 'Hammer class', 'Класс пневмоударника'), v['size']), ('od', U(v['od'], 'mm')), ('bitrange', f'{lo}–{hi} mm')],
         tables=[{'title': L('Uyumlu DTH bitler', 'Matching DTH bits', 'Подходящие коронки DTH'),
-                 'cols': [L('Bit çapı', 'Bit diameter', 'Диаметр коронки'), L('Bit ağırlığı', 'Bit weight', 'Масса коронки')],
-                 'rows': [[f"{b['size']}″ ({b['mm']} mm)", U(b['w'], 'kg')] for b in v['bits']]}],
+                 'cols': [L('Bit çapı', 'Bit diameter', 'Диаметр коронки')],
+                 'rows': [[f"{b['size']}″ ({b['mm']} mm)"] for b in v['bits']]}],
         related=[b['id'] for b in v['bits']])
     for b in v['bits']: upd(b['id'])['related'].insert(0, hid)
 add('kumeli-delici-bit', 'dth-bit', L('Kümeli (cluster) delici bit', 'Cluster drill bit', 'Кластерное буровое долото'), imgs=['dth-cluster'], code='Cluster',
-    cols={'size': '—', 'mm': '—', 'weight': '—', 'hammer': '—', 'hammer_od': '—'},
+    cols={'size': '—', 'mm': '—', 'hammer': '—', 'hammer_od': '—'},
     text=[L('Delik dibi çekiç ve delici bitler grubunda gösterilen, ortada bir ve çevresinde beş buton başlıktan oluşan kümeli delici bit. Büyük çaplı delikler içindir; ölçü sipariş üzerine belirlenir.',
             'Cluster drill bit shown in the down-the-hole hammer and bit range: one central and five outer button heads. For large diameter holes; the size is set to order.',
             'Кластерное долото из линейки погружных пневмоударников и коронок: одна центральная и пять наружных штыревых головок. Для скважин большого диаметра; размер — под заказ.')])
 add('bit-tutucu-halkalar', 'dth-bit', L('Bit tutucu halkalar', 'Bit retaining rings', 'Стопорные кольца коронки'), imgs=['retaining-rings'], code=L('Yedek parça', 'Spare part', 'Запчасть'),
-    cols={'size': '—', 'mm': '—', 'weight': '—', 'hammer': '—', 'hammer_od': '—'},
+    cols={'size': '—', 'mm': '—', 'hammer': '—', 'hammer_od': '—'},
     text=[L('DTH bitin çekiçten düşmesini önleyen tutucu halkalar (çekiç yedek parçası). RC5 çekicinin parça listesinde 26 numaralı parçadır.',
             'Retaining rings that keep the DTH bit in the hammer (hammer spare part). Item 26 in the RC5 hammer parts list.',
             'Стопорные кольца, удерживающие коронку в пневмоударнике (запчасть). Позиция 26 в перечне деталей RC5.')],

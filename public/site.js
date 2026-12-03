@@ -7,7 +7,6 @@
 import {
   calculateDrillingPerformance,
   EQUIPMENT_CATALOG,
-  PRODUCT_CATEGORIES,
   generateSingleUseCaptcha,
   verifySingleUseCaptcha,
   validateRfqRequest
@@ -25,12 +24,11 @@ const FORMATIONS = [
   { key: 'HARD', cls: 'lit-hard' },
   { key: 'VERY_HARD', cls: 'lit-vhard' }
 ];
-const ORDER = ['kuyu-dibi-tabanca-bit', 'kaya-delgi-tunel', 'su-sondaj-ekipmanlari', 'kuyu-tahliyesi-ekipmanlari'];
+const ORDER = ['kuyu-dibi-tabanca-bit', 'kaya-delgi-tunel', 'su-sondaj-ekipmanlari'];
 const RFQ_CATEGORY = {
   'kuyu-dibi-tabanca-bit': 'DTH_HAMMER_BIT',
   'kaya-delgi-tunel': 'ROCK_DRILL',
-  'su-sondaj-ekipmanlari': 'WATER_WELL',
-  'kuyu-tahliyesi-ekipmanlari': 'WELL_DISCHARGE'
+  'su-sondaj-ekipmanlari': 'WATER_WELL'
 };
 const PX_PER_M = 10;
 
@@ -104,52 +102,7 @@ function update(redraw) {
 });
 update(true);
 
-/* Catalog table */
-const tabs = $('tabs');
-let active = 'ALL';
-const ordered = [...PRODUCT_CATEGORIES].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
-[{ id: 'ALL' }, ...ordered].forEach((c) => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'tab';
-  b.textContent = L(c.id === 'ALL' ? 'cat.all' : `cat.${c.id}`);
-  b.setAttribute('aria-pressed', String(c.id === active));
-  b.addEventListener('click', () => {
-    active = c.id;
-    tabs.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    renderRows();
-    logTelemetryEvent('telemetry_logs', 'filter_equipment_category', { categoryId: c.id });
-  });
-  tabs.appendChild(b);
-});
-
-const clean = (v) =>
-  !v || String(v).startsWith('N/A')
-    ? '—'
-    : String(v)
-        .replace(/\s*–\s*/g, '–')
-        .replace(/\bmm\b/g, L('unit.mm'))
-        .replace(/\bBar\b/g, L('unit.bar'));
-const head = ['th.shank', 'th.size', 'th.hole', 'th.pressure', 'th.air', 'th.weight'].map((k) => L(k));
-
-function renderRows() {
-  const items = EQUIPMENT_CATALOG.filter((i) => active === 'ALL' || i.categoryId === active)
-    .sort((a, b) => ORDER.indexOf(a.categoryId) - ORDER.indexOf(b.categoryId))
-    .map(localizeCatalogItem);
-  $('rows').innerHTML = items.length
-    ? items
-        .map(
-          (i) => `<tr><th scope="row">${i.modelName}<small>${L(`cat.${i.categoryId}`)}</small></th>
-            <td data-l="${head[0]}">${clean(i.shankType)}</td><td data-l="${head[1]}">${clean(i.sizeInches)}</td><td data-l="${head[2]}">${clean(i.recommendedHoleMm)}</td>
-            <td data-l="${head[3]}">${clean(i.operatingPressureBar)}</td><td data-l="${head[4]}">${clean(i.airConsumptionCfm)}</td><td data-l="${head[5]}">${fmt(i.weightKg)} ${L('unit.kg')}</td>
-            <td class="act"><a href="#teklif-al" data-rfq-item="${i.id}">${L('row.quote')}</a></td></tr>`
-        )
-        .join('')
-    : `<tr class="empty"><td colspan="8">${L('row.empty')}</td></tr>`;
-}
-renderRows();
-
-/* Quote form: pre-filled from the simulator or a catalog row */
+/* Quote form: pre-filled from the simulator */
 const form = $('rfqForm');
 const errorBox = $('rfqError');
 const receipt = $('rfqReceipt');
@@ -274,7 +227,9 @@ function ruler() {
   $('ruler').innerHTML = html;
   $('td-label').textContent = `TD ${Math.round(h / PX_PER_M)} ${L('unit.m')}`;
   document.querySelectorAll('.interval').forEach((sec) => {
+    if (sec.hidden) return;
     const strip = sec.querySelector('.strip');
+    if (!strip) return;
     const lith = ['soil', 'soft', 'medium', 'hard', 'vhard'].find((k) => strip.classList.contains(`lit-${k}`));
     let tag = sec.querySelector('.itag');
     if (!tag) {

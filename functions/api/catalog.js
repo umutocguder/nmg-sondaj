@@ -5,9 +5,10 @@
  */
 
 import { jsonResponse, mergeCatalogWithOverrides } from '../_lib/adminUtils.js';
+import { ensureCmsSchema } from '../_lib/cmsUtils.js';
 
 /**
- * Serves the live catalog merged with D1 overrides, additions, and deletions.
+ * Serves the live catalog merged with D1 product/category overrides, featured order, and deletions.
  */
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -23,11 +24,14 @@ export async function onRequestGet(context) {
   }
 
   try {
-    const result = await env.DB.prepare(
-      'SELECT * FROM catalog_products ORDER BY sort_order ASC, updated_at DESC'
-    ).all();
-    const rows = Array.isArray(result?.results) ? result.results : [];
-    const merged = mergeCatalogWithOverrides(baseCatalog, rows);
+    await ensureCmsSchema(env.DB);
+    const [prodRes, catRes] = await Promise.all([
+      env.DB.prepare('SELECT * FROM catalog_products ORDER BY sort_order ASC, updated_at DESC').all(),
+      env.DB.prepare('SELECT * FROM catalog_categories ORDER BY sort_order ASC, updated_at DESC').all()
+    ]);
+    const rows = Array.isArray(prodRes?.results) ? prodRes.results : [];
+    const catRows = Array.isArray(catRes?.results) ? catRes.results : [];
+    const merged = mergeCatalogWithOverrides(baseCatalog, rows, catRows);
     return jsonResponse(merged, 200);
   } catch {
     return jsonResponse(baseCatalog, 200);

@@ -118,9 +118,13 @@ test('catalog: key handbook facts are present', () => {
   const p = (id) => catalog.products.find((x) => x.id === id);
   const spec = (id, label) => p(id).specs.find(([k]) => k.tr === label)?.[1];
   assert.equal(spec('dth-cekic-cs60', 'Dış çap'), '138 mm');
-  assert.equal(spec('dth-cekic-cs60', 'Net ağırlık (bitsiz)'), '108 kg');
-  assert.equal(spec('dth-bit-152-ace60', 'Ağırlık'), '25 kg');
+  assert.equal(spec('dth-cekic-cs60', 'Net ağırlık (bitsiz)'), undefined);
+  assert.equal(spec('dth-bit-152-ace60', 'Çap'), '6″ (152 mm)');
+  assert.equal(spec('dth-bit-152-ace60', 'Ağırlık'), undefined);
   assert.equal(spec('standart-cekic-ace40', 'Dış çap'), '98 mm');
+  const dth50Parts = p('nmg-dth-50').tables.find((t) => t.title.tr === 'Parça listesi');
+  assert.ok(dth50Parts && dth50Parts.cols.some((c) => c.tr === 'Ağırlık'));
+  assert.ok(dth50Parts.rows.some((r) => String(r.at(-1)).includes('kg')));
   assert.equal(p('tsp-karot-biti').cols.size, 'WLP');
   assert.match(p('yuzeyi-elmas-dizili-karot-biti').cols.size, /HQ 40\/50 SPC/);
   const pipe = p('api-tij-5').tables[0];

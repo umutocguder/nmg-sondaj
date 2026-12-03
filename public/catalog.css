@@ -40,8 +40,12 @@
 .ct-none { padding: 18px 0; color: var(--ink-2); }
 
 .ct-cathead { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: center; margin: 0 0 24px; }
+.ct-cathead.ct-cathead-noimg { grid-template-columns: minmax(0, 1fr); }
 .ct-cathead img { width: 180px; height: 140px; object-fit: contain; background: #fff; border: 1px solid var(--rule); padding: 8px; box-sizing: border-box; }
 .ct-cathead p { margin: 0; color: var(--ink-2); max-width: 70ch; }
+.ct-featured-box { margin: 0 0 28px; padding: 16px; border: 2px solid var(--rule-strong); background: var(--sheet-2); }
+.ct-featured-box h2 { margin: 0 0 12px; font-family: var(--cond); font-weight: 800; font-size: 1.25rem; color: var(--accent); }
+.ct-feat-star { margin-left: 4px; color: var(--accent); font-style: normal; }
 
 .ct-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin: 0 0 32px; }
 .ct-hero.ct-hero-noimg { grid-template-columns: minmax(0, 1fr); }

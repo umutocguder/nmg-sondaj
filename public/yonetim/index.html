@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ürün ve Medya Yönetim Paneli — NMG Sondaj</title>
+  <title>Ürün, Sayfa ve İçerik Yönetim Paneli — NMG Sondaj</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -17,10 +17,10 @@
 <body>
   <header class="top">
     <a class="brand" href="/"><img src="/logo.svg" alt="NMG Sondaj" width="55" height="36" /></a>
-    <div class="top-name">NMG Sondaj · Yönetim Paneli</div>
+    <div class="top-name">NMG Sondaj · Dinamik Yönetim Paneli</div>
     <nav class="sections" aria-label="Panel">
       <a href="/urunler/" target="_blank" rel="noopener">Canlı Katalog ↗</a>
-      <a href="/">Anasayfa</a>
+      <a href="/" target="_blank" rel="noopener">Anasayfa ↗</a>
     </nav>
     <div class="adm-head-actions">
       <button id="adm-logout" class="btn-ghost" type="button" hidden>Çıkış Yap</button>
@@ -29,9 +29,9 @@
 
   <main class="adm-main">
     <section id="adm-login-view" class="adm-login-card" aria-labelledby="adm-login-title">
-      <div class="adm-login-badge">NMG SONDAJ · KATALOG &amp; MEDYA YÖNETİMİ</div>
+      <div class="adm-login-badge">NMG SONDAJ · DİNAMİK YÖNETİM PANELİ</div>
       <h1 id="adm-login-title">Yönetici Girişi</h1>
-      <p class="adm-muted">Ürün ekleme, katalogdan çıkarma ve yüksek çözünürlüklü fotoğraf yönetimi için yönetici parolanızı girin.</p>
+      <p class="adm-muted">Ürünler, kategoriler, öne çıkan ana ürünler, sayfa düzeni ve tüm site yazılarını yönetmek için parolanızı girin.</p>
       <form id="adm-login-form" class="adm-login-form">
         <label for="adm-password">Yönetici Parolası</label>
         <input id="adm-password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" />
@@ -50,6 +50,9 @@
         </div>
         <div class="adm-tabs" role="tablist">
           <button type="button" class="adm-tab" data-tab="products" aria-selected="true">Ürün Kataloğu</button>
+          <button type="button" class="adm-tab" data-tab="categories" aria-selected="false">Kategoriler &amp; Ana Ürünler</button>
+          <button type="button" class="adm-tab" data-tab="layout" aria-selected="false">Sayfa Düzeni</button>
+          <button type="button" class="adm-tab" data-tab="texts" aria-selected="false">Site Yazıları</button>
           <button type="button" class="adm-tab" data-tab="deleted" aria-selected="false">Kaldırılanlar</button>
           <button type="button" class="adm-tab" data-tab="media" aria-selected="false">Medya Kütüphanesi</button>
           <button type="button" id="adm-new-btn" class="btn adm-new-btn">+ Yeni Ürün Ekle</button>
@@ -85,6 +88,70 @@
         <div id="adm-grid" class="adm-grid"></div>
       </section>
 
+      <!-- Categories & Featured Primary Products View -->
+      <section id="adm-categories-panel" class="adm-panel" hidden>
+        <div class="adm-media-head">
+          <div>
+            <h2>Kategoriler ve Ana Ürün Yönetimi</h2>
+            <p class="adm-muted">Kategorilerin sırasını değiştirin, yeni kategori ekleyin, gizleyin veya her kategorinin en üstte gösterilecek ana ürünlerini seçin.</p>
+          </div>
+          <div class="adm-photo-tools">
+            <button id="adm-cat-save-order" class="btn-ghost" type="button">Sıralamayı Kaydet</button>
+            <button id="adm-cat-new-btn" class="btn" type="button">+ Yeni Kategori Ekle</button>
+          </div>
+        </div>
+        <div id="adm-cat-list" class="adm-stack-list"></div>
+      </section>
+
+      <!-- Homepage Layout & Custom Sections View -->
+      <section id="adm-layout-panel" class="adm-panel" hidden>
+        <div class="adm-media-head">
+          <div>
+            <h2>Anasayfa Alan Sıralaması ve Özel Bölümler</h2>
+            <p class="adm-muted">İstediğiniz bölümü <strong>En Üste Taşı</strong> ile sayfanın en başına alın, yukarı/aşağı kaydırın, gizleyin veya kendi özel alanınızı ekleyin.</p>
+          </div>
+          <div class="adm-photo-tools">
+            <button id="adm-layout-reset" class="btn-ghost" type="button">Varsayılana Sıfırla</button>
+            <button id="adm-custom-sec-new" class="btn-ghost" type="button">+ Özel Alan Ekle</button>
+            <button id="adm-layout-save" class="btn" type="button">Düzeni Kaydet ve Yayınla</button>
+          </div>
+        </div>
+        <div id="adm-layout-list" class="adm-stack-list"></div>
+      </section>
+
+      <!-- Dynamic Site Text Editor View -->
+      <section id="adm-texts-panel" class="adm-panel" hidden>
+        <div class="adm-media-head">
+          <div>
+            <h2>Site Yazıları ve Metin Düzenleyici</h2>
+            <p class="adm-muted">Anasayfa ve katalog sayfasındaki başlıkları, açıklamaları, buton yazılarını ve iletişim bilgilerini Türkçe / İngilizce / Rusça olarak düzenleyin.</p>
+          </div>
+          <div class="adm-photo-tools">
+            <button id="adm-texts-reset" class="btn-ghost" type="button">Tümünü Sıfırla</button>
+            <button id="adm-texts-save" class="btn" type="button">Yazıları Kaydet ve Yayınla</button>
+          </div>
+        </div>
+        <div class="adm-filters">
+          <label class="adm-search-wrap">
+            <span class="sr-only">Yazı ara</span>
+            <input id="adm-text-search" type="search" placeholder="Alan adı, başlık veya içerik ara…" autocomplete="off" />
+          </label>
+          <label>
+            <span class="sr-only">Bölüm filtresi</span>
+            <select id="adm-text-group">
+              <option value="ALL">Tüm Bölümler</option>
+            </select>
+          </label>
+          <div class="adm-filter-checks">
+            <label class="adm-check">
+              <input id="adm-text-only-changed" type="checkbox" />
+              <span>Sadece özelleştirilenler</span>
+            </label>
+          </div>
+        </div>
+        <div id="adm-texts-list" class="adm-texts-list"></div>
+      </section>
+
       <!-- Media Library View -->
       <section id="adm-media-panel" class="adm-panel" hidden>
         <div class="adm-media-head">
@@ -101,7 +168,7 @@
         <div id="adm-media-grid" class="adm-media-grid"></div>
       </section>
 
-      <!-- Product Editor Modal / Drawer -->
+      <!-- Product Editor Modal -->
       <dialog id="adm-editor" class="adm-dialog" aria-labelledby="adm-ed-title">
         <form id="adm-ed-form" class="adm-ed-form" method="dialog">
           <div class="adm-ed-head">
@@ -194,6 +261,232 @@
             <div class="adm-ed-foot-right">
               <button id="adm-ed-cancel" class="btn-ghost" type="button">İptal</button>
               <button id="adm-ed-save" class="btn" type="submit">Kaydet ve Yayınla</button>
+            </div>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Category Editor Modal -->
+      <dialog id="adm-cat-editor" class="adm-dialog" aria-labelledby="adm-cat-ed-title">
+        <form id="adm-cat-ed-form" class="adm-ed-form" method="dialog">
+          <div class="adm-ed-head">
+            <div>
+              <span class="adm-ed-kicker" id="adm-cat-ed-mode">KATEGORİ DÜZENLE</span>
+              <h2 id="adm-cat-ed-title">Kategori Ayarları</h2>
+            </div>
+            <button id="adm-cat-ed-close" class="btn-ghost" type="button">Kapat</button>
+          </div>
+          <div class="adm-ed-body">
+            <div class="adm-ed-section">
+              <div class="adm-row-2">
+                <label>
+                  <span>Kategori Adı (Türkçe) *</span>
+                  <input id="cat-ed-name-tr" type="text" required placeholder="Örn: Sondaj Aksesuarları" />
+                </label>
+                <label>
+                  <span>Kategori Slug ID</span>
+                  <input id="cat-ed-id" type="text" placeholder="Boş bırakılırsa otomatik üretilir" />
+                </label>
+              </div>
+              <div class="adm-row-2">
+                <label>
+                  <span>Kategori Adı (İngilizce)</span>
+                  <input id="cat-ed-name-en" type="text" placeholder="Boşsa Türkçe ad kullanılır" />
+                </label>
+                <label>
+                  <span>Kategori Adı (Rusça)</span>
+                  <input id="cat-ed-name-ru" type="text" placeholder="Boşsa İngilizce/Türkçe ad kullanılır" />
+                </label>
+              </div>
+              <label>
+                <span>Kategori Açıklaması (Türkçe)</span>
+                <textarea id="cat-ed-intro-tr" rows="2"></textarea>
+              </label>
+              <div class="adm-row-2">
+                <label>
+                  <span>Açıklama (İngilizce)</span>
+                  <textarea id="cat-ed-intro-en" rows="2"></textarea>
+                </label>
+                <label>
+                  <span>Açıklama (Rusça)</span>
+                  <textarea id="cat-ed-intro-ru" rows="2"></textarea>
+                </label>
+              </div>
+              <div class="adm-row-2">
+                <label>
+                  <span>Kategori Kapak Görseli (Opsiyonel)</span>
+                  <input id="cat-ed-img" type="text" placeholder="Boş bırakılabilir veya Medyadan seçin" />
+                </label>
+                <div class="adm-inline-actions">
+                  <button id="cat-ed-pick-img" class="btn-ghost btn-sm" type="button">Medyadan Seç</button>
+                  <label class="btn-ghost btn-sm adm-upload-label">
+                    <span>Yükle</span>
+                    <input id="cat-ed-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                  </label>
+                  <button id="cat-ed-clear-img" class="btn-danger btn-sm" type="button">Temizle</button>
+                </div>
+              </div>
+              <label class="adm-check">
+                <input id="cat-ed-hidden" type="checkbox" />
+                <span>Bu kategoriyi sitede gizle</span>
+              </label>
+            </div>
+            <div class="adm-ed-section">
+              <div class="adm-sec-head">
+                <h3>Kategori Tablo Sütunları</h3>
+                <button id="cat-ed-add-col" class="btn-ghost btn-sm" type="button">+ Sütun Ekle</button>
+              </div>
+              <div id="cat-ed-cols" class="adm-specs-list"></div>
+            </div>
+          </div>
+          <div class="adm-ed-foot">
+            <button id="adm-cat-ed-delete" class="btn-danger" type="button" hidden>Kategoriyi Sil</button>
+            <div class="adm-ed-foot-right">
+              <button id="adm-cat-ed-cancel" class="btn-ghost" type="button">İptal</button>
+              <button class="btn" type="submit">Kategoriyi Kaydet</button>
+            </div>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Featured Primary Products Picker Modal -->
+      <dialog id="adm-feat-editor" class="adm-dialog" aria-labelledby="adm-feat-title">
+        <div class="adm-ed-form">
+          <div class="adm-ed-head">
+            <div>
+              <span class="adm-ed-kicker">ANA ÜRÜN SEÇİMİ</span>
+              <h2 id="adm-feat-title">Kategori Ana Ürünleri</h2>
+            </div>
+            <button id="adm-feat-close" class="btn-ghost" type="button">Kapat</button>
+          </div>
+          <div class="adm-ed-body">
+            <div class="adm-ed-section">
+              <h3>Seçili Ana Ürünler (Üstte Gösterilir)</h3>
+              <div id="adm-feat-selected" class="adm-stack-list"></div>
+            </div>
+            <div class="adm-ed-section">
+              <div class="adm-sec-head">
+                <h3>Kategorideki Ürünler</h3>
+                <input id="adm-feat-search" type="search" placeholder="Ürün ara…" class="adm-feat-search" />
+              </div>
+              <div id="adm-feat-pool" class="adm-feat-pool"></div>
+            </div>
+          </div>
+          <div class="adm-ed-foot">
+            <div class="adm-ed-foot-right">
+              <button id="adm-feat-cancel" class="btn-ghost" type="button">İptal</button>
+              <button id="adm-feat-save" class="btn" type="button">Ana Ürünleri Kaydet</button>
+            </div>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- Custom Homepage Section Modal -->
+      <dialog id="adm-custom-sec-editor" class="adm-dialog" aria-labelledby="adm-csec-title">
+        <form id="adm-csec-form" class="adm-ed-form" method="dialog">
+          <div class="adm-ed-head">
+            <div>
+              <span class="adm-ed-kicker">ÖZEL SAYFA ALANI</span>
+              <h2 id="adm-csec-title">Özel Bölüm Ekle / Düzenle</h2>
+            </div>
+            <button id="adm-csec-close" class="btn-ghost" type="button">Kapat</button>
+          </div>
+          <div class="adm-ed-body">
+            <div class="adm-ed-section">
+              <div class="adm-row-2">
+                <label>
+                  <span>Başlık (Türkçe) *</span>
+                  <input id="csec-title-tr" type="text" required placeholder="Örn: Yeni Nesil Yüksek Basınçlı DTH Serisi" />
+                </label>
+                <label>
+                  <span>Sol Şerit Katman Rengi</span>
+                  <select id="csec-lith">
+                    <option value="soil">Örtü (Bej)</option>
+                    <option value="soft">Yumuşak Kaya (Sarı/Yeşil)</option>
+                    <option value="medium" selected>Orta Sert (Açık Mavi)</option>
+                    <option value="hard">Sert Kaya (Pembe)</option>
+                    <option value="vhard">Çok Sert (Gri)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="adm-row-2">
+                <label>
+                  <span>Başlık (İngilizce)</span>
+                  <input id="csec-title-en" type="text" placeholder="Boşsa Türkçe başlık kullanılır" />
+                </label>
+                <label>
+                  <span>Başlık (Rusça)</span>
+                  <input id="csec-title-ru" type="text" placeholder="Boşsa İngilizce/Türkçe başlık kullanılır" />
+                </label>
+              </div>
+              <label>
+                <span>Alt Başlık / Özet (Türkçe)</span>
+                <input id="csec-lede-tr" type="text" placeholder="Kısa vurgu cümlesi…" />
+              </label>
+              <div class="adm-row-2">
+                <label>
+                  <span>Alt Başlık (İngilizce)</span>
+                  <input id="csec-lede-en" type="text" />
+                </label>
+                <label>
+                  <span>Alt Başlık (Rusça)</span>
+                  <input id="csec-lede-ru" type="text" />
+                </label>
+              </div>
+              <label>
+                <span>İçerik Metni (Türkçe)</span>
+                <textarea id="csec-body-tr" rows="3"></textarea>
+              </label>
+              <div class="adm-row-2">
+                <label>
+                  <span>İçerik Metni (İngilizce)</span>
+                  <textarea id="csec-body-en" rows="2"></textarea>
+                </label>
+                <label>
+                  <span>İçerik Metni (Rusça)</span>
+                  <textarea id="csec-body-ru" rows="2"></textarea>
+                </label>
+              </div>
+              <div class="adm-row-2">
+                <label>
+                  <span>Bölüm Görseli (Opsiyonel)</span>
+                  <input id="csec-img" type="text" placeholder="Opsiyonel görsel URL veya Medyadan seçin" />
+                </label>
+                <div class="adm-inline-actions">
+                  <button id="csec-pick-img" class="btn-ghost btn-sm" type="button">Medyadan Seç</button>
+                  <label class="btn-ghost btn-sm adm-upload-label">
+                    <span>Yükle</span>
+                    <input id="csec-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                  </label>
+                  <button id="csec-clear-img" class="btn-danger btn-sm" type="button">Temizle</button>
+                </div>
+              </div>
+              <div class="adm-row-2">
+                <label>
+                  <span>Buton Yazısı (TR — opsiyonel)</span>
+                  <input id="csec-cta-tr" type="text" placeholder="Örn: Ürünleri İncele" />
+                </label>
+                <label>
+                  <span>Buton Hedef Bağlantısı</span>
+                  <input id="csec-cta-url" type="text" placeholder="Örn: /urunler/?k=dth-bit veya #teklif-al" />
+                </label>
+              </div>
+              <div class="adm-row-2">
+                <label>
+                  <span>Buton Yazısı (EN)</span>
+                  <input id="csec-cta-en" type="text" />
+                </label>
+                <label>
+                  <span>Buton Yazısı (RU)</span>
+                  <input id="csec-cta-ru" type="text" />
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="adm-ed-foot">
+            <div class="adm-ed-foot-right">
+              <button id="adm-csec-cancel" class="btn-ghost" type="button">İptal</button>
+              <button class="btn" type="submit">Özel Alanı Ekle / Güncelle</button>
             </div>
           </div>
         </form>

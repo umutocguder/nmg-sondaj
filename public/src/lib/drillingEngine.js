@@ -12,8 +12,6 @@ export const COMPANY_PROFILE = {
   experienceYears: '30+',
   hqAddress: 'Yuvaköy Mah, İvedikköy, 3703. Sk. No:8, 06370 Yenimahalle / Ankara',
   phoneLandline: '+90 (312) 354 58 24',
-  phoneAlt: '+90 (312) 395 69 68',
-  callCenter: '444 4 889',
   email: 'info@nmgsondaj.com.tr',
   exportCountriesCount: 42,
   manufacturingAreaSqm: 6500,
@@ -55,20 +53,6 @@ export const PRODUCT_CATEGORIES = [
       'Yüksek torklu ağır baskı tijleri (drill collars) ve dengeleyiciler (stabilizers)',
       '3 konili Tricone rulolu matkaplar (TCI ve frezeli diş seçenekleri)',
       '25 Bar basınca dayanıklı çift contalı yüksek kapasiteli su başlıkları'
-    ]
-  },
-  {
-    id: 'kuyu-tahliyesi-ekipmanlari',
-    name: 'Kuyu Tahliyesi ve Ekipmanları',
-    shortCode: 'WELL_DISCHARGE',
-    icon: 'waves',
-    leadSummary:
-      'Açılan sondaj kuyularında formasyon çamurunun arındırılması, kuyu inkişafı ve akifer debi testleri için ters dolaşımlı airlift tahliye sistemleri.',
-    features: [
-      'Yüksek debili çift hatlı hava tahliye (airlift discharge) manifoldu',
-      'Kuyu cidar çakıllama ve bentonit yıkama aparatları',
-      'Manometreli ve kalibre diyaframlı anlık kuyu debi ölçüm istasyonları',
-      'Kuyu temizleme pistonları (swabbing mandrels) ve kuyu ağzı flanşları'
     ]
   },
   {
@@ -274,20 +258,6 @@ export const EQUIPMENT_CATALOG = [
     topSubThread: '2 3/8" API Reg Box/Pin',
     durabilityScore: 99,
     highlight: 'Vakumlu indüksiyonla sertleştirilmiş diş gövdesi ile sıfır kuyu içi kopma riski'
-  },
-  {
-    id: 'nmg-airlift-discharge-200',
-    categoryId: 'kuyu-tahliyesi-ekipmanlari',
-    modelName: 'NMG-AirLift 200 Ters Dolaşım Tahliye Kafası',
-    shankType: 'Flanged / API Spool',
-    sizeInches: '8" (200 mm)',
-    recommendedHoleMm: '200 mm – 450 mm',
-    operatingPressureBar: '10 – 35 Bar',
-    airConsumptionCfm: '800 – 1400 CFM',
-    weightKg: 115.0,
-    topSubThread: 'API Companion Flange',
-    durabilityScore: 98,
-    highlight: 'Kuyu içi silt, kum ve sondaj çamurunu %100 tahliye eden venturi hava nozulu'
   }
 ];
 
@@ -611,17 +581,6 @@ export const FIELD_MEDIA_FEED = [
     tag: 'İHRACAT & SEVKİYAT',
     stats: 'Endüstriyel Sevkiyat',
     accentColor: '#1877F2'
-  },
-  {
-    id: 'media-ig-03',
-    platform: 'instagram',
-    badgeText: 'INSTAGRAM • SAHAYA DESTEK',
-    title: 'Airlift Kuyu Tahliyesi ve Çakıllama Operasyonu',
-    description: 'Derin su sondaj kuyusunda basınçlı hava ile su tahliyesi, ince kum temizleme ve filtre borusu etrafı kuars çakıl basımı.',
-    targetUrl: 'https://www.instagram.com/nmgsondaj/',
-    tag: 'KUYU TEMİZLEME',
-    stats: 'Sahadan Kareler',
-    accentColor: '#E1306C'
   }
 ];
 

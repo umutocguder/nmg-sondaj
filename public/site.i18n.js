@@ -10,17 +10,146 @@ import { getLanguage } from './i18n.js';
  * Page strings for the borehole log site. Turkish lives in the HTML;
  * runtime-only keys keep a Turkish entry so lookups never fall back to the key.
  */
-const STRINGS = {
+export const STRINGS = {
   tr: {
+    'meta.title': 'NMG Sondaj — DTH tabanca, buton bit ve sondaj ekipmanları',
+    'meta.desc': "NMG Sondaj 1995'ten beri Ankara'da DTH tabanca, buton bit, kaya delgi ve su sondaj ekipmanı üretir.",
+    'brand.header': 'NMG Sondaj · Ankara',
+    'skip': 'İçeriğe geç',
+    'nav.label': 'Bölümler',
+    'nav.lang': 'Dil',
+    'nav.groups': 'Ürün grupları',
+    'nav.guide': 'Birim ve kodlar',
+    'nav.gallery': 'Görseller',
+    'nav.tech': 'Teknik',
+    'nav.plant': 'Tesis',
+    'nav.handbook': 'El kitabı',
+    'nav.photos': 'Fotoğraflar',
+    'nav.products': 'Ürünler',
+    'nav.quote': 'Teklif',
+    'nav.contact': 'İletişim',
+    'cta.quote': 'Teklif iste',
+    'hero.title': '<span>Her formasyona</span><span>doğru takım.</span>',
+    'hero.desc': "NMG Sondaj 1995'ten beri Ankara İvedik'te DTH tabanca, buton bit, kaya delgi tiji ve su sondaj ekipmanı üretir. Kuyunuzun başlığını doldurun; logu birlikte çizelim.",
+    'hero.catalog': 'Ürün kataloğunu aç',
+    'hero.catalogAlt': 'DTH çekiçler, bitler, tijler ve daha fazlası',
+    'form.label': 'Kuyu simülatörü',
+    'form.formation': 'Formasyon',
+    'form.diameter': 'Kuyu çapı',
+    'form.pressure': 'Basınç',
+    'form.depth': 'Derinlik',
+    'log.label': 'Simüle edilen kuyu logu',
+    'log.depth': 'Derinlik ',
+    'log.depthUnit': '(m)',
+    'log.lith': 'Litoloji',
+    'log.lithShort': 'Lit.',
+    'log.time': 'Süre ',
+    'log.timeUnit': '(sa)',
+    'log.notes': 'Tahmini sonuç',
+    'note.formation': 'Formasyon',
+    'note.hammer': 'Tabanca',
+    'note.bit': 'Bit',
+    'note.rop': 'Delme hızı',
+    'note.cfm': 'Hava ihtiyacı',
+    'note.td': 'Kuyu sonu (TD)',
+    'log.cta': 'Bu kuyu için teklif iste',
+    'hb.title': 'Ürün kataloğu',
+    'hb.lede': 'Ürün gruplarımız; her ürünün ölçüleri ve teknik özellikleri kendi sayfasında.',
+    'hb.all': 'Tüm ürünleri gör',
+    'hb.weldTitle': 'Sürtünme kaynağı hattı',
+    'hb.weldText': 'Türkiye’de sürtünme kaynağı ile API standartlarında tij üreten ilk firmayız. Eski tijlerinizin tooljointleri kesilerek yenilenir.',
+    'hb.stockTitle': 'Stok deposu',
+    'hb.dlTitle': 'Katalog PDF',
+    'hb.dlMeta': 'Türkçe ve İngilizce · PDF, 10 MB',
+    'hb.dlBtn': 'PDF’i indir',
+    'groups.title': 'Üç ekipman grubu',
+    'groups.lede': 'Tünel aynasından su kuyusunun dibine: her grup, sahada karşılaştığınız bir işin takımıdır.',
+    'g1.title': 'Kuyu dibi tabanca ve bit',
+    'g1.desc': '3″ ile 12″ arası DTH tabancalar; granit ve kuvarsitte aşınmaya dayanıklı karbür buton bitler.',
+    'g1.f1': 'DHD, Mission, QL ve SD şaft uyumu',
+    'g1.f2': 'Konkav, konveks ve düz ayna bitler',
+    'g1.f3': 'Vakumlu ısıl işlem görmüş gövde',
+    'g2.title': 'Kaya delgi ve tünel',
+    'g2.desc': 'NATM tünel, baraj enjeksiyonu, zemin ankrajı ve açık ocak için top-hammer takımları.',
+    'g2.f1': 'R32, T38, T45, T51 diş profilli tijler',
+    'g2.f2': 'Shank adaptör ve manşonlar',
+    'g2.f3': 'Retrac buton bitler',
+    'g3.title': 'Su sondaj',
+    'g3.desc': 'Derin su kuyusu, tarımsal sulama ve jeotermal keşif için rotary tijler ve ağır baskı takımları.',
+    'g3.f1': 'API Spec 7-1 sürtünme kaynaklı tijler',
+    'g3.f2': 'Drill collar ve stabilizer',
+    'g3.f3': 'Tricone ve PDC matkaplar',
+    'tech.title': 'Teknik referans',
+    'tech.lede': 'El kitabındaki tüm teknik bilgiler.',
+    'plant.title': "İvedik'teki tesis",
+    'plant.lede': 'Talaşlı imalat, ısıl işlem ve test aynı çatı altında.',
+    'p1.title': 'CNC işleme',
+    'p1.desc': 'API diş bağlantıları ve şaft profilleri CNC torna ve frezelerde işlenir.',
+    'p2.title': 'Isıl işlem',
+    'p2.desc': 'Kontrollü atmosferli fırınlarda menevişleme ve indüksiyonla yüzey sertleştirme.',
+    'p3.title': 'Test',
+    'p3.desc': 'Her üretim lotu spektrometre, sertlik (HRC) ve ultrasonik çatlak testinden geçer.',
+    'p4.title': 'Sevkiyat',
+    'p4.desc': 'Ahşap ihracat sandığı ve nem bariyeriyle deniz ve karayolu sevkiyatı.',
+    'media.title': 'Sahadan kayıtlar',
+    'media.lede': 'Atölye üretimini, şantiye delgilerini ve montaj eğitimlerini kanallarımızdan izleyin.',
+    'media.ig': 'Şantiyelerden delgi görüntüleri, teslimatlar ve Reels paylaşımları.',
+    'media.igCta': 'Takip et',
+    'media.yt': 'DTH tabanca montajı, rulman dizilim hataları ve derin kuyu delgi eğitimleri.',
+    'media.ytCta': 'Abone ol',
+    'media.fb': 'İvedik fabrikasından şantiyelere sevkiyatlar, fuar duyuruları ve kurumsal haberler.',
+    'media.fbCta': 'Sayfayı aç',
+    'contact.title': 'Kuyunuzu konuşalım',
+    'contact.lede': 'Formasyon, çap ve derinliği yazın; mühendislik ekibimiz teknik çizim ve proforma teklifle dönsün.',
+    'contact.form': 'Teklif formunu aç',
+    'contact.hotline': '0312 354 58 24',
+    'contact.address': 'Adres',
+    'contact.addressValue': 'Yuvaköy Mah., İvedikköy, 3703. Sk. No:8, 06370 Yenimahalle / Ankara',
+    'contact.phone': 'Santral',
+    'contact.phoneValue': '+90 (312) 354 58 24',
+    'contact.email': 'E-posta',
+    'contact.emailValue': 'info@nmgsondaj.com.tr',
+    'contact.hours': 'Saatler',
+    'contact.hoursValue': 'Pazartesi–Cuma 08:00–18:30<br />Cumartesi 08:30–14:00',
+    'rfq.lede': 'Formasyon, çap ve derinliği yazın; mühendislik ekibimiz teknik çizim ve proforma teklifle dönsün. Acil yedek parça için doğrudan arayın.',
+    'rfq.formLabel': 'Teklif talep formu',
+    'rfq.name': 'Ad soyad *',
+    'rfq.company': 'Firma',
+    'rfq.email': 'Kurumsal e-posta *',
+    'rfq.phone': 'Telefon / WhatsApp *',
+    'rfq.category': 'Ürün grubu *',
+    'rfq.optDth': 'Kuyu dibi tabanca ve buton bit',
+    'rfq.optRock': 'Kaya delgi ve tünel',
+    'rfq.optWater': 'Su sondaj tijleri ve ağır baskı',
+    'rfq.optCustom': 'Özel proje / fason imalat',
+    'rfq.diameter': 'Kuyu çapı (mm)',
+    'rfq.depth': 'Derinlik (m)',
+    'rfq.notes': 'Proje notları, saha jeolojisi, adet',
+    'rfq.notesPh': 'Formasyon, teslim süresi, makine modeli…',
+    'rfq.captcha': 'Güvenlik doğrulaması *',
+    'rfq.captchaNew': 'Yeni soru',
+    'rfq.captchaPh': 'Cevap',
+    'rfq.kvkk': 'KVKK aydınlatma metnini okudum; kişisel verilerimin teklif süreci için işlenmesini onaylıyorum. *',
+    'rfq.kvkkMore': 'Aydınlatma metnini oku',
+    'kvkk.p1': '6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti. veri sorumlusudur.',
+    'kvkk.p2': 'Bu sitede paylaştığınız ad, soyad, firma, e-posta ve telefon bilgileri yalnız teknik teklif hazırlama, sipariş takibi ve kurumsal iletişim için işlenir.',
+    'kvkk.p3': 'Verileriniz üçüncü taraflarla paylaşılmaz ve endüstri standardı güvenlik önlemleriyle korunur. KVKK m. 11 kapsamındaki haklarınız için <a href="mailto:info@nmgsondaj.com.tr">info@nmgsondaj.com.tr</a> adresine yazabilirsiniz.',
+    'rfq.submit': 'Teklif talebini gönder',
+    'rfq.required': '* zorunlu alan',
+    'ok.title': 'Teklif talebiniz alındı',
+    'ok.text': 'Talebiniz mühendislik ekibimize iletildi. Referans numaranız:',
+    'ok.follow': 'Satış mühendisimiz teknik bilgileri inceleyip verdiğiniz iletişim bilgilerinden proforma teklif ve stok durumuyla dönecek.',
+    'ok.again': 'Yeni talep',
+    'foot.copy': '© 1995–2026 NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti.',
+    'foot.docs': 'Teknik dökümanlar (PDF)',
+    'foot.brand': 'Kurumsal kimlik',
+    'catpage.title': 'Ürün kataloğu',
+    'catpage.lede': 'Ürün gruplarımız ve her ürünün ölçüleri, bağlantıları ve teknik özellikleri. Bir ürüne tıklayın, ayrıntıları ayrı sayfada açılır.',
+    'catpage.quote': 'Bu ürün için teklif iste',
+    'catpage.disclaimer': 'Ölçü ve değerler katalog verisidir; güncel stok, ölçü ve fiyat için bizi arayın.',
     'rfq.prefillItem': 'İlgilendiğim ürün: {name}. Teknik detay ve fiyat teklifi istiyorum.',
     'rfq.prefillSim': 'Simülatör: {formation} formasyon, {diameter} mm çap, {pressure} bar, {depth} m derinlik. Önerilen: {hammer}. Bu kuyu için teknik teklif istiyorum.',
     'rfq.captchaFailed': 'Güvenlik doğrulaması tutmadı. Yeni soruyla tekrar deneyin.',
-    'th.shank': 'Şaft',
-    'th.size': 'Ölçü',
-    'th.hole': 'Kuyu çapı',
-    'th.pressure': 'Basınç',
-    'th.air': 'Hava',
-    'th.weight': 'Ağırlık',
     'lith.soil': 'Örtü',
     'lith.soft': 'Kalker, marn',
     'lith.medium': 'Kireçtaşı, kumtaşı',
@@ -32,13 +161,6 @@ const STRINGS = {
     'unit.mm': 'mm',
     'unit.bar': 'bar',
     'unit.kg': 'kg',
-    'cat.all': 'Tümü',
-    'cat.kaya-delgi-tunel': 'Kaya delgi ve tünel',
-    'cat.su-sondaj-ekipmanlari': 'Su sondaj',
-    'cat.kuyu-tahliyesi-ekipmanlari': 'Kuyu tahliyesi',
-    'cat.kuyu-dibi-tabanca-bit': 'Kuyu dibi tabanca ve bit',
-    'row.quote': 'Teklif iste',
-    'row.empty': 'Bu grupta katalogda ürün yok. Özel imalat için 444 4 889.',
     'hammer.series': 'Serisi',
     'f.SOFT': 'Yumuşak',
     'f.MEDIUM': 'Orta sert',
@@ -71,6 +193,26 @@ const STRINGS = {
     'dth3d.weight': 'Ağırlık'
   },
   en: {
+    'brand.header': 'NMG Sondaj · Ankara',
+    'hb.title': 'Product catalog',
+    'hb.lede': 'Our product groups; the sizes, connections and technical specifications of every product are on its own page.',
+    'hb.all': 'See all products',
+    'hb.weldTitle': 'Friction welding line',
+    'hb.weldText': 'We are the first company in Türkiye to make API standard drill pipe by friction welding. Worn tool joints on your old pipe are cut off and renewed.',
+    'hb.stockTitle': 'Our stock',
+    'hb.dlTitle': 'Catalog PDF',
+    'hb.dlMeta': 'Turkish and English · PDF, 10 MB',
+    'hb.dlBtn': 'Download PDF',
+    'tech.title': 'Technical reference',
+    'tech.lede': 'All technical reference information from our handbook.',
+    'contact.hotline': '0312 354 58 24',
+    'contact.phoneValue': '+90 (312) 354 58 24',
+    'contact.emailValue': 'info@nmgsondaj.com.tr',
+    'foot.copy': '© 1995–2026 NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti.',
+    'catpage.title': 'Product catalog',
+    'catpage.lede': 'Our product groups with the sizes, connections and technical specifications of every product. Click a product to open its own page.',
+    'catpage.quote': 'Request a quote for this product',
+    'catpage.disclaimer': 'Sizes and values are catalog data; call us for current stock, sizes and prices.',
     'nav.quote': 'Quote',
     'media.title': 'From the field',
     'media.lede': 'Workshop production, site drilling and assembly training on our channels.',
@@ -90,7 +232,6 @@ const STRINGS = {
     'rfq.optDth': 'DTH hammers and button bits',
     'rfq.optRock': 'Rock drilling and tunnelling',
     'rfq.optWater': 'Water well rods and drill collars',
-    'rfq.optDischarge': 'Well discharge and airlift',
     'rfq.optCustom': 'Custom project / contract manufacturing',
     'rfq.diameter': 'Hole diameter (mm)',
     'rfq.depth': 'Depth (m)',
@@ -110,8 +251,6 @@ const STRINGS = {
     'ok.text': 'It has been forwarded to our engineering team. Keep this reference:',
     'ok.follow': 'Our sales engineer will review the specifications and reply with a pro forma quote and stock status using the contact details you gave.',
     'ok.again': 'New request',
-    'contact.callCenter': 'Call centre',
-    'contact.alt': 'Second line',
     'rfq.prefillItem': 'Product of interest: {name}. I would like technical details and a price quote.',
     'rfq.prefillSim': 'Simulator: {formation} formation, {diameter} mm hole, {pressure} bar, {depth} m depth. Suggested: {hammer}. Please quote for this well.',
     'rfq.captchaFailed': 'The security check did not match. Try again with the new question.',
@@ -127,7 +266,6 @@ const STRINGS = {
     'nav.label': 'Sections',
     'nav.lang': 'Language',
     'nav.groups': 'Product groups',
-    'nav.catalog': 'Catalogue',
     'nav.plant': 'Plant',
     'nav.handbook': 'Handbook',
     'nav.photos': 'Photos',
@@ -142,7 +280,7 @@ const STRINGS = {
     'nav.contact': 'Contact',
     'cta.quote': 'Request a quote',
     'hero.title': '<span>The right tool</span><span>for every formation.</span>',
-    'hero.desc': 'Since 1995 NMG Sondaj has manufactured DTH hammers, button bits, rock drill rods and well discharge equipment in Ankara İvedik. Fill in your well header and we draw the log together.',
+    'hero.desc': 'Since 1995 NMG Sondaj has manufactured DTH hammers, button bits, rock drill rods and water well equipment in Ankara İvedik. Fill in your well header and we draw the log together.',
     'form.label': 'Well simulator',
     'form.formation': 'Formation',
     'form.diameter': 'Hole diameter',
@@ -162,7 +300,7 @@ const STRINGS = {
     'note.cfm': 'Air demand',
     'note.td': 'Total depth (TD)',
     'log.cta': 'Request a quote for this well',
-    'groups.title': 'Four equipment groups',
+    'groups.title': 'Three equipment groups',
     'groups.lede': 'From the tunnel face to the bottom of a water well: each group is the tooling for a job you meet on site.',
     'g1.title': 'DTH hammers and bits',
     'g1.desc': '3″ to 12″ DTH hammers; carbide button bits that resist wear in granite and quartzite.',
@@ -179,23 +317,6 @@ const STRINGS = {
     'g3.f1': 'API Spec 7-1 friction-welded rods',
     'g3.f2': 'Drill collars and stabilisers',
     'g3.f3': 'Tricone and PDC bits',
-    'g4.title': 'Well discharge',
-    'g4.desc': 'Reverse-circulation airlift systems for well development, wall cleaning and aquifer yield tests.',
-    'g4.f1': 'Twin-line air discharge manifold',
-    'g4.f2': 'Bentonite washing and gravel packing tools',
-    'g4.f3': 'Flow and pressure gauge panel',
-    'catalog.title': 'Catalogue',
-    'catalog.lede': 'Read the dimensions side by side. If your size is not listed, we quote a custom build.',
-    'catalog.filter': 'Filter by group',
-    'catalog.caption': 'NMG Sondaj equipment catalogue',
-    'th.model': 'Model',
-    'th.shank': 'Shank',
-    'th.size': 'Size',
-    'th.hole': 'Hole diameter',
-    'th.pressure': 'Pressure',
-    'th.air': 'Air',
-    'th.weight': 'Weight',
-    'th.quote': 'Quote',
     'plant.title': 'Our plant in İvedik',
     'plant.lede': 'Machining, heat treatment and testing under one roof.',
     'p1.title': 'CNC machining',
@@ -221,13 +342,6 @@ const STRINGS = {
     'unit.mm': 'mm',
     'unit.bar': 'bar',
     'unit.kg': 'kg',
-    'cat.all': 'All',
-    'cat.kaya-delgi-tunel': 'Rock drilling & tunnelling',
-    'cat.su-sondaj-ekipmanlari': 'Water well',
-    'cat.kuyu-tahliyesi-ekipmanlari': 'Well discharge',
-    'cat.kuyu-dibi-tabanca-bit': 'DTH hammers & bits',
-    'row.quote': 'Request a quote',
-    'row.empty': 'No catalogue items in this group yet. For a custom build call +90 312 354 58 24.',
     'hammer.series': 'Series',
     'f.SOFT': 'Soft',
     'f.MEDIUM': 'Medium-hard',
@@ -260,6 +374,26 @@ const STRINGS = {
     'dth3d.weight': 'Weight'
   },
   ru: {
+    'brand.header': 'NMG Sondaj · Анкара',
+    'hb.title': 'Каталог продукции',
+    'hb.lede': 'Группы продукции; размеры, присоединения и технические характеристики каждого изделия — на его странице.',
+    'hb.all': 'Вся продукция',
+    'hb.weldTitle': 'Линия сварки трением',
+    'hb.weldText': 'Мы первая компания в Турции, выпускающая бурильные трубы по стандарту API сваркой трением. Изношенные замки старых труб срезаются и заменяются.',
+    'hb.stockTitle': 'Наш склад',
+    'hb.dlTitle': 'Каталог в PDF',
+    'hb.dlMeta': 'Турецкий и английский · PDF, 10 МБ',
+    'hb.dlBtn': 'Скачать PDF',
+    'tech.title': 'Технический справочник',
+    'tech.lede': 'Вся техническая информация из нашего справочника.',
+    'contact.hotline': '0312 354 58 24',
+    'contact.phoneValue': '+90 (312) 354 58 24',
+    'contact.emailValue': 'info@nmgsondaj.com.tr',
+    'foot.copy': '© 1995–2026 NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti.',
+    'catpage.title': 'Каталог продукции',
+    'catpage.lede': 'Группы продукции с размерами, присоединениями и техническими характеристиками каждого изделия. Нажмите на изделие, чтобы открыть его страницу.',
+    'catpage.quote': 'Запросить цену на это изделие',
+    'catpage.disclaimer': 'Размеры и значения — каталожные данные; актуальные наличие, размеры и цены уточняйте по телефону.',
     'nav.quote': 'Запрос',
     'media.title': 'С объектов',
     'media.lede': 'Производство в цехе, бурение на объектах и обучение по сборке на наших каналах.',
@@ -279,7 +413,6 @@ const STRINGS = {
     'rfq.optDth': 'Пневмоударники DTH и штыревые коронки',
     'rfq.optRock': 'Бурение пород и тоннели',
     'rfq.optWater': 'Штанги и УБТ для водяных скважин',
-    'rfq.optDischarge': 'Эрлифт и очистка скважин',
     'rfq.optCustom': 'Индивидуальный проект / контрактное производство',
     'rfq.diameter': 'Диаметр скважины (мм)',
     'rfq.depth': 'Глубина (м)',
@@ -299,8 +432,6 @@ const STRINGS = {
     'ok.text': 'Он передан нашему инженерному отделу. Сохраните номер:',
     'ok.follow': 'Наш инженер по продажам изучит требования и свяжется с вами по указанным контактам, чтобы направить проформу и информацию о наличии.',
     'ok.again': 'Новый запрос',
-    'contact.callCenter': 'Колл-центр',
-    'contact.alt': 'Доп. линия',
     'rfq.prefillItem': 'Интересует: {name}. Прошу технические данные и цену.',
     'rfq.prefillSim': 'Симулятор: порода — {formation}, диаметр {diameter} мм, {pressure} бар, глубина {depth} м. Рекомендовано: {hammer}. Прошу предложение для этой скважины.',
     'rfq.captchaFailed': 'Проверка не пройдена. Попробуйте ещё раз с новым вопросом.',
@@ -316,7 +447,6 @@ const STRINGS = {
     'nav.label': 'Разделы',
     'nav.lang': 'Язык',
     'nav.groups': 'Группы продукции',
-    'nav.catalog': 'Каталог',
     'nav.plant': 'Завод',
     'nav.handbook': 'Справочник',
     'nav.photos': 'Фото',
@@ -331,7 +461,7 @@ const STRINGS = {
     'nav.contact': 'Контакты',
     'cta.quote': 'Запросить цену',
     'hero.title': '<span>Правильный инструмент</span><span>для любой породы.</span>',
-    'hero.desc': 'С 1995 года NMG Sondaj производит в Анкаре (Ивидик) пневмоударники DTH, штыревые коронки, буровые штанги и эрлифтное оборудование. Заполните шапку скважины — и мы вместе построим её разрез.',
+    'hero.desc': 'С 1995 года NMG Sondaj производит в Анкаре (Ивидик) пневмоударники DTH, штыревые коронки, буровые штанги и оборудование для водяных скважин. Заполните шапку скважины — и мы вместе построим её разрез.',
     'form.label': 'Симулятор скважины',
     'form.formation': 'Порода',
     'form.diameter': 'Диаметр скважины',
@@ -351,7 +481,7 @@ const STRINGS = {
     'note.cfm': 'Расход воздуха',
     'note.td': 'Забой (TD)',
     'log.cta': 'Запросить цену для этой скважины',
-    'groups.title': 'Четыре группы оборудования',
+    'groups.title': 'Три группы оборудования',
     'groups.lede': 'От забоя тоннеля до дна водяной скважины: каждая группа — инструмент для конкретной задачи на объекте.',
     'g1.title': 'Пневмоударники и коронки DTH',
     'g1.desc': 'Пневмоударники DTH от 3″ до 12″; твердосплавные штыревые коронки, стойкие к износу в граните и кварците.',
@@ -368,23 +498,6 @@ const STRINGS = {
     'g3.f1': 'Штанги API Spec 7-1, сварка трением',
     'g3.f2': 'УБТ и стабилизаторы',
     'g3.f3': 'Шарошечные и PDC долота',
-    'g4.title': 'Эрлифт и очистка скважин',
-    'g4.desc': 'Эрлифтные системы обратной циркуляции для освоения скважин, очистки стенок и откачек.',
-    'g4.f1': 'Двухлинейный эрлифтный коллектор',
-    'g4.f2': 'Оснастка для промывки бентонита и гравийной обсыпки',
-    'g4.f3': 'Панель замера расхода и давления',
-    'catalog.title': 'Каталог',
-    'catalog.lede': 'Сравнивайте размеры в одной таблице. Если нужного размера нет, подготовим предложение на изготовление.',
-    'catalog.filter': 'Фильтр по группе',
-    'catalog.caption': 'Каталог оборудования NMG Sondaj',
-    'th.model': 'Модель',
-    'th.shank': 'Хвостовик',
-    'th.size': 'Размер',
-    'th.hole': 'Диаметр скважины',
-    'th.pressure': 'Давление',
-    'th.air': 'Воздух',
-    'th.weight': 'Масса',
-    'th.quote': 'Запрос',
     'plant.title': 'Наш завод в Ивидике',
     'plant.lede': 'Механообработка, термообработка и контроль под одной крышей.',
     'p1.title': 'Обработка на ЧПУ',
@@ -410,13 +523,6 @@ const STRINGS = {
     'unit.mm': 'мм',
     'unit.bar': 'бар',
     'unit.kg': 'кг',
-    'cat.all': 'Все',
-    'cat.kaya-delgi-tunel': 'Бурение пород и тоннели',
-    'cat.su-sondaj-ekipmanlari': 'Бурение на воду',
-    'cat.kuyu-tahliyesi-ekipmanlari': 'Эрлифт',
-    'cat.kuyu-dibi-tabanca-bit': 'Пневмоударники и коронки',
-    'row.quote': 'Запросить цену',
-    'row.empty': 'В этой группе пока нет позиций. Для изготовления на заказ: +90 312 354 58 24.',
     'hammer.series': 'серии',
     'f.SOFT': 'Мягкая',
     'f.MEDIUM': 'Средней крепости',
@@ -450,6 +556,31 @@ const STRINGS = {
   }
 };
 
+let runtimeOverrides = {};
+
+/**
+ * Sets runtime text overrides fetched from the CMS API.
+ * @param {Record<string, { tr?: string, en?: string, ru?: string }>} overrides
+ */
+export function setRuntimeTextOverrides(overrides) {
+  runtimeOverrides = overrides && typeof overrides === 'object' ? overrides : {};
+}
+
+/**
+ * Returns the effective localized string for a key, preferring runtime CMS overrides.
+ * @param {string} key
+ * @param {string} [lang]
+ * @returns {string}
+ */
+export function getEffectiveString(key, lang = getLanguage()) {
+  const ov = runtimeOverrides[key];
+  if (ov && typeof ov === 'object') {
+    const val = ov[lang] || ov.tr;
+    if (val) return val;
+  }
+  return STRINGS[lang]?.[key] ?? STRINGS.tr[key] ?? key;
+}
+
 /**
  * Looks up a page string in the active language, falling back to Turkish, then to the key.
  * @param {string} key
@@ -457,7 +588,7 @@ const STRINGS = {
  */
 export function L(key, vars = {}) {
   const lang = getLanguage();
-  const template = STRINGS[lang]?.[key] ?? STRINGS.tr[key] ?? key;
+  const template = getEffectiveString(key, lang);
   return template.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? vars[name] : match));
 }
 
@@ -467,21 +598,35 @@ export function L(key, vars = {}) {
 export function applyPageTranslations() {
   const lang = getLanguage();
   document.documentElement.setAttribute('lang', lang);
-  if (lang !== 'tr') {
-    const table = STRINGS[lang];
+  const hasOverrides = Object.keys(runtimeOverrides).length > 0;
+  if (lang !== 'tr' || hasOverrides) {
+    const table = STRINGS[lang] || STRINGS.tr;
+    const resolveKey = (k) => {
+      const ov = runtimeOverrides[k];
+      if (ov && typeof ov === 'object') {
+        const v = ov[lang] || ov.tr;
+        if (v) return v;
+      }
+      return lang !== 'tr' ? table[k] : undefined;
+    };
+
     document.querySelectorAll('[data-t]').forEach((el) => {
-      if (table[el.dataset.t] !== undefined) el.textContent = table[el.dataset.t];
+      const val = resolveKey(el.dataset.t);
+      if (val !== undefined) el.textContent = val;
     });
     document.querySelectorAll('[data-t-html]').forEach((el) => {
-      if (table[el.dataset.tHtml] !== undefined) el.innerHTML = table[el.dataset.tHtml];
+      const val = resolveKey(el.dataset.tHtml);
+      if (val !== undefined) el.innerHTML = val;
     });
     document.querySelectorAll('[data-t-attr]').forEach((el) => {
       el.dataset.tAttr.split(',').forEach((pair) => {
         const [attr, key] = pair.split('=').map((part) => part.trim());
-        if (attr && table[key] !== undefined) el.setAttribute(attr, table[key]);
+        const val = key ? resolveKey(key) : undefined;
+        if (attr && val !== undefined) el.setAttribute(attr, val);
       });
     });
-    if (table['meta.title']) document.title = table['meta.title'];
+    const metaTitle = resolveKey('meta.title');
+    if (metaTitle) document.title = metaTitle;
   }
   document.documentElement.classList.remove('i18n-pending');
 }

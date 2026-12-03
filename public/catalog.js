@@ -5,7 +5,8 @@
  */
 
 import { getLanguage } from './i18n.js';
-import { applyPageTranslations } from './site.i18n.js';
+import { applyPageTranslations, getEffectiveString } from './site.i18n.js';
+import { loadSiteConfig } from './site-cms.js';
 import { createGuide } from './guide.js';
 
 /* Product catalog page: category list, full product tables, search, one detail view per product and the image gallery (?k=category, ?u=product, ?q=search, ?galeri=1). */
@@ -36,15 +37,16 @@ const COPY = {
   feats: pick('Özellikler', 'Features', 'Особенности'),
   related: pick('İlgili ürünler', 'Related products', 'Связанные изделия'),
   same: pick('Bu gruptaki diğer ürünler', 'Other products in this group', 'Другие изделия группы'),
+  featured: pick('Öne çıkan ana ürünler', 'Featured primary products', 'Основные изделия группы'),
   quote: pick('Bu ürün için teklif iste', 'Request a quote for this product', 'Запросить цену на это изделие'),
-  call: pick('Ara: 444 4 889', 'Call: 444 4 889', 'Звонок: 444 4 889'),
+  call: pick('Ara: 0312 354 58 24', 'Call: +90 312 354 58 24', 'Звонок: +90 312 354 58 24'),
   back: pick('Tüm ürünler', 'All products', 'Вся продукция'),
   open: pick('Büyüt', 'Enlarge', 'Увеличить'),
   close: pick('Kapat', 'Close', 'Закрыть'),
   prev: pick('Önceki', 'Previous', 'Назад'),
   next: pick('Sonraki', 'Next', 'Вперёд'),
   photo: pick('Fotoğraf', 'Photo', 'Фото'),
-  failed: pick('Katalog yüklenemedi. Sayfayı yenileyin veya 444 4 889’u arayın.', 'The catalog could not be loaded. Reload the page or call 444 4 889.', 'Не удалось загрузить каталог. Обновите страницу или позвоните 444 4 889.'),
+  failed: pick('Katalog yüklenemedi. Sayfayı yenileyin veya 0312 354 58 24’ü arayın.', 'The catalog could not be loaded. Reload the page or call +90 312 354 58 24.', 'Не удалось загрузить каталог. Обновите страницу или позвоните +90 312 354 58 24.'),
   guideSub: pick('Birim çevirici, tablolar, kodlar', 'Converter, tables, codes', 'Конвертер, таблицы, коды'),
   gallery: pick('Görseller', 'Images', 'Изображения'),
   gallerySub: pick('El kitabındaki tüm fotoğraf ve çizimler', 'Every photo and drawing in the handbook', 'Все фото и чертежи из справочника'),
@@ -114,14 +116,20 @@ function productTable(cat, products, withCat = false) {
   const head = `<tr><th scope="col">${esc(COPY.product)}</th>${withCat ? `<th scope="col">${esc(COPY.category)}</th>` : ''}${cols.map((c) => `<th scope="col">${esc(t(c.label))}</th>`).join('')}</tr>`;
   const rows = products.map((p) => {
     const im = (p.imgs || [])[0];
-    return `<tr><th scope="row" data-l="${esc(COPY.product)}"><a class="ct-pl" href="${href({ u: p.id })}">${im ? `<img src="${thumb(im)}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}</span></a></th>${withCat ? `<td data-l="${esc(COPY.category)}">${esc(t(catOf(p.cat).name))}</td>` : ''}${cols.map((c) => `<td data-l="${esc(t(c.label))}">${esc(t((p.cols || {})[c.key]) || '—')}</td>`).join('')}</tr>`;
+    const star = p._featured ? '<em class="ct-feat-star" aria-label="Featured">★</em>' : '';
+    return `<tr><th scope="row" data-l="${esc(COPY.product)}"><a class="ct-pl" href="${href({ u: p.id })}">${im ? `<img src="${thumb(im)}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}${star}</span></a></th>${withCat ? `<td data-l="${esc(COPY.category)}">${esc(t(catOf(p.cat).name))}</td>` : ''}${cols.map((c) => `<td data-l="${esc(t(c.label))}">${esc(t((p.cols || {})[c.key]) || '—')}</td>`).join('')}</tr>`;
   }).join('');
   return `<div class="table-wrap ct-table"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function viewIndex() {
   document.title = `${COPY.title} — NMG Sondaj`;
-  const tiles = DATA.cats.map((c) => `<a class="ct-tile" href="${href({ k: c.id })}"><img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`).join('');
+  const tiles = DATA.cats.map((c) => {
+    const media = c.img
+      ? `<img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" />`
+      : `<span class="ct-tile-catmark" aria-hidden="true">${esc(t(c.name))}</span>`;
+    return `<a class="ct-tile" href="${href({ k: c.id })}">${media}<span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`;
+  }).join('');
   const sections = DATA.cats.map((c) => `<section class="ct-group" id="g-${c.id}" aria-labelledby="h-${c.id}">
       <h2 class="sub" id="h-${c.id}"><a href="${href({ k: c.id })}">${esc(t(c.name))}</a> <small>${c.count}</small></h2>
       ${productTable(c, DATA.products.filter((p) => p.cat === c.id))}</section>`).join('');
@@ -188,10 +196,16 @@ function wireFigures() {
 function viewCategory(c) {
   document.title = `${t(c.name)} — NMG Sondaj`;
   const list = DATA.products.filter((p) => p.cat === c.id);
+  const featured = list.filter((p) => p._featured);
+  const featHtml = featured.length
+    ? `<div class="ct-featured-box"><h2>${esc(COPY.featured)}</h2>${cards(featured.map((p) => p.id))}</div>`
+    : '';
+  const headMedia = c.img ? `<img src="${thumb(c.img)}" alt="" />` : '';
   return `<nav class="ct-crumbs" aria-label="breadcrumb"><a href="${href({})}">${esc(COPY.title)}</a> <span aria-hidden="true">›</span> <span>${esc(t(c.name))}</span></nav>
     <div class="ct-layout">${sidebar(c.id)}<div class="ct-content">
-      <div class="ct-cathead"><img src="${thumb(c.img)}" alt="" /><div><h1 id="ct-title">${esc(t(c.name))}</h1><p>${esc(t(c.intro))}</p></div></div>
+      <div class="ct-cathead${c.img ? '' : ' ct-cathead-noimg'}">${headMedia}<div><h1 id="ct-title">${esc(t(c.name))}</h1><p>${esc(t(c.intro))}</p></div></div>
       ${searchBox()}
+      ${featHtml}
       ${productTable(c, list)}
       <p class="ct-note">${esc(COPY.disclaimer)}</p></div></div>`;
 }
@@ -260,7 +274,7 @@ function viewProduct(p) {
           <h1 id="ct-title">${esc(name)}</h1>
           ${t(p.code) ? `<p class="ct-code">${esc(t(p.code))}</p>` : ''}
           ${text.map((x) => `<p>${esc(t(x))}</p>`).join('')}
-          <div class="ct-actions"><a class="btn" href="${quote}">${esc(COPY.quote)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a><a class="btn btn-line" href="tel:4444889">${esc(COPY.call)}</a></div>
+          <div class="ct-actions"><a class="btn" href="${quote}">${esc(COPY.quote)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a><a class="btn btn-line" href="tel:+903123545824">${esc(COPY.call)}</a></div>
         </div>
       </div>
       ${keySpecs ? `<div class="ct-block">${keySpecs}</div>` : ''}
@@ -374,6 +388,11 @@ async function loadLiveCatalog() {
 
 async function init() {
   carryParams();
+  await loadSiteConfig();
+  COPY.title = getEffectiveString('catpage.title', lang);
+  COPY.lede = getEffectiveString('catpage.lede', lang);
+  COPY.quote = getEffectiveString('catpage.quote', lang);
+  COPY.disclaimer = getEffectiveString('catpage.disclaimer', lang);
   try {
     DATA = await loadLiveCatalog();
   } catch {

@@ -78,15 +78,13 @@ export function createGuide({ lang, t, esc, href }) {
     capacity: pick('Kompresör kapasitesi (CFM)', 'Compressor capacity (CFM)', 'Производительность компрессора (CFM)'),
     needs: pick('ihtiyaç', 'needs', 'нужно'),
     noFit: pick('Bu kapasiteye sığan çekiç yok.', 'No hammer fits this capacity.', 'Ни один пневмоударник не укладывается в эту производительность.'),
-    pipe: pick('Tij dizisi ağırlığı', 'Drill string weight', 'Масса бурильной колонны'),
-    pipeHint: pick('API sondaj tijinin ölçüsünü, kalitesini ve boyunu seçin, derinliği yazın; gereken tij sayısı ve dizinin ağırlığı hesaplanır (el kitabındaki 6, 9 ve 12 m tij ağırlıkları).', 'Pick the API drill pipe size, grade and length and type the depth; the number of pipes and the string weight are calculated (handbook weights for 6, 9 and 12 m pipes).', 'Выберите размер, группу прочности и длину бурильной трубы API и введите глубину — будут рассчитаны число труб и масса колонны (масса труб 6, 9 и 12 м по справочнику).'),
+    pipe: pick('Tij sayısı hesaplayıcı', 'Drill pipe count', 'Расчёт числа бурильных труб'),
+    pipeHint: pick('API sondaj tijinin ölçüsünü, kalitesini ve boyunu seçin, derinliği yazın; gereken tij sayısı hesaplanır (el kitabındaki 6, 9 ve 12 m tij ölçüleri).', 'Pick the API drill pipe size, grade and length and type the depth; the number of pipes needed is calculated (handbook 6, 9 and 12 m pipe lengths).', 'Выберите размер, группу прочности и длину бурильной трубы API и введите глубину — будет рассчитано необходимое число труб (длины 6, 9 и 12 м по справочнику).'),
     size: pick('Ölçü', 'Size', 'Размер'),
     grade: pick('Kalite', 'Grade', 'Группа прочности'),
     len: pick('Tij boyu', 'Pipe length', 'Длина трубы'),
     depth: pick('Derinlik (m)', 'Depth (m)', 'Глубина (м)'),
     pipes: pick('Tij sayısı', 'Number of pipes', 'Число труб'),
-    pipeW: pick('Bir tijin ağırlığı', 'Weight of one pipe', 'Масса одной трубы'),
-    stringW: pick('Dizi ağırlığı', 'String weight', 'Масса колонны'),
     pump: pick('Çamur pompası seçimi', 'Mud pump selection', 'Подбор шламового насоса'),
     pumpHint: pick('Kuyu derinliğini ve pompa devrini girin; derinlik basma kapasitesi yeten SP pompaları listelenir. Devir arttıkça pompa basıncı artar.', 'Enter the well depth and pump speed; SP pumps whose depth pumping capacity reaches it are listed. Pump pressure rises with speed.', 'Введите глубину скважины и частоту вращения насоса — будут показаны насосы SP, способные подать на эту глубину. С ростом оборотов давление насоса растёт.'),
     rpm: pick('Devir (dev/dk)', 'Speed (rpm)', 'Обороты (об/мин)'),
@@ -259,17 +257,16 @@ export function createGuide({ lang, t, esc, href }) {
       const r = PIPES[Number($('gd-pipe').value)];
       const li = Number($('gd-pipe-l').value);
       const m = [0, 0, 0, 6, 9, 12][li];
-      const kg = r[li];
       const d = val('gd-pipe-d');
-      if (kg == null) { $('gd-pipe-out').innerHTML = `<div><dt>${esc(C.pipeW)}</dt><dd>—</dd></div>`; return; }
+      if (r[li] == null) { $('gd-pipe-out').innerHTML = `<div><dt>${esc(C.pipes)}</dt><dd>—</dd></div>`; return; }
       const n = Number.isFinite(d) && d > 0 ? Math.ceil(d / m) : 0;
-      $('gd-pipe-out').innerHTML = `<div><dt>${esc(C.pipeW)}</dt><dd>${num(kg, 0)} kg</dd></div><div><dt>${esc(C.pipes)}</dt><dd>${n}</dd></div><div><dt>${esc(C.stringW)}</dt><dd>${num(n * kg, 0)} kg (${num((n * kg) / 1000, 2)} t)</dd></div>`;
+      $('gd-pipe-out').innerHTML = `<div><dt>${esc(C.pipes)}</dt><dd>${n}</dd></div>`;
     };
     const pump = () => {
       const d = val('gd-pump-d');
       const k = $('gd-pump-r').value === '1400' ? 2 : 3;
       const ok = PUMPS.filter((r) => Number.isFinite(d) && r[k] >= d);
-      $('gd-pump-out').innerHTML = ok.length ? `<ul>${ok.map((r) => `<li>${link(r[0], r[1])} — ${esc(C.reach)} ${r[k]} m · ${r[4]} kg · ${r[5]} Hp</li>`).join('')}</ul>` : `<p>${esc(C.none)}</p>`;
+      $('gd-pump-out').innerHTML = ok.length ? `<ul>${ok.map((r) => `<li>${link(r[0], r[1])} — ${esc(C.reach)} ${r[k]} m · ${r[5]} Hp</li>`).join('')}</ul>` : `<p>${esc(C.none)}</p>`;
     };
     const foam = () => {
       const w = val('gd-foam-w');

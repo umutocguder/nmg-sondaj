@@ -4,6 +4,8 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
+import { initCmsAdmin } from './cms-admin.js';
+
 const state = {
   authenticated: false,
   tab: 'products',
@@ -11,10 +13,15 @@ const state = {
   products: [],
   deletedProducts: [],
   mediaAssets: [],
+  layout: { sections: [], customSections: [] },
+  texts: {},
   editingId: null,
   draftImages: [],
   draftSpecs: []
 };
+
+let cmsHandlers = null;
+let pickerCallback = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -167,10 +174,12 @@ function renderProductGrid() {
     const imgCount = Array.isArray(p.imgs) ? p.imgs.length : 0;
     const catName = catMap.get(p.cat) || p.cat;
 
+    const isFeatured = Boolean(p._featured);
     const actions = state.tab === 'deleted'
       ? `<button type="button" class="btn-ghost btn-sm" data-restore="${esc(p.id)}">Geri Yükle</button>
          ${p._custom ? `<button type="button" class="btn-danger btn-sm" data-hard-del="${esc(p.id)}">Kalıcı Sil</button>` : ''}`
-      : `<button type="button" class="btn-ghost btn-sm" data-edit="${esc(p.id)}">Düzenle</button>
+      : `<button type="button" class="btn-ghost btn-sm" data-toggle-feat="${esc(p.id)}" data-feat-cat="${esc(p.cat)}">${isFeatured ? '★ Ana Ürün' : '☆ Ana Yap'}</button>
+         <button type="button" class="btn-ghost btn-sm" data-edit="${esc(p.id)}">Düzenle</button>
          <button type="button" class="btn-danger btn-sm" data-del="${esc(p.id)}">Çıkar</button>`;
 
     return `
@@ -179,7 +188,7 @@ function renderProductGrid() {
           ${thumbSrc ? `<img src="${esc(thumbSrc)}" alt="" loading="lazy" decoding="async" />` : '<span class="adm-card-noimg">FOTO YOK</span>'}
           <div class="adm-card-badges">
             <span class="adm-badge">${imgCount} foto</span>
-            ${isCustom ? '<span class="adm-badge is-custom">Panel</span>' : ''}
+            ${isFeatured ? '<span class="adm-badge is-custom">★ Ana</span>' : isCustom ? '<span class="adm-badge is-custom">Panel</span>' : ''}
           </div>
         </div>
         <div class="adm-card-body">
@@ -215,37 +224,48 @@ function renderMediaGrid() {
   `).join('');
 }
 
-function switchTab(nextTab) {
-  state.tab = nextTab;
-  document.querySelectorAll('.adm-tab').forEach((btn) => {
-    btn.setAttribute('aria-selected', String(btn.dataset.tab === nextTab));
-  });
-  const isMedia = nextTab === 'media';
-  $('adm-products-panel').hidden = isMedia;
-  $('adm-media-panel').hidden = !isMedia;
-  if (isMedia) {
+function renderActiveTab() {
+  if (state.tab === 'media') {
     renderMediaGrid();
+  } else if (state.tab === 'categories') {
+    cmsHandlers?.renderCategoriesPanel();
+  } else if (state.tab === 'layout') {
+    cmsHandlers?.renderLayoutPanel();
+  } else if (state.tab === 'texts') {
+    cmsHandlers?.renderTextsPanel();
   } else {
     renderProductGrid();
   }
 }
 
+function switchTab(nextTab) {
+  state.tab = nextTab;
+  document.querySelectorAll('.adm-tab').forEach((btn) => {
+    btn.setAttribute('aria-selected', String(btn.dataset.tab === nextTab));
+  });
+  $('adm-products-panel').hidden = nextTab !== 'products' && nextTab !== 'deleted';
+  $('adm-categories-panel').hidden = nextTab !== 'categories';
+  $('adm-layout-panel').hidden = nextTab !== 'layout';
+  $('adm-texts-panel').hidden = nextTab !== 'texts';
+  $('adm-media-panel').hidden = nextTab !== 'media';
+  renderActiveTab();
+}
+
 async function refreshWorkspaceData() {
-  const [prodData, mediaData] = await Promise.all([
+  const [prodData, mediaData, siteConfig] = await Promise.all([
     apiJson('/api/admin/products'),
-    apiJson('/api/admin/media')
+    apiJson('/api/admin/media'),
+    apiJson('/api/admin/site-config')
   ]);
   state.cats = prodData.cats || [];
   state.products = prodData.products || [];
   state.deletedProducts = prodData.deletedProducts || [];
   state.mediaAssets = mediaData.assets || [];
+  state.layout = siteConfig.layout || { sections: [], customSections: [] };
+  state.texts = siteConfig.texts || {};
   updateStats();
   renderCategorySelects();
-  if (state.tab === 'media') {
-    renderMediaGrid();
-  } else {
-    renderProductGrid();
-  }
+  renderActiveTab();
 }
 
 function renderEditorColumns(catId, colValues = {}) {
@@ -342,6 +362,23 @@ function openProductEditor(product = null) {
   $('adm-editor').showModal();
 }
 
+async function uploadSingleImage(rawFile, productId) {
+  const optimized = await optimizeImageFile(rawFile);
+  const fd = new FormData();
+  fd.append('file', optimized);
+  if (productId) fd.append('productId', productId);
+  const res = await fetch('/api/admin/media', {
+    method: 'POST',
+    credentials: 'same-origin',
+    body: fd
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || `${rawFile.name} yüklenemedi`);
+  }
+  return data;
+}
+
 async function uploadBatchFiles(files, productId, progressEl, onEachUploaded) {
   const list = [...files].filter((f) => f.type.startsWith('image/'));
   if (!list.length) return;
@@ -351,25 +388,26 @@ async function uploadBatchFiles(files, productId, progressEl, onEachUploaded) {
   for (let i = 0; i < list.length; i += 1) {
     const rawFile = list[i];
     progressEl.textContent = `Optimize ediliyor ve yükleniyor: ${i + 1} / ${list.length} (${rawFile.name})…`;
-    const optimized = await optimizeImageFile(rawFile);
-    const fd = new FormData();
-    fd.append('file', optimized);
-    if (productId) fd.append('productId', productId);
-
-    const res = await fetch('/api/admin/media', {
-      method: 'POST',
-      credentials: 'same-origin',
-      body: fd
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || `${rawFile.name} yüklenemedi`);
-    }
+    const data = await uploadSingleImage(rawFile, productId);
     uploaded += 1;
     if (onEachUploaded) onEachUploaded(data);
   }
 
   progressEl.textContent = `${uploaded} fotoğraf başarıyla yüklendi.`;
+}
+
+function openMediaPicker(onSelect) {
+  pickerCallback = onSelect;
+  const grid = $('adm-picker-grid');
+  grid.innerHTML = state.mediaAssets.length
+    ? state.mediaAssets.map((a) => `
+        <button type="button" class="adm-pick-item" data-pick-url="${esc(a.url)}">
+          <img src="${esc(a.url)}" alt="" />
+          <span>${esc(a.filename)}</span>
+        </button>
+      `).join('')
+    : '<p class="adm-muted">Henüz R2 medya kütüphanesinde fotoğraf yok.</p>';
+  $('adm-picker').showModal();
 }
 
 function setAuthState(authenticated) {
@@ -418,6 +456,23 @@ function bindEvents() {
   $('adm-new-btn').addEventListener('click', () => openProductEditor(null));
 
   $('adm-grid').addEventListener('click', async (e) => {
+    const featBtn = e.target.closest('[data-toggle-feat]');
+    if (featBtn) {
+      const productId = featBtn.dataset.toggleFeat;
+      const cat = featBtn.dataset.featCat;
+      try {
+        const res = await apiJson('/api/admin/categories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'toggle_featured_product', cat, productId })
+        });
+        await refreshWorkspaceData();
+        showToast(res.featured ? 'Ürün kategorinin ana ürünü olarak işaretlendi.' : 'Ürün ana ürün listesinden çıkarıldı.');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+      return;
+    }
     const editId = e.target.closest('[data-edit]')?.dataset.edit;
     if (editId) {
       const p = state.products.find((x) => x.id === editId);
@@ -593,26 +648,19 @@ function bindEvents() {
   });
 
   $('ed-pick-library').addEventListener('click', () => {
-    const grid = $('adm-picker-grid');
-    grid.innerHTML = state.mediaAssets.length
-      ? state.mediaAssets.map((a) => `
-          <button type="button" class="adm-pick-item" data-pick-url="${esc(a.url)}">
-            <img src="${esc(a.url)}" alt="" />
-            <span>${esc(a.filename)}</span>
-          </button>
-        `).join('')
-      : '<p class="adm-muted">Henüz R2 medya kütüphanesinde fotoğraf yok.</p>';
-    $('adm-picker').showModal();
+    openMediaPicker((url) => {
+      if (!state.draftImages.some((img) => img.url === url)) {
+        state.draftImages.push({ url, cap: '' });
+        renderEditorGallery();
+      }
+    });
   });
 
   $('adm-pick-close').addEventListener('click', () => $('adm-picker').close());
   $('adm-picker-grid').addEventListener('click', (e) => {
     const url = e.target.closest('[data-pick-url]')?.dataset.pickUrl;
     if (!url) return;
-    if (!state.draftImages.some((img) => img.url === url)) {
-      state.draftImages.push({ url, cap: '' });
-      renderEditorGallery();
-    }
+    if (pickerCallback) pickerCallback(url);
     $('adm-picker').close();
   });
 
@@ -672,6 +720,18 @@ function bindEvents() {
 
 async function boot() {
   bindEvents();
+  cmsHandlers = initCmsAdmin({
+    state,
+    $,
+    esc,
+    trText,
+    resolveImgSrc,
+    apiJson,
+    showToast,
+    refreshWorkspaceData,
+    uploadSingleImage,
+    openMediaPicker
+  });
   try {
     const sess = await apiJson('/api/admin/session');
     if (sess.authenticated) {

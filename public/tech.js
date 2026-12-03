@@ -18,7 +18,7 @@ const IMAGE_PAGES = new Set([23, 41, 46, 58, 60, 62, 64, 65]);
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const TOPICS = [
   { id: 'units', title: ['Birim dönüşümleri ve tablolar', 'Unit conversions and tables', 'Единицы измерения и таблицы'], pages: [6, 7] },
-  { id: 'pipes', title: ['Sondaj tijleri ve ağırlıkları', 'Drill pipes and drill collars', 'Бурильные трубы и УБТ'], pages: [24, 25, 26, 27] },
+  { id: 'pipes', title: ['Sondaj tijleri ve drill collar', 'Drill pipes and drill collars', 'Бурильные трубы и УБТ'], pages: [24, 25, 26, 27] },
   { id: 'roller', title: ['Üç kafalı ve bıçaklı matkaplar, IADC kodları', 'Tricone and drag bits, IADC codes', 'Шарошечные и лопастные долота, коды IADC'], pages: [16, 17, 18, 19, 42] },
   { id: 'pdc', title: ['PDC ve elmas matkaplar', 'PDC and diamond bits', 'Алмазные долота PDC'], pages: range(28, 34) },
   { id: 'core', title: ['Karot, elmas takımlar ve yedek parçalar', 'Core and diamond tools and spares', 'Колонковый и алмазный инструмент'], pages: [11, 12, 13, 14, 15, 38] },
@@ -57,13 +57,18 @@ async function loadGroup(id) {
   return loaded.get(id);
 }
 
+const isWeightLabel = (s) => /(?:kilo|ağırlı[kğ]|weight|масса)/i.test(String(s || '')) && !/sondaj\s+ağırlıkları/i.test(String(s || ''));
+
 function tableHtml(b) {
-  const cols = (b.columns || []).map((c) => `<th scope="col">${esc(/^[-–—]$/.test(item(c)) ? '' : item(c))}</th>`).join('');
-  const rows = (lang === 'tr' ? b.rows : b.rows_ru && lang === 'ru' ? b.rows_ru : b.rows_en || b.rows) || [];
-  const body = rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`).join('');
+  const rawCols = b.columns || [];
+  const drop = new Set(rawCols.map((c, i) => (isWeightLabel(item(c)) ? i : -1)).filter((i) => i >= 0));
+  const cols = rawCols.map((c, i) => (drop.has(i) ? '' : `<th scope="col">${esc(/^[-–—]$/.test(item(c)) ? '' : item(c))}</th>`)).join('');
+  const rawRows = (lang === 'tr' ? b.rows : b.rows_ru && lang === 'ru' ? b.rows_ru : b.rows_en || b.rows) || [];
+  const rows = rawRows.filter((r) => !isWeightLabel(r[0]));
+  const body = rows.map((r) => `<tr>${r.map((c, i) => (drop.has(i) ? '' : i === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`).join('');
   const title = f(b, 'title');
   const note = f(b, 'note');
-  const long = rows.some((r) => r.some((c) => c.length > 40));
+  const long = rows.some((r) => r.some((c, i) => !drop.has(i) && c.length > 40));
   return `${title ? `<h5>${esc(title)}</h5>` : ''}<div class="tk-scroll"><table class="tk-table${long ? ' tk-text' : ''}"><thead><tr>${cols}</tr></thead><tbody>${body}</tbody></table></div>${note ? `<p class="tk-note">${esc(note)}</p>` : ''}`;
 }
 
@@ -78,8 +83,10 @@ function blockHtml(b) {
     case 'list':
     case 'caption':
       return `${head}<ul class="tk-list">${(b.items || []).map((i) => `<li>${esc(item(i))}</li>`).join('')}</ul>`;
-    case 'keyvalue':
-      return `${head}<dl class="tk-kv">${(b.items || []).map((i) => `<div><dt>${esc(item(i))}</dt><dd>${esc(i.value ?? '')}</dd></div>`).join('')}</dl>`;
+    case 'keyvalue': {
+      const items = (b.items || []).filter((i) => !isWeightLabel(item(i)));
+      return `${head}<dl class="tk-kv">${items.map((i) => `<div><dt>${esc(item(i))}</dt><dd>${esc(i.value ?? '')}</dd></div>`).join('')}</dl>`;
+    }
     case 'diagram': {
       const d = f(b, 'text');
       return `${head}${d ? `<p>${esc(d)}</p>` : ''}<ul class="tk-list tk-labels">${(b.items || []).map((i) => `<li>${esc(item(i))}</li>`).join('')}</ul>`;
