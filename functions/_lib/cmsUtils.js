@@ -12,6 +12,7 @@ export const DEFAULT_SECTIONS = [
   { id: 'gruplar', label: 'Ekipman Grupları', visible: true },
   { id: 'tricone-3d', label: '8 1/2" Tricone 3D İnceleme', visible: true },
   { id: 'dth-3d', label: '5" DTH Tabanca 3D İnceleme', visible: true },
+  { id: 'videolar', label: 'Saha & Üretim Videoları', visible: true },
   { id: 'rehber', label: 'Birim ve Kod Rehberi', visible: true },
   { id: 'teknik', label: 'Teknik Referans', visible: true },
   { id: 'tesis', label: 'İvedik Tesis & Sahadan Kayıtlar', visible: true },
@@ -49,7 +50,8 @@ export async function ensureCmsSchema(db) {
       key TEXT PRIMARY KEY,
       value_json TEXT NOT NULL,
       updated_at TEXT NOT NULL
-    )`
+    )`,
+    `ALTER TABLE catalog_products ADD COLUMN videos_json TEXT NOT NULL DEFAULT '[]'`
   ];
   for (const sql of statements) {
     try {
@@ -200,9 +202,51 @@ export function normalizeTextOverrides(rawTexts = {}) {
 }
 
 /**
+ * Normalizes homepage showcase videos managed via CMS site_settings.
+ * @param {unknown} rawVideos
+ * @returns {Array<Record<string, any>>}
+ */
+export function normalizeHomepageVideos(rawVideos = []) {
+  if (!Array.isArray(rawVideos)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of rawVideos) {
+    if (!item || typeof item !== 'object') continue;
+    const rawUrl = String(item.url || '').trim().slice(0, 400);
+    const safeUrl = (rawUrl.startsWith('/assets/') || rawUrl.startsWith('/api/media/') || rawUrl.startsWith('https://'))
+      ? rawUrl
+      : '';
+    if (!safeUrl) continue;
+    const title = cleanBiText(item.title, 200);
+    if (!title.tr) continue;
+    const baseId = slugify(String(item.id || title.tr)) || `vid-${out.length + 1}`;
+    const id = seen.has(baseId) ? `${baseId}-${out.length + 1}` : baseId;
+    seen.add(id);
+
+    const rawPoster = String(item.poster || '').trim().slice(0, 400);
+    const safePoster = (rawPoster.startsWith('/assets/') || rawPoster.startsWith('/api/media/') || rawPoster.startsWith('https://'))
+      ? rawPoster
+      : '';
+
+    out.push({
+      id,
+      title,
+      desc: cleanBiText(item.desc, 1000),
+      tag: cleanBiText(item.tag, 80),
+      url: safeUrl,
+      poster: safePoster,
+      duration: String(item.duration || '').trim().slice(0, 20),
+      visible: item.visible !== false
+    });
+    if (out.length >= 60) break;
+  }
+  return out;
+}
+
+/**
  * Loads merged site CMS configuration from D1 site_settings rows.
  * @param {Array<Record<string, any>>} rows
- * @returns {{ layout: { sections: Array<any>, customSections: Array<any> }, texts: Record<string, any> }}
+ * @returns {{ layout: { sections: Array<any>, customSections: Array<any> }, texts: Record<string, any>, videos: Array<Record<string, any>> }}
  */
 export function buildSiteConfigFromRows(rows = []) {
   const rowMap = new Map();
@@ -211,7 +255,8 @@ export function buildSiteConfigFromRows(rows = []) {
   }
   const layout = normalizeLayoutConfig(rowMap.get('layout') || {});
   const texts = normalizeTextOverrides(rowMap.get('texts') || {});
-  return { layout, texts };
+  const videos = normalizeHomepageVideos(rowMap.get('videos') || []);
+  return { layout, texts, videos };
 }
 
 export { rowToCatalogCategory } from './adminUtils.js';

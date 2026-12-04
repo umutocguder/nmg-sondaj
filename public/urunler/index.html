@@ -40,16 +40,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/base.css?v=20261204c" />
+  <link rel="stylesheet" href="/base.css?v=20261204d" />
   <link rel="stylesheet" href="/catalog.css?v=20261204c" />
 </head>
 <body>
+  <div class="site-bg-video" aria-hidden="true">
+    <video id="siteBgVideo" autoplay muted loop playsinline preload="metadata" disablepictureinpicture poster="/assets/media/bg-production-poster.jpg">
+      <source src="/assets/media/bg-production.mp4" type="video/mp4" />
+    </video>
+  </div>
   <a class="skip" href="#ct-main" data-t="skip">İçeriğe geç</a>
   <header class="top">
     <a class="top-mark" href="/" aria-label="NMG Sondaj"><img src="/logo.svg" alt="NMG Sondaj" width="89" height="26" /></a>
     <div class="top-name" data-t="brand.header">NMG Sondaj · Ankara</div>
     <nav class="sections" aria-label="Bölümler" data-t-attr="aria-label=nav.label">
       <a href="/#gruplar" data-t="nav.groups">Ürün grupları</a>
+      <a href="/#videolar" data-t="nav.videos">Videolar</a>
       <a href="/#rehber" data-t="nav.guide">Birim ve kodlar</a>
       <a href="/urunler/?galeri=1" data-t="nav.gallery">Görseller</a>
       <a href="/#teknik" data-t="nav.tech">Teknik</a>
@@ -87,7 +93,7 @@
     <div class="f"><span data-t="foot.copy">© 1995–2026 NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti.</span><span class="foot-docs"><a href="/katalog/nmg-el-kitabi-2014.pdf" data-t="foot.docs">Teknik dökümanlar (PDF)</a> · <a href="/marka-sunumu/" data-t="foot.brand">Kurumsal kimlik</a></span><span class="credit">Created by <a href="https://11hopem.com" target="_blank" rel="noopener noreferrer">11Hopem</a></span></div>
   </footer>
 
-  <script type="module" src="/theme.js?v=20261204c"></script>
+  <script type="module" src="/theme.js?v=20261204d"></script>
   <script type="module" src="/site-cms.js?v=20261204c"></script>
   <script type="module" src="/catalog.js?v=20261204c"></script>
 </body>

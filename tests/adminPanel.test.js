@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  imageInfo,
   mergeCatalogWithOverrides,
   parseCodeField,
   serializeCodeField,
@@ -28,6 +29,7 @@ import { onRequestPost as categoriesPost } from '../functions/api/admin/categori
 import { onRequestPost as siteConfigPost } from '../functions/api/admin/site-config.js';
 import { onRequestGet as publicSiteConfigGet } from '../functions/api/site-config.js';
 import { onRequestGet as mediaGet } from '../functions/api/media/[[key]].js';
+import { onRequestPost as mediaPost } from '../functions/api/admin/media.js';
 import { buildSiteConfigFromRows, DEFAULT_SECTIONS } from '../functions/_lib/cmsUtils.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -597,3 +599,60 @@ test('Admin categories API creates custom category and toggles featured product'
   assert.deepEqual(toggled.featuredIds, ['b1']);
 });
 
+
+const FIX = (name) => new Uint8Array(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', name)));
+
+test('imageInfo reads the real type and pixel size from PNG, JPEG and WebP bytes and rejects everything else', () => {
+  assert.deepEqual(imageInfo(FIX('img-640x480.png')), { type: 'image/png', ext: 'png', width: 640, height: 480 });
+  assert.deepEqual(imageInfo(FIX('img-640x480.jpg')), { type: 'image/jpeg', ext: 'jpg', width: 640, height: 480 });
+  assert.deepEqual(imageInfo(FIX('img-640x480.webp')), { type: 'image/webp', ext: 'webp', width: 640, height: 480 });
+  assert.deepEqual(imageInfo(FIX('img-640x480-lossless.webp')), { type: 'image/webp', ext: 'webp', width: 640, height: 480 });
+  assert.deepEqual(imageInfo(FIX('img-300x200-alpha.webp')), { type: 'image/webp', ext: 'webp', width: 300, height: 200 });
+  assert.equal(imageInfo(FIX('fake.svg')), null);
+  assert.equal(imageInfo(new Uint8Array([0xff, 0xd8, 0xff])), null);
+});
+
+test('Media upload stores only real images within the size limits, with the thumbnail beside the photo', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin' }, secret);
+  const put = [];
+  const env = {
+    ADMIN_PASSWORD: 'correct-password-123',
+    SESSION_SECRET: secret,
+    MEDIA_BUCKET: { put: async (key, body, opts) => put.push([key, opts.httpMetadata.contentType]) },
+    DB: { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) }
+  };
+  const upload = (files) => {
+    const fd = new FormData();
+    for (const [field, name, type, bytes] of files) fd.append(field, new File([bytes || FIX(name)], name, { type }));
+    fd.append('productId', 'demo');
+    return mediaPost({
+      request: new Request('https://sondaj.11hopem.com/api/admin/media', { method: 'POST', headers: { Cookie: `nmg_admin=${encodeURIComponent(token)}` }, body: fd }),
+      env,
+      waitUntil: () => {}
+    });
+  };
+  // an SVG declared as WebP is refused (the type comes from the bytes, not the browser)
+  assert.equal((await upload([['file', 'fake.svg', 'image/webp']])).status, 400);
+  // over the pixel limit
+  const big = await upload([['file', 'big.png', 'image/png', (() => { const b = FIX('img-640x480.png').slice(); new DataView(b.buffer).setUint32(16, 4000); return b; })()]]);
+  assert.equal(big.status, 400);
+  // a thumbnail larger than 600 px is refused
+  assert.equal((await upload([['file', 'img-640x480.webp', 'image/webp'], ['thumb', 'img-640x480.png', 'image/png']])).status, 400);
+  // a real JPEG declared as WebP is stored as JPEG, thumbnail next to it with "-t"
+  const ok = await upload([['file', 'img-640x480.jpg', 'image/webp'], ['thumb', 'img-300x200-alpha.webp', 'image/webp']]);
+  assert.equal(ok.status, 200);
+  const body = await ok.json();
+  assert.match(body.key, /^products\/demo\/\d+-[0-9a-f]{8}\.jpg$/);
+  assert.deepEqual(put, [[body.key, 'image/jpeg'], [body.key.replace('.jpg', '-t.jpg'), 'image/webp']]);
+  // without a session nothing is accepted
+  const anon = await mediaPost({ request: new Request('https://sondaj.11hopem.com/api/admin/media', { method: 'POST', body: new FormData() }), env, waitUntil: () => {} });
+  assert.equal(anon.status, 401);
+});
+
+test('Media proxy serves the photo itself when an older upload has no thumbnail, and only under products/', async () => {
+  const bucket = { get: async (key) => (key === 'products/demo/a.webp' ? { body: new Uint8Array([1]), httpEtag: '"e"', writeHttpMetadata: (h) => h.set('Content-Type', 'image/webp') } : null) };
+  assert.equal((await mediaGet({ params: { key: ['products', 'demo', 'a-t.webp'] }, env: { MEDIA_BUCKET: bucket } })).status, 200);
+  assert.equal((await mediaGet({ params: { key: ['products', 'demo', 'b-t.webp'] }, env: { MEDIA_BUCKET: bucket } })).status, 404);
+  assert.equal((await mediaGet({ params: { key: ['other', 'a.webp'] }, env: { MEDIA_BUCKET: bucket } })).status, 400);
+});

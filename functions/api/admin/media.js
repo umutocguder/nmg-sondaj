@@ -4,14 +4,27 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { jsonResponse, logCloudAudit, requireAdmin, slugify } from '../../_lib/adminUtils.js';
+import { imageInfo, jsonResponse, logCloudAudit, requireAdmin, slugify, videoInfo } from '../../_lib/adminUtils.js';
 
-const ALLOWED_TYPES = new Map([
-  ['image/webp', 'webp'],
-  ['image/jpeg', 'jpg'],
-  ['image/png', 'png']
-]);
-const MAX_UPLOAD_BYTES = 12 * 1024 * 1024; // 12 MB
+// The admin panel resizes photos to 1800 px (thumbnail 480 px) before upload; videos must stay <= 25 MB.
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+const MAX_SIDE = 2000;
+const MAX_THUMB_BYTES = 400 * 1024;
+const MAX_THUMB_SIDE = 600;
+const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+
+/** Reads an uploaded file and checks it is a real PNG/JPEG/WebP within the byte and pixel limits. */
+async function readImage(file, maxBytes, maxSide) {
+  if (!file || typeof file.arrayBuffer !== 'function') return { error: 'File field is required.' };
+  if (file.size <= 0 || file.size > maxBytes) return { error: `Image must be at most ${Math.round(maxBytes / 1024)} KB.` };
+  const buffer = await file.arrayBuffer();
+  const info = imageInfo(new Uint8Array(buffer));
+  if (!info) return { error: 'Only WebP, JPEG, and PNG images are allowed.' };
+  if (!info.width || !info.height || info.width > maxSide || info.height > maxSide) {
+    return { error: `Image is ${info.width}×${info.height} px; the limit is ${maxSide} px per side.` };
+  }
+  return { buffer, info };
+}
 
 /**
  * Lists uploaded media assets stored in R2 and indexed in D1.
@@ -62,34 +75,100 @@ export async function onRequestPost(context) {
   if (!file || typeof file.arrayBuffer !== 'function') {
     return jsonResponse({ ok: false, error: 'File field is required.' }, 400);
   }
-
-  const contentType = String(file.type || '').toLowerCase();
-  const ext = ALLOWED_TYPES.get(contentType);
-  if (!ext) {
-    return jsonResponse({ ok: false, error: 'Only WebP, JPEG, and PNG images are allowed.' }, 400);
-  }
-
-  if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
-    return jsonResponse({ ok: false, error: 'Image size must be between 1 byte and 12 MB.' }, 400);
-  }
+  const declaredType = String(file.type || '').toLowerCase();
+  const rawBuffer = await file.arrayBuffer();
+  const rawBytes = new Uint8Array(rawBuffer);
+  const vInfo = videoInfo(rawBytes);
 
   const productId = slugify(form.get('productId') || form.get('slug') || '') || 'general';
   const rand = crypto.randomUUID().slice(0, 8);
   const stamp = Date.now();
-  const key = `products/${productId}/${stamp}-${rand}.${ext}`;
-  const buffer = await file.arrayBuffer();
   const now = new Date().toISOString();
+
+  if (vInfo || declaredType.startsWith('video/')) {
+    if (!vInfo) {
+      return jsonResponse({ ok: false, error: 'Only MP4, WebM, and MOV videos are allowed.' }, 400);
+    }
+    if (rawBuffer.byteLength <= 0 || rawBuffer.byteLength > MAX_VIDEO_BYTES) {
+      return jsonResponse({ ok: false, error: 'Video must be at most 25 MB (run optimize-media first).' }, 400);
+    }
+    const key = `products/${productId}/${stamp}-${rand}.${vInfo.ext}`;
+    const origName = String(file.name || `video.${vInfo.ext}`).slice(0, 120);
+    const posterFile = form.get('poster');
+    const poster = posterFile ? await readImage(posterFile, MAX_THUMB_BYTES, 1280) : null;
+    if (poster?.error) return jsonResponse({ ok: false, error: `Poster: ${poster.error}` }, 400);
+
+    await env.MEDIA_BUCKET.put(key, rawBuffer, {
+      httpMetadata: { contentType: vInfo.type }
+    });
+    let posterUrl = '';
+    if (poster) {
+      const posterKey = key.replace(/(\.[a-z0-9]+)$/, `-poster.${poster.info.ext}`);
+      await env.MEDIA_BUCKET.put(posterKey, poster.buffer, {
+        httpMetadata: { contentType: poster.info.type }
+      });
+      posterUrl = `/api/media/${posterKey}`;
+    }
+
+    await env.DB.prepare(`
+      INSERT INTO media_assets (key, filename, content_type, size_bytes, product_id, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `)
+      .bind(key, origName, vInfo.type, rawBuffer.byteLength, productId, now)
+      .run();
+
+    const mediaUrl = `/api/media/${key}`;
+    context.waitUntil(
+      logCloudAudit('telemetry_logs', 'admin_video_upload', {
+        key,
+        productId,
+        sizeBytes: rawBuffer.byteLength,
+        contentType: vInfo.type
+      })
+    );
+
+    return jsonResponse({
+      ok: true,
+      key,
+      url: mediaUrl,
+      posterUrl,
+      asset: {
+        key,
+        filename: origName,
+        content_type: vInfo.type,
+        size_bytes: rawBuffer.byteLength,
+        product_id: productId,
+        created_at: now,
+        url: mediaUrl
+      }
+    });
+  }
+
+  const main = await readImage(file, MAX_UPLOAD_BYTES, MAX_SIDE);
+  if (main.error) return jsonResponse({ ok: false, error: main.error }, 400);
+  const thumbFile = form.get('thumb');
+  const thumb = thumbFile ? await readImage(thumbFile, MAX_THUMB_BYTES, MAX_THUMB_SIDE) : null;
+  if (thumb?.error) return jsonResponse({ ok: false, error: `Thumbnail: ${thumb.error}` }, 400);
+  const { buffer, info } = main;
+  const contentType = info.type;
+  const ext = info.ext;
+
+  const key = `products/${productId}/${stamp}-${rand}.${ext}`;
   const origName = String(file.name || `photo.${ext}`).slice(0, 120);
 
   await env.MEDIA_BUCKET.put(key, buffer, {
     httpMetadata: { contentType }
   });
+  if (thumb) {
+    // thumbnail key = main key with "-t" before the extension (the public site derives it the same way)
+    await env.MEDIA_BUCKET.put(key.replace(/(\.[a-z0-9]+)$/, '-t$1'), thumb.buffer, { httpMetadata: { contentType: thumb.info.type } });
+  }
 
   await env.DB.prepare(`
     INSERT INTO media_assets (key, filename, content_type, size_bytes, product_id, created_at)
     VALUES (?, ?, ?, ?, ?, ?)
   `)
-    .bind(key, origName, contentType, file.size, productId, now)
+    .bind(key, origName, contentType, buffer.byteLength, productId, now)
     .run();
 
   const mediaUrl = `/api/media/${key}`;
@@ -97,7 +176,9 @@ export async function onRequestPost(context) {
     logCloudAudit('telemetry_logs', 'admin_media_upload', {
       key,
       productId,
-      sizeBytes: file.size,
+      sizeBytes: buffer.byteLength,
+      width: info.width,
+      height: info.height,
       contentType
     })
   );
@@ -110,7 +191,7 @@ export async function onRequestPost(context) {
       key,
       filename: origName,
       content_type: contentType,
-      size_bytes: file.size,
+      size_bytes: buffer.byteLength,
       product_id: productId,
       created_at: now,
       url: mediaUrl
@@ -136,7 +217,11 @@ export async function onRequestDelete(context) {
     return jsonResponse({ ok: false, error: 'Valid media key is required.' }, 400);
   }
 
-  await env.MEDIA_BUCKET.delete(key);
+  await env.MEDIA_BUCKET.delete([
+    key,
+    key.replace(/(\.[a-z0-9]+)$/, '-t$1'),
+    key.replace(/(\.[a-z0-9]+)$/, '-poster.webp')
+  ]);
   await env.DB.prepare('DELETE FROM media_assets WHERE key = ?').bind(key).run();
 
   // Remove stale media URL from any custom product overrides referencing it
@@ -168,6 +253,25 @@ export async function onRequestDelete(context) {
     } catch {
       // Skip malformed JSON rows
     }
+  }
+
+  try {
+    const vidAffected = await env.DB.prepare(
+      'SELECT id, videos_json FROM catalog_products WHERE videos_json LIKE ?'
+    )
+      .bind(`%${targetUrl}%`)
+      .all();
+    for (const row of vidAffected?.results || []) {
+      const vids = JSON.parse(row.videos_json || '[]');
+      const nextVids = Array.isArray(vids)
+        ? vids.filter((v) => v && v.url !== targetUrl && v.poster !== targetUrl)
+        : [];
+      await env.DB.prepare('UPDATE catalog_products SET videos_json = ?, updated_at = ? WHERE id = ?')
+        .bind(JSON.stringify(nextVids), now, row.id)
+        .run();
+    }
+  } catch {
+    // Ignore if videos_json column is not yet present on mock/older schemas
   }
 
   context.waitUntil(logCloudAudit('security_audit_logs', 'admin_media_delete', { key }));

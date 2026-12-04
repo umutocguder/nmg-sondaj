@@ -15,9 +15,11 @@ const state = {
   mediaAssets: [],
   layout: { sections: [], customSections: [] },
   texts: {},
+  videos: [],
   editingId: null,
   draftImages: [],
-  draftSpecs: []
+  draftSpecs: [],
+  draftVideos: []
 };
 
 let cmsHandlers = null;
@@ -45,7 +47,8 @@ function trText(val) {
 function resolveImgSrc(src) {
   const s = String(src || '').trim();
   if (!s) return '';
-  if (s.startsWith('/api/media/') || s.startsWith('https://')) return s;
+  if (s.startsWith('/api/media/')) return s.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 480 px thumbnail
+  if (s.startsWith('https://')) return s;
   if (s.startsWith('/assets/catalog/')) return `${s}-t.webp`;
   if (/\.(webp|png|jpe?g)$/i.test(s)) return s;
   return `${s}.webp`;
@@ -56,6 +59,14 @@ function formatBytes(bytes) {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
   return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function isVideoAsset(assetOrUrl) {
+  if (assetOrUrl && typeof assetOrUrl === 'object') {
+    if (String(assetOrUrl.content_type || '').startsWith('video/')) return true;
+    return /\.(mp4|webm|mov)(\?|$)/i.test(String(assetOrUrl.url || ''));
+  }
+  return /\.(mp4|webm|mov)(\?|$)/i.test(String(assetOrUrl || ''));
 }
 
 let toastTimer = null;
@@ -88,35 +99,6 @@ async function apiJson(url, options = {}) {
   return data;
 }
 
-/**
- * Optimizes an image File in-browser to max 1800px WebP before upload.
- * Falls back to the original file if canvas conversion is unsupported.
- * @param {File} file
- * @returns {Promise<File>}
- */
-async function optimizeImageFile(file) {
-  if (!file || !file.type.startsWith('image/')) return file;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const maxDim = 1800;
-    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return file;
-    ctx.drawImage(bitmap, 0, 0, width, height);
-    bitmap.close();
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.86));
-    if (!blob || blob.size === 0) return file;
-    const stem = file.name.replace(/\.[^.]+$/, '');
-    return new File([blob], `${stem}.webp`, { type: 'image/webp' });
-  } catch {
-    return file;
-  }
-}
 
 function updateStats() {
   $('st-active').textContent = String(state.products.length);
@@ -188,6 +170,7 @@ function renderProductGrid() {
           ${thumbSrc ? `<img src="${esc(thumbSrc)}" alt="" loading="lazy" decoding="async" />` : '<span class="adm-card-noimg">FOTO YOK</span>'}
           <div class="adm-card-badges">
             <span class="adm-badge">${imgCount} foto</span>
+            ${Array.isArray(p.videos) && p.videos.length ? `<span class="adm-badge">${p.videos.length} video</span>` : ''}
             ${isFeatured ? '<span class="adm-badge is-custom">★ Ana</span>' : isCustom ? '<span class="adm-badge is-custom">Panel</span>' : ''}
           </div>
         </div>
@@ -205,23 +188,29 @@ function renderProductGrid() {
 function renderMediaGrid() {
   const grid = $('adm-media-grid');
   if (!state.mediaAssets.length) {
-    grid.innerHTML = '<p class="adm-muted">R2 medya deposunda henüz yüklenmiş fotoğraf yok.</p>';
+    grid.innerHTML = '<p class="adm-muted">R2 medya deposunda henüz yüklenmiş medya yok.</p>';
     return;
   }
-  grid.innerHTML = state.mediaAssets.map((a) => `
-    <article class="adm-media-card">
-      <img src="${esc(a.url)}" alt="${esc(a.filename)}" loading="lazy" />
-      <div class="adm-media-meta">
-        <strong>${esc(a.filename)}</strong>
-        <span>${formatBytes(a.size_bytes)} · ${esc(a.product_id || 'genel')}</span>
-        <code>${esc(a.url)}</code>
-      </div>
-      <div class="adm-media-actions">
-        <button type="button" class="btn-ghost btn-sm" data-copy-url="${esc(a.url)}">Linki Kopyala</button>
-        <button type="button" class="btn-danger btn-sm" data-del-media="${esc(a.key)}">Sil</button>
-      </div>
-    </article>
-  `).join('');
+  grid.innerHTML = state.mediaAssets.map((a) => {
+    const isVid = isVideoAsset(a);
+    const preview = isVid
+      ? `<video src="${esc(a.url)}" preload="metadata" muted playsinline></video>`
+      : `<img src="${esc(resolveImgSrc(a.url))}" alt="${esc(a.filename)}" loading="lazy" />`;
+    return `
+      <article class="adm-media-card">
+        ${preview}
+        <div class="adm-media-meta">
+          <strong>${isVid ? '[VİDEO] ' : ''}${esc(a.filename)}</strong>
+          <span>${formatBytes(a.size_bytes)} · ${esc(a.product_id || 'genel')}</span>
+          <code>${esc(a.url)}</code>
+        </div>
+        <div class="adm-media-actions">
+          <button type="button" class="btn-ghost btn-sm" data-copy-url="${esc(a.url)}">Linki Kopyala</button>
+          <button type="button" class="btn-danger btn-sm" data-del-media="${esc(a.key)}">Sil</button>
+        </div>
+      </article>
+    `;
+  }).join('');
 }
 
 function renderActiveTab() {
@@ -231,6 +220,8 @@ function renderActiveTab() {
     cmsHandlers?.renderCategoriesPanel();
   } else if (state.tab === 'layout') {
     cmsHandlers?.renderLayoutPanel();
+  } else if (state.tab === 'videos') {
+    cmsHandlers?.renderVideosPanel();
   } else if (state.tab === 'texts') {
     cmsHandlers?.renderTextsPanel();
   } else {
@@ -246,6 +237,7 @@ function switchTab(nextTab) {
   $('adm-products-panel').hidden = nextTab !== 'products' && nextTab !== 'deleted';
   $('adm-categories-panel').hidden = nextTab !== 'categories';
   $('adm-layout-panel').hidden = nextTab !== 'layout';
+  $('adm-videos-panel').hidden = nextTab !== 'videos';
   $('adm-texts-panel').hidden = nextTab !== 'texts';
   $('adm-media-panel').hidden = nextTab !== 'media';
   renderActiveTab();
@@ -263,6 +255,7 @@ async function refreshWorkspaceData() {
   state.mediaAssets = mediaData.assets || [];
   state.layout = siteConfig.layout || { sections: [], customSections: [] };
   state.texts = siteConfig.texts || {};
+  state.videos = Array.isArray(siteConfig.videos) ? siteConfig.videos : [];
   updateStats();
   renderCategorySelects();
   renderActiveTab();
@@ -344,10 +337,37 @@ function openProductEditor(product = null) {
     : [];
   renderEditorSpecs();
 
+function renderEditorVideos() {
+  $('ed-vid-count').textContent = String(state.draftVideos.length);
+  const host = $('ed-videos-list');
+  if (!state.draftVideos.length) {
+    host.innerHTML = '<p class="adm-muted">Henüz ürün videosu eklenmedi.</p>';
+    return;
+  }
+  host.innerHTML = state.draftVideos.map((v, idx) => `
+    <div class="adm-vid-row">
+      <input type="text" data-vid-title="${idx}" value="${esc(trText(v.title))}" placeholder="Video başlığı (opsiyonel)" />
+      <input type="text" data-vid-url="${idx}" value="${esc(v.url)}" placeholder="/api/media/... video URL" />
+      <div class="adm-row-actions">
+        <button type="button" class="btn-ghost btn-sm" data-vid-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="btn-danger btn-sm" data-vid-del="${idx}">Sil</button>
+      </div>
+    </div>
+  `).join('');
+}
+
   const imgs = Array.isArray(product?.imgs) ? product.imgs : [];
   const caps = Array.isArray(product?.caps) ? product.caps : [];
   state.draftImages = imgs.map((url, i) => ({ url, cap: trText(caps[i] || '') }));
   renderEditorGallery();
+
+  const vids = Array.isArray(product?.videos) ? product.videos : [];
+  state.draftVideos = vids.map((v) => ({
+    url: v.url || '',
+    poster: v.poster || '',
+    title: { tr: trText(v.title), en: typeof v.title === 'object' ? (v.title.en || trText(v.title)) : trText(v.title) }
+  }));
+  renderEditorVideos();
 
   const liveLink = $('adm-ed-live-link');
   if (product?.id) {
@@ -361,17 +381,52 @@ function openProductEditor(product = null) {
   $('adm-editor').showModal();
 }
 
+/**
+ * Resizes a photo in the browser before upload: the photo to at most 1800 px and a 480 px thumbnail,
+ * both WebP (JPEG where the browser cannot encode WebP). The server rejects anything larger, so a file the
+ * browser cannot decode (for example HEIC outside Safari) is refused here with a clear message instead of
+ * being uploaded at full size.
+ * @param {File} file
+ * @returns {Promise<{ photo: File, thumb: File }>}
+ */
+async function prepareImage(file) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error(`${file.name}: bu görsel biçimi açılamadı. Lütfen JPG, PNG veya WebP yükleyin.`);
+  }
+  const encode = async (maxDim, quality) => {
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    let blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+    if (!blob || blob.type !== 'image/webp') blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (!blob) throw new Error(`${file.name}: görsel işlenemedi.`);
+    const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, '')}.${ext}`, { type: blob.type });
+  };
+  try {
+    return { photo: await encode(1800, 0.86), thumb: await encode(480, 0.8) };
+  } finally {
+    bitmap.close();
+  }
+}
+
 async function uploadSingleImage(rawFile, productId) {
-  const optimized = await optimizeImageFile(rawFile);
+  const { photo, thumb } = await prepareImage(rawFile);
   const fd = new FormData();
-  fd.append('file', optimized);
+  fd.append('file', photo);
+  fd.append('thumb', thumb);
   if (productId) fd.append('productId', productId);
   const res = await fetch('/api/admin/media', {
     method: 'POST',
     credentials: 'same-origin',
     body: fd
   });
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || `${rawFile.name} yüklenemedi`);
   }
@@ -383,16 +438,22 @@ async function uploadBatchFiles(files, productId, progressEl, onEachUploaded) {
   if (!list.length) return;
   progressEl.hidden = false;
   let uploaded = 0;
+  const failed = [];
 
   for (let i = 0; i < list.length; i += 1) {
     const rawFile = list[i];
     progressEl.textContent = `Optimize ediliyor ve yükleniyor: ${i + 1} / ${list.length} (${rawFile.name})…`;
-    const data = await uploadSingleImage(rawFile, productId);
-    uploaded += 1;
-    if (onEachUploaded) onEachUploaded(data);
+    try {
+      const data = await uploadSingleImage(rawFile, productId);
+      uploaded += 1;
+      if (onEachUploaded) onEachUploaded(data);
+    } catch (err) {
+      failed.push(err.message || rawFile.name); // keep going: one bad file must not stop the rest
+    }
   }
 
-  progressEl.textContent = `${uploaded} fotoğraf başarıyla yüklendi.`;
+  progressEl.textContent = `${uploaded} fotoğraf başarıyla yüklendi.${failed.length ? ` Yüklenemeyenler: ${failed.join(' · ')}` : ''}`;
+  if (!uploaded && failed.length) throw new Error(failed.join(' · '));
 }
 
 function openMediaPicker(onSelect) {
@@ -401,7 +462,7 @@ function openMediaPicker(onSelect) {
   grid.innerHTML = state.mediaAssets.length
     ? state.mediaAssets.map((a) => `
         <button type="button" class="adm-pick-item" data-pick-url="${esc(a.url)}">
-          <img src="${esc(a.url)}" alt="" />
+          <img src="${esc(resolveImgSrc(a.url))}" alt="" loading="lazy" />
           <span>${esc(a.filename)}</span>
         </button>
       `).join('')

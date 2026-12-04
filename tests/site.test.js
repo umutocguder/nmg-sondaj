@@ -340,6 +340,11 @@ test('3d: tricone and DTH viewers are stacked vertically with default simulation
   const triJs = read('tricone3d.js');
   assert.match(triJs, /this\.rotaryRunning\s*=\s*true/);
 
+  // the viewers load only near their section, and the models are meshopt-compressed
+  assert.match(html, /src="\/lazy3d\.js/);
+  assert.doesNotMatch(html, /<script[^>]+(dth3d|tricone3d)\.js/);
+  for (const js of [dthJs, triJs]) assert.match(js, /setMeshoptDecoder\(MeshoptDecoder\)/);
+  for (const m of ['dth-hammer.glb', 'tricone-bit.glb']) assert.ok(fs.statSync(path.join(PUB, 'models', m)).size < 700 * 1024, `${m} too large`);
   assert.equal(TRICONE_PARTS.length, 4);
   assert.ok(fs.existsSync(path.join(PUB, 'models/tricone-bit.glb')));
   for (const part of TRICONE_PARTS) {
@@ -372,7 +377,7 @@ test('server: /urunler/ serves the catalog page and data files have the right ty
 });
 
 test('js: every client module parses with valid ES syntax', () => {
-  const files = ['site.i18n.js', 'site.js', 'i18n.js', 'catalog.js', 'handbook.js', 'guide.js', 'tech.js', 'recommend.js', 'dth3d.js', 'dth3d.data.js', 'tricone3d.js', 'tricone3d.data.js', 'site-cms.js'];
+  const files = ['site.i18n.js', 'site.js', 'i18n.js', 'catalog.js', 'handbook.js', 'guide.js', 'tech.js', 'recommend.js', 'dth3d.js', 'dth3d.data.js', 'tricone3d.js', 'tricone3d.data.js', 'site-cms.js', 'lazy3d.js'];
   for (const f of files) {
     const r = spawnSync('node', ['--check', path.join(PUB, f)], { encoding: 'utf8' });
     assert.equal(r.status, 0, `${f}: ${r.stderr}`);

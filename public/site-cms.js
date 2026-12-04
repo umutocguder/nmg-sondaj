@@ -5,7 +5,7 @@
  */
 
 import { getLanguage } from './i18n.js?v=20261204c';
-import { applyPageTranslations, setRuntimeTextOverrides } from './site.i18n.js?v=20261204c';
+import { applyPageTranslations, getEffectiveString, setRuntimeTextOverrides } from './site.i18n.js?v=20261204c';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -27,10 +27,11 @@ export function loadSiteConfig() {
         const data = await res.json();
         return {
           layout: data?.layout || { sections: [], customSections: [] },
-          texts: data?.texts && typeof data.texts === 'object' ? data.texts : {}
+          texts: data?.texts && typeof data.texts === 'object' ? data.texts : {},
+          videos: Array.isArray(data?.videos) ? data.videos : []
         };
       } catch {
-        return { layout: { sections: [], customSections: [] }, texts: {} };
+        return { layout: { sections: [], customSections: [] }, texts: {}, videos: [] };
       } finally {
         window.clearTimeout(timer);
       }
@@ -213,10 +214,86 @@ export function applyCmsLayout(config) {
   window.dispatchEvent(new Event('resize'));
 }
 
+async function loadStaticVideos() {
+  try {
+    const res = await fetch('/data/videos.json', { cache: 'no-store' });
+    if (!res.ok) return [];
+    const list = await res.json();
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Renders the homepage #videolar grid from CMS config or static videos fallback.
+ * Uses poster click-to-play lazy loading so zero video bytes load until playback starts.
+ * @param {{ videos?: Array<Record<string, any>> }} config
+ */
+export async function renderHomepageVideos(config) {
+  const host = document.getElementById('vid-root');
+  if (!host) return;
+
+  const lang = getLanguage();
+  const pick = (obj) => (obj && typeof obj === 'object' ? obj[lang] || obj.tr || '' : String(obj || ''));
+  const cmsVideos = Array.isArray(config?.videos) ? config.videos : [];
+  const staticVideos = await loadStaticVideos();
+  const list = (cmsVideos.length ? cmsVideos : staticVideos).filter((v) => v && v.visible !== false && v.url);
+
+  if (!list.length) {
+    host.innerHTML = `<p class="vid-empty">${esc(getEffectiveString('videos.empty', lang))}</p>`;
+    return;
+  }
+
+  const playLabel = esc(getEffectiveString('videos.play', lang));
+  host.innerHTML = list
+    .map((v) => {
+      const title = esc(pick(v.title));
+      const desc = esc(pick(v.desc));
+      const tag = esc(pick(v.tag));
+      const duration = esc(v.duration || '');
+      const url = esc(v.url);
+      const poster = v.poster ? esc(v.poster) : '';
+      const media = poster
+        ? `<button type="button" class="vid-poster-btn" data-vid-src="${url}" data-vid-poster="${poster}" aria-label="${playLabel}: ${title}">
+             <img src="${poster}" alt="${title}" loading="lazy" decoding="async" />
+             <span class="vid-play-badge" aria-hidden="true">▶</span>
+             ${duration ? `<span class="vid-duration">${duration}</span>` : ''}
+           </button>`
+        : `<video controls playsinline preload="metadata"><source src="${url}" /></video>`;
+
+      return `
+        <article class="vid-card">
+          <div class="vid-media">${media}</div>
+          <div class="vid-meta">
+            ${tag ? `<span class="vid-tag">${tag}</span>` : ''}
+            <h3>${title}</h3>
+            ${desc ? `<p>${desc}</p>` : ''}
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  host.querySelectorAll('.vid-poster-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const video = document.createElement('video');
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      if (btn.dataset.vidPoster) video.poster = btn.dataset.vidPoster;
+      video.src = btn.dataset.vidSrc;
+      btn.replaceWith(video);
+    });
+  });
+}
+
 async function hydrateSiteCms() {
   const config = await loadSiteConfig();
   applyCmsTexts(config);
   applyCmsLayout(config);
+  await renderHomepageVideos(config);
   document.dispatchEvent(new CustomEvent('nmg:cms-ready', { detail: config }));
 }
 

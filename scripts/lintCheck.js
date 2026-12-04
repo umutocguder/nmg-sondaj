@@ -25,6 +25,7 @@ const CODE_FILES = [
   'public/dth3d.css',
   'public/tricone3d.js',
   'public/tricone3d.data.js',
+  'public/lazy3d.js',
   'public/index.html',
   'public/yonetim/index.html',
   'public/yonetim/admin.css',

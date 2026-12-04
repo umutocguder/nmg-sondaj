@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;700;800&family=Fira+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/base.css?v=20261204c" />
+  <link rel="stylesheet" href="/base.css?v=20261204d" />
   <link rel="stylesheet" href="/yonetim/admin.css?v=20261204c" />
 </head>
 <body>
@@ -52,6 +52,7 @@
           <button type="button" class="adm-tab" data-tab="products" aria-selected="true">Ürün Kataloğu</button>
           <button type="button" class="adm-tab" data-tab="categories" aria-selected="false">Kategoriler &amp; Ana Ürünler</button>
           <button type="button" class="adm-tab" data-tab="layout" aria-selected="false">Sayfa Düzeni</button>
+          <button type="button" class="adm-tab" data-tab="videos" aria-selected="false">Videolar</button>
           <button type="button" class="adm-tab" data-tab="texts" aria-selected="false">Site Yazıları</button>
           <button type="button" class="adm-tab" data-tab="deleted" aria-selected="false">Kaldırılanlar</button>
           <button type="button" class="adm-tab" data-tab="media" aria-selected="false">Medya Kütüphanesi</button>
@@ -119,6 +120,21 @@
         <div id="adm-layout-list" class="adm-stack-list"></div>
       </section>
 
+      <!-- Homepage Videos View -->
+      <section id="adm-videos-panel" class="adm-panel" hidden>
+        <div class="adm-media-head">
+          <div>
+            <h2>Anasayfa Saha &amp; Üretim Videoları</h2>
+            <p class="adm-muted">Anasayfadaki <strong>#videolar</strong> alanını yönetin. Videoları yüklemeden önce <code>npm run optimize-media</code> ile küçültün (en fazla 25 MB; yüklerken otomatik WebP kapak görseli oluşturulur).</p>
+          </div>
+          <div class="adm-photo-tools">
+            <button id="adm-video-new" class="btn-ghost" type="button">+ Yeni Video Ekle</button>
+            <button id="adm-videos-save" class="btn" type="button">Videoları Kaydet ve Yayınla</button>
+          </div>
+        </div>
+        <div id="adm-videos-list" class="adm-stack-list"></div>
+      </section>
+
       <!-- Dynamic Site Text Editor View -->
       <section id="adm-texts-panel" class="adm-panel" hidden>
         <div class="adm-media-head">
@@ -156,12 +172,12 @@
       <section id="adm-media-panel" class="adm-panel" hidden>
         <div class="adm-media-head">
           <div>
-            <h2>R2 Fotoğraf Deposu</h2>
-            <p class="adm-muted">Sürükle-bırak ile toplu fotoğraf yükleyin; otomatik WebP optimizasyonuyla buluta kaydedilir.</p>
+            <h2>R2 Medya Deposu</h2>
+            <p class="adm-muted">Fotoğraf (WebP) veya optimize edilmiş video (MP4/WebM, maks. 25 MB) yükleyin; R2 bulut deposuna kaydedilir.</p>
           </div>
           <label class="btn adm-upload-label">
-            <span>+ Toplu Fotoğraf Yükle</span>
-            <input id="adm-lib-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+            <span>+ Medya Yükle (Foto / Video)</span>
+            <input id="adm-lib-upload" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple hidden />
           </label>
         </div>
         <div id="adm-lib-progress" class="adm-progress" hidden></div>
@@ -247,6 +263,21 @@
               </div>
               <div id="ed-upload-progress" class="adm-progress" hidden></div>
               <div id="ed-gallery" class="adm-ed-gallery"></div>
+            </div>
+
+            <div class="adm-ed-section">
+              <div class="adm-sec-head">
+                <h3>5. Ürün Videoları (<span id="ed-vid-count">0</span> · Opsiyonel)</h3>
+                <div class="adm-photo-tools">
+                  <button id="ed-vid-pick" class="btn-ghost btn-sm" type="button">Medyadan Seç</button>
+                  <label class="btn btn-sm adm-upload-label">
+                    <span>+ Video Yükle</span>
+                    <input id="ed-vid-file" type="file" accept="video/mp4,video/webm,video/quicktime" multiple hidden />
+                  </label>
+                </div>
+              </div>
+              <div id="ed-vid-progress" class="adm-progress" hidden></div>
+              <div id="ed-videos-list" class="adm-specs-list"></div>
             </div>
           </div>
 
@@ -445,6 +476,87 @@
             <div class="adm-ed-foot-right">
               <button id="adm-csec-cancel" class="btn-ghost" type="button">İptal</button>
               <button class="btn" type="submit">Özel Alanı Ekle / Güncelle</button>
+            </div>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Homepage Video Editor Modal -->
+      <dialog id="adm-video-editor" class="adm-dialog" aria-labelledby="adm-vid-ed-title">
+        <form id="adm-vid-form" class="adm-ed-form" method="dialog">
+          <div class="adm-ed-head">
+            <div>
+              <span class="adm-ed-kicker">ANASAYFA VİDEOLARI</span>
+              <h2 id="adm-vid-ed-title">Video Ekle / Düzenle</h2>
+            </div>
+            <button id="adm-vid-close" class="btn-ghost" type="button">Kapat</button>
+          </div>
+          <div class="adm-ed-body">
+            <div class="adm-ed-section">
+              <div class="adm-row-2">
+                <label>
+                  <span>Video Başlığı (Türkçe) *</span>
+                  <input id="vid-ed-title-tr" type="text" required placeholder="Örn: 5″ DTH Tabanca Saha Testi" />
+                </label>
+                <label>
+                  <span>Video Başlığı (İngilizce)</span>
+                  <input id="vid-ed-title-en" type="text" placeholder="Boşsa Türkçe başlık kullanılır" />
+                </label>
+              </div>
+              <div class="adm-row-2">
+                <label>
+                  <span>Kategori / Etiket (Türkçe)</span>
+                  <input id="vid-ed-tag-tr" type="text" placeholder="Örn: Saha Delgisi" />
+                </label>
+                <label>
+                  <span>Kategori / Etiket (İngilizce)</span>
+                  <input id="vid-ed-tag-en" type="text" placeholder="Örn: Field Drilling" />
+                </label>
+              </div>
+              <label>
+                <span>Açıklama (Türkçe)</span>
+                <textarea id="vid-ed-desc-tr" rows="2"></textarea>
+              </label>
+              <label>
+                <span>Açıklama (İngilizce)</span>
+                <textarea id="vid-ed-desc-en" rows="2"></textarea>
+              </label>
+              <div class="adm-row-2">
+                <label>
+                  <span>Video URL *</span>
+                  <input id="vid-ed-url" type="text" required placeholder="/api/media/... veya /assets/videos/..." />
+                </label>
+                <div class="adm-inline-actions">
+                  <button id="vid-ed-pick" class="btn-ghost btn-sm" type="button">Kütüphaneden Seç</button>
+                  <label class="btn btn-sm adm-upload-label">
+                    <span>Video Yükle</span>
+                    <input id="vid-ed-upload" type="file" accept="video/mp4,video/webm,video/quicktime" hidden />
+                  </label>
+                </div>
+              </div>
+              <div class="adm-row-2">
+                <label>
+                  <span>Kapak Poster Görseli (WebP — opsiyonel)</span>
+                  <input id="vid-ed-poster" type="text" placeholder="Otomatik üretilir veya seçin" />
+                </label>
+                <div class="adm-inline-actions">
+                  <button id="vid-ed-poster-pick" class="btn-ghost btn-sm" type="button">Poster Seç</button>
+                  <label class="btn-ghost btn-sm">
+                    <span>Süre</span>
+                    <input id="vid-ed-duration" type="text" placeholder="00:45" style="width:72px" />
+                  </label>
+                </div>
+              </div>
+              <label class="adm-check">
+                <input id="vid-ed-visible" type="checkbox" checked />
+                <span>Anasayfada görünür</span>
+              </label>
+            </div>
+          </div>
+          <div class="adm-ed-foot">
+            <div class="adm-ed-foot-right">
+              <button id="adm-vid-cancel" class="btn-ghost" type="button">İptal</button>
+              <button class="btn" type="submit">Listeye Ekle / Güncelle</button>
             </div>
           </div>
         </form>

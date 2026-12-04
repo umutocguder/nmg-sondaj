@@ -72,7 +72,7 @@
   <link rel="stylesheet" href="/recommend.css?v=20261204c" />
   <link rel="stylesheet" href="/tech.css?v=20261204c" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/base.css?v=20261204c" />
+  <link rel="stylesheet" href="/base.css?v=20261204d" />
   <link rel="stylesheet" href="/catalog.css?v=20261204c" />
   <link rel="stylesheet" href="/dth3d.css?v=20261204c" />
   <script type="importmap">
@@ -92,6 +92,11 @@
   <meta name="twitter:image" content="https://sondaj.11hopem.com/og-image.png">
 </head>
 <body>
+  <div class="site-bg-video" aria-hidden="true">
+    <video id="siteBgVideo" autoplay muted loop playsinline preload="metadata" disablepictureinpicture poster="/assets/media/bg-production-poster.jpg">
+      <source src="/assets/media/bg-production.mp4" type="video/mp4" />
+    </video>
+  </div>
   <a class="skip" href="#giris" data-t="skip">İçeriğe geç</a>
   <header class="top">
     <a class="top-mark" href="#giris" aria-label="NMG Sondaj"><img src="/logo.svg" alt="NMG Sondaj" width="89" height="26" /></a>
@@ -100,6 +105,7 @@
       <a href="#gruplar" data-t="nav.groups">Ürün grupları</a>
       <a href="#tricone-3d" data-t="nav.tricone3d">3D Tricone</a>
       <a href="#dth-3d" data-t="nav.dth3d">3D DTH</a>
+      <a href="#videolar" data-t="nav.videos">Videolar</a>
       <a href="#rehber" data-t="nav.guide">Birim ve kodlar</a>
       <a href="/urunler/?galeri=1" data-t="nav.gallery">Görseller</a>
       <a href="#teknik" data-t="nav.tech">Teknik</a>
@@ -227,7 +233,7 @@
                 <button id="tricone3d-rotary" class="dth3d-btn" type="button" aria-pressed="true" data-t="tricone3d.rotary">Dönüş Simülasyonu</button>
                 <button id="tricone3d-view" class="dth3d-btn" type="button" aria-pressed="false">Üstten Bakış</button>
                 <button id="tricone3d-reset" class="dth3d-btn" type="button" data-t="dth3d.reset">Sıfırla</button>
-                <a class="dth3d-btn" href="/models/tricone-bit.glb" download="nmg-tricone-bit.glb" data-t="dth3d.download">.GLB İndir</a>
+                <a class="dth3d-btn" href="/models/download/nmg-tricone-bit.glb" download="nmg-tricone-bit.glb" data-t="dth3d.download">.GLB İndir</a>
               </div>
             </div>
           </div>
@@ -277,7 +283,7 @@
                 <button id="dth3d-xray" class="dth3d-btn" type="button" aria-pressed="true" data-t="dth3d.xray">X-Ray Kesit</button>
                 <button id="dth3d-impact" class="dth3d-btn" type="button" aria-pressed="true" data-t="dth3d.impact">Darbe Simülasyonu</button>
                 <button id="dth3d-reset" class="dth3d-btn" type="button" data-t="dth3d.reset">Sıfırla</button>
-                <a class="dth3d-btn" href="/models/dth-hammer.glb" download="nmg-dth-hammer-5in.glb" data-t="dth3d.download">.GLB İndir</a>
+                <a class="dth3d-btn" href="/models/download/nmg-dth-hammer-5in.glb" download="nmg-dth-hammer-5in.glb" data-t="dth3d.download">.GLB İndir</a>
               </div>
             </div>
           </div>
@@ -303,6 +309,15 @@
             </div>
           </aside>
         </div>
+      </div>
+    </section>
+
+    <section class="interval" id="videolar" aria-labelledby="vid-title">
+      <div class="strip lit-hard" aria-hidden="true"></div>
+      <div class="body">
+        <h2 id="vid-title" data-t="videos.title">Videolar</h2>
+        <p class="lede" data-t="videos.lede">Atölyemizdeki imalat süreçlerini ve sahadaki delgi performansını izleyin.</p>
+        <div id="vid-root" class="vid-grid"></div>
       </div>
     </section>
 
@@ -423,13 +438,12 @@
     <div class="f"><span data-t="foot.copy">© 1995–2026 NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti.</span><span class="foot-docs"><a href="/katalog/nmg-el-kitabi-2014.pdf" data-t="foot.docs">Teknik dökümanlar (PDF)</a> · <a href="/marka-sunumu/" data-t="foot.brand">Kurumsal kimlik</a></span><span class="credit">Created by <a href="https://11hopem.com" target="_blank" rel="noopener noreferrer">11Hopem</a></span></div>
   </footer>
 
-  <script type="module" src="/theme.js?v=20261204c"></script>
+  <script type="module" src="/theme.js?v=20261204d"></script>
   <script type="module" src="/site.js?v=20261204c"></script>
   <script type="module" src="/site-cms.js?v=20261204c"></script>
   <script type="module" src="/handbook.js?v=20261204c"></script>
   <script type="module" src="/recommend.js?v=20261204c"></script>
   <script type="module" src="/tech.js?v=20261204c"></script>
-  <script type="module" src="/tricone3d.js?v=20261204c"></script>
-  <script type="module" src="/dth3d.js?v=20261204c"></script>
+  <script type="module" src="/lazy3d.js?v=20261204c"></script>
 </body>
 </html>

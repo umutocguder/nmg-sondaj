@@ -16,6 +16,7 @@ export const CMS_TEXT_GROUPS = [
       { key: 'nav.groups', label: 'Menü: Ürün Grupları', type: 'text' },
       { key: 'nav.tricone3d', label: 'Menü: 3D Tricone', type: 'text' },
       { key: 'nav.dth3d', label: 'Menü: 3D DTH', type: 'text' },
+      { key: 'nav.videos', label: 'Menü: Videolar', type: 'text' },
       { key: 'nav.guide', label: 'Menü: Birim ve Kodlar', type: 'text' },
       { key: 'nav.gallery', label: 'Menü: Görseller', type: 'text' },
       { key: 'nav.tech', label: 'Menü: Teknik', type: 'text' },
@@ -88,7 +89,9 @@ export const CMS_TEXT_GROUPS = [
       { key: 'tricone3d.title', label: '3D Tricone Başlığı', type: 'text' },
       { key: 'tricone3d.lede', label: '3D Tricone Açıklaması', type: 'textarea' },
       { key: 'dth3d.title', label: '3D DTH Başlığı', type: 'text' },
-      { key: 'dth3d.lede', label: '3D DTH Açıklaması', type: 'textarea' }
+      { key: 'dth3d.lede', label: '3D DTH Açıklaması', type: 'textarea' },
+      { key: 'videos.title', label: 'Videolar Bölümü Başlığı', type: 'text' },
+      { key: 'videos.lede', label: 'Videolar Bölümü Açıklaması', type: 'textarea' }
     ]
   },
   {
