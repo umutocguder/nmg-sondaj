@@ -751,3 +751,82 @@ test('videoInfo, video upload with poster, Range streaming, and homepage/product
   assert.equal(pubCfg.videos.length, 1);
   assert.equal(pubCfg.videos[0].title.en, 'Field Drilling Test');
 });
+
+test('Admin background video and blur CMS config updates, clamps, serves publicly, and resets', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin' }, secret);
+  const store = new Map();
+  const cmsDb = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            run: async () => {
+              if (sql.includes('INSERT INTO site_settings')) store.set(args[0], args[1]);
+              if (sql.includes('DELETE FROM site_settings')) store.delete(args[0]);
+              return { success: true };
+            }
+          };
+        },
+        all: async () => ({
+          results: [...store.entries()].map(([key, value_json]) => ({ key, value_json }))
+        })
+      };
+    }
+  };
+
+  const upd = await siteConfigPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/site-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({
+        bgVideo: { enabled: true, url: '/api/media/products/bg/custom.mp4', blurPx: 14 }
+      })
+    }),
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: cmsDb },
+    waitUntil: () => {}
+  });
+  assert.equal(upd.status, 200);
+  const updBody = await upd.json();
+  assert.deepEqual(updBody.bgVideo, {
+    enabled: true,
+    url: '/api/media/products/bg/custom.mp4',
+    poster: '',
+    blurPx: 14
+  });
+
+  const clamped = await siteConfigPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/site-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({
+        bgVideo: { enabled: false, url: 'javascript:alert(1)', blurPx: 99 }
+      })
+    }),
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: cmsDb },
+    waitUntil: () => {}
+  });
+  assert.equal(clamped.status, 200);
+  const pub = await (await publicSiteConfigGet({ env: { DB: cmsDb } })).json();
+  assert.equal(pub.bgVideo.enabled, false);
+  assert.equal(pub.bgVideo.url, '/assets/media/bg-production.mp4');
+  assert.equal(pub.bgVideo.blurPx, 30);
+
+  const reset = await siteConfigPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/site-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({ action: 'reset_bg_video' })
+    }),
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: cmsDb },
+    waitUntil: () => {}
+  });
+  assert.equal(reset.status, 200);
+  const pubReset = await (await publicSiteConfigGet({ env: { DB: cmsDb } })).json();
+  assert.deepEqual(pubReset.bgVideo, {
+    enabled: true,
+    url: '/assets/media/bg-production.mp4',
+    poster: '/assets/media/bg-production-poster.jpg',
+    blurPx: 7
+  });
+});

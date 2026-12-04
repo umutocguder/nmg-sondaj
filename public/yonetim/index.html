@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;700;800&family=Fira+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/base.css?v=20261204f" />
-  <link rel="stylesheet" href="/yonetim/admin.css?v=20261204c" />
+  <link rel="stylesheet" href="/base.css?v=20261204g" />
+  <link rel="stylesheet" href="/yonetim/admin.css?v=20261204g" />
 </head>
 <body>
   <header class="top">
@@ -120,8 +120,51 @@
         <div id="adm-layout-list" class="adm-stack-list"></div>
       </section>
 
-      <!-- Homepage Videos View -->
+      <!-- Homepage & Background Videos View -->
       <section id="adm-videos-panel" class="adm-panel" hidden>
+        <article class="adm-bgvid-card" aria-labelledby="adm-bgvid-title">
+          <div class="adm-media-head">
+            <div>
+              <h2 id="adm-bgvid-title">Site Arka Plan Videosu ve Bulanıklık Ayarı</h2>
+              <p class="adm-muted">Tüm sitenin arka planında sessiz döngüde oynayan videoyu değiştirin ve bulanıklık oranını ayarlayın (MP4/WebM/MOV, en fazla 25 MB).</p>
+            </div>
+            <div class="adm-photo-tools">
+              <button id="bgvid-reset" class="btn-ghost" type="button">Varsayılana Sıfırla</button>
+              <button id="bgvid-save" class="btn" type="button">Arka Planı Kaydet ve Yayınla</button>
+            </div>
+          </div>
+          <div class="adm-bgvid-grid">
+            <div class="adm-bgvid-fields">
+              <label class="adm-check">
+                <input id="bgvid-enabled" type="checkbox" checked />
+                <span>Arka plan videosu sitede aktif</span>
+              </label>
+              <label>
+                <span>Video Adresi (/assets/..., /api/media/... veya https://)</span>
+                <input id="bgvid-url" type="text" placeholder="/assets/media/bg-production.mp4" />
+              </label>
+              <div class="adm-inline-actions">
+                <label class="btn-ghost btn-sm adm-upload-label">
+                  <span>Yeni Video Yükle (R2)</span>
+                  <input id="bgvid-upload" type="file" accept="video/mp4,video/webm,video/quicktime" hidden />
+                </label>
+                <button id="bgvid-pick" class="btn-ghost btn-sm" type="button">Kütüphaneden Video Seç</button>
+              </div>
+              <label>
+                <span>Bulanıklık Oranı (<output id="bgvid-blur-out">7 px</output>)</span>
+                <div class="adm-bgvid-range-row">
+                  <input id="bgvid-blur" type="range" min="0" max="30" step="1" value="7" />
+                  <small class="adm-muted">0 px (Net) — 30 px (Çok Bulanık)</small>
+                </div>
+              </label>
+            </div>
+            <div class="adm-bgvid-preview">
+              <video id="bgvid-preview-video" autoplay muted loop playsinline preload="metadata"></video>
+              <div id="bgvid-preview-scrim" class="adm-bgvid-preview-scrim">Canlı Bulanıklık Önizleme</div>
+            </div>
+          </div>
+        </article>
+
         <div class="adm-media-head">
           <div>
             <h2>Anasayfa Saha &amp; Üretim Videoları</h2>
@@ -578,6 +621,6 @@
     <span>Created by <a href="https://11hopem.com" target="_blank" rel="noopener">11Hopem</a></span>
   </footer>
 
-  <script type="module" src="/yonetim/admin.js?v=20261204e"></script>
+  <script type="module" src="/yonetim/admin.js?v=20261204g"></script>
 </body>
 </html>

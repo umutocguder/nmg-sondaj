@@ -28,10 +28,11 @@ export function loadSiteConfig() {
         return {
           layout: data?.layout || { sections: [], customSections: [] },
           texts: data?.texts && typeof data.texts === 'object' ? data.texts : {},
-          videos: Array.isArray(data?.videos) ? data.videos : []
+          videos: Array.isArray(data?.videos) ? data.videos : [],
+          bgVideo: data?.bgVideo && typeof data.bgVideo === 'object' ? data.bgVideo : null
         };
       } catch {
-        return { layout: { sections: [], customSections: [] }, texts: {}, videos: [] };
+        return { layout: { sections: [], customSections: [] }, texts: {}, videos: [], bgVideo: null };
       } finally {
         window.clearTimeout(timer);
       }
@@ -289,8 +290,60 @@ export async function renderHomepageVideos(config) {
   });
 }
 
+/**
+ * Applies ambient background video source, visibility, and blur radius from CMS configuration.
+ * @param {{ bgVideo?: { enabled?: boolean, url?: string, poster?: string, blurPx?: number } | null }} config
+ */
+export function applyBgVideoConfig(config) {
+  const cfg = config?.bgVideo;
+  if (!cfg || typeof cfg !== 'object') return;
+  const wrap = document.querySelector('.site-bg-video');
+  const video = document.getElementById('siteBgVideo');
+  if (!wrap || !video) return;
+
+  if (cfg.enabled === false) {
+    wrap.hidden = true;
+    video.pause();
+    return;
+  }
+
+  wrap.hidden = false;
+  const blurNum = Number(cfg.blurPx);
+  if (Number.isFinite(blurNum)) {
+    const clamped = Math.max(0, Math.min(30, Math.round(blurNum)));
+    document.documentElement.style.setProperty('--bg-video-blur', `${clamped}px`);
+  }
+
+  const nextUrl = String(cfg.url || '').trim();
+  const safeUrl =
+    nextUrl.startsWith('/assets/') || nextUrl.startsWith('/api/media/') || nextUrl.startsWith('https://')
+      ? nextUrl
+      : '';
+  const sourceEl = video.querySelector('source');
+  const currentUrl = sourceEl?.getAttribute('src') || video.getAttribute('src') || '';
+
+  if (safeUrl && safeUrl !== currentUrl) {
+    const nextPoster = String(cfg.poster || '').trim();
+    if (nextPoster && (nextPoster.startsWith('/assets/') || nextPoster.startsWith('/api/media/') || nextPoster.startsWith('https://'))) {
+      video.poster = nextPoster;
+    } else {
+      video.removeAttribute('poster');
+    }
+    if (sourceEl) sourceEl.setAttribute('src', safeUrl);
+    video.src = safeUrl;
+    video.load();
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      video.muted = true;
+      const p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+  }
+}
+
 async function hydrateSiteCms() {
   const config = await loadSiteConfig();
+  applyBgVideoConfig(config);
   applyCmsTexts(config);
   applyCmsLayout(config);
   await renderHomepageVideos(config);

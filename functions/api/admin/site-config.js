@@ -8,6 +8,7 @@ import { jsonResponse, logCloudAudit, requireAdmin } from '../../_lib/adminUtils
 import {
   buildSiteConfigFromRows,
   ensureCmsSchema,
+  normalizeBgVideo,
   normalizeHomepageVideos,
   normalizeLayoutConfig,
   normalizeTextOverrides
@@ -74,6 +75,13 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: true, ...buildSiteConfigFromRows(res?.results || []) }, 200);
   }
 
+  if (body?.action === 'reset_bg_video') {
+    await env.DB.prepare('DELETE FROM site_settings WHERE key = ?').bind('bg_video').run();
+    context.waitUntil(logCloudAudit('telemetry_logs', 'admin_bg_video_reset', {}));
+    const res = await env.DB.prepare('SELECT key, value_json FROM site_settings').all();
+    return jsonResponse({ ok: true, ...buildSiteConfigFromRows(res?.results || []) }, 200);
+  }
+
   const upsertSetting = async (key, value) => {
     await env.DB.prepare(`
       INSERT INTO site_settings (key, value_json, updated_at)
@@ -111,6 +119,17 @@ export async function onRequestPost(context) {
     context.waitUntil(
       logCloudAudit('telemetry_logs', 'admin_videos_update', {
         videoCount: cleanVideos.length
+      })
+    );
+  }
+
+  if (body?.bgVideo && typeof body.bgVideo === 'object') {
+    const cleanBg = normalizeBgVideo(body.bgVideo);
+    await upsertSetting('bg_video', cleanBg);
+    context.waitUntil(
+      logCloudAudit('telemetry_logs', 'admin_bg_video_update', {
+        enabled: cleanBg.enabled,
+        blurPx: cleanBg.blurPx
       })
     );
   }

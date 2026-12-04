@@ -243,10 +243,47 @@ export function normalizeHomepageVideos(rawVideos = []) {
   return out;
 }
 
+export const DEFAULT_BG_VIDEO = {
+  enabled: true,
+  url: '/assets/media/bg-production.mp4',
+  poster: '/assets/media/bg-production-poster.jpg',
+  blurPx: 7
+};
+
+/**
+ * Normalizes site-wide ambient background video configuration managed via CMS site_settings.
+ * @param {unknown} raw
+ * @returns {{ enabled: boolean, url: string, poster: string, blurPx: number }}
+ */
+export function normalizeBgVideo(raw = {}) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const enabled = src.enabled !== false;
+
+  const isSafeMediaUrl = (val) =>
+    val.startsWith('/assets/') || val.startsWith('/api/media/') || val.startsWith('https://');
+
+  const rawUrl = String(src.url || '').trim().slice(0, 400);
+  const url = isSafeMediaUrl(rawUrl) ? rawUrl : DEFAULT_BG_VIDEO.url;
+
+  const rawPoster = String(src.poster || '').trim().slice(0, 400);
+  const poster = isSafeMediaUrl(rawPoster)
+    ? rawPoster
+    : url === DEFAULT_BG_VIDEO.url
+      ? DEFAULT_BG_VIDEO.poster
+      : '';
+
+  const numBlur = Number(src.blurPx);
+  const blurPx = Number.isFinite(numBlur)
+    ? Math.max(0, Math.min(30, Math.round(numBlur)))
+    : DEFAULT_BG_VIDEO.blurPx;
+
+  return { enabled, url, poster, blurPx };
+}
+
 /**
  * Loads merged site CMS configuration from D1 site_settings rows.
  * @param {Array<Record<string, any>>} rows
- * @returns {{ layout: { sections: Array<any>, customSections: Array<any> }, texts: Record<string, any>, videos: Array<Record<string, any>> }}
+ * @returns {{ layout: { sections: Array<any>, customSections: Array<any> }, texts: Record<string, any>, videos: Array<Record<string, any>>, bgVideo: { enabled: boolean, url: string, poster: string, blurPx: number } }}
  */
 export function buildSiteConfigFromRows(rows = []) {
   const rowMap = new Map();
@@ -256,7 +293,8 @@ export function buildSiteConfigFromRows(rows = []) {
   const layout = normalizeLayoutConfig(rowMap.get('layout') || {});
   const texts = normalizeTextOverrides(rowMap.get('texts') || {});
   const videos = normalizeHomepageVideos(rowMap.get('videos') || []);
-  return { layout, texts, videos };
+  const bgVideo = normalizeBgVideo(rowMap.get('bg_video') || {});
+  return { layout, texts, videos, bgVideo };
 }
 
 export { rowToCatalogCategory } from './adminUtils.js';
