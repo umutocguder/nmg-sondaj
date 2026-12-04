@@ -1,1 +1,21 @@
-[]
+[
+  {
+    "id": "surtunme-kaynagi-tij-imalati",
+    "title": {
+      "tr": "Sondaj Tiji Sürtünme Kaynağı ve İşleme",
+      "en": "Drill Pipe Friction Welding & Machining"
+    },
+    "desc": {
+      "tr": "Ankara üretim tesisimizde yüksek devirli sürtünme kaynağı ile sondaj tiji başlık birleştirme ve sıcak kaynak çapağı tornalama süreci.",
+      "en": "High-RPM friction welding of threaded drill rod tool joints and post-weld flash turning at our Ankara manufacturing facility."
+    },
+    "tag": {
+      "tr": "Üretim Tesisi",
+      "en": "Manufacturing"
+    },
+    "url": "/assets/videos/surtunme-kaynagi-tij-imalati.mp4",
+    "poster": "/assets/videos/surtunme-kaynagi-tij-imalati-poster.webp",
+    "duration": "01:57",
+    "visible": true
+  }
+]

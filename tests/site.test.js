@@ -394,3 +394,27 @@ test('videos: homepage section and admin panel controls are present', () => {
   assert.match(admin, /id="adm-video-editor"/);
   assert.match(admin, /id="ed-vid-file"/);
 });
+
+test('videos: static video entries reference existing optimized assets under CF 25 MiB limit', () => {
+  const list = JSON.parse(read('data/videos.json'));
+  assert.ok(Array.isArray(list) && list.length > 0, 'videos.json must contain at least one video');
+  const maxBytes = 25 * 1024 * 1024;
+  const trChars = /[çğıöşüÇĞİÖŞÜ]/;
+  for (const item of list) {
+    assert.ok(item.id && item.url, `video ${item.id} requires id and url`);
+    assert.ok(item.title?.tr && item.title?.en, `video ${item.id} requires bilingual title`);
+    assert.ok(!trChars.test(item.title.en), `video ${item.id} English title contains Turkish characters`);
+    assert.ok(!trChars.test(item.desc?.en || ''), `video ${item.id} English desc contains Turkish characters`);
+    assert.ok(!trChars.test(item.tag?.en || ''), `video ${item.id} English tag contains Turkish characters`);
+    if (String(item.url).startsWith('/')) {
+      const videoPath = path.join(PUB, item.url.slice(1));
+      assert.ok(fs.existsSync(videoPath), `missing video file ${item.url}`);
+      const size = fs.statSync(videoPath).size;
+      assert.ok(size > 0 && size < maxBytes, `video ${item.url} exceeds 25 MiB (${size} bytes)`);
+    }
+    if (String(item.poster || '').startsWith('/')) {
+      const posterPath = path.join(PUB, item.poster.slice(1));
+      assert.ok(fs.existsSync(posterPath), `missing poster file ${item.poster}`);
+    }
+  }
+});
