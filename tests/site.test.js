@@ -377,9 +377,20 @@ test('server: /urunler/ serves the catalog page and data files have the right ty
 });
 
 test('js: every client module parses with valid ES syntax', () => {
-  const files = ['site.i18n.js', 'site.js', 'i18n.js', 'catalog.js', 'handbook.js', 'guide.js', 'tech.js', 'recommend.js', 'dth3d.js', 'dth3d.data.js', 'tricone3d.js', 'tricone3d.data.js', 'site-cms.js', 'lazy3d.js'];
+  const files = ['site.i18n.js', 'site.js', 'i18n.js', 'catalog.js', 'handbook.js', 'guide.js', 'tech.js', 'recommend.js', 'dth3d.js', 'dth3d.data.js', 'tricone3d.js', 'tricone3d.data.js', 'site-cms.js', 'lazy3d.js', 'yonetim/admin.js', 'yonetim/cms-admin.js', 'yonetim/cms-fields.js'];
   for (const f of files) {
     const r = spawnSync('node', ['--check', path.join(PUB, f)], { encoding: 'utf8' });
     assert.equal(r.status, 0, `${f}: ${r.stderr}`);
   }
+});
+
+test('videos: homepage section and admin panel controls are present', () => {
+  const home = read('index.html');
+  assert.match(home, /id="videolar"/);
+  assert.match(home, /id="vid-root"/);
+  assert.match(home, /data-t="nav\.videos"/);
+  const admin = read('yonetim/index.html');
+  assert.match(admin, /id="adm-videos-panel"/);
+  assert.match(admin, /id="adm-video-editor"/);
+  assert.match(admin, /id="ed-vid-file"/);
 });

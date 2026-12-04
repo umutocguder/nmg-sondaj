@@ -36,6 +36,7 @@ export function initCmsAdmin(ctx) {
     showToast,
     refreshWorkspaceData,
     uploadSingleImage,
+    uploadSingleVideo,
     openMediaPicker
   } = ctx;
 
@@ -44,6 +45,7 @@ export function initCmsAdmin(ctx) {
   let featCatId = null;
   let draftFeaturedIds = [];
   let editingCustomSecId = null;
+  let editingVideoIdx = null;
 
   /* ---------------- Categories & Featured Primary Products ---------------- */
 
@@ -775,9 +777,186 @@ export function initCmsAdmin(ctx) {
     }
   });
 
+  /* ---------------- Homepage Videos Editor ---------------- */
+
+  function renderVideosPanel() {
+    const list = $('adm-videos-list');
+    if (!list) return;
+    const videos = state.videos || [];
+    if (!videos.length) {
+      list.innerHTML = '<p class="adm-muted">Henüz anasayfaya video eklenmedi. "+ Yeni Video Ekle" ile saha veya üretim videosu ekleyebilirsiniz.</p>';
+      return;
+    }
+
+    list.innerHTML = videos
+      .map((v, idx) => {
+        const isVis = v.visible !== false;
+        const thumb = v.poster
+          ? `<img class="adm-row-thumb" src="${esc(resolveImgSrc(v.poster))}" alt="" />`
+          : '<span class="adm-row-nothumb">VİDEO</span>';
+        return `
+          <article class="adm-row-card${isVis ? '' : ' is-hidden-item'}">
+            <div class="adm-row-left">
+              <span class="adm-row-order">#${idx + 1}</span>
+              ${thumb}
+              <div class="adm-row-meta">
+                <strong>${esc(trText(v.title))}</strong>
+                <small>
+                  <code>${esc(v.url)}</code>
+                  ${v.duration ? `<span> · ${esc(v.duration)}</span>` : ''}
+                  ${isVis ? '<span class="adm-pill">Görünür</span>' : '<span class="adm-pill is-warn">Gizli</span>'}
+                </small>
+              </div>
+            </div>
+            <div class="adm-row-actions">
+              <button type="button" class="btn-ghost btn-sm" data-hvid-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn-ghost btn-sm" data-hvid-down="${idx}" ${idx === videos.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn-ghost btn-sm" data-hvid-toggle="${idx}">${isVis ? 'Gizle' : 'Göster'}</button>
+              <button type="button" class="btn-ghost btn-sm" data-hvid-edit="${idx}">Düzenle</button>
+              <button type="button" class="btn-danger btn-sm" data-hvid-del="${idx}">Sil</button>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function openVideoEditor(idx = null) {
+    editingVideoIdx = Number.isInteger(idx) ? idx : null;
+    const v = editingVideoIdx !== null ? state.videos[editingVideoIdx] : null;
+    $('adm-vid-ed-title').textContent = v ? 'Videoyu Düzenle' : 'Yeni Video Ekle';
+    $('vid-ed-title-tr').value = v?.title?.tr || '';
+    $('vid-ed-title-en').value = v?.title?.en && v.title.en !== v.title.tr ? v.title.en : '';
+    $('vid-ed-tag-tr').value = v?.tag?.tr || '';
+    $('vid-ed-tag-en').value = v?.tag?.en && v.tag.en !== v.tag.tr ? v.tag.en : '';
+    $('vid-ed-desc-tr').value = v?.desc?.tr || '';
+    $('vid-ed-desc-en').value = v?.desc?.en && v.desc.en !== v.desc.tr ? v.desc.en : '';
+    $('vid-ed-url').value = v?.url || '';
+    $('vid-ed-poster').value = v?.poster || '';
+    $('vid-ed-duration').value = v?.duration || '';
+    $('vid-ed-visible').checked = v ? v.visible !== false : true;
+    $('adm-video-editor').showModal();
+  }
+
+  $('adm-video-new')?.addEventListener('click', () => openVideoEditor(null));
+  $('adm-vid-close')?.addEventListener('click', () => $('adm-video-editor').close());
+  $('adm-vid-cancel')?.addEventListener('click', () => $('adm-video-editor').close());
+
+  $('vid-ed-pick')?.addEventListener('click', () => {
+    openMediaPicker((url) => {
+      $('vid-ed-url').value = url;
+    }, 'video');
+  });
+
+  $('vid-ed-poster-pick')?.addEventListener('click', () => {
+    openMediaPicker((url) => {
+      $('vid-ed-poster').value = url;
+    }, 'image');
+  });
+
+  $('vid-ed-upload')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const slug = $('vid-ed-title-tr').value.trim() || 'videos';
+    try {
+      showToast('Video yükleniyor…');
+      const res = await uploadSingleVideo(file, slug);
+      $('vid-ed-url').value = res.url;
+      if (res.posterUrl && !$('vid-ed-poster').value.trim()) {
+        $('vid-ed-poster').value = res.posterUrl;
+      }
+      await refreshWorkspaceData();
+      showToast('Video R2 deposuna yüklendi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $('adm-vid-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const titleTr = $('vid-ed-title-tr').value.trim();
+    const url = $('vid-ed-url').value.trim();
+    if (!titleTr || !url) return;
+    const item = {
+      id: editingVideoIdx !== null ? state.videos[editingVideoIdx]?.id : undefined,
+      title: { tr: titleTr, en: $('vid-ed-title-en').value.trim() || titleTr },
+      tag: { tr: $('vid-ed-tag-tr').value.trim(), en: $('vid-ed-tag-en').value.trim() || $('vid-ed-tag-tr').value.trim() },
+      desc: { tr: $('vid-ed-desc-tr').value.trim(), en: $('vid-ed-desc-en').value.trim() || $('vid-ed-desc-tr').value.trim() },
+      url,
+      poster: $('vid-ed-poster').value.trim(),
+      duration: $('vid-ed-duration').value.trim(),
+      visible: $('vid-ed-visible').checked
+    };
+    if (!Array.isArray(state.videos)) state.videos = [];
+    if (editingVideoIdx !== null) {
+      state.videos[editingVideoIdx] = item;
+    } else {
+      state.videos.push(item);
+    }
+    $('adm-video-editor').close();
+    renderVideosPanel();
+    showToast('Listeye eklendi. Canlıya almak için "Videoları Kaydet ve Yayınla"ya basın.');
+  });
+
+  $('adm-videos-list')?.addEventListener('click', (e) => {
+    const videos = state.videos || [];
+    const up = e.target.closest('[data-hvid-up]')?.dataset.hvidUp;
+    if (up !== undefined) {
+      const i = Number(up);
+      if (i > 0) {
+        [videos[i - 1], videos[i]] = [videos[i], videos[i - 1]];
+        renderVideosPanel();
+      }
+      return;
+    }
+    const down = e.target.closest('[data-hvid-down]')?.dataset.hvidDown;
+    if (down !== undefined) {
+      const i = Number(down);
+      if (i < videos.length - 1) {
+        [videos[i + 1], videos[i]] = [videos[i], videos[i + 1]];
+        renderVideosPanel();
+      }
+      return;
+    }
+    const tog = e.target.closest('[data-hvid-toggle]')?.dataset.hvidToggle;
+    if (tog !== undefined) {
+      const i = Number(tog);
+      videos[i].visible = videos[i].visible === false;
+      renderVideosPanel();
+      return;
+    }
+    const ed = e.target.closest('[data-hvid-edit]')?.dataset.hvidEdit;
+    if (ed !== undefined) {
+      openVideoEditor(Number(ed));
+      return;
+    }
+    const del = e.target.closest('[data-hvid-del]')?.dataset.hvidDel;
+    if (del !== undefined) {
+      videos.splice(Number(del), 1);
+      renderVideosPanel();
+    }
+  });
+
+  $('adm-videos-save')?.addEventListener('click', async () => {
+    try {
+      const res = await apiJson('/api/admin/site-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ videos: state.videos || [] })
+      });
+      state.videos = Array.isArray(res.videos) ? res.videos : [];
+      renderVideosPanel();
+      showToast('Anasayfa videoları kaydedildi ve yayınlandı.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
   return {
     renderCategoriesPanel,
     renderLayoutPanel,
-    renderTextsPanel
+    renderTextsPanel,
+    renderVideosPanel
   };
 }

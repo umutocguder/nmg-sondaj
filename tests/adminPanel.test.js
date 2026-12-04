@@ -18,7 +18,8 @@ import {
   signSessionToken,
   slugify,
   timingSafeEqual,
-  verifySessionToken
+  verifySessionToken,
+  videoInfo
 } from '../functions/_lib/adminUtils.js';
 import { onRequestPost as loginPost } from '../functions/api/admin/login.js';
 import {
@@ -655,4 +656,98 @@ test('Media proxy serves the photo itself when an older upload has no thumbnail,
   assert.equal((await mediaGet({ params: { key: ['products', 'demo', 'a-t.webp'] }, env: { MEDIA_BUCKET: bucket } })).status, 200);
   assert.equal((await mediaGet({ params: { key: ['products', 'demo', 'b-t.webp'] }, env: { MEDIA_BUCKET: bucket } })).status, 404);
   assert.equal((await mediaGet({ params: { key: ['other', 'a.webp'] }, env: { MEDIA_BUCKET: bucket } })).status, 400);
+});
+
+test('videoInfo, video upload with poster, Range streaming, and homepage/product video config work end to end', async () => {
+  const mp4Bytes = new Uint8Array([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x70, 0x34, 0x32, 0, 0, 0, 0]);
+  const webmBytes = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81, 0x01, 0, 0, 0]);
+  assert.deepEqual(videoInfo(mp4Bytes), { type: 'video/mp4', ext: 'mp4' });
+  assert.deepEqual(videoInfo(webmBytes), { type: 'video/webm', ext: 'webm' });
+  assert.equal(videoInfo(FIX('fake.svg')), null);
+
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin' }, secret);
+  const put = [];
+  const env = {
+    ADMIN_PASSWORD: 'correct-password-123',
+    SESSION_SECRET: secret,
+    MEDIA_BUCKET: { put: async (key, body, opts) => put.push([key, opts.httpMetadata.contentType]) },
+    DB: { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) }
+  };
+
+  const fd = new FormData();
+  fd.append('file', new File([mp4Bytes], 'field-clip.mp4', { type: 'video/mp4' }));
+  fd.append('poster', new File([FIX('img-300x200-alpha.webp')], 'poster.webp', { type: 'image/webp' }));
+  fd.append('productId', 'dth-50');
+  const upRes = await mediaPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/media', {
+      method: 'POST',
+      headers: { Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: fd
+    }),
+    env,
+    waitUntil: () => {}
+  });
+  assert.equal(upRes.status, 200);
+  const upBody = await upRes.json();
+  assert.match(upBody.key, /^products\/dth-50\/\d+-[0-9a-f]{8}\.mp4$/);
+  assert.match(upBody.posterUrl, /^\/api\/media\/products\/dth-50\/\d+-[0-9a-f]{8}-poster\.webp$/);
+  assert.equal(put.length, 2);
+
+  const rangeBucket = {
+    get: async (key, opts) => {
+      if (key !== 'products/demo/clip.mp4') return null;
+      return {
+        body: new Uint8Array([1, 2, 3, 4]),
+        size: 100,
+        range: opts?.range ? { offset: 0, length: 4 } : undefined,
+        httpEtag: '"vid-1"',
+        writeHttpMetadata: (h) => h.set('Content-Type', 'video/mp4')
+      };
+    }
+  };
+  const partialRes = await mediaGet({
+    request: new Request('https://sondaj.11hopem.com/api/media/products/demo/clip.mp4', { headers: { Range: 'bytes=0-3' } }),
+    params: { key: ['products', 'demo', 'clip.mp4'] },
+    env: { MEDIA_BUCKET: rangeBucket }
+  });
+  assert.equal(partialRes.status, 206);
+  assert.equal(partialRes.headers.get('Accept-Ranges'), 'bytes');
+  assert.equal(partialRes.headers.get('Content-Range'), 'bytes 0-3/100');
+
+  const store = new Map();
+  const cmsDb = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            run: async () => {
+              if (sql.includes('INSERT INTO site_settings')) store.set(args[0], args[1]);
+              return { success: true };
+            }
+          };
+        },
+        all: async () => ({
+          results: [...store.entries()].map(([key, value_json]) => ({ key, value_json }))
+        })
+      };
+    }
+  };
+  const cfgRes = await siteConfigPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/site-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({
+        videos: [
+          { title: { tr: 'Saha Delgi Testi', en: 'Field Drilling Test' }, url: '/api/media/products/demo/clip.mp4', poster: '/api/media/products/demo/poster.webp', duration: '00:42' }
+        ]
+      })
+    }),
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: cmsDb },
+    waitUntil: () => {}
+  });
+  assert.equal(cfgRes.status, 200);
+  const pubCfg = await (await publicSiteConfigGet({ env: { DB: cmsDb } })).json();
+  assert.equal(pubCfg.videos.length, 1);
+  assert.equal(pubCfg.videos[0].title.en, 'Field Drilling Test');
 });
