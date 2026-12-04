@@ -87,8 +87,8 @@ a { color: inherit; text-underline-offset: 0.2em; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(18px) saturate(1.12);
-  transform: scale(1.08);
+  filter: blur(7px) saturate(1.08);
+  transform: scale(1.04);
   will-change: transform;
 }
 .site-bg-video::after {
@@ -97,20 +97,20 @@ a { color: inherit; text-underline-offset: 0.2em; }
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(244, 247, 248, 0.72) 0%,
-    rgba(244, 247, 248, 0.62) 50%,
-    rgba(244, 247, 248, 0.76) 100%
+    rgba(244, 247, 248, 0.68) 0%,
+    rgba(244, 247, 248, 0.56) 50%,
+    rgba(244, 247, 248, 0.72) 100%
   );
 }
 :root[data-mode='dark'] .site-bg-video video {
-  filter: blur(18px) brightness(0.75) saturate(1.15);
+  filter: blur(7px) brightness(0.84) saturate(1.1);
 }
 :root[data-mode='dark'] .site-bg-video::after {
   background: linear-gradient(
     180deg,
-    rgba(14, 20, 25, 0.68) 0%,
-    rgba(14, 20, 25, 0.56) 50%,
-    rgba(14, 20, 25, 0.72) 100%
+    rgba(14, 20, 25, 0.58) 0%,
+    rgba(14, 20, 25, 0.44) 50%,
+    rgba(14, 20, 25, 0.62) 100%
   );
 }
 

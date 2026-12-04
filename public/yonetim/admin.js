@@ -378,6 +378,7 @@ function renderEditorVideos() {
   }
   $('adm-ed-delete').hidden = isNew;
   $('ed-upload-progress').hidden = true;
+  $('ed-vid-progress').hidden = true;
   $('adm-editor').showModal();
 }
 
@@ -433,8 +434,68 @@ async function uploadSingleImage(rawFile, productId) {
   return data;
 }
 
+async function captureVideoPoster(file) {
+  const objectUrl = URL.createObjectURL(file);
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  video.src = objectUrl;
+  try {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('timeout')), 4000);
+      video.addEventListener('loadeddata', () => { clearTimeout(timer); resolve(); }, { once: true });
+      video.addEventListener('error', () => { clearTimeout(timer); reject(new Error('decode')); }, { once: true });
+    });
+    const seekTime = Math.min(0.5, (video.duration || 1) * 0.25);
+    if (seekTime > 0 && Number.isFinite(seekTime)) {
+      video.currentTime = seekTime;
+      await new Promise((resolve) => {
+        const t = setTimeout(resolve, 1500);
+        video.addEventListener('seeked', () => { clearTimeout(t); resolve(); }, { once: true });
+      });
+    }
+    const maxW = 960;
+    const vw = video.videoWidth || 1280;
+    const vh = video.videoHeight || 720;
+    const scale = Math.min(1, maxW / Math.max(vw, vh));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(vw * scale));
+    canvas.height = Math.max(1, Math.round(vh * scale));
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.8));
+    if (!blob) return null;
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, '')}-poster.webp`, { type: 'image/webp' });
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+async function uploadSingleVideo(rawFile, productId) {
+  if (rawFile.size > 25 * 1024 * 1024) {
+    throw new Error(`${rawFile.name}: video 25 MB sınırını aşıyor. Önce optimize-media ile küçültün.`);
+  }
+  const poster = await captureVideoPoster(rawFile);
+  const fd = new FormData();
+  fd.append('file', rawFile);
+  if (poster) fd.append('poster', poster);
+  if (productId) fd.append('productId', productId);
+  const res = await fetch('/api/admin/media', {
+    method: 'POST',
+    credentials: 'same-origin',
+    body: fd
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `${rawFile.name} yüklenemedi`);
+  }
+  return data;
+}
+
 async function uploadBatchFiles(files, productId, progressEl, onEachUploaded) {
-  const list = [...files].filter((f) => f.type.startsWith('image/'));
+  const list = [...files].filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));
   if (!list.length) return;
   progressEl.hidden = false;
   let uploaded = 0;
@@ -444,7 +505,9 @@ async function uploadBatchFiles(files, productId, progressEl, onEachUploaded) {
     const rawFile = list[i];
     progressEl.textContent = `Optimize ediliyor ve yükleniyor: ${i + 1} / ${list.length} (${rawFile.name})…`;
     try {
-      const data = await uploadSingleImage(rawFile, productId);
+      const data = rawFile.type.startsWith('video/')
+        ? await uploadSingleVideo(rawFile, productId)
+        : await uploadSingleImage(rawFile, productId);
       uploaded += 1;
       if (onEachUploaded) onEachUploaded(data);
     } catch (err) {
@@ -452,21 +515,28 @@ async function uploadBatchFiles(files, productId, progressEl, onEachUploaded) {
     }
   }
 
-  progressEl.textContent = `${uploaded} fotoğraf başarıyla yüklendi.${failed.length ? ` Yüklenemeyenler: ${failed.join(' · ')}` : ''}`;
+  progressEl.textContent = `${uploaded} dosya başarıyla yüklendi.${failed.length ? ` Yüklenemeyenler: ${failed.join(' · ')}` : ''}`;
   if (!uploaded && failed.length) throw new Error(failed.join(' · '));
 }
 
-function openMediaPicker(onSelect) {
+function openMediaPicker(onSelect, filterType = 'image') {
   pickerCallback = onSelect;
   const grid = $('adm-picker-grid');
-  grid.innerHTML = state.mediaAssets.length
-    ? state.mediaAssets.map((a) => `
+  const items = state.mediaAssets.filter((a) => {
+    if (filterType === 'video') return isVideoAsset(a);
+    if (filterType === 'image') return !isVideoAsset(a);
+    return true;
+  });
+  grid.innerHTML = items.length
+    ? items.map((a) => `
         <button type="button" class="adm-pick-item" data-pick-url="${esc(a.url)}">
-          <img src="${esc(resolveImgSrc(a.url))}" alt="" loading="lazy" />
+          ${isVideoAsset(a)
+            ? `<video src="${esc(a.url)}" preload="metadata" muted playsinline></video>`
+            : `<img src="${esc(resolveImgSrc(a.url))}" alt="" loading="lazy" />`}
           <span>${esc(a.filename)}</span>
         </button>
       `).join('')
-    : '<p class="adm-muted">Henüz R2 medya kütüphanesinde fotoğraf yok.</p>';
+    : '<p class="adm-muted">Bu türde henüz R2 medya kaydı yok.</p>';
   $('adm-picker').showModal();
 }
 
@@ -713,7 +783,62 @@ function bindEvents() {
         state.draftImages.push({ url, cap: '' });
         renderEditorGallery();
       }
-    });
+    }, 'image');
+  });
+
+  $('ed-videos-list')?.addEventListener('input', (e) => {
+    const ti = e.target.dataset.vidTitle;
+    const ui = e.target.dataset.vidUrl;
+    if (ti !== undefined) {
+      const val = e.target.value;
+      state.draftVideos[Number(ti)].title = { tr: val, en: val };
+    }
+    if (ui !== undefined) {
+      state.draftVideos[Number(ui)].url = e.target.value.trim();
+    }
+  });
+
+  $('ed-videos-list')?.addEventListener('click', (e) => {
+    const upIdx = e.target.closest('[data-vid-up]')?.dataset.vidUp;
+    if (upIdx !== undefined) {
+      const i = Number(upIdx);
+      if (i > 0) {
+        [state.draftVideos[i - 1], state.draftVideos[i]] = [state.draftVideos[i], state.draftVideos[i - 1]];
+        renderEditorVideos();
+      }
+      return;
+    }
+    const delIdx = e.target.closest('[data-vid-del]')?.dataset.vidDel;
+    if (delIdx !== undefined) {
+      state.draftVideos.splice(Number(delIdx), 1);
+      renderEditorVideos();
+    }
+  });
+
+  $('ed-vid-pick')?.addEventListener('click', () => {
+    openMediaPicker((url) => {
+      if (!state.draftVideos.some((v) => v.url === url)) {
+        state.draftVideos.push({ url, poster: '', title: { tr: '', en: '' } });
+        renderEditorVideos();
+      }
+    }, 'video');
+  });
+
+  $('ed-vid-file')?.addEventListener('change', async (e) => {
+    const files = e.target.files;
+    e.target.value = '';
+    if (!files?.length) return;
+    const slug = $('ed-id').value.trim() || $('ed-name-tr').value.trim() || 'product';
+    try {
+      await uploadBatchFiles(files, slug, $('ed-vid-progress'), (res) => {
+        state.draftVideos.push({ url: res.url, poster: res.posterUrl || '', title: { tr: '', en: '' } });
+        renderEditorVideos();
+      });
+      await refreshWorkspaceData();
+      showToast('Videolar ürüne eklendi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
   });
 
   $('adm-pick-close').addEventListener('click', () => $('adm-picker').close());
@@ -759,7 +884,8 @@ function bindEvents() {
       text,
       specs: state.draftSpecs.filter(([l, v]) => l.trim() || v.trim()),
       imgs: state.draftImages.map((x) => x.url),
-      caps: state.draftImages.map((x) => x.cap || '')
+      caps: state.draftImages.map((x) => x.cap || ''),
+      videos: state.draftVideos.filter((v) => v.url && v.url.trim())
     };
 
     try {
@@ -789,6 +915,7 @@ async function boot() {
     showToast,
     refreshWorkspaceData,
     uploadSingleImage,
+    uploadSingleVideo,
     openMediaPicker
   });
   try {
