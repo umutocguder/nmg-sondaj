@@ -15,9 +15,11 @@ const state = {
   mediaAssets: [],
   layout: { sections: [], customSections: [] },
   texts: {},
+  videos: [],
   editingId: null,
   draftImages: [],
-  draftSpecs: []
+  draftSpecs: [],
+  draftVideos: []
 };
 
 let cmsHandlers = null;
@@ -57,6 +59,14 @@ function formatBytes(bytes) {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
   return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function isVideoAsset(assetOrUrl) {
+  if (assetOrUrl && typeof assetOrUrl === 'object') {
+    if (String(assetOrUrl.content_type || '').startsWith('video/')) return true;
+    return /\.(mp4|webm|mov)(\?|$)/i.test(String(assetOrUrl.url || ''));
+  }
+  return /\.(mp4|webm|mov)(\?|$)/i.test(String(assetOrUrl || ''));
 }
 
 let toastTimer = null;
@@ -160,6 +170,7 @@ function renderProductGrid() {
           ${thumbSrc ? `<img src="${esc(thumbSrc)}" alt="" loading="lazy" decoding="async" />` : '<span class="adm-card-noimg">FOTO YOK</span>'}
           <div class="adm-card-badges">
             <span class="adm-badge">${imgCount} foto</span>
+            ${Array.isArray(p.videos) && p.videos.length ? `<span class="adm-badge">${p.videos.length} video</span>` : ''}
             ${isFeatured ? '<span class="adm-badge is-custom">★ Ana</span>' : isCustom ? '<span class="adm-badge is-custom">Panel</span>' : ''}
           </div>
         </div>
@@ -177,23 +188,29 @@ function renderProductGrid() {
 function renderMediaGrid() {
   const grid = $('adm-media-grid');
   if (!state.mediaAssets.length) {
-    grid.innerHTML = '<p class="adm-muted">R2 medya deposunda henüz yüklenmiş fotoğraf yok.</p>';
+    grid.innerHTML = '<p class="adm-muted">R2 medya deposunda henüz yüklenmiş medya yok.</p>';
     return;
   }
-  grid.innerHTML = state.mediaAssets.map((a) => `
-    <article class="adm-media-card">
-      <img src="${esc(a.url)}" alt="${esc(a.filename)}" loading="lazy" />
-      <div class="adm-media-meta">
-        <strong>${esc(a.filename)}</strong>
-        <span>${formatBytes(a.size_bytes)} · ${esc(a.product_id || 'genel')}</span>
-        <code>${esc(a.url)}</code>
-      </div>
-      <div class="adm-media-actions">
-        <button type="button" class="btn-ghost btn-sm" data-copy-url="${esc(a.url)}">Linki Kopyala</button>
-        <button type="button" class="btn-danger btn-sm" data-del-media="${esc(a.key)}">Sil</button>
-      </div>
-    </article>
-  `).join('');
+  grid.innerHTML = state.mediaAssets.map((a) => {
+    const isVid = isVideoAsset(a);
+    const preview = isVid
+      ? `<video src="${esc(a.url)}" preload="metadata" muted playsinline></video>`
+      : `<img src="${esc(resolveImgSrc(a.url))}" alt="${esc(a.filename)}" loading="lazy" />`;
+    return `
+      <article class="adm-media-card">
+        ${preview}
+        <div class="adm-media-meta">
+          <strong>${isVid ? '[VİDEO] ' : ''}${esc(a.filename)}</strong>
+          <span>${formatBytes(a.size_bytes)} · ${esc(a.product_id || 'genel')}</span>
+          <code>${esc(a.url)}</code>
+        </div>
+        <div class="adm-media-actions">
+          <button type="button" class="btn-ghost btn-sm" data-copy-url="${esc(a.url)}">Linki Kopyala</button>
+          <button type="button" class="btn-danger btn-sm" data-del-media="${esc(a.key)}">Sil</button>
+        </div>
+      </article>
+    `;
+  }).join('');
 }
 
 function renderActiveTab() {
@@ -203,6 +220,8 @@ function renderActiveTab() {
     cmsHandlers?.renderCategoriesPanel();
   } else if (state.tab === 'layout') {
     cmsHandlers?.renderLayoutPanel();
+  } else if (state.tab === 'videos') {
+    cmsHandlers?.renderVideosPanel();
   } else if (state.tab === 'texts') {
     cmsHandlers?.renderTextsPanel();
   } else {
@@ -218,6 +237,7 @@ function switchTab(nextTab) {
   $('adm-products-panel').hidden = nextTab !== 'products' && nextTab !== 'deleted';
   $('adm-categories-panel').hidden = nextTab !== 'categories';
   $('adm-layout-panel').hidden = nextTab !== 'layout';
+  $('adm-videos-panel').hidden = nextTab !== 'videos';
   $('adm-texts-panel').hidden = nextTab !== 'texts';
   $('adm-media-panel').hidden = nextTab !== 'media';
   renderActiveTab();
@@ -235,6 +255,7 @@ async function refreshWorkspaceData() {
   state.mediaAssets = mediaData.assets || [];
   state.layout = siteConfig.layout || { sections: [], customSections: [] };
   state.texts = siteConfig.texts || {};
+  state.videos = Array.isArray(siteConfig.videos) ? siteConfig.videos : [];
   updateStats();
   renderCategorySelects();
   renderActiveTab();
@@ -316,10 +337,37 @@ function openProductEditor(product = null) {
     : [];
   renderEditorSpecs();
 
+function renderEditorVideos() {
+  $('ed-vid-count').textContent = String(state.draftVideos.length);
+  const host = $('ed-videos-list');
+  if (!state.draftVideos.length) {
+    host.innerHTML = '<p class="adm-muted">Henüz ürün videosu eklenmedi.</p>';
+    return;
+  }
+  host.innerHTML = state.draftVideos.map((v, idx) => `
+    <div class="adm-vid-row">
+      <input type="text" data-vid-title="${idx}" value="${esc(trText(v.title))}" placeholder="Video başlığı (opsiyonel)" />
+      <input type="text" data-vid-url="${idx}" value="${esc(v.url)}" placeholder="/api/media/... video URL" />
+      <div class="adm-row-actions">
+        <button type="button" class="btn-ghost btn-sm" data-vid-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="btn-danger btn-sm" data-vid-del="${idx}">Sil</button>
+      </div>
+    </div>
+  `).join('');
+}
+
   const imgs = Array.isArray(product?.imgs) ? product.imgs : [];
   const caps = Array.isArray(product?.caps) ? product.caps : [];
   state.draftImages = imgs.map((url, i) => ({ url, cap: trText(caps[i] || '') }));
   renderEditorGallery();
+
+  const vids = Array.isArray(product?.videos) ? product.videos : [];
+  state.draftVideos = vids.map((v) => ({
+    url: v.url || '',
+    poster: v.poster || '',
+    title: { tr: trText(v.title), en: typeof v.title === 'object' ? (v.title.en || trText(v.title)) : trText(v.title) }
+  }));
+  renderEditorVideos();
 
   const liveLink = $('adm-ed-live-link');
   if (product?.id) {

@@ -13,10 +13,10 @@ Bu doküman, `nmg-sondaj` projesinin teknik mimarisini, mühendislik kuralların
 - **Marka Kimliği**: NMG Sondaj — Endüstriyel Sondaj Ekipmanları, Kaya Delgi & DTH Teknolojileri
 - **Kuruluş**: 1995 (30+ Yıllık Tecrübe)
 - **Tesis & Adres**: Yuvaköy Mah, İvedikköy, 3703. Sk. No:8, 06370 Yenimahalle / Ankara
-- **Telefon & İletişim**: `+90 (312) 354 58 24` (pbx) • `+90 (312) 395 69 68` • Çağrı Merkezi: `444 4 889`
+- **Telefon & İletişim**: `0312 354 58 24` / `+90 (312) 354 58 24`
 - **E-Posta**: `info@nmgsondaj.com.tr`
 - **GitHub Deposu**: `https://github.com/umutocguder/nmg-sondaj` (Private)
-- **Canlı Dağıtım**: `https://sondaj.11hopem.com`
+- **Canlı Dağıtım**: `https://sondaj.11hopem.com` (Cloudflare Pages)
 - **Telif & İmza**: `Created by 11Hopem` • [https://11hopem.com](https://11hopem.com)
 
 ---
@@ -25,7 +25,7 @@ Bu doküman, `nmg-sondaj` projesinin teknik mimarisini, mühendislik kuralların
 - **Frontend**: Vanilla ES Modules, HTML5, CSS3 Modern Flex/Grid (Sıfır harici hantal kütüphane bağımlılığı, ultra hızlı First Contentful Paint).
 - **Mühendislik Motoru (`src/lib/drillingEngine.js`)**:
   - Delgi hızı (ROP) ve kompresör hava debisi (CFM) hesaplama algoritmaları.
-  - 4 temel kategori ekipman veri modeli ve teknik özellikleri.
+  - 3 temel kategori ekipman veri modeli ve teknik özellikleri.
   - Tek kullanımlık kriptografik CAPTCHA motoru ve RFQ girdi doğrulayıcısı.
 - **Telemetri ve Loglama (`src/telemetry/firebaseLogger.js`)**:
   - `hopem-software-cloud` Cloud Firestore REST API üzerinden gerçek zamanlı olay akışı.
@@ -59,3 +59,23 @@ Bu doküman, `nmg-sondaj` projesinin teknik mimarisini, mühendislik kuralların
 - **Statik Kod Kalite & Güvenlik Denetimi**: `npm run lint`
 - **Otomatik Testleri Koşturma**: `npm test`
 - **Otonom Yedek Alma**: `npm run backup`
+- **Medya (Fotoğraf & Video) Optimizasyonu**: `npm run optimize-media -- <dosya_veya_klasor>`
+
+---
+
+## 5. Medya ve Video Optimizasyon Standardı (Zorunlu Performans Kuralı)
+Siteye (ürün kartları, ana sayfa `#videolar` alanı, galeri veya `/yonetim/` R2 deposu) eklenecek **her yeni fotoğraf ve video** performans ve LCP/bandwidth sağlığı için şu standartla küçültülerek yayınlanır:
+
+1. **Fotoğraflar (`WebP`)**:
+   - Büyük görsel en fazla `1400 px` (panel yüklemelerinde max `1800 px`) kenar ölçüsüne indirilir, EXIF yönü düzeltilip metadata temizlenir, `WebP` (`quality=82`, `method=6`) olarak kaydedilir.
+   - Küçük önizleme (`-t.webp`) en fazla `480 px` (`quality=78`) üretilir. Sayfada liste/ızgara içinde her zaman `-t.webp` + `loading="lazy" decoding="async"` kullanılır.
+2. **Videolar (`H.264 MP4 +faststart` + `WebP Poster`)**:
+   - Ham telefon/kamera kayıtları (`.mov`, `.mp4`, yüksek bitrate) doğrudan repoya veya R2'ye konmaz; `npm run optimize-media -- <video_yolu>` (`scripts/optimize_media.py`) ile sıkıştırılır:
+     - Çözünürlük en fazla `1280 px` genişlik (720p), kare hızı `<= 30 fps`, piksel formatı `yuv420p`.
+     - Kodek: `libx264 -profile:v high -crf 26 -preset slow -movflags +faststart` (moov atomu başta — tarayıcı indirmeden anında oynatır/sarar).
+     - Ses varsa `AAC 96 kbps`; sessiz saha kliplerinde ses kanalı çıkarılır (`-an`).
+     - Cloudflare Pages dosya limiti (25 MiB) ve mobil kota dostu hedef boyut: kısa klipler `1–8 MB`, uzun videolar `< 20 MB`.
+   - Her video için otomatik **WebP kapak görseli (`-poster.webp`, `<= 960 px`)** üretilir.
+3. **Sıfır Ön-Yükleme (Zero Initial Video Bytes)**:
+   - Sayfadaki `<video>` etiketlerinde daima `preload="none"` + `poster="..."` (veya oynat butonuna basılınca video yükleyen hafif kart) kullanılır; böylece kullanıcı oynat tuşuna basana kadar tarayıcı sıfır byte video indirir.
+   - R2 akışı (`/api/media/[[key]].js`) HTTP `Range` (`206 Partial Content`, `Accept-Ranges: bytes`) destekler.

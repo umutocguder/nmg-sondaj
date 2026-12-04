@@ -34,6 +34,8 @@ const COPY = {
   items: pick('ürün', 'products'),
   specs: pick('Teknik özellikler', 'Technical specifications'),
   feats: pick('Özellikler', 'Features'),
+  videos: pick('Ürün videoları', 'Product videos'),
+  playVideo: pick('Videoyu oynat', 'Play video'),
   related: pick('İlgili ürünler', 'Related products'),
   same: pick('Bu gruptaki diğer ürünler', 'Other products in this group'),
   featured: pick('Öne çıkan ana ürünler', 'Featured primary products'),
@@ -263,6 +265,16 @@ function viewProduct(p) {
       ${p.caps?.length ? `<p class="ct-cap">${esc(t(p.caps[0]))}</p>` : ''}
       ${imgs.length > 1 ? `<ul class="ct-thumbs">${imgs.map((s, k) => `<li><button type="button" data-i="${k}" aria-label="${esc(COPY.photo)} ${k + 1}"${k === 0 ? ' aria-current="true"' : ''}><img src="${thumb(s)}" alt="" loading="lazy" decoding="async" /></button></li>`).join('')}</ul>` : ''}
     </div>` : '';
+  const videos = Array.isArray(p.videos) ? p.videos.filter((v) => v && v.url) : [];
+  const videosHtml = videos.length
+    ? `<div class="ct-block ct-videos"><h3>${esc(COPY.videos)}</h3><div class="ct-vid-grid">${videos
+        .map((v) => {
+          const vTitle = esc(t(v.title) || name);
+          const vPoster = v.poster ? ` poster="${esc(v.poster)}" preload="none"` : ' preload="metadata"';
+          return `<figure class="ct-vid-card"><video controls playsinline${vPoster}><source src="${esc(v.url)}" /></video>${t(v.title) ? `<figcaption>${vTitle}</figcaption>` : ''}</figure>`;
+        })
+        .join('')}</div></div>`
+    : '';
   const quote = `${href({ urun: name }, '/')}#teklif-al`;
   const keySpecs = specs.length ? `<table class="ct-keyspecs"><caption>${esc(COPY.specs)}</caption><tbody>${specRows(specs)}</tbody></table>` : '';
   return `<nav class="ct-crumbs" aria-label="breadcrumb"><a href="${href({})}">${esc(COPY.title)}</a> <span aria-hidden="true">›</span> <a href="${href({ k: c.id })}">${esc(t(c.name))}</a> <span aria-hidden="true">›</span> <span>${esc(name)}</span></nav>
@@ -277,6 +289,7 @@ function viewProduct(p) {
           <div class="ct-actions"><a class="btn" href="${quote}">${esc(COPY.quote)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a><a class="btn btn-line" href="tel:+903123545824">${esc(COPY.call)}</a></div>
         </div>
       </div>
+      ${videosHtml}
       ${keySpecs ? `<div class="ct-block">${keySpecs}</div>` : ''}
       ${feats.length ? `<div class="ct-block"><h3>${esc(COPY.feats)}</h3><ul class="ct-chips">${feats.map((f) => `<li>${esc(t(f))}</li>`).join('')}</ul></div>` : ''}
       ${tables.map(tableHtml).join('')}

@@ -8,6 +8,7 @@ import {
   jsonResponse,
   logCloudAudit,
   mergeCatalogWithOverrides,
+  normalizeProductVideos,
   requireAdmin,
   rowToCatalogProduct,
   serializeCodeField,
@@ -193,6 +194,7 @@ export async function onRequestPost(context) {
   const related = Array.isArray(body?.related)
     ? body.related.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 20)
     : [];
+  const videosArr = normalizeProductVideos(body?.videos);
 
   const now = new Date().toISOString();
   const sortOrder = Number.isFinite(Number(body?.sortOrder)) ? Number(body.sortOrder) : -10;
@@ -201,8 +203,8 @@ export async function onRequestPost(context) {
     INSERT INTO catalog_products (
       id, cat, code, name_tr, name_en, name_ru,
       cols_json, text_json, specs_json, imgs_json, caps_json, related_json,
-      is_deleted, sort_order, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)
+      is_deleted, sort_order, created_at, updated_at, videos_json
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       cat = excluded.cat,
       code = excluded.code,
@@ -215,6 +217,7 @@ export async function onRequestPost(context) {
       imgs_json = excluded.imgs_json,
       caps_json = excluded.caps_json,
       related_json = excluded.related_json,
+      videos_json = excluded.videos_json,
       is_deleted = 0,
       sort_order = excluded.sort_order,
       updated_at = excluded.updated_at
@@ -234,7 +237,8 @@ export async function onRequestPost(context) {
       JSON.stringify(related),
       sortOrder,
       now,
-      now
+      now,
+      JSON.stringify(videosArr)
     )
     .run();
 

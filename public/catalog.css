@@ -203,3 +203,9 @@
 .gd-checks li { padding: 8px 12px; border-left: 4px solid var(--rule-strong); font-weight: 600; }
 .gd-checks .gd-ok { border-left-color: #2e7d32; }
 .gd-checks .gd-bad { border-left-color: #c62828; background: color-mix(in srgb, #c62828 8%, transparent); }
+
+/* Product videos */
+.ct-vid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.ct-vid-card { margin: 0; border: 2px solid var(--rule-strong); background: var(--paper); }
+.ct-vid-card video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0b1015; }
+.ct-vid-card figcaption { padding: 8px 12px 10px; font-family: var(--cond); font-weight: 700; font-size: 0.98rem; border-top: 1px solid var(--rule); }

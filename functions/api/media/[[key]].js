@@ -28,20 +28,50 @@ export async function onRequestGet(context) {
     return new Response('Media key required.', { status: 400 });
   }
 
-  let obj = await env.MEDIA_BUCKET.get(objectKey);
+  const rangeHeader = context.request?.headers?.get('Range') || '';
+  const isThumb = /-t\.[a-z0-9]+$/i.test(objectKey);
+  let obj = rangeHeader
+    ? await env.MEDIA_BUCKET.get(objectKey, { range: context.request.headers })
+    : await env.MEDIA_BUCKET.get(objectKey);
   // photos uploaded before thumbnails existed have no "-t" object: serve the photo itself
-  if (!obj && /-t\.[a-z0-9]+$/i.test(objectKey)) obj = await env.MEDIA_BUCKET.get(objectKey.replace(/-t(\.[a-z0-9]+)$/i, '$1'));
+  if (!obj && isThumb) {
+    obj = await env.MEDIA_BUCKET.get(objectKey.replace(/-t(\.[a-z0-9]+)$/i, '$1'));
+  }
   if (!obj) {
     return new Response('Not found.', { status: 404 });
   }
 
+  const inferType = (k) => {
+    const lower = k.toLowerCase();
+    if (lower.endsWith('.mp4')) return 'video/mp4';
+    if (lower.endsWith('.webm')) return 'video/webm';
+    if (lower.endsWith('.mov')) return 'video/quicktime';
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+    return 'image/webp';
+  };
+
   const headers = new Headers();
   obj.writeHttpMetadata(headers);
   if (!headers.has('Content-Type')) {
-    headers.set('Content-Type', 'image/webp');
+    headers.set('Content-Type', inferType(objectKey));
   }
   headers.set('ETag', obj.httpEtag);
+  headers.set('Accept-Ranges', 'bytes');
   headers.set('Cache-Control', 'public, max-age=31536000, immutable');
   headers.set('X-Content-Type-Options', 'nosniff');
+
+  if (rangeHeader && obj.range && typeof obj.size === 'number') {
+    const start = obj.range.offset || 0;
+    const length = obj.range.length ?? (obj.size - start);
+    const end = Math.max(start, start + length - 1);
+    headers.set('Content-Range', `bytes ${start}-${end}/${obj.size}`);
+    headers.set('Content-Length', String(length));
+    return new Response(obj.body, { status: 206, headers });
+  }
+
+  if (typeof obj.size === 'number') {
+    headers.set('Content-Length', String(obj.size));
+  }
   return new Response(obj.body, { status: 200, headers });
 }

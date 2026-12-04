@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initModeToggle();
   initLanguageLinks();
   initScrollProgress();
+  initBackgroundVideo();
 });
 
 /**
@@ -104,5 +105,27 @@ function initScrollProgress() {
   );
   window.addEventListener('resize', update);
   update();
+}
+
+/**
+ * Ensures the ambient background video loops muted unless reduced motion is preferred.
+ */
+function initBackgroundVideo() {
+  const video = document.getElementById('siteBgVideo');
+  if (!video) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const sync = () => {
+    if (reduceMotion.matches) {
+      video.pause();
+      return;
+    }
+    video.muted = true;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {});
+    }
+  };
+  sync();
+  reduceMotion.addEventListener('change', sync);
 }
 

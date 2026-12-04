@@ -243,7 +243,7 @@ function safeJsonParse(raw, fallback) {
 }
 
 /**
- * Serializes a string or trilingual {tr, en, ru} code field safely for D1 TEXT storage.
+ * Serializes a string or bilingual {tr, en} code field safely for D1 TEXT storage.
  * @param {unknown} rawCode
  * @returns {string}
  */
@@ -255,7 +255,7 @@ export function serializeCodeField(rawCode) {
 }
 
 /**
- * Parses a stored D1 code string back into string or trilingual {tr, en, ru} object.
+ * Parses a stored D1 code string back into string or bilingual {tr, en} object.
  * @param {unknown} rawCode
  * @returns {string | Record<string, string>}
  */
@@ -268,6 +268,49 @@ export function parseCodeField(rawCode) {
     }
   }
   return s;
+}
+
+/**
+ * Sanitizes a media asset URL to known safe prefixes.
+ * @param {unknown} raw
+ * @returns {string}
+ */
+export function sanitizeMediaUrl(raw) {
+  const s = String(raw ?? '').trim().slice(0, 400);
+  if (s.startsWith('/assets/') || s.startsWith('/api/media/') || s.startsWith('https://')) {
+    return s;
+  }
+  return '';
+}
+
+/**
+ * Normalizes product or section video entries into validated bilingual objects.
+ * @param {unknown} rawVideos
+ * @returns {Array<{ url: string, poster: string, title: { tr: string, en: string } }>}
+ */
+export function normalizeProductVideos(rawVideos) {
+  if (!Array.isArray(rawVideos)) return [];
+  const out = [];
+  for (const item of rawVideos) {
+    if (!item) continue;
+    const rawUrl = typeof item === 'string' ? item : item.url;
+    const url = sanitizeMediaUrl(rawUrl);
+    if (!url) continue;
+    const poster = typeof item === 'object' ? sanitizeMediaUrl(item.poster) : '';
+    const rawTitle = typeof item === 'object' ? item.title : '';
+    let title;
+    if (rawTitle && typeof rawTitle === 'object') {
+      const tr = String(rawTitle.tr || '').trim().slice(0, 200);
+      const en = String(rawTitle.en || '').trim().slice(0, 200) || tr;
+      title = { tr, en };
+    } else {
+      const s = String(rawTitle || '').trim().slice(0, 200);
+      title = { tr: s, en: s };
+    }
+    out.push({ url, poster, title });
+    if (out.length >= 24) break;
+  }
+  return out;
 }
 
 /**
@@ -305,6 +348,9 @@ export function rowToCatalogProduct(row) {
       }).filter(Boolean)
     : [];
 
+  const rawVideos = safeJsonParse(row.videos_json, []);
+  const videos = normalizeProductVideos(rawVideos);
+
   return {
     id: String(row.id),
     cat: String(row.cat),
@@ -315,6 +361,7 @@ export function rowToCatalogProduct(row) {
     specs,
     imgs: safeJsonParse(row.imgs_json, []),
     caps: safeJsonParse(row.caps_json, []),
+    videos,
     related: safeJsonParse(row.related_json, []),
     tables: [],
     lists: [],
@@ -559,6 +606,27 @@ export function imageInfo(b) {
       return { type: 'image/webp', ext: 'webp', width: 1 + (((b[22] & 0x3f) << 8) | b[21]), height: 1 + (((b[24] & 0x0f) << 10) | (b[23] << 2) | ((b[22] & 0xc0) >> 6)) };
     }
     if (chunk === 'VP8X') return { type: 'image/webp', ext: 'webp', width: 1 + (b[24] | (b[25] << 8) | (b[26] << 16)), height: 1 + (b[27] | (b[28] << 8) | (b[29] << 16)) };
+  }
+  return null;
+}
+
+/**
+ * Inspects container header bytes to verify real MP4, QuickTime MOV, or WebM video files.
+ * @param {Uint8Array} b
+ * @returns {{ type: 'video/mp4'|'video/quicktime'|'video/webm', ext: 'mp4'|'mov'|'webm' } | null}
+ */
+export function videoInfo(b) {
+  if (!b || b.length < 12) return null;
+  const ascii = (i, n) => String.fromCharCode(...b.subarray(i, i + n));
+  if (ascii(4, 4) === 'ftyp') {
+    const brand = ascii(8, 4);
+    if (brand === 'qt  ') {
+      return { type: 'video/quicktime', ext: 'mov' };
+    }
+    return { type: 'video/mp4', ext: 'mp4' };
+  }
+  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) {
+    return { type: 'video/webm', ext: 'webm' };
   }
   return null;
 }
