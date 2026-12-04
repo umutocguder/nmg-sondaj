@@ -24,11 +24,13 @@ export async function onRequestGet(context) {
   }
 
   const objectKey = cleanSegments.join('/');
-  if (!objectKey) {
+  if (!objectKey || !objectKey.startsWith('products/')) {
     return new Response('Media key required.', { status: 400 });
   }
 
-  const obj = await env.MEDIA_BUCKET.get(objectKey);
+  let obj = await env.MEDIA_BUCKET.get(objectKey);
+  // photos uploaded before thumbnails existed have no "-t" object: serve the photo itself
+  if (!obj && /-t\.[a-z0-9]+$/i.test(objectKey)) obj = await env.MEDIA_BUCKET.get(objectKey.replace(/-t(\.[a-z0-9]+)$/i, '$1'));
   if (!obj) {
     return new Response('Not found.', { status: 404 });
   }

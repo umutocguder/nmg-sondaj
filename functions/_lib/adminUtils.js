@@ -524,3 +524,41 @@ export function slugify(raw) {
     .replace(/^-+|-+$/g, '')
     .slice(0, 64);
 }
+
+/**
+ * Reads the real image type and pixel size from the file bytes (never trusts the browser's MIME type).
+ * Supports PNG, JPEG and WebP (VP8, VP8L, VP8X). Returns null for anything else.
+ * @param {Uint8Array} b
+ * @returns {{ type: 'image/png'|'image/jpeg'|'image/webp', ext: string, width: number, height: number } | null}
+ */
+export function imageInfo(b) {
+  const u32be = (i) => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+  const ascii = (i, n) => String.fromCharCode(...b.subarray(i, i + n));
+  if (b.length >= 24 && b[0] === 0x89 && ascii(1, 3) === 'PNG') {
+    return { type: 'image/png', ext: 'png', width: u32be(16), height: u32be(20) };
+  }
+  if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) { i += 1; continue; }
+      const marker = b[i + 1];
+      const len = (b[i + 2] << 8) | b[i + 3];
+      // SOF0..SOF15 except DHT (C4), JPG (C8) and DAC (CC) carry the frame size
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+        return { type: 'image/jpeg', ext: 'jpg', width: (b[i + 7] << 8) | b[i + 8], height: (b[i + 5] << 8) | b[i + 6] };
+      }
+      if (len < 2) return null;
+      i += 2 + len;
+    }
+    return null;
+  }
+  if (b.length >= 30 && ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') {
+    const chunk = ascii(12, 4);
+    if (chunk === 'VP8 ') return { type: 'image/webp', ext: 'webp', width: ((b[27] << 8) | b[26]) & 0x3fff, height: ((b[29] << 8) | b[28]) & 0x3fff };
+    if (chunk === 'VP8L') {
+      return { type: 'image/webp', ext: 'webp', width: 1 + (((b[22] & 0x3f) << 8) | b[21]), height: 1 + (((b[24] & 0x0f) << 10) | (b[23] << 2) | ((b[22] & 0xc0) >> 6)) };
+    }
+    if (chunk === 'VP8X') return { type: 'image/webp', ext: 'webp', width: 1 + (b[24] | (b[25] << 8) | (b[26] << 16)), height: 1 + (b[27] | (b[28] << 8) | (b[29] << 16)) };
+  }
+  return null;
+}

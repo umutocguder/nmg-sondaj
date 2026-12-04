@@ -80,7 +80,8 @@ const link = (params) => {
   return `/urunler/${q ? `?${q}` : ''}`;
 };
 const thumb = (src) => {
-  if (src.startsWith('/api/media/') || src.startsWith('https://')) return src;
+  if (src.startsWith('/api/media/')) return src.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 480 px thumbnail
+  if (src.startsWith('https://')) return src;
   return src.startsWith('/assets/catalog/') ? `${src}-t.webp` : `${src}.webp`;
 };
 

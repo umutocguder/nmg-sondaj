@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { HAMMER_PARTS } from './dth3d.data.js?v=20261204c';
 import { getLanguage } from './i18n.js?v=20261204c';
@@ -53,6 +54,8 @@ class DthHammerViewer {
     this.raycaster = new THREE.Raycaster();
     this.pointerDownPos = new THREE.Vector2();
 
+    this._onScreen = true;
+    new IntersectionObserver(([e]) => { this._onScreen = e.isIntersecting; }).observe(canvas);
     this._initScene();
     this._bindEvents();
     this._loadModel();
@@ -118,7 +121,7 @@ class DthHammerViewer {
   }
 
   _loadModel() {
-    const loader = new GLTFLoader();
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); // models are meshopt-compressed
     loader.load(
       '/models/dth-hammer.glb',
       (gltf) => {
@@ -282,6 +285,7 @@ class DthHammerViewer {
 
   _animate() {
     this._raf = requestAnimationFrame(() => this._animate());
+    if (!this._onScreen || document.hidden) return; // no GPU work while off screen or in a background tab
 
     this.currentExplode += (this.targetExplode - this.currentExplode) * 0.1;
 

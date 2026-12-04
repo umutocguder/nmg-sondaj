@@ -45,7 +45,8 @@ function trText(val) {
 function resolveImgSrc(src) {
   const s = String(src || '').trim();
   if (!s) return '';
-  if (s.startsWith('/api/media/') || s.startsWith('https://')) return s;
+  if (s.startsWith('/api/media/')) return s.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 480 px thumbnail
+  if (s.startsWith('https://')) return s;
   if (s.startsWith('/assets/catalog/')) return `${s}-t.webp`;
   if (/\.(webp|png|jpe?g)$/i.test(s)) return s;
   return `${s}.webp`;
@@ -88,35 +89,6 @@ async function apiJson(url, options = {}) {
   return data;
 }
 
-/**
- * Optimizes an image File in-browser to max 1800px WebP before upload.
- * Falls back to the original file if canvas conversion is unsupported.
- * @param {File} file
- * @returns {Promise<File>}
- */
-async function optimizeImageFile(file) {
-  if (!file || !file.type.startsWith('image/')) return file;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const maxDim = 1800;
-    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return file;
-    ctx.drawImage(bitmap, 0, 0, width, height);
-    bitmap.close();
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.86));
-    if (!blob || blob.size === 0) return file;
-    const stem = file.name.replace(/\.[^.]+$/, '');
-    return new File([blob], `${stem}.webp`, { type: 'image/webp' });
-  } catch {
-    return file;
-  }
-}
 
 function updateStats() {
   $('st-active').textContent = String(state.products.length);
@@ -361,17 +333,52 @@ function openProductEditor(product = null) {
   $('adm-editor').showModal();
 }
 
+/**
+ * Resizes a photo in the browser before upload: the photo to at most 1800 px and a 480 px thumbnail,
+ * both WebP (JPEG where the browser cannot encode WebP). The server rejects anything larger, so a file the
+ * browser cannot decode (for example HEIC outside Safari) is refused here with a clear message instead of
+ * being uploaded at full size.
+ * @param {File} file
+ * @returns {Promise<{ photo: File, thumb: File }>}
+ */
+async function prepareImage(file) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error(`${file.name}: bu görsel biçimi açılamadı. Lütfen JPG, PNG veya WebP yükleyin.`);
+  }
+  const encode = async (maxDim, quality) => {
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    let blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+    if (!blob || blob.type !== 'image/webp') blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (!blob) throw new Error(`${file.name}: görsel işlenemedi.`);
+    const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, '')}.${ext}`, { type: blob.type });
+  };
+  try {
+    return { photo: await encode(1800, 0.86), thumb: await encode(480, 0.8) };
+  } finally {
+    bitmap.close();
+  }
+}
+
 async function uploadSingleImage(rawFile, productId) {
-  const optimized = await optimizeImageFile(rawFile);
+  const { photo, thumb } = await prepareImage(rawFile);
   const fd = new FormData();
-  fd.append('file', optimized);
+  fd.append('file', photo);
+  fd.append('thumb', thumb);
   if (productId) fd.append('productId', productId);
   const res = await fetch('/api/admin/media', {
     method: 'POST',
     credentials: 'same-origin',
     body: fd
   });
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || `${rawFile.name} yüklenemedi`);
   }
@@ -383,16 +390,22 @@ async function uploadBatchFiles(files, productId, progressEl, onEachUploaded) {
   if (!list.length) return;
   progressEl.hidden = false;
   let uploaded = 0;
+  const failed = [];
 
   for (let i = 0; i < list.length; i += 1) {
     const rawFile = list[i];
     progressEl.textContent = `Optimize ediliyor ve yükleniyor: ${i + 1} / ${list.length} (${rawFile.name})…`;
-    const data = await uploadSingleImage(rawFile, productId);
-    uploaded += 1;
-    if (onEachUploaded) onEachUploaded(data);
+    try {
+      const data = await uploadSingleImage(rawFile, productId);
+      uploaded += 1;
+      if (onEachUploaded) onEachUploaded(data);
+    } catch (err) {
+      failed.push(err.message || rawFile.name); // keep going: one bad file must not stop the rest
+    }
   }
 
-  progressEl.textContent = `${uploaded} fotoğraf başarıyla yüklendi.`;
+  progressEl.textContent = `${uploaded} fotoğraf başarıyla yüklendi.${failed.length ? ` Yüklenemeyenler: ${failed.join(' · ')}` : ''}`;
+  if (!uploaded && failed.length) throw new Error(failed.join(' · '));
 }
 
 function openMediaPicker(onSelect) {
@@ -401,7 +414,7 @@ function openMediaPicker(onSelect) {
   grid.innerHTML = state.mediaAssets.length
     ? state.mediaAssets.map((a) => `
         <button type="button" class="adm-pick-item" data-pick-url="${esc(a.url)}">
-          <img src="${esc(a.url)}" alt="" />
+          <img src="${esc(resolveImgSrc(a.url))}" alt="" loading="lazy" />
           <span>${esc(a.filename)}</span>
         </button>
       `).join('')

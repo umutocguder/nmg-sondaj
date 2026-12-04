@@ -87,7 +87,8 @@ function carryParams() {
 }
 
 const thumb = (src) => {
-  if (src.startsWith('/api/media/') || src.startsWith('https://')) return src;
+  if (src.startsWith('/api/media/')) return src.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 480 px thumbnail
+  if (src.startsWith('https://')) return src;
   if (src.startsWith('/assets/catalog/')) return `${src}-t.webp`;
   return /\.(webp|png|jpe?g)$/i.test(src) ? src : `${src}.webp`;
 };
