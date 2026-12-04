@@ -777,9 +777,119 @@ export function initCmsAdmin(ctx) {
     }
   });
 
-  /* ---------------- Homepage Videos Editor ---------------- */
+  /* ---------------- Ambient Background Video & Homepage Videos ---------------- */
+
+  function updateBgVideoPreview() {
+    const enabled = $('bgvid-enabled')?.checked !== false;
+    const url = ($('bgvid-url')?.value || '').trim();
+    const blurVal = Math.max(0, Math.min(30, Number($('bgvid-blur')?.value ?? 7)));
+    const out = $('bgvid-blur-out');
+    if (out) out.textContent = `${blurVal} px`;
+
+    const pv = $('bgvid-preview-video');
+    const scrim = $('bgvid-preview-scrim');
+    if (pv) {
+      pv.style.filter = `blur(${blurVal}px) brightness(0.84) saturate(1.1)`;
+      pv.hidden = !enabled;
+      const curSrc = pv.getAttribute('src') || '';
+      if (enabled && url && curSrc !== url) {
+        pv.src = url;
+        pv.load();
+        pv.play().catch(() => {});
+      } else if (!enabled) {
+        pv.pause();
+      }
+    }
+    if (scrim) {
+      scrim.textContent = enabled ? `Canlı Önizleme · ${blurVal} px` : 'Arka Plan Videosu Devre Dışı';
+    }
+  }
+
+  function renderBgVideoControls() {
+    const cfg = state.bgVideo || {
+      enabled: true,
+      url: '/assets/media/bg-production.mp4',
+      poster: '/assets/media/bg-production-poster.jpg',
+      blurPx: 7
+    };
+    if ($('bgvid-enabled')) $('bgvid-enabled').checked = cfg.enabled !== false;
+    if ($('bgvid-url')) $('bgvid-url').value = cfg.url || '/assets/media/bg-production.mp4';
+    if ($('bgvid-blur')) $('bgvid-blur').value = String(Number.isFinite(Number(cfg.blurPx)) ? cfg.blurPx : 7);
+    updateBgVideoPreview();
+  }
+
+  $('bgvid-enabled')?.addEventListener('change', updateBgVideoPreview);
+  $('bgvid-url')?.addEventListener('input', updateBgVideoPreview);
+  $('bgvid-blur')?.addEventListener('input', updateBgVideoPreview);
+
+  $('bgvid-pick')?.addEventListener('click', () => {
+    openMediaPicker((url) => {
+      if ($('bgvid-url')) $('bgvid-url').value = url;
+      state.bgVideo = { ...(state.bgVideo || {}), url, poster: '' };
+      updateBgVideoPreview();
+    }, 'video');
+  });
+
+  $('bgvid-upload')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      showToast('Arka plan videosu yükleniyor…');
+      const res = await uploadSingleVideo(file, 'site-background');
+      if ($('bgvid-url')) $('bgvid-url').value = res.url;
+      state.bgVideo = {
+        ...(state.bgVideo || {}),
+        url: res.url,
+        poster: res.posterUrl || ''
+      };
+      await refreshWorkspaceData();
+      updateBgVideoPreview();
+      showToast('Video R2 deposuna yüklendi. Kaydetmek için "Arka Planı Kaydet ve Yayınla"ya basın.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $('bgvid-save')?.addEventListener('click', async () => {
+    try {
+      const url = ($('bgvid-url')?.value || '').trim();
+      const payload = {
+        enabled: $('bgvid-enabled')?.checked !== false,
+        url,
+        poster: state.bgVideo?.url === url ? (state.bgVideo?.poster || '') : '',
+        blurPx: Number($('bgvid-blur')?.value ?? 7)
+      };
+      const res = await apiJson('/api/admin/site-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bgVideo: payload })
+      });
+      state.bgVideo = res.bgVideo || payload;
+      renderBgVideoControls();
+      showToast('Arka plan video ve bulanıklık ayarları yayınlandı.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $('bgvid-reset')?.addEventListener('click', async () => {
+    try {
+      const res = await apiJson('/api/admin/site-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reset_bg_video' })
+      });
+      state.bgVideo = res.bgVideo;
+      renderBgVideoControls();
+      showToast('Arka plan videosu varsayılan ayarlara döndürüldü.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
 
   function renderVideosPanel() {
+    renderBgVideoControls();
     const list = $('adm-videos-list');
     if (!list) return;
     const videos = state.videos || [];

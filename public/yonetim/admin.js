@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { initCmsAdmin } from './cms-admin.js?v=20261204c';
+import { initCmsAdmin } from './cms-admin.js?v=20261204g';
 
 const state = {
   authenticated: false,
@@ -16,6 +16,7 @@ const state = {
   layout: { sections: [], customSections: [] },
   texts: {},
   videos: [],
+  bgVideo: { enabled: true, url: '/assets/media/bg-production.mp4', poster: '/assets/media/bg-production-poster.jpg', blurPx: 7 },
   editingId: null,
   draftImages: [],
   draftSpecs: [],
@@ -256,6 +257,9 @@ async function refreshWorkspaceData() {
   state.layout = siteConfig.layout || { sections: [], customSections: [] };
   state.texts = siteConfig.texts || {};
   state.videos = Array.isArray(siteConfig.videos) ? siteConfig.videos : [];
+  state.bgVideo = siteConfig.bgVideo && typeof siteConfig.bgVideo === 'object'
+    ? siteConfig.bgVideo
+    : { enabled: true, url: '/assets/media/bg-production.mp4', poster: '/assets/media/bg-production-poster.jpg', blurPx: 7 };
   updateStats();
   renderCategorySelects();
   renderActiveTab();
