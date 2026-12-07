@@ -469,6 +469,49 @@ for pid, inch, mm_tr, mm_en, iadc, count in STOCK_TRICONES:
                 f'Трёхшарошечное долото с твердосплавными вставками (TCI) диаметром {inch} ({mm_en}), код IADC {iadc}. Включает {count} детальных фотографий изделия со склада.')],
         specs=[('dia', L(f'{inch} ({mm_tr})', f'{inch} ({mm_en})', f'{inch} ({mm_en})')), ('iadc', iadc), ('std', 'API Spec 7-1')],
         related=['uc-konili-karbur-gecmeli-matkap'])
+
+BATCH_DEC07_TRICONES = [
+    ('tricone-3-12-743', '3 1/2″', '88,9 mm', '88.9 mm', '743', '3 1/2″ 743', '3 1/2″ 743 Tricone Rock Bit', 'Трёхшарошечное долото 3 1/2″ 743', 8, []),
+    ('tricone-3-78-521', '3 7/8″', '98,4 mm', '98.4 mm', '521', '3 7/8″ 521', '3 7/8″ 521 Tricone Rock Bit', 'Трёхшарошечное долото 3 7/8″ 521', 8, ['p:tricone-3-78-series-01.webp']),
+    ('tricone-3-78-521-keci-tirnagi', '3 7/8″', '98,4 mm', '98.4 mm', '521', '3 7/8″ 521 Keçi Tırnağı', '3 7/8″ 521 Chevron Gauge Tricone Bit', 'Трёхшарошечное долото 3 7/8″ 521 (усиленный калибр)', 9, ['p:tricone-3-78-series-01.webp']),
+    ('tricone-3-78-623-glinik', '3 7/8″', '98,4 mm', '98.4 mm', '623', '3 7/8″ 623 GLİNİK', '3 7/8″ 623 GLINIK Tricone Rock Bit', 'Трёхшарошечное долото 3 7/8″ 623 GLINIK', 6, ['p:tricone-3-78-series-01.webp']),
+    ('tricone-3-78-743-volgaburmash', '3 7/8″', '98,4 mm', '98.4 mm', '743', '3 7/8″ 743 VOLGABURMASH', '3 7/8″ 743 VOLGABURMASH Tricone Bit', 'Трёхшарошечное долото 3 7/8″ 743 VOLGABURMASH', 8, ['p:tricone-3-78-series-01.webp']),
+    ('tricone-4-34-521', '4 3/4″', '120,7 mm', '120.7 mm', '521', '4 3/4″ 521', '4 3/4″ 521 Tricone Rock Bit', 'Трёхшарошечное долото 4 3/4″ 521', 19, []),
+    ('tricone-4-34-623', '4 3/4″', '120,7 mm', '120.7 mm', '623', '4 3/4″ 623', '4 3/4″ 623 Tricone Rock Bit', 'Трёхшарошечное долото 4 3/4″ 623', 15, []),
+    ('tricone-4-78-atlas-copco-f7', '4 7/8″', '123,8 mm', '123.8 mm', 'F7', '4 7/8″ ATLAS COPCO F7', '4 7/8″ ATLAS COPCO F7 Tricone Bit', 'Трёхшарошечное долото 4 7/8″ ATLAS COPCO F7', 18, []),
+    ('tricone-4-5-521', '4,5″', '114,3 mm', '114.3 mm', '521', '4,5″ 521', '4.5″ 521 Tricone Rock Bit', 'Трёхшарошечное долото 4.5″ 521', 17, []),
+    ('tricone-5-58-523', '5 5/8″', '142,9 mm', '142.9 mm', '523', '5 5/8″ 523', '5 5/8″ 523 Tricone Rock Bit', 'Трёхшарошечное долото 5 5/8″ 523', 15, []),
+    ('tricone-5-58-atlas-copco-f7', '5 5/8″', '142,9 mm', '142.9 mm', 'F7', '5 5/8″ ATLAS COPCO F7', '5 5/8″ ATLAS COPCO F7 Tricone Bit', 'Трёхшарошечное долото 5 5/8″ ATLAS COPCO F7', 17, []),
+    ('tricone-5-5-527', '5,5″', '139,7 mm', '139.7 mm', '527', '5,5″ 527', '5.5″ 527 Tricone Rock Bit', 'Трёхшарошечное долото 5.5″ 527', 18, []),
+    ('tricone-6-617-volgaburmash', '6″', '152,4 mm', '152.4 mm', '617', '6″ 617 VOLGABURMASH', '6″ 617 VOLGABURMASH Tricone Bit', 'Трёхшарошечное долото 6″ 617 VOLGABURMASH', 16, []),
+    ('tricone-6-14-622', '6 1/4″', '158,8 mm', '158.8 mm', '622', '6 1/4″ 622', '6 1/4″ 622 Tricone Rock Bit', 'Трёхшарошечное долото 6 1/4″ 622', 29, []),
+    ('tricone-6-34-622', '6 3/4″', '171,5 mm', '171.5 mm', '622', '6 3/4″ 622', '6 3/4″ 622 Tricone Rock Bit', 'Трёхшарошечное долото 6 3/4″ 622', 32, []),
+    ('tricone-6-34-atlascopco-622', '6 3/4″', '171,5 mm', '171.5 mm', '622', '6 3/4″ ATLASCOPCO 622', '6 3/4″ ATLASCOPCO 622 Tricone Bit', 'Трёхшарошечное долото 6 3/4″ ATLASCOPCO 622', 21, []),
+    ('tricone-6-34-great-632', '6 3/4″', '171,5 mm', '171.5 mm', '632', '6 3/4″ GREAT 632', '6 3/4″ GREAT 632 Tricone Bit', 'Трёхшарошечное долото 6 3/4″ GREAT 632', 16, []),
+    ('tricone-6-5-522-uralburmash', '6,5″', '165,1 mm', '165.1 mm', '522', '6,5″ 522 Uralburmash', '6.5″ 522 Uralburmash Tricone Bit', 'Трёхшарошечное долото 6.5″ 522 Uralburmash', 27, []),
+    ('tricone-7-38-522', '7 3/8″', '187,3 mm', '187.3 mm', '522', '7 3/8″ 522', '7 3/8″ 522 Tricone Rock Bit', 'Трёхшарошечное долото 7 3/8″ 522', 19, []),
+    ('tricone-7-78-535', '7 7/8″', '200,0 mm', '200.0 mm', '535', '7 7/8″ 535', '7 7/8″ 535 Tricone Rock Bit', 'Трёхшарошечное долото 7 7/8″ 535', 24, []),
+    ('tricone-7-78-625', '7 7/8″', '200,0 mm', '200.0 mm', '625', '7 7/8″ 625', '7 7/8″ 625 Tricone Rock Bit', 'Трёхшарошечное долото 7 7/8″ 625', 18, []),
+    ('tricone-7-78-637', '7 7/8″', '200,0 mm', '200.0 mm', '637', '7 7/8″ 637', '7 7/8″ 637 Tricone Rock Bit', 'Трёхшарошечное долото 7 7/8″ 637', 24, []),
+    ('tricone-7-havali-517', '7″', '177,8 mm', '177.8 mm', '517', '7″ Havalı 517', '7″ Air-Cooled 517 Tricone Bit', 'Трёхшарошечное долото 7″ 517 (воздушная продувка)', 20, []),
+    ('tricone-8-5-517', '8,5″', '215,9 mm', '215.9 mm', '517', '8,5″ 517', '8.5″ 517 Tricone Rock Bit', 'Трёхшарошечное долото 8.5″ 517', 27, []),
+    ('tricone-8-5-hj-517g', '8,5″', '215,9 mm', '215.9 mm', '517G', '8,5″ HJ 517G', '8.5″ HJ 517G Tricone Rock Bit', 'Трёхшарошечное долото 8.5″ HJ 517G', 22, []),
+    ('tricone-8-5-st-437', '8,5″', '215,9 mm', '215.9 mm', '437', '8,5″ ST 437', '8.5″ ST 437 Tricone Rock Bit', 'Трёхшарошечное долото 8.5″ ST 437', 22, []),
+]
+for pid, inch, mm_tr, mm_en, iadc, nm_tr, nm_en, nm_ru, count, extra_imgs in BATCH_DEC07_TRICONES:
+    inch_en = inch.replace(',', '.')
+    imgs = [f'p:{pid}-{i:02d}.webp' for i in range(1, count + 1)] + list(extra_imgs)
+    total_photos = len(imgs)
+    add(pid, 'tricone',
+        L(nm_tr, nm_en, nm_ru),
+        imgs=imgs,
+        code=f'IADC {iadc}',
+        cols={'size': L(f'{inch} ({mm_tr})', f'{inch_en} ({mm_en})', f'{inch_en} ({mm_en})'), 'iadc': iadc, 'conn': 'API REG pin'},
+        text=[L(f'{nm_tr} ({mm_tr}) TCI üç konili kaya matkabı. Yeşil perde arka planı temizlenmiş {total_photos} adet stüdyo detay fotoğrafı.',
+                f'{nm_en} ({mm_en}) tungsten carbide insert (TCI) three-cone rock bit with {total_photos} studio-cutout detail photos.',
+                f'{nm_ru} ({mm_en}) с твердосплавными вставками (TCI), {total_photos} студийных фотографий высокого разрешения.')],
+        specs=[('dia', L(f'{inch} ({mm_tr})', f'{inch_en} ({mm_en})', f'{inch_en} ({mm_en})')), ('iadc', iadc), ('std', 'API Spec 7-1')],
+        related=['uc-konili-karbur-gecmeli-matkap'])
 add('tek-konili-matkap', 'tricone', L('Tek kafalı (tek konili) matkap', 'Single bit (single cone)', 'Одношарошечное долото'), imgs=['h:rockbit-single'], code='Single cone',
     cols={'size': '—', 'iadc': '—', 'conn': 'API REG pin'},
     text=[L('Özel ürünler grubundaki tek konili (tek kafalı) kaya matkabı.', 'Single cone rock bit from the special products range.', 'Одношарошечное долото из линейки специальных изделий.')])
