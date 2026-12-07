@@ -88,13 +88,22 @@ function carryParams() {
   });
 }
 
+const PRODUCT_ASSET_V = '20261207';
 const thumb = (src) => {
   if (src.startsWith('/api/media/')) return src.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 480 px thumbnail
   if (src.startsWith('https://')) return src;
   if (src.startsWith('/assets/catalog/')) return `${src}-t.webp`;
+  if (src.startsWith('/assets/products/')) {
+    const base = /\.(webp|png|jpe?g)$/i.test(src) ? src.replace(/(\.[a-z0-9]+)$/i, '-t$1') : `${src}-t.webp`;
+    return `${base}?v=${PRODUCT_ASSET_V}`;
+  }
   return /\.(webp|png|jpe?g)$/i.test(src) ? src : `${src}.webp`;
 };
-const full = (src) => (src.startsWith('/api/media/') || src.startsWith('https://') || /\.(webp|png|jpe?g)$/i.test(src) ? src : `${src}.webp`);
+const full = (src) => {
+  if (src.startsWith('/api/media/') || src.startsWith('https://')) return src;
+  const resolved = /\.(webp|png|jpe?g)$/i.test(src) ? src : `${src}.webp`;
+  return src.startsWith('/assets/products/') ? `${resolved}?v=${PRODUCT_ASSET_V}` : resolved;
+};
 const catOf = (id) => DATA.cats.find((c) => c.id === id);
 
 function sidebar(active) {
