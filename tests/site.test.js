@@ -469,6 +469,7 @@ test('security & SEO & UX: zero third-party telemetry in public/, complete i18n 
   assert.match(headers, /Cross-Origin-Opener-Policy:/);
   assert.match(headers, /Cross-Origin-Resource-Policy:/);
   assert.equal(headers.includes("'unsafe-eval'"), false);
+  assert.match(headers, /script-src[^;]*'wasm-unsafe-eval'/);
   assert.equal(/script-src[^;]*'unsafe-inline'/.test(headers), false);
 
   const guideSrc = read('guide.js');
