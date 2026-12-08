@@ -7,7 +7,7 @@
 import { getLanguage } from './i18n.js?v=20261204c';
 import { applyPageTranslations, getEffectiveString } from './site.i18n.js?v=20261204c';
 import { loadSiteConfig } from './site-cms.js?v=20261204g';
-import { createGuide } from './guide.js?v=20261204c';
+import { createGuide } from './guide.js?v=20261204h';
 
 /* Product catalog page: category list, full product tables, search, one detail view per product and the image gallery (?k=category, ?u=product, ?q=search, ?galeri=1). */
 

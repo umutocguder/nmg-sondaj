@@ -144,15 +144,18 @@ export function createGuide({ lang, t, esc, href }) {
     ['P', pick('Tungsten karbür geçmeli stabilizör tip', 'Stabilization pad with tungsten carbide compacts')]
   ];
 
+  const topicHtml = (id, title, innerHtml) =>
+    `<details class="tk-topic gd-topic" id="${id}-panel"><summary><span id="${id}">${esc(title)}</span></summary><div class="tk-body">${innerHtml}</div></details>`;
+
   function convHtml() {
     const g = GROUPS[0];
-    return `<section class="gd-block" aria-labelledby="gd-conv"><h2 class="sub" id="gd-conv">${esc(C.conv)}</h2><p class="gd-hint">${esc(C.convHint)}</p>
+    return topicHtml('gd-conv', C.conv, `<p class="gd-hint">${esc(C.convHint)}</p>
       <div class="gd-conv">
         <label><span>${esc(C.group)}</span><select id="gd-group">${GROUPS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
         <label><span>${esc(C.value)}</span><input id="gd-val" type="number" inputmode="decimal" step="any" value="100" /></label>
         <label><span>${esc(C.unit)}</span><select id="gd-unit">${g.units.map((u) => `<option value="${u[0]}">${esc(u[1])}</option>`).join('')}</select></label>
       </div>
-      <dl class="gd-out" id="gd-out" aria-live="polite"></dl></section>`;
+      <dl class="gd-out" id="gd-out" aria-live="polite"></dl>`);
   }
 
   function tablesHtml() {
@@ -166,7 +169,7 @@ export function createGuide({ lang, t, esc, href }) {
       }).join('');
       return `<div class="gd-table"><h3>${esc(g.name)}</h3><div class="table-wrap" tabindex="0" role="region" aria-label="${esc(g.name)}"><table><thead><tr><th scope="col">${esc(C.factor)}</th><th scope="col">${esc(C.example)}</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
     }).join('');
-    return `<section class="gd-block" aria-labelledby="gd-tables"><h2 class="sub" id="gd-tables">${esc(C.tables)}</h2><div class="gd-tables">${blocks}</div><p class="gd-hint">${esc(C.misprint)}</p></section>`;
+    return topicHtml('gd-tables', C.tables, `<div class="gd-tables">${blocks}</div><p class="gd-hint gd-hint-end">${esc(C.misprint)}</p>`);
   }
 
   function mmInHtml() {
@@ -179,25 +182,25 @@ export function createGuide({ lang, t, esc, href }) {
         return `<td data-mm="${mm.toFixed(2)}" data-l="${label}">${i === 0 && k === 0 ? '—' : num(mm, mm < 25 ? 2 : 1)}</td>`;
       }).join('')}</tr>`;
     }
-    return `<section class="gd-block" aria-labelledby="gd-mmin"><h2 class="sub" id="gd-mmin">${esc(C.mmin)}</h2><p class="gd-hint">${esc(C.mminHint)}</p>
+    return topicHtml('gd-mmin', C.mmin, `<p class="gd-hint">${esc(C.mminHint)}</p>
       <p class="gd-inline"><label><span>mm</span><input id="gd-mm" type="number" inputmode="decimal" step="any" placeholder="152" /></label> <output id="gd-near" class="gd-near"></output></p>
       <p class="gd-inline"><label><span>${esc(C.inch)}</span><input id="gd-in" type="text" inputmode="decimal" placeholder="7 7/8" autocomplete="off" spellcheck="false" /></label> <output id="gd-in-out" class="gd-near"></output></p>
-      <div class="table-wrap gd-mmtable" tabindex="0" role="region" aria-label="${esc(C.mmin)}"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div></section>`;
+      <div class="table-wrap gd-mmtable" tabindex="0" role="region" aria-label="${esc(C.mmin)}"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>`);
   }
 
   function iadcHtml() {
     const list = (title, arr) => `<div class="gd-table"><h3>${esc(title)}</h3><dl class="gd-letters">${arr.map((x, i) => (x ? `<div><dt>${i}</dt><dd>${esc(x)}</dd></div>` : '')).join('')}</dl></div>`;
-    return `<section class="gd-block" aria-labelledby="gd-iadc"><h2 class="sub" id="gd-iadc">${esc(C.iadc)}</h2><p class="gd-hint">${esc(C.iadcHint)}</p>
+    return topicHtml('gd-iadc', C.iadc, `<p class="gd-hint">${esc(C.iadcHint)}</p>
       <p class="gd-inline"><label><span>IADC</span><input id="gd-code" type="text" value="517X" maxlength="8" autocomplete="off" spellcheck="false" /></label></p>
       <dl class="gd-out" id="gd-code-out" aria-live="polite"></dl>
       <div class="gd-tables">${list(C.digit1, IADC1)}${list(C.digit2, IADC2)}${list(C.digit3, IADC3)}
-        <div class="gd-table"><h3>${esc(C.letters)}</h3><dl class="gd-letters">${LETTERS.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div></section>`;
+        <div class="gd-table"><h3>${esc(C.letters)}</h3><dl class="gd-letters">${LETTERS.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>`);
   }
 
   function finderHtml() {
-    return `<section class="gd-block" aria-labelledby="gd-find"><h2 class="sub" id="gd-find">${esc(C.finder)}</h2><p class="gd-hint">${esc(C.finderHint)}</p>
+    return topicHtml('gd-find', C.finder, `<p class="gd-hint">${esc(C.finderHint)}</p>
       <p class="gd-inline"><label><span>mm</span><input id="gd-hole" type="number" inputmode="numeric" step="1" value="152" /></label></p>
-      <div id="gd-find-out" class="gd-find" aria-live="polite"></div></section>`;
+      <div id="gd-find-out" class="gd-find" aria-live="polite"></div>`);
   }
 
   /* Handbook data for the calculators: API drill pipes [size, thread, grade, kg at 6 m, 9 m, 12 m]; SP pumps [model, m at 1400 rpm, m at 1000 rpm, kg, Hp]. */
@@ -214,7 +217,7 @@ export function createGuide({ lang, t, esc, href }) {
 
   function calcHtml() {
     const pipeOpt = PIPES.map((r, i) => `<option value="${i}">${r[0]} · ${r[1]} · ${r[2]}</option>`).join('');
-    return `<section class="gd-block" aria-labelledby="gd-calc"><h2 class="sub" id="gd-calc">${esc(C.calc)}</h2><p class="gd-hint">${esc(C.calcHint)}</p>
+    return topicHtml('gd-calc', C.calc, `<p class="gd-hint">${esc(C.calcHint)}</p>
       <div class="gd-calcs">
         <div class="gd-calc"><h3>${esc(C.air)}</h3><p class="gd-hint">${esc(C.airHint)}</p>
           <div class="gd-conv"><label><span>${esc(C.pressure)}</span><select id="gd-air-p">${[100, 150, 200, 250, 300, 350].map((v) => `<option value="${v}"${v === 200 ? ' selected' : ''}>${v} psi (${num(convert('pressure', v, 'psi', 'bar'), 1)} bar)</option>`).join('')}</select></label>
@@ -231,7 +234,7 @@ export function createGuide({ lang, t, esc, href }) {
         <div class="gd-calc"><h3>${esc(C.wear)}</h3><p class="gd-hint">${esc(C.wearHint)}</p>
           <div class="gd-conv">${field('gd-w-body', C.body, 152)}${field('gd-w-outer', C.outer, 153)}${field('gd-w-prot', C.protr, 6)}${field('gd-w-wear', C.worn, 10)}</div>
           <ul id="gd-wear-out" class="gd-checks" aria-live="polite"></ul></div>
-      </div></section>`;
+      </div>`);
   }
 
   function wireCalcs(root, data) {
@@ -287,9 +290,12 @@ export function createGuide({ lang, t, esc, href }) {
     const heading = inline
       ? `<h2 id="rehber-title">${esc(C.title)}</h2>`
       : `<h1 id="ct-title">${esc(C.title)}</h1>`;
-    return `${heading}<p class="lede">${esc(C.lede)}</p>
-      <nav class="gd-toc" aria-label="${esc(C.title)}"><a href="#gd-conv">${esc(C.conv)}</a><a href="#gd-tables">${esc(C.tables)}</a><a href="#gd-mmin">${esc(C.mmin)}</a><a href="#gd-iadc">IADC</a><a href="#gd-find">${esc(C.finder)}</a><a href="#gd-calc">${esc(C.calc)}</a></nav>
-      ${convHtml()}${tablesHtml()}${mmInHtml()}${iadcHtml()}${finderHtml()}${calcHtml()}`;
+    const toggleHint = pick(
+      'Başlığa tıklayarak ilgili hesaplayıcı veya tabloyu açın.',
+      'Open any heading to use its calculator or table.'
+    );
+    return `${heading}<p class="lede">${esc(C.lede)} ${esc(toggleHint)}</p>
+      <div class="gd-topics">${convHtml()}${tablesHtml()}${mmInHtml()}${iadcHtml()}${finderHtml()}${calcHtml()}</div>`;
   }
 
   function wire(root, data) {
@@ -362,6 +368,18 @@ export function createGuide({ lang, t, esc, href }) {
     hole.addEventListener('input', find);
     find();
     wireCalcs(root, data);
+
+    const openForHash = () => {
+      const targetId = (typeof window !== 'undefined' && window.location?.hash || '').replace(/^#/, '');
+      if (!targetId.startsWith('gd-')) return;
+      const target = root.querySelector(`#${CSS.escape(targetId)}`);
+      const details = target?.closest('details.gd-topic');
+      if (details) details.open = true;
+    };
+    openForHash();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('hashchange', openForHash);
+    }
   }
 
   return { title: C.title, view, wire };
