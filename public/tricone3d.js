@@ -11,7 +11,6 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { TRICONE_PARTS } from './tricone3d.data.js?v=20261204c';
 import { getLanguage } from './i18n.js?v=20261204c';
-import { logTelemetryEvent } from './src/telemetry/firebaseLogger.js?v=20261204c';
 
 const UI_TEXT = {
   tr: {
@@ -23,6 +22,8 @@ const UI_TEXT = {
     weight: 'Ağırlık',
     faceView: 'Üstten Bakış',
     isoView: '3/4 Görünüm',
+    tapRotate: 'Döndürmek için dokunun',
+    tapScroll: 'Kaydırmaya dön',
     error: '3D model yüklenemedi.'
   },
   en: {
@@ -34,6 +35,8 @@ const UI_TEXT = {
     weight: 'Weight',
     faceView: 'Face View',
     isoView: '3/4 View',
+    tapRotate: 'Tap to rotate',
+    tapScroll: 'Back to scroll',
     error: 'Failed to load 3D model.'
   }
 };
@@ -124,6 +127,36 @@ class TriconeBitViewer {
     this.controls.minDistance = 4.0;
     this.controls.maxDistance = 24.0;
     this.controls.target.copy(DEFAULT_CAM_TARGET);
+
+    // Let touch-first visitors scroll the page unless they opt in to orbiting
+    if (window.matchMedia?.('(pointer: coarse)').matches) {
+      this.controls.enabled = false;
+      this.canvas.style.touchAction = 'pan-y';
+      const lang = getLanguage();
+      const ui = UI_TEXT[lang] || UI_TEXT.tr;
+      const stage = this.canvas.closest('.dth3d-stage');
+      if (stage) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dth3d-touch-toggle';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = ui.tapRotate;
+        const setInteractive = (active) => {
+          this.controls.enabled = active;
+          this.canvas.style.touchAction = active ? 'none' : 'pan-y';
+          btn.setAttribute('aria-pressed', String(active));
+          btn.textContent = active ? ui.tapScroll : ui.tapRotate;
+        };
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setInteractive(!this.controls.enabled);
+        });
+        document.addEventListener('pointerdown', (e) => {
+          if (this.controls.enabled && !stage.contains(e.target)) setInteractive(false);
+        });
+        stage.appendChild(btn);
+      }
+    }
   }
 
   _rebuildGrid() {
@@ -479,31 +512,37 @@ function initTricone3dSection() {
     viewBtn.textContent = isFaceView ? t.isoView : t.faceView;
   }
 
-  const viewer = new TriconeBitViewer(canvas, {
-    onLoaded: (parts) => {
-      if (loadingEl) loadingEl.hidden = true;
-      if (parts.length > 0) {
-        renderInspector(parts[0]);
+  let viewer;
+  try {
+    viewer = new TriconeBitViewer(canvas, {
+      onLoaded: (parts) => {
+        if (loadingEl) loadingEl.hidden = true;
+        if (parts.length > 0) {
+          renderInspector(parts[0]);
+        }
+      },
+      onSelectPart: (part) => {
+        renderInspector(part);
+      },
+      onError: () => {
+        if (loadingEl) loadingEl.textContent = t.error;
       }
-      logTelemetryEvent('tricone_3d_loaded', { partCount: parts.length });
-    },
-    onSelectPart: (part) => {
-      renderInspector(part);
-      logTelemetryEvent('tricone_3d_part_select', { partId: part.id });
-    },
-    onError: () => {
-      if (loadingEl) loadingEl.textContent = t.error;
-    }
-  });
+    });
+  } catch (err) {
+    // WebGL can be unavailable or blocked on the visitor device
+    console.warn('WebGL unavailable for Tricone 3D viewer', err);
+    if (loadingEl) loadingEl.textContent = t.error;
+    canvas.closest('.dth3d-stage')?.classList.add('is-no-webgl');
+    return;
+  }
 
   if (explodeInput) {
+    explodeInput.setAttribute('aria-valuetext', `${explodeInput.value || 0}%`);
     explodeInput.addEventListener('input', () => {
       const pct = Number(explodeInput.value);
+      explodeInput.setAttribute('aria-valuetext', `${pct}%`);
       if (explodeOut) explodeOut.textContent = `${pct}%`;
       viewer.setExplode(pct / 100);
-    });
-    explodeInput.addEventListener('change', () => {
-      logTelemetryEvent('tricone_3d_explode', { percent: Number(explodeInput.value) });
     });
   }
 
@@ -512,7 +551,6 @@ function initTricone3dSection() {
       const next = xrayBtn.getAttribute('aria-pressed') !== 'true';
       xrayBtn.setAttribute('aria-pressed', String(next));
       viewer.setXray(next);
-      logTelemetryEvent('tricone_3d_xray', { enabled: next });
     });
   }
 
@@ -522,7 +560,6 @@ function initTricone3dSection() {
       const next = rotaryBtn.getAttribute('aria-pressed') !== 'true';
       rotaryBtn.setAttribute('aria-pressed', String(next));
       viewer.setRotarySimulation(next);
-      logTelemetryEvent('tricone_3d_rotary_sim', { running: next });
     });
   }
 
@@ -532,7 +569,6 @@ function initTricone3dSection() {
       isFaceView = !isFaceView;
       viewer.setViewPreset(isFaceView ? 'face' : 'iso');
       updateViewButton();
-      logTelemetryEvent('tricone_3d_view', { mode: isFaceView ? 'face' : 'iso' });
     });
   }
 
@@ -548,14 +584,16 @@ function initTricone3dSection() {
       viewer.setXray(false);
       viewer.setRotarySimulation(true);
       viewer.resetView();
-      if (explodeInput) explodeInput.value = '0';
+      if (explodeInput) {
+        explodeInput.value = '0';
+        explodeInput.setAttribute('aria-valuetext', '0%');
+      }
       if (explodeOut) explodeOut.textContent = '0%';
       if (xrayBtn) xrayBtn.setAttribute('aria-pressed', 'false');
       if (rotaryBtn) rotaryBtn.setAttribute('aria-pressed', 'true');
       updateViewButton();
       updateIsolateButton();
       renderPartList();
-      logTelemetryEvent('tricone_3d_reset', {});
     });
   }
 

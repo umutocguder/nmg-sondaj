@@ -1,15 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://sondaj.11hopem.com/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://sondaj.11hopem.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sondaj.11hopem.com/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sondaj.11hopem.com/" />
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://sondaj.11hopem.com/urunler/</loc>
-    <lastmod>2026-11-24</lastmod>
-    <changefreq>monthly</changefreq>
+    <loc>https://sondaj.11hopem.com/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://sondaj.11hopem.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sondaj.11hopem.com/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sondaj.11hopem.com/" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://sondaj.11hopem.com/urunler/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://sondaj.11hopem.com/urunler/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sondaj.11hopem.com/urunler/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sondaj.11hopem.com/urunler/" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://sondaj.11hopem.com/urunler/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://sondaj.11hopem.com/urunler/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sondaj.11hopem.com/urunler/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sondaj.11hopem.com/urunler/" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

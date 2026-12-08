@@ -57,7 +57,7 @@ export const STRINGS = {
     'hb.lede': 'Ürün gruplarımız; her ürünün ölçüleri ve teknik özellikleri kendi sayfasında.',
     'hb.all': 'Tüm ürünleri gör',
     'hb.weldTitle': 'Sürtünme kaynağı hattı',
-    'hb.weldText': 'Türkiye’de sürtünme kaynağı ile API standartlarında tij üreten ilk firmayız. Eski tijlerinizin tooljointleri kesilerek yenilenir.',
+    'hb.weldText': 'Türkiye’de sürtünme kaynağı ile API standartlarında tij üreten sayılı yerli imalatçılardan biriyiz. Eski tijlerinizin tooljointleri kesilerek yenilenir.',
     'hb.stockTitle': 'Stok deposu',
     'hb.dlTitle': 'Katalog PDF',
     'hb.dlMeta': 'Türkçe ve İngilizce · PDF, 10 MB',
@@ -178,6 +178,7 @@ export const STRINGS = {
     'tricone3d.title': '8 1/2″ Tricone Matkap Başlığı — 3D Mekanizma ve Koni Hareketi',
     'tricone3d.lede': 'Üç konili TCI sondaj başlığının döner kesme mekanizmasını canlı izleyin, patlatma sürgüsüyle konileri ayırın veya X-Ray modunda konilerin içindeki rulman millerini inceleyin.',
     'tricone3d.rotary': 'Dönüş Simülasyonu',
+    'tricone3d.faceView': 'Üstten Bakış',
     'nav.dth3d': '3D DTH',
     'nav.videos': 'Videolar',
     'videos.title': 'Videolar',
@@ -203,7 +204,7 @@ export const STRINGS = {
     'hb.lede': 'Our product groups; the sizes, connections and technical specifications of every product are on its own page.',
     'hb.all': 'See all products',
     'hb.weldTitle': 'Friction welding line',
-    'hb.weldText': 'We are the first company in Türkiye to make API standard drill pipe by friction welding. Worn tool joints on your old pipe are cut off and renewed.',
+    'hb.weldText': 'We are one of the few Turkish manufacturers producing API standard drill pipe by friction welding. Worn tool joints on your old pipe are cut off and renewed.',
     'hb.stockTitle': 'Our stock',
     'hb.dlTitle': 'Catalog PDF',
     'hb.dlMeta': 'Turkish and English · PDF, 10 MB',
@@ -364,6 +365,7 @@ export const STRINGS = {
     'tricone3d.title': '8 1/2″ Tricone Drill Bit — 3D Mechanism & Cone Motion',
     'tricone3d.lede': 'Watch the live rotary cutting motion of the three-cone TCI drill bit, separate cones with the explode slider, or switch on X-Ray to inspect the bearing journals inside.',
     'tricone3d.rotary': 'Rotary Sim',
+    'tricone3d.faceView': 'Face View',
     'nav.dth3d': '3D DTH',
     'nav.videos': 'Videos',
     'videos.title': 'Videos',
@@ -422,6 +424,60 @@ export function L(key, vars = {}) {
 }
 
 /**
+ * Client-side DOMParser whitelist sanitizer for inline HTML overrides ([data-t-html]).
+ * Allows only b, i, em, strong, br, span (no attrs) and a[href] with safe protocols.
+ * @param {string} raw
+ * @returns {string}
+ */
+export function sanitizeSafeHtml(raw) {
+  const input = String(raw ?? '');
+  if (!input || !input.includes('<') || typeof DOMParser === 'undefined') {
+    return input;
+  }
+  const doc = new DOMParser().parseFromString(`<body>${input}</body>`, 'text/html');
+  const walk = (node) => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 3) continue;
+      if (child.nodeType !== 1) {
+        child.remove();
+        continue;
+      }
+      const tag = child.tagName.toLowerCase();
+      if (tag === 'br') {
+        for (const attr of [...child.attributes]) child.removeAttribute(attr.name);
+        continue;
+      }
+      if (tag === 'b' || tag === 'i' || tag === 'em' || tag === 'strong' || tag === 'span') {
+        for (const attr of [...child.attributes]) child.removeAttribute(attr.name);
+        walk(child);
+        continue;
+      }
+      if (tag === 'a') {
+        const href = String(child.getAttribute('href') || '').replace(/[\t\r\n]/g, '').trim();
+        for (const attr of [...child.attributes]) child.removeAttribute(attr.name);
+        const safeHref = href && !/^[\/\\]{2}/.test(href) && (
+          href.startsWith('https://') || href.startsWith('mailto:') || href.startsWith('tel:') || (href.startsWith('/') && !href.startsWith('//'))
+        );
+        if (safeHref) {
+          child.setAttribute('href', href);
+          if (href.startsWith('https://')) {
+            child.setAttribute('target', '_blank');
+            child.setAttribute('rel', 'noopener noreferrer');
+          }
+        }
+        walk(child);
+        continue;
+      }
+      // Unwrap unknown elements to text
+      const txt = doc.createTextNode(child.textContent || '');
+      child.replaceWith(txt);
+    }
+  };
+  walk(doc.body);
+  return doc.body.innerHTML;
+}
+
+/**
  * Applies page strings to elements tagged with data-t, data-t-html or data-t-attr.
  */
 export function applyPageTranslations() {
@@ -445,7 +501,7 @@ export function applyPageTranslations() {
     });
     document.querySelectorAll('[data-t-html]').forEach((el) => {
       const val = resolveKey(el.dataset.tHtml);
-      if (val !== undefined) el.innerHTML = val;
+      if (val !== undefined) el.innerHTML = sanitizeSafeHtml(val);
     });
     document.querySelectorAll('[data-t-attr]').forEach((el) => {
       el.dataset.tAttr.split(',').forEach((pair) => {

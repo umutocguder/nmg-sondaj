@@ -63,7 +63,7 @@
 .ct-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
 
 .ct-block { margin: 0 0 32px; }
-.ct-block h3, .ct-keyspecs caption { margin: 0 0 10px; font-family: var(--cond); font-weight: 800; font-size: 1.35rem; line-height: 1.1; text-align: left; }
+.ct-block h2, .ct-block h3, .ct-keyspecs caption { margin: 0 0 10px; font-family: var(--cond); font-weight: 800; font-size: 1.35rem; line-height: 1.1; text-align: left; }
 .ct-keyspecs { width: 100%; max-width: 760px; border-collapse: collapse; border-top: 2px solid var(--rule-strong); }
 .ct-keyspecs th { width: 45%; font-weight: 500; color: var(--ink-2); font-family: var(--sans); }
 .ct-keyspecs td { font-family: var(--mono); font-weight: 600; font-size: 0.95rem; }

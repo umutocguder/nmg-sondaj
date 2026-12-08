@@ -11,7 +11,6 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { HAMMER_PARTS } from './dth3d.data.js?v=20261204c';
 import { getLanguage } from './i18n.js?v=20261204c';
-import { logTelemetryEvent } from './src/telemetry/firebaseLogger.js?v=20261204c';
 
 const UI_TEXT = {
   tr: {
@@ -21,6 +20,8 @@ const UI_TEXT = {
     unisolate: 'Tümünü Göster',
     material: 'Malzeme',
     weight: 'Ağırlık',
+    tapRotate: 'Döndürmek için dokunun',
+    tapScroll: 'Kaydırmaya dön',
     error: '3D model yüklenemedi.'
   },
   en: {
@@ -30,6 +31,8 @@ const UI_TEXT = {
     unisolate: 'Show All',
     material: 'Material',
     weight: 'Weight',
+    tapRotate: 'Tap to rotate',
+    tapScroll: 'Back to scroll',
     error: 'Failed to load 3D model.'
   }
 };
@@ -105,6 +108,36 @@ class DthHammerViewer {
     this.controls.minDistance = 3.5;
     this.controls.maxDistance = 26;
     this.controls.target.set(0, 0, 0);
+
+    // Let touch-first visitors scroll the page unless they opt in to orbiting
+    if (window.matchMedia?.('(pointer: coarse)').matches) {
+      this.controls.enabled = false;
+      this.canvas.style.touchAction = 'pan-y';
+      const lang = getLanguage();
+      const ui = UI_TEXT[lang] || UI_TEXT.tr;
+      const stage = this.canvas.closest('.dth3d-stage');
+      if (stage) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dth3d-touch-toggle';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = ui.tapRotate;
+        const setInteractive = (active) => {
+          this.controls.enabled = active;
+          this.canvas.style.touchAction = active ? 'none' : 'pan-y';
+          btn.setAttribute('aria-pressed', String(active));
+          btn.textContent = active ? ui.tapScroll : ui.tapRotate;
+        };
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setInteractive(!this.controls.enabled);
+        });
+        document.addEventListener('pointerdown', (e) => {
+          if (this.controls.enabled && !stage.contains(e.target)) setInteractive(false);
+        });
+        stage.appendChild(btn);
+      }
+    }
   }
 
   _rebuildGrid() {
@@ -412,31 +445,37 @@ function initDth3dSection() {
     isolateBtn.textContent = isIsolated ? t.unisolate : t.isolate;
   }
 
-  const viewer = new DthHammerViewer(canvas, {
-    onLoaded: (parts) => {
-      if (loadingEl) loadingEl.hidden = true;
-      if (parts.length > 0) {
-        renderInspector(parts[0]);
+  let viewer;
+  try {
+    viewer = new DthHammerViewer(canvas, {
+      onLoaded: (parts) => {
+        if (loadingEl) loadingEl.hidden = true;
+        if (parts.length > 0) {
+          renderInspector(parts[0]);
+        }
+      },
+      onSelectPart: (part) => {
+        renderInspector(part);
+      },
+      onError: () => {
+        if (loadingEl) loadingEl.textContent = t.error;
       }
-      logTelemetryEvent('dth_3d_loaded', { partCount: parts.length });
-    },
-    onSelectPart: (part) => {
-      renderInspector(part);
-      logTelemetryEvent('dth_3d_part_select', { partId: part.id });
-    },
-    onError: () => {
-      if (loadingEl) loadingEl.textContent = t.error;
-    }
-  });
+    });
+  } catch (err) {
+    // WebGL can be unavailable or blocked on the visitor device
+    console.warn('WebGL unavailable for DTH 3D viewer', err);
+    if (loadingEl) loadingEl.textContent = t.error;
+    canvas.closest('.dth3d-stage')?.classList.add('is-no-webgl');
+    return;
+  }
 
   if (explodeInput) {
+    explodeInput.setAttribute('aria-valuetext', `${explodeInput.value || 0}%`);
     explodeInput.addEventListener('input', () => {
       const pct = Number(explodeInput.value);
+      explodeInput.setAttribute('aria-valuetext', `${pct}%`);
       if (explodeOut) explodeOut.textContent = `${pct}%`;
       viewer.setExplode(pct / 100);
-    });
-    explodeInput.addEventListener('change', () => {
-      logTelemetryEvent('dth_3d_explode', { percent: Number(explodeInput.value) });
     });
   }
 
@@ -446,7 +485,6 @@ function initDth3dSection() {
       const next = xrayBtn.getAttribute('aria-pressed') !== 'true';
       xrayBtn.setAttribute('aria-pressed', String(next));
       viewer.setXray(next);
-      logTelemetryEvent('dth_3d_xray', { enabled: next });
     });
   }
 
@@ -456,7 +494,6 @@ function initDth3dSection() {
       const next = impactBtn.getAttribute('aria-pressed') !== 'true';
       impactBtn.setAttribute('aria-pressed', String(next));
       viewer.setPistonSimulation(next);
-      logTelemetryEvent('dth_3d_impact_sim', { running: next });
     });
   }
 
@@ -471,13 +508,15 @@ function initDth3dSection() {
       viewer.setXray(true);
       viewer.setPistonSimulation(true);
       viewer.resetCamera();
-      if (explodeInput) explodeInput.value = '0';
+      if (explodeInput) {
+        explodeInput.value = '0';
+        explodeInput.setAttribute('aria-valuetext', '0%');
+      }
       if (explodeOut) explodeOut.textContent = '0%';
       if (xrayBtn) xrayBtn.setAttribute('aria-pressed', 'true');
       if (impactBtn) impactBtn.setAttribute('aria-pressed', 'true');
       updateIsolateButton();
       renderPartList();
-      logTelemetryEvent('dth_3d_reset', {});
     });
   }
 

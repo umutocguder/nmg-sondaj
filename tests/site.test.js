@@ -371,6 +371,12 @@ test('server: /urunler/ serves the catalog page and data files have the right ty
     assert.match(data.headers.get('content-type'), /application\/json/);
     const img = await fetch(`http://localhost:${port}/assets/catalog/td-hammers.webp`);
     assert.equal(img.headers.get('content-type'), 'image/webp');
+    const missing = await fetch(`http://localhost:${port}/assets/does-not-exist.js`);
+    assert.equal(missing.status, 404);
+    const traversal = await fetch(`http://localhost:${port}/../scripts/serve.js`);
+    assert.notEqual(traversal.status, 500);
+    const travText = await traversal.text();
+    assert.equal(travText.includes('MIME_TYPES'), false, 'dev server must never leak files outside public/');
   } finally {
     child.kill();
   }
@@ -417,4 +423,57 @@ test('videos: static video entries reference existing optimized assets under CF 
       assert.ok(fs.existsSync(posterPath), `missing poster file ${item.poster}`);
     }
   }
+});
+
+test('security & SEO & UX: zero third-party telemetry in public/, complete i18n errors, manifest/404, vendored three.js, hardened headers', () => {
+  const walk = (dir) => {
+    const out = [];
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) out.push(...walk(p));
+      else if (/\.(html|js|css|json)$/i.test(e.name)) out.push(p);
+    }
+    return out;
+  };
+  for (const file of walk(PUB)) {
+    const txt = fs.readFileSync(file, 'utf8');
+    assert.equal(txt.includes('firestore.googleapis.com'), false, `${file} must not contain Firestore URL`);
+  }
+
+  // Every err.* key in TR exists in EN
+  const i18nSrc = read('i18n.js');
+  const trErrs = [...i18nSrc.matchAll(/'(err\.[^']+)':/g)].map((m) => m[1]);
+  const enBlock = i18nSrc.slice(i18nSrc.indexOf('  en: {'));
+  for (const k of new Set(trErrs)) {
+    assert.equal(enBlock.includes(`'${k}':`), true, `Missing EN error translation for ${k}`);
+  }
+
+  // Manifest, 404, vendored Three.js, hardened CSP & security headers
+  assert.ok(fs.existsSync(path.join(PUB, 'site.webmanifest')));
+  assert.ok(fs.existsSync(path.join(PUB, '404.html')));
+  assert.ok(fs.existsSync(path.join(PUB, 'vendor/three/build/three.module.min.js')));
+  assert.ok(fs.existsSync(path.join(PUB, 'vendor/three/build/three.core.min.js')));
+
+  const indexHtml = read('index.html');
+  assert.equal(indexHtml.includes('cdn.jsdelivr.net'), false);
+  assert.match(indexHtml, /rel="manifest" href="\/site\.webmanifest"/);
+  assert.match(indexHtml, /id="tricone3d-loading"[^>]*role="status"/);
+  assert.match(indexHtml, /id="tricone3d-canvas"[^>]*role="img"/);
+  assert.match(indexHtml, /id="tricone3d-view"[^>]*data-t="tricone3d\.faceView"/);
+  assert.match(indexHtml, /id="rfqCaptchaAnswer"[^>]*aria-describedby="captchaQuestion"/);
+
+  const headers = read('_headers');
+  assert.match(headers, /Strict-Transport-Security:/);
+  assert.match(headers, /Permissions-Policy:/);
+  assert.match(headers, /Cross-Origin-Opener-Policy:/);
+  assert.match(headers, /Cross-Origin-Resource-Policy:/);
+  assert.equal(headers.includes("'unsafe-eval'"), false);
+  assert.equal(/script-src[^;]*'unsafe-inline'/.test(headers), false);
+
+  const guideSrc = read('guide.js');
+  assert.equal(/[\u0400-\u04FF]/.test(guideSrc), false, 'guide.js must not contain leftover Cyrillic copy');
+
+  const handbookSrc = read('handbook.js');
+  assert.match(handbookSrc, /\/assets\/products\//);
+  assert.match(handbookSrc, /loading="lazy"/);
 });

@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage, t } from './i18n.js?v=20261204c';
+import { getLanguage, syncCanonicalAndHreflang, t } from './i18n.js?v=20261204c';
 
 const MODE_PARAM = 'mod';
 const MODE_VALUES = { dark: 'koyu', light: 'acik' };
@@ -12,6 +12,7 @@ const MODE_VALUES = { dark: 'koyu', light: 'acik' };
 document.addEventListener('DOMContentLoaded', () => {
   initModeToggle();
   initLanguageLinks();
+  syncCanonicalAndHreflang();
   initScrollProgress();
   initBackgroundVideo();
 });

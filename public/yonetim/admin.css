@@ -4,6 +4,10 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
+[hidden] {
+  display: none !important;
+}
+
 .adm-main {
   max-width: 1320px;
   margin: 0 auto;

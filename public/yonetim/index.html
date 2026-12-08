@@ -47,10 +47,12 @@
           <div class="adm-stat"><span id="st-cats">—</span><small>Kategori</small></div>
           <div class="adm-stat"><span id="st-deleted">—</span><small>Kaldırılan</small></div>
           <div class="adm-stat"><span id="st-media">—</span><small>R2 Medya</small></div>
+          <div class="adm-stat"><span id="st-rfq">—</span><small>Teklif Talebi</small></div>
         </div>
         <div class="adm-tabs" role="tablist">
           <button type="button" class="adm-tab" data-tab="products" aria-selected="true">Ürün Kataloğu</button>
           <button type="button" class="adm-tab" data-tab="categories" aria-selected="false">Kategoriler &amp; Ana Ürünler</button>
+          <button type="button" class="adm-tab" data-tab="rfqs" aria-selected="false">Teklif Talepleri</button>
           <button type="button" class="adm-tab" data-tab="layout" aria-selected="false">Sayfa Düzeni</button>
           <button type="button" class="adm-tab" data-tab="videos" aria-selected="false">Videolar</button>
           <button type="button" class="adm-tab" data-tab="texts" aria-selected="false">Site Yazıları</button>
@@ -102,6 +104,17 @@
           </div>
         </div>
         <div id="adm-cat-list" class="adm-stack-list"></div>
+      </section>
+
+      <!-- Customer RFQ Leads View -->
+      <section id="adm-rfqs-panel" class="adm-panel" hidden>
+        <div class="adm-media-head">
+          <div>
+            <h2>Müşteri Teklif Talepleri (RFQ)</h2>
+            <p class="adm-muted">Sitedeki teklif formundan gelen tüm kayıtlar doğrudan D1 veritabanına kaydedilir ve burada listelenir.</p>
+          </div>
+        </div>
+        <div id="adm-rfqs-list" class="adm-stack-list"></div>
       </section>
 
       <!-- Homepage Layout & Custom Sections View -->

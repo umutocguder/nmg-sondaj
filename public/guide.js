@@ -39,83 +39,81 @@ export function createGuide({ lang, t, esc, href }) {
   const num = (v, d = 4) => Number(v).toLocaleString(LOCALE, { maximumFractionDigits: d });
 
   const C = {
-    title: pick('Birim ve kod rehberi', 'Units and codes guide', 'Справочник единиц и кодов'),
+    title: pick('Birim ve kod rehberi', 'Units and codes guide'),
     lede: pick(
       'Sondajda kullanılan ölçü birimleri ve kodlar: basınç, hava debisi, hacim, hız, tork ve uzunluk dönüşümleri, milimetre–inç tablosu, üç konili matkapların IADC kodları ve kuyu çapına göre çekiç–bit seçimi.',
-      'Units and codes used in drilling: conversions for pressure, air flow, volume, speed, torque and length, the millimetre–inch table, IADC codes of tricone bits and hammer–bit selection by hole size.',
-      'Единицы и коды, используемые в бурении: перевод давления, расхода воздуха, объёма, скорости, момента и длины, таблица миллиметры–дюймы, коды IADC шарошечных долот и подбор пневмоударника и коронки по диаметру скважины.'
-    ),
-    conv: pick('Birim çevirici', 'Unit converter', 'Конвертер единиц'),
-    convHint: pick('Bir değer yazın, aynı gruptaki tüm birimler hesaplanır.', 'Type a value; every unit in the group is calculated.', 'Введите значение — будут рассчитаны все единицы группы.'),
-    value: pick('Değer', 'Value', 'Значение'),
-    unit: pick('Birim', 'Unit', 'Единица'),
-    group: pick('Büyüklük', 'Quantity', 'Величина'),
-    tables: pick('Dönüşüm tabloları', 'Conversion tables', 'Таблицы перевода'),
-    example: pick('Örnek', 'Example', 'Пример'),
-    factor: pick('Çarpan', 'Factor', 'Множитель'),
-    mmin: pick('Milimetre – inç tablosu', 'Millimetre – inch table', 'Таблица миллиметры – дюймы'),
-    mminHint: pick('Satır tam inç, sütun inç kesridir; hücre milimetre karşılığıdır. Bir milimetre değeri yazın, en yakın inç ölçüsü işaretlenir.', 'Rows are whole inches, columns are inch fractions; each cell is the millimetre value. Type a millimetre value to mark the nearest inch size.', 'Строки — целые дюймы, столбцы — доли дюйма; в ячейке значение в миллиметрах. Введите миллиметры, чтобы выделить ближайший размер в дюймах.'),
-    inch: pick('inç', 'inch', 'дюйм'),
-    nearest: pick('En yakın inç ölçüsü', 'Nearest inch size', 'Ближайший размер в дюймах'),
-    iadc: pick('IADC kod çözücü (üç konili matkaplar)', 'IADC code decoder (tricone bits)', 'Расшифровка кода IADC (шарошечные долота)'),
-    iadcHint: pick('Üç haneli kodu ve varsa harf eklerini yazın (örnek: 517X, 325, 637GG).', 'Type the three-digit code and any letter suffix (for example 517X, 325, 637GG).', 'Введите трёхзначный код и буквенные индексы, если есть (например 517X, 325, 637GG).'),
-    iadcBad: pick('Kod üç rakamla başlamalı: 1–8, 1–4, 1–7.', 'The code must start with three digits: 1–8, 1–4, 1–7.', 'Код должен начинаться с трёх цифр: 1–8, 1–4, 1–7.'),
-    unknownLetter: pick('bu harf el kitabında tanımlı değil', 'this letter is not defined in the handbook', 'эта буква в справочнике не описана'),
-    digit1: pick('1. hane — matkap tipi', '1st digit — bit type', '1-я цифра — тип долота'),
-    digit2: pick('2. hane — formasyon', '2nd digit — formation', '2-я цифра — порода'),
-    digit3: pick('3. hane — yatak ve çap koruma', '3rd digit — bearing and gauge', '3-я цифра — опора и калибр'),
-    letters: pick('Harf ekleri', 'Letter suffixes', 'Буквенные индексы'),
-    finder: pick('Kuyu çapına göre çekiç ve bit', 'Hammer and bit by hole size', 'Пневмоударник и коронка по диаметру скважины'),
-    finderHint: pick('Delik çapını milimetre olarak yazın; o çapta delen DTH bitler ve bit aralığı ya da delgi aralığı bu çapı kapsayan DTH çekiçler listelenir.', 'Type the hole diameter in millimetres; DTH bits of that size and the DTH hammers whose bit or hole range covers it are listed.', 'Введите диаметр скважины в миллиметрах — будут показаны коронки DTH этого размера и пневмоударники DTH, диапазон коронок или скважин которых его включает.'),
-    bits: pick('DTH bitler', 'DTH bits', 'Коронки DTH'),
-    hammers: pick('DTH çekiçler', 'DTH hammers', 'Пневмоударники DTH'),
-    none: pick('Bu çapta kayıt yok.', 'Nothing at this size.', 'Для этого диаметра ничего нет.'),
-    calc: pick('Saha hesaplayıcıları', 'Field calculators', 'Полевые калькуляторы'),
-    calcHint: pick('El kitabındaki tablo ve kurallarla hesaplar. Sonuçlar katalog verisidir; uygulamadan önce bizimle teyit edin.', 'Calculations from the handbook tables and rules. Results are catalog data; confirm with us before use.', 'Расчёты по таблицам и правилам справочника. Результаты — каталожные данные; перед применением уточните у нас.'),
-    air: pick('Kompresör hangi çekici çalıştırır?', 'Which hammers can my compressor run?', 'Какие пневмоударники потянет компрессор?'),
-    airHint: pick('Çalışma basıncını ve kompresör kapasitesini girin; deniz seviyesindeki hava tüketimi bu kapasiteye sığan CS çekiçler listelenir.', 'Enter the working pressure and compressor capacity; CS hammers whose air consumption at sea level fits are listed.', 'Введите рабочее давление и производительность компрессора — будут показаны пневмоударники CS, расход воздуха которых на уровне моря укладывается в неё.'),
-    pressure: pick('Basınç', 'Pressure', 'Давление'),
-    capacity: pick('Kompresör kapasitesi (CFM)', 'Compressor capacity (CFM)', 'Производительность компрессора (CFM)'),
-    needs: pick('ihtiyaç', 'needs', 'нужно'),
-    noFit: pick('Bu kapasiteye sığan çekiç yok.', 'No hammer fits this capacity.', 'Ни один пневмоударник не укладывается в эту производительность.'),
-    pipe: pick('Tij sayısı hesaplayıcı', 'Drill pipe count', 'Расчёт числа бурильных труб'),
-    pipeHint: pick('API sondaj tijinin ölçüsünü, kalitesini ve boyunu seçin, derinliği yazın; gereken tij sayısı hesaplanır (el kitabındaki 6, 9 ve 12 m tij ölçüleri).', 'Pick the API drill pipe size, grade and length and type the depth; the number of pipes needed is calculated (handbook 6, 9 and 12 m pipe lengths).', 'Выберите размер, группу прочности и длину бурильной трубы API и введите глубину — будет рассчитано необходимое число труб (длины 6, 9 и 12 м по справочнику).'),
-    size: pick('Ölçü', 'Size', 'Размер'),
-    grade: pick('Kalite', 'Grade', 'Группа прочности'),
-    len: pick('Tij boyu', 'Pipe length', 'Длина трубы'),
-    depth: pick('Derinlik (m)', 'Depth (m)', 'Глубина (м)'),
-    pipes: pick('Tij sayısı', 'Number of pipes', 'Число труб'),
-    pump: pick('Çamur pompası seçimi', 'Mud pump selection', 'Подбор шламового насоса'),
-    pumpHint: pick('Kuyu derinliğini ve pompa devrini girin; derinlik basma kapasitesi yeten SP pompaları listelenir. Devir arttıkça pompa basıncı artar.', 'Enter the well depth and pump speed; SP pumps whose depth pumping capacity reaches it are listed. Pump pressure rises with speed.', 'Введите глубину скважины и частоту вращения насоса — будут показаны насосы SP, способные подать на эту глубину. С ростом оборотов давление насоса растёт.'),
-    rpm: pick('Devir (dev/dk)', 'Speed (rpm)', 'Обороты (об/мин)'),
-    reach: pick('basma kapasitesi', 'pumping capacity', 'глубина подачи'),
-    foam: pick('Köpük dozajı', 'Foam dosage', 'Дозировка пены'),
-    foamHint: pick('Su miktarını ton olarak yazın (1 ton su ≈ 1 m³). El kitabına göre 1 ton suya kuyu çapı, derinliği ve formasyona göre 2–6 kg köpük katılır.', 'Type the water in tonnes (1 tonne of water ≈ 1 m³). The handbook gives 2–6 kg of foam per tonne of water, depending on hole diameter, depth and formation.', 'Введите количество воды в тоннах (1 т воды ≈ 1 м³). По справочнику на 1 т воды добавляют 2–6 кг пены в зависимости от диаметра, глубины и породы.'),
-    water: pick('Su (ton)', 'Water (tonnes)', 'Вода (т)'),
-    foamOut: pick('Gereken köpük', 'Foam needed', 'Нужно пены'),
-    wear: pick('Buton bit aşınma kontrolü', 'Button bit wear check', 'Проверка износа штыревой коронки'),
-    wearHint: pick('Ölçtüğünüz değerleri girin; el kitabındaki kurallara göre matkabın durumu gösterilir.', 'Enter what you measured; the bit is checked against the handbook rules.', 'Введите измеренные значения — коронка будет проверена по правилам справочника.'),
-    body: pick('Gövde çapı (mm)', 'Body diameter (mm)', 'Диаметр корпуса (мм)'),
-    outer: pick('Butonların dıştan dışa ölçüsü (mm)', 'Outer button to outer button (mm)', 'Размер по наружным штырям (мм)'),
-    protr: pick('Buton çıkıntısı (mm)', 'Button protrusion (mm)', 'Выступ штырей (мм)'),
-    worn: pick('Yüzey aşınması (%)', 'Face wear (%)', 'Износ поверхности (%)'),
-    okGauge: pick('Çap payı yeterli: butonlar gövdeden en az 0,8 mm büyük.', 'Gauge margin is fine: buttons are at least 0.8 mm over the body.', 'Запас по калибру достаточен: штыри больше корпуса не менее чем на 0,8 мм.'),
-    badGauge: pick('Çap payı bitti: butonlar gövdeden 0,8 mm büyük olmalı; aşınma artık doğrudan gövdeye gelir.', 'Gauge margin is gone: buttons must be 0.8 mm over the body; wear now goes straight into the body.', 'Запас по калибру исчерпан: штыри должны быть больше корпуса на 0,8 мм; износ идёт прямо на корпус.'),
-    okProt: pick('Buton çıkıntısı 9 mm sınırının altında.', 'Button protrusion is under the 9 mm limit.', 'Выступ штырей меньше предела 9 мм.'),
-    badProt: pick('Butonlar 9 mm’den fazla çıkmış: matkabı kullanmayın, butonlar kırılır.', 'Buttons protrude more than 9 mm: do not use the bit, the buttons will break.', 'Штыри выступают более 9 мм: не используйте коронку, штыри сломаются.'),
-    okWear: pick('Yüzey aşınması %25’in altında.', 'Face wear is under 25%.', 'Износ поверхности меньше 25%.'),
-    badWear: pick('Aşınma yüzeyin %25’ine ulaştı: matkabı yeniden bileyin.', 'Wear has reached 25% of the face: regrind the bit.', 'Износ достиг 25% поверхности: перешлифуйте коронку.'),
-    misprint: pick('* Basılı tabloda 1 m/dk = 3,0167 m/sn yazılı; doğrusu 0,0167’dir (örnek satır 1000 m/dk = 16,7 m/sn ile uyumlu). Tablolardaki değerler hesapla gösterilmiştir.', '* The printed table reads 1 m/min = 3.0167 m/s; the correct value is 0.0167 (consistent with its example 1000 m/min = 16.7 m/s). Table values are calculated.', '* В печатной таблице указано 1 м/мин = 3,0167 м/с; верно 0,0167 (согласуется с примером 1000 м/мин = 16,7 м/с). Значения в таблицах рассчитаны.')
+      'Units and codes used in drilling: conversions for pressure, air flow, volume, speed, torque and length, the millimetre–inch table, IADC codes of tricone bits and hammer–bit selection by hole size.'),
+    conv: pick('Birim çevirici', 'Unit converter'),
+    convHint: pick('Bir değer yazın, aynı gruptaki tüm birimler hesaplanır.', 'Type a value; every unit in the group is calculated.'),
+    value: pick('Değer', 'Value'),
+    unit: pick('Birim', 'Unit'),
+    group: pick('Büyüklük', 'Quantity'),
+    tables: pick('Dönüşüm tabloları', 'Conversion tables'),
+    example: pick('Örnek', 'Example'),
+    factor: pick('Çarpan', 'Factor'),
+    mmin: pick('Milimetre – inç tablosu', 'Millimetre – inch table'),
+    mminHint: pick('Satır tam inç, sütun inç kesridir; hücre milimetre karşılığıdır. Bir milimetre değeri yazın, en yakın inç ölçüsü işaretlenir.', 'Rows are whole inches, columns are inch fractions; each cell is the millimetre value. Type a millimetre value to mark the nearest inch size.'),
+    inch: pick('inç', 'inch'),
+    nearest: pick('En yakın inç ölçüsü', 'Nearest inch size'),
+    iadc: pick('IADC kod çözücü (üç konili matkaplar)', 'IADC code decoder (tricone bits)'),
+    iadcHint: pick('Üç haneli kodu ve varsa harf eklerini yazın (örnek: 517X, 325, 637GG).', 'Type the three-digit code and any letter suffix (for example 517X, 325, 637GG).'),
+    iadcBad: pick('Kod üç rakamla başlamalı: 1–8, 1–4, 1–7.', 'The code must start with three digits: 1–8, 1–4, 1–7.'),
+    unknownLetter: pick('bu harf el kitabında tanımlı değil', 'this letter is not defined in the handbook'),
+    digit1: pick('1. hane — matkap tipi', '1st digit — bit type'),
+    digit2: pick('2. hane — formasyon', '2nd digit — formation'),
+    digit3: pick('3. hane — yatak ve çap koruma', '3rd digit — bearing and gauge'),
+    letters: pick('Harf ekleri', 'Letter suffixes'),
+    finder: pick('Kuyu çapına göre çekiç ve bit', 'Hammer and bit by hole size'),
+    finderHint: pick('Delik çapını milimetre olarak yazın; o çapta delen DTH bitler ve bit aralığı ya da delgi aralığı bu çapı kapsayan DTH çekiçler listelenir.', 'Type the hole diameter in millimetres; DTH bits of that size and the DTH hammers whose bit or hole range covers it are listed.'),
+    bits: pick('DTH bitler', 'DTH bits'),
+    hammers: pick('DTH çekiçler', 'DTH hammers'),
+    none: pick('Bu çapta kayıt yok.', 'Nothing at this size.'),
+    calc: pick('Saha hesaplayıcıları', 'Field calculators'),
+    calcHint: pick('El kitabındaki tablo ve kurallarla hesaplar. Sonuçlar katalog verisidir; uygulamadan önce bizimle teyit edin.', 'Calculations from the handbook tables and rules. Results are catalog data; confirm with us before use.'),
+    air: pick('Kompresör hangi çekici çalıştırır?', 'Which hammers can my compressor run?'),
+    airHint: pick('Çalışma basıncını ve kompresör kapasitesini girin; deniz seviyesindeki hava tüketimi bu kapasiteye sığan CS çekiçler listelenir.', 'Enter the working pressure and compressor capacity; CS hammers whose air consumption at sea level fits are listed.'),
+    pressure: pick('Basınç', 'Pressure'),
+    capacity: pick('Kompresör kapasitesi (CFM)', 'Compressor capacity (CFM)'),
+    needs: pick('ihtiyaç', 'needs'),
+    noFit: pick('Bu kapasiteye sığan çekiç yok.', 'No hammer fits this capacity.'),
+    pipe: pick('Tij sayısı hesaplayıcı', 'Drill pipe count'),
+    pipeHint: pick('API sondaj tijinin ölçüsünü, kalitesini ve boyunu seçin, derinliği yazın; gereken tij sayısı hesaplanır (el kitabındaki 6, 9 ve 12 m tij ölçüleri).', 'Pick the API drill pipe size, grade and length and type the depth; the number of pipes needed is calculated (handbook 6, 9 and 12 m pipe lengths).'),
+    size: pick('Ölçü', 'Size'),
+    grade: pick('Kalite', 'Grade'),
+    len: pick('Tij boyu', 'Pipe length'),
+    depth: pick('Derinlik (m)', 'Depth (m)'),
+    pipes: pick('Tij sayısı', 'Number of pipes'),
+    pump: pick('Çamur pompası seçimi', 'Mud pump selection'),
+    pumpHint: pick('Kuyu derinliğini ve pompa devrini girin; derinlik basma kapasitesi yeten SP pompaları listelenir. Devir arttıkça pompa basıncı artar.', 'Enter the well depth and pump speed; SP pumps whose depth pumping capacity reaches it are listed. Pump pressure rises with speed.'),
+    rpm: pick('Devir (dev/dk)', 'Speed (rpm)'),
+    reach: pick('basma kapasitesi', 'pumping capacity'),
+    foam: pick('Köpük dozajı', 'Foam dosage'),
+    foamHint: pick('Su miktarını ton olarak yazın (1 ton su ≈ 1 m³). El kitabına göre 1 ton suya kuyu çapı, derinliği ve formasyona göre 2–6 kg köpük katılır.', 'Type the water in tonnes (1 tonne of water ≈ 1 m³). The handbook gives 2–6 kg of foam per tonne of water, depending on hole diameter, depth and formation.'),
+    water: pick('Su (ton)', 'Water (tonnes)'),
+    foamOut: pick('Gereken köpük', 'Foam needed'),
+    wear: pick('Buton bit aşınma kontrolü', 'Button bit wear check'),
+    wearHint: pick('Ölçtüğünüz değerleri girin; el kitabındaki kurallara göre matkabın durumu gösterilir.', 'Enter what you measured; the bit is checked against the handbook rules.'),
+    body: pick('Gövde çapı (mm)', 'Body diameter (mm)'),
+    outer: pick('Butonların dıştan dışa ölçüsü (mm)', 'Outer button to outer button (mm)'),
+    protr: pick('Buton çıkıntısı (mm)', 'Button protrusion (mm)'),
+    worn: pick('Yüzey aşınması (%)', 'Face wear (%)'),
+    okGauge: pick('Çap payı yeterli: butonlar gövdeden en az 0,8 mm büyük.', 'Gauge margin is fine: buttons are at least 0.8 mm over the body.'),
+    badGauge: pick('Çap payı bitti: butonlar gövdeden 0,8 mm büyük olmalı; aşınma artık doğrudan gövdeye gelir.', 'Gauge margin is gone: buttons must be 0.8 mm over the body; wear now goes straight into the body.'),
+    okProt: pick('Buton çıkıntısı 9 mm sınırının altında.', 'Button protrusion is under the 9 mm limit.'),
+    badProt: pick('Butonlar 9 mm’den fazla çıkmış: matkabı kullanmayın, butonlar kırılır.', 'Buttons protrude more than 9 mm: do not use the bit, the buttons will break.'),
+    okWear: pick('Yüzey aşınması %25’in altında.', 'Face wear is under 25%.'),
+    badWear: pick('Aşınma yüzeyin %25’ine ulaştı: matkabı yeniden bileyin.', 'Wear has reached 25% of the face: regrind the bit.'),
+    misprint: pick('* Basılı tabloda 1 m/dk = 3,0167 m/sn yazılı; doğrusu 0,0167’dir (örnek satır 1000 m/dk = 16,7 m/sn ile uyumlu). Tablolardaki değerler hesapla gösterilmiştir.', '* The printed table reads 1 m/min = 3.0167 m/s; the correct value is 0.0167 (consistent with its example 1000 m/min = 16.7 m/s). Table values are calculated.')
   };
 
   /* Factors to one base unit per group; labels follow the handbook. */
   const GROUPS = [
-    { id: 'pressure', name: pick('Basınç', 'Pressure', 'Давление'), units: [['psi', 'PSI', FACTORS.pressure.psi], ['bar', 'bar', FACTORS.pressure.bar], ['kgcm2', 'kg/cm²', FACTORS.pressure.kgcm2], ['atm', 'atm', FACTORS.pressure.atm]] },
-    { id: 'flow', name: pick('Hava akışı (debi)', 'Air flow', 'Расход воздуха'), units: [['cfm', 'CFM', FACTORS.flow.cfm], ['m3min', pick('m³/dk', 'm³/min', 'м³/мин'), FACTORS.flow.m3min], ['ls', pick('litre/sn', 'litre/s', 'л/с'), FACTORS.flow.ls]] },
-    { id: 'volume', name: pick('Hava hacmi', 'Air volume', 'Объём воздуха'), units: [['cc', 'cc', FACTORS.volume.cc], ['l', pick('litre', 'litre', 'литр'), FACTORS.volume.l], ['m3', 'm³', FACTORS.volume.m3]] },
-    { id: 'speed', name: pick('Hız', 'Speed', 'Скорость'), units: [['mmin', pick('m/dk', 'm/min', 'м/мин'), FACTORS.speed.mmin], ['ftmin', pick('ft/dk', 'ft/min', 'фут/мин'), FACTORS.speed.ftmin], ['ms', pick('m/sn', 'm/s', 'м/с'), FACTORS.speed.ms]] },
-    { id: 'torque', name: pick('Tork', 'Torque', 'Крутящий момент'), units: [['lbft', 'lbft', FACTORS.torque.lbft], ['kgm', 'kgm', FACTORS.torque.kgm], ['nm', 'Nm', FACTORS.torque.nm], ['lbin', 'lbin', FACTORS.torque.lbin]] },
-    { id: 'length', name: pick('Uzunluk', 'Length', 'Длина'), units: [['mm', 'mm', FACTORS.length.mm], ['in', pick('inç (″)', 'inch (″)', 'дюйм (″)'), FACTORS.length.in], ['ft', 'ft', FACTORS.length.ft], ['m', 'm', FACTORS.length.m]] }
+    { id: 'pressure', name: pick('Basınç', 'Pressure'), units: [['psi', 'PSI', FACTORS.pressure.psi], ['bar', 'bar', FACTORS.pressure.bar], ['kgcm2', 'kg/cm²', FACTORS.pressure.kgcm2], ['atm', 'atm', FACTORS.pressure.atm]] },
+    { id: 'flow', name: pick('Hava akışı (debi)', 'Air flow'), units: [['cfm', 'CFM', FACTORS.flow.cfm], ['m3min', pick('m³/dk', 'm³/min'), FACTORS.flow.m3min], ['ls', pick('litre/sn', 'litre/s'), FACTORS.flow.ls]] },
+    { id: 'volume', name: pick('Hava hacmi', 'Air volume'), units: [['cc', 'cc', FACTORS.volume.cc], ['l', pick('litre', 'litre'), FACTORS.volume.l], ['m3', 'm³', FACTORS.volume.m3]] },
+    { id: 'speed', name: pick('Hız', 'Speed'), units: [['mmin', pick('m/dk', 'm/min'), FACTORS.speed.mmin], ['ftmin', pick('ft/dk', 'ft/min'), FACTORS.speed.ftmin], ['ms', pick('m/sn', 'm/s'), FACTORS.speed.ms]] },
+    { id: 'torque', name: pick('Tork', 'Torque'), units: [['lbft', 'lbft', FACTORS.torque.lbft], ['kgm', 'kgm', FACTORS.torque.kgm], ['nm', 'Nm', FACTORS.torque.nm], ['lbin', 'lbin', FACTORS.torque.lbin]] },
+    { id: 'length', name: pick('Uzunluk', 'Length'), units: [['mm', 'mm', FACTORS.length.mm], ['in', pick('inç (″)', 'inch (″)'), FACTORS.length.in], ['ft', 'ft', FACTORS.length.ft], ['m', 'm', FACTORS.length.m]] }
   ];
   const unitOf = (g, id) => g.units.find((u) => u[0] === id);
 
@@ -129,21 +127,21 @@ export function createGuide({ lang, t, esc, href }) {
   ];
   const FRAC = ['0', '1/16', '1/8', '3/16', '1/4', '5/16', '3/8', '7/16', '1/2', '9/16', '5/8', '11/16', '3/4', '13/16', '7/8', '15/16'];
 
-  const IADC1 = [null, pick('Yumuşak formasyon, çelik dişli', 'Soft formation, steel tooth', 'Мягкие породы, фрезерованное вооружение'), pick('Orta sert formasyon, çelik dişli', 'Medium hard formation, steel tooth', 'Средние породы, фрезерованное вооружение'), pick('Sert formasyon, çelik dişli', 'Hard formation, steel tooth', 'Твёрдые породы, фрезерованное вооружение'),
-    pick('Yumuşak formasyon, tungsten karbür insörtlü', 'Soft formation, tungsten carbide insert', 'Мягкие породы, твердосплавные вставки'), pick('Orta sert formasyon, tungsten karbür insörtlü', 'Medium hard formation, tungsten carbide insert', 'Средние породы, твердосплавные вставки'), pick('Sert formasyon, tungsten karbür insörtlü', 'Hard formation, tungsten carbide insert', 'Твёрдые породы, твердосплавные вставки'),
-    pick('Çok sert formasyon, tungsten karbür insörtlü', 'Very hard formation, tungsten carbide insert', 'Очень твёрдые породы, твердосплавные вставки'), pick('Çok çok sert formasyon, tungsten karbür insörtlü', 'Extremely hard formation, tungsten carbide insert', 'Крепчайшие породы, твердосплавные вставки')];
-  const IADC2 = [null, pick('En yumuşak alt sınıf', 'Softest sub-class', 'Самый мягкий подкласс'), pick('Yumuşak-orta alt sınıf', 'Soft-medium sub-class', 'Мягко-средний подкласс'), pick('Orta-sert alt sınıf', 'Medium-hard sub-class', 'Средне-твёрдый подкласс'), pick('En sert alt sınıf', 'Hardest sub-class', 'Самый твёрдый подкласс')];
-  const IADC3 = [null, pick('Masura rulmanlı, keçesiz', 'Non-sealed roller bearing', 'Негерметизированная роликовая опора'), pick('Havalı soğutmalı masura rulmanlı', 'Air cooled roller bearing', 'Роликовая опора с продувкой воздухом'), pick('Masura rulmanlı, çap korumalı', 'Non-sealed roller bearing, gauge protected', 'Негерметизированная роликовая опора с защитой калибра'),
-    pick('Keçeli masura rulmanlı', 'Sealed roller bearing', 'Герметизированная роликовая опора'), pick('Keçeli masura rulmanlı, çap korumalı', 'Sealed roller bearing, gauge protected', 'Герметизированная роликовая опора с защитой калибра'), pick('Keçeli kayma yataklı', 'Sealed journal bearing', 'Герметизированная опора скольжения'), pick('Keçeli kayma yataklı, çap korumalı', 'Sealed journal bearing, gauge protected', 'Герметизированная опора скольжения с защитой калибра')];
+  const IADC1 = [null, pick('Yumuşak formasyon, çelik dişli', 'Soft formation, steel tooth'), pick('Orta sert formasyon, çelik dişli', 'Medium hard formation, steel tooth'), pick('Sert formasyon, çelik dişli', 'Hard formation, steel tooth'),
+    pick('Yumuşak formasyon, tungsten karbür insörtlü', 'Soft formation, tungsten carbide insert'), pick('Orta sert formasyon, tungsten karbür insörtlü', 'Medium hard formation, tungsten carbide insert'), pick('Sert formasyon, tungsten karbür insörtlü', 'Hard formation, tungsten carbide insert'),
+    pick('Çok sert formasyon, tungsten karbür insörtlü', 'Very hard formation, tungsten carbide insert'), pick('Çok çok sert formasyon, tungsten karbür insörtlü', 'Extremely hard formation, tungsten carbide insert')];
+  const IADC2 = [null, pick('En yumuşak alt sınıf', 'Softest sub-class'), pick('Yumuşak-orta alt sınıf', 'Soft-medium sub-class'), pick('Orta-sert alt sınıf', 'Medium-hard sub-class'), pick('En sert alt sınıf', 'Hardest sub-class')];
+  const IADC3 = [null, pick('Masura rulmanlı, keçesiz', 'Non-sealed roller bearing'), pick('Havalı soğutmalı masura rulmanlı', 'Air cooled roller bearing'), pick('Masura rulmanlı, çap korumalı', 'Non-sealed roller bearing, gauge protected'),
+    pick('Keçeli masura rulmanlı', 'Sealed roller bearing'), pick('Keçeli masura rulmanlı, çap korumalı', 'Sealed roller bearing, gauge protected'), pick('Keçeli kayma yataklı', 'Sealed journal bearing'), pick('Keçeli kayma yataklı, çap korumalı', 'Sealed journal bearing, gauge protected')];
   const LETTERS = [
-    ['GG', pick('Çift sıra tungsten karbür geçmeli çap', 'Double gauge of tungsten carbide compacts', 'Два ряда твердосплавных вставок по калибру')],
-    ['PD', pick('Tungsten karbür elmas geçmeli stabilizör tip', 'Stabilization pad with diamond compacts', 'Стабилизирующая площадка с алмазными вставками')],
-    ['X', pick('Keski (chisel) insörtler', 'Chisel inserts', 'Клиновидные вставки')],
-    ['Y', pick('Konik insörtler', 'Conical inserts', 'Конические вставки')],
-    ['Z', pick('Diğer insört şekilleri', 'Other shape inserts', 'Вставки другой формы')],
-    ['T', pick('Gelişmiş kalın diş sert dolgu', 'Enhanced thick teeth hardfacing', 'Усиленная наплавка утолщённых зубьев')],
-    ['G', pick('Tek sıra tungsten karbür geçmeli çap', 'Single gauge of tungsten carbide compacts', 'Один ряд твердосплавных вставок по калибру')],
-    ['P', pick('Tungsten karbür geçmeli stabilizör tip', 'Stabilization pad with tungsten carbide compacts', 'Стабилизирующая площадка с твердосплавными вставками')]
+    ['GG', pick('Çift sıra tungsten karbür geçmeli çap', 'Double gauge of tungsten carbide compacts')],
+    ['PD', pick('Tungsten karbür elmas geçmeli stabilizör tip', 'Stabilization pad with diamond compacts')],
+    ['X', pick('Keski (chisel) insörtler', 'Chisel inserts')],
+    ['Y', pick('Konik insörtler', 'Conical inserts')],
+    ['Z', pick('Diğer insört şekilleri', 'Other shape inserts')],
+    ['T', pick('Gelişmiş kalın diş sert dolgu', 'Enhanced thick teeth hardfacing')],
+    ['G', pick('Tek sıra tungsten karbür geçmeli çap', 'Single gauge of tungsten carbide compacts')],
+    ['P', pick('Tungsten karbür geçmeli stabilizör tip', 'Stabilization pad with tungsten carbide compacts')]
   ];
 
   function convHtml() {
@@ -166,7 +164,7 @@ export function createGuide({ lang, t, esc, href }) {
         const f = ua[2] / ub[2];
         return `<tr><th scope="row">1 ${esc(ua[1])} = ${num(f, 4)} ${esc(ub[1])}${fixed ? '*' : ''}</th><td data-l="${esc(C.example)}">${num(base, 0)} ${esc(ua[1])} = ${num(base * f, 2)} ${esc(ub[1])}</td></tr>`;
       }).join('');
-      return `<div class="gd-table"><h3>${esc(g.name)}</h3><div class="table-wrap"><table><thead><tr><th scope="col">${esc(C.factor)}</th><th scope="col">${esc(C.example)}</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+      return `<div class="gd-table"><h3>${esc(g.name)}</h3><div class="table-wrap" tabindex="0" role="region" aria-label="${esc(g.name)}"><table><thead><tr><th scope="col">${esc(C.factor)}</th><th scope="col">${esc(C.example)}</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
     }).join('');
     return `<section class="gd-block" aria-labelledby="gd-tables"><h2 class="sub" id="gd-tables">${esc(C.tables)}</h2><div class="gd-tables">${blocks}</div><p class="gd-hint">${esc(C.misprint)}</p></section>`;
   }
@@ -184,7 +182,7 @@ export function createGuide({ lang, t, esc, href }) {
     return `<section class="gd-block" aria-labelledby="gd-mmin"><h2 class="sub" id="gd-mmin">${esc(C.mmin)}</h2><p class="gd-hint">${esc(C.mminHint)}</p>
       <p class="gd-inline"><label><span>mm</span><input id="gd-mm" type="number" inputmode="decimal" step="any" placeholder="152" /></label> <output id="gd-near" class="gd-near"></output></p>
       <p class="gd-inline"><label><span>${esc(C.inch)}</span><input id="gd-in" type="text" inputmode="decimal" placeholder="7 7/8" autocomplete="off" spellcheck="false" /></label> <output id="gd-in-out" class="gd-near"></output></p>
-      <div class="table-wrap gd-mmtable"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div></section>`;
+      <div class="table-wrap gd-mmtable" tabindex="0" role="region" aria-label="${esc(C.mmin)}"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div></section>`;
   }
 
   function iadcHtml() {
@@ -251,7 +249,7 @@ export function createGuide({ lang, t, esc, href }) {
       const psi = Number($('gd-air-p').value);
       const cap = val('gd-air-cap');
       const fits = cs.map((p) => ({ p, a: airAt(p, psi) })).filter((x) => x.a && Number.isFinite(cap) && x.a.cfm <= cap).sort((a, b) => b.a.cfm - a.a.cfm);
-      $('gd-air-out').innerHTML = fits.length ? `<ul>${fits.map(({ p, a }) => `<li>${link(p.id, t(p.name))} — ${esc(C.needs)} ${num(a.cfm, 1)} CFM (${num(a.m3, 2)} ${pick('m³/dk', 'm³/min', 'м³/мин')})</li>`).join('')}</ul>` : `<p>${esc(C.noFit)}</p>`;
+      $('gd-air-out').innerHTML = fits.length ? `<ul>${fits.map(({ p, a }) => `<li>${link(p.id, t(p.name))} — ${esc(C.needs)} ${num(a.cfm, 1)} CFM (${num(a.m3, 2)} ${pick('m³/dk', 'm³/min')})</li>`).join('')}</ul>` : `<p>${esc(C.noFit)}</p>`;
     };
     const pipe = () => {
       const r = PIPES[Number($('gd-pipe').value)];

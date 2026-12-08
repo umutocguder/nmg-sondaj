@@ -424,7 +424,11 @@ export function initCmsAdmin(ctx) {
 
   $('adm-cat-ed-delete')?.addEventListener('click', async () => {
     if (!editingCatId) return;
-    if (!window.confirm(`"${editingCatId}" özel kategorisini kalıcı olarak silmek istiyor musunuz?`)) return;
+    const count = (state.products || []).filter((p) => p.cat === editingCatId).length;
+    const msg = count > 0
+      ? `"${editingCatId}" kategorisinde ${count} ürün bulunuyor. Önce ürünleri başka kategoriye taşımanız gerekir. Yine de denemek istiyor musunuz?`
+      : `"${editingCatId}" özel kategorisini kalıcı olarak silmek istiyor musunuz?`;
+    if (!window.confirm(msg)) return;
     try {
       await apiJson(`/api/admin/categories?id=${encodeURIComponent(editingCatId)}&hard=1`, { method: 'DELETE' });
       $('adm-cat-editor').close();

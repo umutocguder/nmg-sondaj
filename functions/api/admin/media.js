@@ -4,7 +4,15 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { imageInfo, jsonResponse, logCloudAudit, requireAdmin, slugify, videoInfo } from '../../_lib/adminUtils.js';
+import {
+  imageInfo,
+  jsonResponse,
+  logAdminAudit,
+  requireAdmin,
+  slugify,
+  videoInfo
+} from '../../_lib/adminUtils.js';
+import { ensureCmsSchema } from '../../_lib/cmsUtils.js';
 
 // The admin panel resizes photos to 1800 px (thumbnail 480 px) before upload; videos must stay <= 25 MB.
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
@@ -38,6 +46,7 @@ export async function onRequestGet(context) {
     return jsonResponse({ ok: false, error: 'Database binding missing.' }, 503);
   }
 
+  await ensureCmsSchema(env.DB);
   const url = new URL(request.url);
   const productId = String(url.searchParams.get('productId') || '').trim();
   const stmt = productId
@@ -64,6 +73,7 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Storage or database binding missing.' }, 503);
   }
 
+  await ensureCmsSchema(env.DB);
   let form;
   try {
     form = await request.formData();
@@ -118,14 +128,12 @@ export async function onRequestPost(context) {
       .run();
 
     const mediaUrl = `/api/media/${key}`;
-    context.waitUntil(
-      logCloudAudit('telemetry_logs', 'admin_video_upload', {
-        key,
-        productId,
-        sizeBytes: rawBuffer.byteLength,
-        contentType: vInfo.type
-      })
-    );
+    await logAdminAudit(env, request, 'admin_video_upload', {
+      key,
+      productId,
+      sizeBytes: rawBuffer.byteLength,
+      contentType: vInfo.type
+    });
 
     return jsonResponse({
       ok: true,
@@ -172,16 +180,14 @@ export async function onRequestPost(context) {
     .run();
 
   const mediaUrl = `/api/media/${key}`;
-  context.waitUntil(
-    logCloudAudit('telemetry_logs', 'admin_media_upload', {
-      key,
-      productId,
-      sizeBytes: buffer.byteLength,
-      width: info.width,
-      height: info.height,
-      contentType
-    })
-  );
+  await logAdminAudit(env, request, 'admin_media_upload', {
+    key,
+    productId,
+    sizeBytes: buffer.byteLength,
+    width: info.width,
+    height: info.height,
+    contentType
+  });
 
   return jsonResponse({
     ok: true,
@@ -211,10 +217,35 @@ export async function onRequestDelete(context) {
     return jsonResponse({ ok: false, error: 'Storage or database binding missing.' }, 503);
   }
 
+  await ensureCmsSchema(env.DB);
   const url = new URL(request.url);
   const key = String(url.searchParams.get('key') || '').trim();
   if (!key || key.includes('..') || !key.startsWith('products/')) {
     return jsonResponse({ ok: false, error: 'Valid media key is required.' }, 400);
+  }
+
+  const targetUrl = `/api/media/${key}`;
+  const catRefs = await env.DB.prepare('SELECT id, name_tr FROM catalog_categories WHERE img = ?')
+    .bind(targetUrl)
+    .all();
+  if ((catRefs?.results || []).length > 0) {
+    const names = catRefs.results.map((r) => r.name_tr || r.id).join(', ');
+    return jsonResponse({
+      ok: false,
+      error: `Medya şu kategorilerde kapak görseli olarak kullanılıyor: ${names}`
+    }, 409);
+  }
+
+  const layoutRefs = await env.DB.prepare(
+    "SELECT key, value_json FROM site_settings WHERE key IN ('layout', 'videos', 'bg_video') AND value_json LIKE ?"
+  )
+    .bind(`%${targetUrl}%`)
+    .all();
+  if ((layoutRefs?.results || []).length > 0) {
+    return jsonResponse({
+      ok: false,
+      error: 'Medya site düzeni (özel bölüm/video/arka plan) içinde kullanılıyor; önce oradan kaldırın.'
+    }, 409);
   }
 
   const deleteKeys = [...new Set([
@@ -227,11 +258,11 @@ export async function onRequestDelete(context) {
     await Promise.all(deleteKeys.map((k) => env.MEDIA_BUCKET.delete(k)));
     await env.DB.prepare('DELETE FROM media_assets WHERE key = ?').bind(key).run();
   } catch (err) {
-    return jsonResponse({ ok: false, error: err?.message || 'Failed to delete media.' }, 500);
+    console.error('admin media delete failed', err);
+    return jsonResponse({ ok: false, error: 'Failed to delete media.' }, 500);
   }
 
   // Remove stale media URL from any custom product overrides referencing it
-  const targetUrl = `/api/media/${key}`;
   const affected = await env.DB.prepare(
     'SELECT id, imgs_json, caps_json FROM catalog_products WHERE imgs_json LIKE ?'
   )
@@ -280,6 +311,6 @@ export async function onRequestDelete(context) {
     // Ignore if videos_json column is not yet present on mock/older schemas
   }
 
-  context.waitUntil(logCloudAudit('security_audit_logs', 'admin_media_delete', { key }));
+  await logAdminAudit(env, request, 'admin_media_delete', { key });
   return jsonResponse({ ok: true, key, deleted: true });
 }

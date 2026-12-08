@@ -6,7 +6,7 @@
   "license": "11Hopem Proprietary License",
   "type": "module",
   "scripts": {
-    "start": "node scripts/serve.js",
+    "start": "node scripts/build.js && node scripts/serve.js",
     "prebuild": "node scripts/lintCheck.js",
     "build": "node scripts/build.js",
     "lint": "node scripts/lintCheck.js",

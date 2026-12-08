@@ -15,9 +15,6 @@ const DICTIONARY = {
     'mode.toLight': 'Açık moda geç',
     'unit.mph': 'm/saat',
     'unit.hours': 'Saat',
-    'unit.mm': 'mm',
-    'unit.bar': 'bar',
-    'unit.m': 'm',
     'calc.series': 'Serisi',
     'calc.seriesUpper': 'SERİSİ',
     'flush.OPTIMAL': 'OPTİMAL',
@@ -166,7 +163,7 @@ const DICTIONARY = {
     'rfq.captcha': 'Security check *',
     'rfq.captchaRefresh': 'New question',
     'rfq.captchaPlaceholder': 'Answer',
-    'rfq.kvkk': 'I have read the <button type="button" class="link-btn" onclick="openKvkkModal()">KVKK privacy notice</button> and consent to my personal data being processed for this quote.',
+    'rfq.kvkk': 'I have read the <button type="button" class="link-btn" data-kvkk-open>KVKK privacy notice</button> and consent to my personal data being processed for this quote.',
     'rfq.submit': 'Send quote request',
     'contact.title': 'Headquarters & factory',
     'contact.desc': 'Visit our plant in the İvedikköy industrial zone in Ankara, or contact us directly for technical questions and urgent spare parts.',
@@ -220,6 +217,17 @@ const DICTIONARY = {
     'media.empty': 'Nothing has been posted in this category yet.',
     'rfq.prefill': 'Product of interest: {name}. Please send technical details and a price quote.',
     'rfq.captchaFailed': 'Security check failed. Please try again.',
+    'err.Full name must be at least 3 characters.': 'Full name must be at least 3 characters.',
+    'err.Valid email address is required.': 'Please enter a valid email address.',
+    'err.Valid phone number is required (min 10 digits).': 'Please enter a valid phone number (at least 10 digits).',
+    'err.Too many failed verification attempts. Please wait.': 'Too many failed attempts. Please wait a moment.',
+    'err.CAPTCHA challenge expired or invalid.': 'The security check expired or is invalid.',
+    'err.Incorrect CAPTCHA answer.': 'The security check answer is incorrect.',
+    'err.Automated bot submission rejected.': 'Automated submission rejected.',
+    'err.Turnstile verification failed.': 'Human verification failed. Please try again.',
+    'err.Human verification required.': 'Please complete the human verification step.',
+    'err.Too many quote requests from your connection. Please wait before trying again.': 'Too many requests from your connection. Please wait and try again.',
+    'err.RFQ storage is not configured.': 'Quote service is temporarily unavailable. Please call or email us.',
     'err.KVKK data processing consent is required.': 'Please accept the KVKK privacy notice to continue.'
   }
 };
@@ -347,4 +355,34 @@ export function applyStaticTranslations() {
   }
 
   root.classList.remove('i18n-pending');
+}
+
+/**
+ * Updates canonical and reciprocal hreflang links for the active page and language (?lang=en vs TR).
+ */
+export function syncCanonicalAndHreflang() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const lang = getLanguage();
+  const origin = window.location.origin;
+  const path = window.location.pathname.startsWith('/urunler') ? '/urunler/' : '/';
+  const trUrl = `${origin}${path}`;
+  const enUrl = `${origin}${path}?lang=en`;
+  const canonicalUrl = lang === 'en' ? enUrl : trUrl;
+
+  let canonicalEl = document.querySelector('link[rel="canonical"]');
+  if (canonicalEl) canonicalEl.setAttribute('href', canonicalUrl);
+
+  const ensureAlternate = (hreflang, hrefVal) => {
+    let el = document.querySelector(`link[rel="alternate"][hreflang="${hreflang}"]`);
+    if (!el && document.head) {
+      el = document.createElement('link');
+      el.rel = 'alternate';
+      el.hreflang = hreflang;
+      document.head.appendChild(el);
+    }
+    if (el) el.setAttribute('href', hrefVal);
+  };
+  ensureAlternate('tr', trUrl);
+  ensureAlternate('en', enUrl);
+  ensureAlternate('x-default', trUrl);
 }

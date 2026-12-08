@@ -340,3 +340,37 @@
     display: none;
   }
 }
+
+.dth3d-touch-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 70px;
+  z-index: 3;
+  padding: 8px 12px;
+  min-height: 32px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--cond);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.dth3d-touch-toggle[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.dth3d-stage.is-no-webgl .dth3d-canvas,
+.dth3d-stage.is-no-webgl .dth3d-slider-group,
+.dth3d-stage.is-no-webgl .dth3d-actions button,
+.dth3d-stage.is-no-webgl .dth3d-touch-toggle {
+  display: none;
+}
+
+.dth3d-stage.is-no-webgl .dth3d-loading {
+  position: static;
+  min-height: 220px;
+}

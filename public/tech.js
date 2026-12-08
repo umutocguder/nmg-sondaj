@@ -53,7 +53,14 @@ async function loadIndex() {
 }
 
 async function loadGroup(id) {
-  if (!loaded.has(id)) loaded.set(id, fetch(`${DATA}${id}.json`).then((r) => r.json()));
+  if (!loaded.has(id)) {
+    const p = fetch(`${DATA}${id}.json`).then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    });
+    loaded.set(id, p);
+    p.catch(() => loaded.delete(id));
+  }
   return loaded.get(id);
 }
 
@@ -137,7 +144,10 @@ function render() {
     const d = e.target;
     if (d.classList?.contains('tk-img') && d.open && !d.dataset.done) {
       d.dataset.done = '1';
-      d.querySelector('div').innerHTML = `<img src="${d.dataset.src}" alt="" />`;
+      const src = String(d.dataset.src || '');
+      const isSpread = /\/p(?:4[7-9]|5\d|6[0-6])\.webp$/i.test(src);
+      const [w, h] = isSpread ? [1500, 1061] : [1100, 1556];
+      d.querySelector('div').innerHTML = `<img src="${esc(src)}" width="${w}" height="${h}" alt="" decoding="async" />`;
     }
   }, true);
 

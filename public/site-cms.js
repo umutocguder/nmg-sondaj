@@ -5,7 +5,7 @@
  */
 
 import { getLanguage } from './i18n.js?v=20261204c';
-import { applyPageTranslations, getEffectiveString, setRuntimeTextOverrides } from './site.i18n.js?v=20261204c';
+import { applyPageTranslations, getEffectiveString, sanitizeSafeHtml, setRuntimeTextOverrides } from './site.i18n.js?v=20261204c';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -103,7 +103,7 @@ export function applyCmsTexts(config) {
           ? parts.map((p) => `<span>${esc(p)}</span>`).join('')
           : `<span>${esc(s)}</span>`;
       } else {
-        fixedHero[k] = s;
+        fixedHero[k] = sanitizeSafeHtml(s);
       }
     }
     normalized['hero.title'] = fixedHero;

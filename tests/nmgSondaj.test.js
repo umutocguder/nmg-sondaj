@@ -208,7 +208,7 @@ test('Firebase telemetry logger scrubs sensitive PII before streaming', async ()
   assert.equal(scrubbed.tckn, '[REDACTED_TCKN]');
   assert.equal(scrubbed.email.includes('mu***@example.com'), true);
 
-  const logRes = await logTelemetryEvent('telemetry_logs', 'unit_test_ping', { app: 'nmg-sondaj' });
+  const logRes = await logTelemetryEvent('telemetry_logs', 'unit_test_ping', { app: 'nmg-sondaj' }, { dryRun: true });
   assert.equal(logRes.ok, true);
   assert.equal(getRecentTelemetryLogs().length >= 1, true);
 });

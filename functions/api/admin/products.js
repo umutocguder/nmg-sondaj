@@ -6,11 +6,12 @@
 
 import {
   jsonResponse,
-  logCloudAudit,
+  logAdminAudit,
   mergeCatalogWithOverrides,
   normalizeProductVideos,
   requireAdmin,
   rowToCatalogProduct,
+  sanitizeSafeMediaUrl,
   serializeCodeField,
   slugify
 } from '../../_lib/adminUtils.js';
@@ -30,11 +31,8 @@ function sanitizeImageList(rawImgs) {
   const clean = [];
   const seen = new Set();
   for (const item of rawImgs) {
-    const val = String(item || '').trim();
+    const val = sanitizeSafeMediaUrl(item, 400);
     if (!val) continue;
-    if (!val.startsWith('/assets/') && !val.startsWith('/api/media/') && !val.startsWith('https://')) {
-      continue;
-    }
     if (!seen.has(val)) {
       seen.add(val);
       clean.push(val);
@@ -110,16 +108,13 @@ export async function onRequestPost(context) {
     if (!id) {
       return jsonResponse({ ok: false, error: 'Product id is required.' }, 400);
     }
-    if (baseIds.has(id)) {
-      await env.DB.prepare('UPDATE catalog_products SET is_deleted = 0, updated_at = ? WHERE id = ?')
-        .bind(new Date().toISOString(), id)
-        .run();
-    } else {
-      await env.DB.prepare('UPDATE catalog_products SET is_deleted = 0, updated_at = ? WHERE id = ?')
-        .bind(new Date().toISOString(), id)
-        .run();
+    const res = await env.DB.prepare('UPDATE catalog_products SET is_deleted = 0, updated_at = ? WHERE id = ?')
+      .bind(new Date().toISOString(), id)
+      .run();
+    if (res?.meta && Number(res.meta.changes) === 0) {
+      return jsonResponse({ ok: false, error: 'Product not found.' }, 404);
     }
-    context.waitUntil(logCloudAudit('telemetry_logs', 'admin_product_restore', { productId: id }));
+    await logAdminAudit(env, request, 'admin_product_restore', { productId: id });
     return jsonResponse({ ok: true, id, restored: true });
   }
 
@@ -139,6 +134,19 @@ export async function onRequestPost(context) {
   if (!id) {
     const baseSlug = slugify(nameTr) || 'product';
     id = `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
+  }
+
+  let existingRow = null;
+  try {
+    existingRow = await env.DB.prepare('SELECT id, related_json FROM catalog_products WHERE id = ?').bind(id).first();
+  } catch {
+    existingRow = null;
+  }
+  if (body?.isNew === true && (baseIds.has(id) || existingRow)) {
+    return jsonResponse({
+      ok: false,
+      error: 'Bu ürün kimliği (ID) zaten mevcut; düzenlemek için listeden seçin.'
+    }, 409);
   }
 
   const code = serializeCodeField(body?.code);
@@ -191,9 +199,19 @@ export async function onRequestPost(context) {
       })
     : [];
 
+  const baseProductEntry = (baseCatalog.products || []).find((p) => p.id === id);
+  let fallbackRelated = Array.isArray(baseProductEntry?.related) ? baseProductEntry.related : [];
+  if (existingRow?.related_json) {
+    try {
+      const parsed = JSON.parse(existingRow.related_json);
+      if (Array.isArray(parsed)) fallbackRelated = parsed;
+    } catch {
+      // Keep base fallback if stored JSON is invalid
+    }
+  }
   const related = Array.isArray(body?.related)
     ? body.related.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 20)
-    : [];
+    : fallbackRelated;
   const videosArr = normalizeProductVideos(body?.videos);
 
   const now = new Date().toISOString();
@@ -242,13 +260,11 @@ export async function onRequestPost(context) {
     )
     .run();
 
-  context.waitUntil(
-    logCloudAudit('telemetry_logs', 'admin_product_upsert', {
-      productId: id,
-      category: cat,
-      imageCount: imgs.length
-    })
-  );
+  await logAdminAudit(env, request, 'admin_product_upsert', {
+    productId: id,
+    category: cat,
+    imageCount: imgs.length
+  });
 
   return jsonResponse({ ok: true, id, imageCount: imgs.length, updatedAt: now });
 }
@@ -275,9 +291,12 @@ export async function onRequestDelete(context) {
   const baseCatalog = await loadBaseCatalog(request, env);
   const baseProduct = (baseCatalog.products || []).find((p) => p.id === id);
 
+  if (hard && baseProduct) {
+    return jsonResponse({ ok: false, error: 'Base products cannot be permanently deleted.' }, 400);
+  }
   if (hard && !baseProduct) {
     await env.DB.prepare('DELETE FROM catalog_products WHERE id = ?').bind(id).run();
-    context.waitUntil(logCloudAudit('security_audit_logs', 'admin_product_hard_delete', { productId: id }));
+    await logAdminAudit(env, request, 'admin_product_hard_delete', { productId: id });
     return jsonResponse({ ok: true, id, deleted: 'hard' });
   }
 
@@ -317,9 +336,10 @@ export async function onRequestDelete(context) {
       return jsonResponse({ ok: false, error: 'Product not found.' }, 404);
     }
   } catch (err) {
-    return jsonResponse({ ok: false, error: err?.message || 'Failed to delete product.' }, 500);
+    console.error('admin product delete failed', err);
+    return jsonResponse({ ok: false, error: 'Failed to delete product.' }, 500);
   }
 
-  context.waitUntil(logCloudAudit('security_audit_logs', 'admin_product_delete', { productId: id }));
+  await logAdminAudit(env, request, 'admin_product_delete', { productId: id });
   return jsonResponse({ ok: true, id, deleted: 'soft' });
 }

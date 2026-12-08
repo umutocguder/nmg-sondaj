@@ -16,7 +16,12 @@ export async function onRequestGet(context) {
   const segments = Array.isArray(params?.key) ? params.key : [params?.key].filter(Boolean);
   const cleanSegments = [];
   for (const seg of segments) {
-    const decoded = decodeURIComponent(String(seg || ''));
+    let decoded;
+    try {
+      decoded = decodeURIComponent(String(seg || ''));
+    } catch {
+      return new Response('Invalid media key.', { status: 400 });
+    }
     if (!decoded || decoded === '.' || decoded === '..' || decoded.includes('/') || decoded.includes('\\')) {
       return new Response('Invalid media key.', { status: 400 });
     }
