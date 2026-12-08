@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  getSessionSecret,
   imageInfo,
   mergeCatalogWithOverrides,
   parseCodeField,
@@ -22,17 +23,27 @@ import {
   videoInfo
 } from '../functions/_lib/adminUtils.js';
 import { onRequestPost as loginPost } from '../functions/api/admin/login.js';
+import { onRequestPost as logoutPost } from '../functions/api/admin/logout.js';
 import {
   onRequestDelete as productsDelete,
   onRequestPost as productsPost
 } from '../functions/api/admin/products.js';
-import { onRequestPost as categoriesPost } from '../functions/api/admin/categories.js';
+import {
+  onRequestDelete as categoriesDelete,
+  onRequestPost as categoriesPost
+} from '../functions/api/admin/categories.js';
 import { onRequestPost as siteConfigPost } from '../functions/api/admin/site-config.js';
 import { onRequestGet as publicSiteConfigGet } from '../functions/api/site-config.js';
 import { onRequestDelete as mediaDelete } from '../functions/api/admin/media.js';
 import { onRequestGet as mediaGet } from '../functions/api/media/[[key]].js';
 import { onRequestPost as mediaPost } from '../functions/api/admin/media.js';
-import { buildSiteConfigFromRows, DEFAULT_SECTIONS } from '../functions/_lib/cmsUtils.js';
+import { onRequestGet as rfqGet, onRequestPost as rfqPost } from '../functions/api/rfq.js';
+import {
+  onRequestDelete as adminRfqDelete,
+  onRequestGet as adminRfqGet,
+  onRequestPost as adminRfqPost
+} from '../functions/api/admin/rfq.js';
+import { buildSiteConfigFromRows, DEFAULT_SECTIONS, normalizeTextOverrides, sanitizeCustomSection } from '../functions/_lib/cmsUtils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -61,10 +72,13 @@ test('Admin HMAC session tokens sign, verify, and reject tampered payloads', asy
 });
 
 test('Admin login endpoint enforces fail-closed config and issues HttpOnly cookie on valid password', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  assert.equal(getSessionSecret({ ADMIN_PASSWORD: 'only-password' }), '');
+
   const missingEnvRes = await loginPost({
     request: new Request('https://sondaj.11hopem.com/api/admin/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
       body: JSON.stringify({ password: 'any' })
     }),
     env: {},
@@ -72,13 +86,24 @@ test('Admin login endpoint enforces fail-closed config and issues HttpOnly cooki
   });
   assert.equal(missingEnvRes.status, 503);
 
+  const missingSecretRes = await loginPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
+      body: JSON.stringify({ password: 'correct-password-123' })
+    }),
+    env: { ADMIN_PASSWORD: 'correct-password-123' },
+    waitUntil: () => {}
+  });
+  assert.equal(missingSecretRes.status, 503);
+
   const badRes = await loginPost({
     request: new Request('https://sondaj.11hopem.com/api/admin/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
       body: JSON.stringify({ password: 'wrong' })
     }),
-    env: { ADMIN_PASSWORD: 'correct-password-123' },
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret },
     waitUntil: () => {}
   });
   assert.equal(badRes.status, 401);
@@ -86,10 +111,10 @@ test('Admin login endpoint enforces fail-closed config and issues HttpOnly cooki
   const okRes = await loginPost({
     request: new Request('https://sondaj.11hopem.com/api/admin/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
       body: JSON.stringify({ password: 'correct-password-123' })
     }),
-    env: { ADMIN_PASSWORD: 'correct-password-123' },
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret },
     waitUntil: () => {}
   });
   assert.equal(okRes.status, 200);
@@ -255,7 +280,7 @@ test('Deleting a static product with trilingual object code succeeds without D1 
   const res = await productsDelete({
     request: new Request('https://sondaj.11hopem.com/api/admin/products?id=bit-tutucu-halkalar', {
       method: 'DELETE',
-      headers: { Cookie: `nmg_admin=${encodeURIComponent(token)}` }
+      headers: { Cookie: `nmg_admin=${encodeURIComponent(token)}`, Origin: 'https://sondaj.11hopem.com' }
     }),
     env: {
       ADMIN_PASSWORD: 'correct-password-123',
@@ -335,6 +360,7 @@ test('Admin API allows creating and merging a catalog product without photos', a
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        Origin: 'https://sondaj.11hopem.com',
         Cookie: `nmg_admin=${encodeURIComponent(token)}`
       },
       body: JSON.stringify({
@@ -472,6 +498,7 @@ test('Admin site-config API updates section order, custom sections, and text ove
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        Origin: 'https://sondaj.11hopem.com',
         Cookie: `nmg_admin=${encodeURIComponent(token)}`
       },
       body: JSON.stringify({
@@ -566,7 +593,7 @@ test('Admin categories API creates custom category and toggles featured product'
   const createRes = await categoriesPost({
     request: new Request('https://sondaj.11hopem.com/api/admin/categories', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
       body: JSON.stringify({ nameTr: 'Özel Başlıklar', introTr: 'Yeni kategori', img: '' })
     }),
     env: {
@@ -584,7 +611,7 @@ test('Admin categories API creates custom category and toggles featured product'
   const toggleRes = await categoriesPost({
     request: new Request('https://sondaj.11hopem.com/api/admin/categories', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
       body: JSON.stringify({ action: 'toggle_featured_product', cat: 'dth-bit', productId: 'b1' })
     }),
     env: {
@@ -629,7 +656,7 @@ test('Media upload stores only real images within the size limits, with the thum
     for (const [field, name, type, bytes] of files) fd.append(field, new File([bytes || FIX(name)], name, { type }));
     fd.append('productId', 'demo');
     return mediaPost({
-      request: new Request('https://sondaj.11hopem.com/api/admin/media', { method: 'POST', headers: { Cookie: `nmg_admin=${encodeURIComponent(token)}` }, body: fd }),
+      request: new Request('https://sondaj.11hopem.com/api/admin/media', { method: 'POST', headers: { Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` }, body: fd }),
       env,
       waitUntil: () => {}
     });
@@ -683,7 +710,7 @@ test('videoInfo, video upload with poster, Range streaming, and homepage/product
   const upRes = await mediaPost({
     request: new Request('https://sondaj.11hopem.com/api/admin/media', {
       method: 'POST',
-      headers: { Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      headers: { Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
       body: fd
     }),
     env,
@@ -737,7 +764,7 @@ test('videoInfo, video upload with poster, Range streaming, and homepage/product
   const cfgRes = await siteConfigPost({
     request: new Request('https://sondaj.11hopem.com/api/admin/site-config', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
       body: JSON.stringify({
         videos: [
           { title: { tr: 'Saha Delgi Testi', en: 'Field Drilling Test' }, url: '/api/media/products/demo/clip.mp4', poster: '/api/media/products/demo/poster.webp', duration: '00:42' }
@@ -779,7 +806,7 @@ test('Admin background video and blur CMS config updates, clamps, serves publicl
   const upd = await siteConfigPost({
     request: new Request('https://sondaj.11hopem.com/api/admin/site-config', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
       body: JSON.stringify({
         bgVideo: { enabled: true, url: '/api/media/products/bg/custom.mp4', blurPx: 14 }
       })
@@ -799,7 +826,7 @@ test('Admin background video and blur CMS config updates, clamps, serves publicl
   const clamped = await siteConfigPost({
     request: new Request('https://sondaj.11hopem.com/api/admin/site-config', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
       body: JSON.stringify({
         bgVideo: { enabled: false, url: 'javascript:alert(1)', blurPx: 99 }
       })
@@ -816,7 +843,7 @@ test('Admin background video and blur CMS config updates, clamps, serves publicl
   const reset = await siteConfigPost({
     request: new Request('https://sondaj.11hopem.com/api/admin/site-config', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
       body: JSON.stringify({ action: 'reset_bg_video' })
     }),
     env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: cmsDb },
@@ -861,7 +888,7 @@ test('Admin media DELETE calls R2 delete with individual string keys and removes
   const res = await mediaDelete({
     request: new Request('https://sondaj.11hopem.com/api/admin/media?key=products%2Fvideolar%2Fclip.mp4', {
       method: 'DELETE',
-      headers: { Cookie: `nmg_admin=${encodeURIComponent(token)}` }
+      headers: { Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` }
     }),
     env: {
       ADMIN_PASSWORD: 'correct-password-123',
@@ -882,4 +909,346 @@ test('Admin media DELETE calls R2 delete with individual string keys and removes
     'products/videolar/clip-poster.webp'
   ]);
   assert.ok(dbStatements.some((s) => s.sql.includes('DELETE FROM media_assets')));
+});
+
+test('Security hardening: Origin CSRF check, HTTPS enforcement, rate limit, and logout session revocation', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const sessions = new Map();
+  const rates = new Map();
+  const audits = [];
+  const fakeDb = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            first: async () => {
+              if (sql.includes('FROM admin_sessions')) return sessions.get(args[0]) ? { sid: args[0] } : null;
+              if (sql.includes('FROM login_rate_limits')) return rates.get(args[0]) || null;
+              return null;
+            },
+            run: async () => {
+              if (sql.includes('INSERT INTO admin_sessions')) sessions.set(args[0], { sid: args[0], expires_at: args[1] });
+              if (sql.includes('DELETE FROM admin_sessions WHERE sid =')) sessions.delete(args[0]);
+              if (sql.includes('INSERT INTO login_rate_limits')) rates.set(args[0], { ip_hash: args[0], attempts: args[1], first_attempt_at: args[2], locked_until: args[3] });
+              if (sql.includes('DELETE FROM login_rate_limits')) rates.delete(args[0]);
+              if (sql.includes('INSERT INTO admin_audit_logs')) audits.push({ action: args[0] });
+              return { success: true };
+            }
+          };
+        },
+        all: async () => ({ results: [] })
+      };
+    }
+  };
+  const env = { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: fakeDb };
+
+  // Plaintext remote HTTP login is rejected
+  const httpRes = await loginPost({
+    request: new Request('http://sondaj.11hopem.com/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'http://sondaj.11hopem.com' },
+      body: JSON.stringify({ password: 'correct-password-123' })
+    }),
+    env
+  });
+  assert.equal(httpRes.status, 403);
+
+  // Successful login creates revocable sid
+  const okLogin = await loginPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', 'CF-Connecting-IP': '1.2.3.4' },
+      body: JSON.stringify({ password: 'correct-password-123' })
+    }),
+    env
+  });
+  assert.equal(okLogin.status, 200);
+  const cookieHeader = (okLogin.headers.get('Set-Cookie') || '').split(';')[0];
+  assert.equal(sessions.size, 1);
+
+  // Sibling-subdomain CSRF origin rejected with 403
+  const csrfRes = await siteConfigPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/site-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://evil.11hopem.com', Cookie: cookieHeader },
+      body: JSON.stringify({ texts: {} })
+    }),
+    env
+  });
+  assert.equal(csrfRes.status, 403);
+
+  // Logout revokes session so replayed cookie fails with 401
+  const outRes = await logoutPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/logout', {
+      method: 'POST',
+      headers: { Origin: 'https://sondaj.11hopem.com', Cookie: cookieHeader }
+    }),
+    env
+  });
+  assert.equal(outRes.status, 200);
+  assert.equal(sessions.size, 0);
+
+  const replayRes = await siteConfigPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/site-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: cookieHeader },
+      body: JSON.stringify({ texts: {} })
+    }),
+    env
+  });
+  assert.equal(replayRes.status, 401);
+
+  // Brute force triggers 429 lockout after 5 bad attempts
+  for (let i = 0; i < 4; i += 1) {
+    const r = await loginPost({
+      request: new Request('https://sondaj.11hopem.com/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', 'CF-Connecting-IP': '9.9.9.9' },
+        body: JSON.stringify({ password: 'bad' })
+      }),
+      env
+    });
+    assert.equal(r.status, 401);
+  }
+  const locked = await loginPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', 'CF-Connecting-IP': '9.9.9.9' },
+      body: JSON.stringify({ password: 'bad' })
+    }),
+    env
+  });
+  assert.equal(locked.status, 429);
+  assert.ok(Number(locked.headers.get('Retry-After')) > 0);
+  assert.ok(audits.length >= 1);
+});
+
+test('Correctness & XSS fixes: RFQ flow, product EN/related preservation, duplicate ID, category guard, media 409, sort order, URL/HTML sanitization', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin' }, secret);
+
+  // 1. Malformed percent encoding in media proxy returns 400 instead of 500
+  const badMedia = await mediaGet({
+    params: { key: ['products', 'x', '100%.webp'] },
+    env: { MEDIA_BUCKET: { get: async () => null } }
+  });
+  assert.equal(badMedia.status, 400);
+
+  // 2. Custom section CTA and text override XSS sanitization
+  const sec = sanitizeCustomSection({
+    title: { tr: 'Test' },
+    img: 'https://a.example/x.webp" onerror="alert(1)',
+    ctaUrl: '//phishing.example'
+  });
+  assert.equal(sec.img, '');
+  assert.equal(sec.ctaUrl, '');
+  const secBackslash = sanitizeCustomSection({ title: { tr: 'T' }, ctaUrl: '/\\evil.example' });
+  assert.equal(secBackslash.ctaUrl, '');
+
+  const sanitizedTexts = normalizeTextOverrides({
+    'kvkk.p3': {
+      tr: '<img src=x onerror=alert(1)><b>Güvenli</b> <a href="javascript:alert(1)">bad</a> <a href="mailto:info@nmgsondaj.com.tr">mail</a>'
+    }
+  });
+  assert.equal(sanitizedTexts['kvkk.p3'].tr.includes('<img'), false);
+  assert.equal(sanitizedTexts['kvkk.p3'].tr.includes('javascript:'), false);
+  assert.match(sanitizedTexts['kvkk.p3'].tr, /<b>Güvenli<\/b>/);
+  assert.match(sanitizedTexts['kvkk.p3'].tr, /href="mailto:info@nmgsondaj\.com\.tr"/);
+
+  // 3. Sort order preservation for multiple new products (-10 before 0)
+  const mergedOrder = mergeCatalogWithOverrides(
+    { cats: [{ id: 'tricone', name: { tr: 'T' }, count: 0 }], products: [] },
+    [
+      { id: 'p-zero', cat: 'tricone', name_tr: 'Zero', sort_order: 0, is_deleted: 0 },
+      { id: 'p-neg', cat: 'tricone', name_tr: 'Neg', sort_order: -10, is_deleted: 0 }
+    ]
+  );
+  assert.deepEqual(mergedOrder.products.map((p) => p.id), ['p-neg', 'p-zero']);
+
+  // 4. Category delete guard (409 when products exist), media 409 guard, duplicate create 409, base hard-delete 400, related preservation, RFQ D1 persistence
+  const rfqRows = [];
+  const nonceSet = new Set();
+  const baseCatalog = {
+    cats: [{ id: 'tricone', name: { tr: 'Tricone' }, cols: [], count: 1 }],
+    products: [{ id: 'base-1', cat: 'tricone', name: { tr: 'Base 1', en: 'Base 1 EN' }, imgs: [], related: ['other-1'] }]
+  };
+  let savedRelatedJson = '';
+  const fakeDb = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            first: async () => {
+              if (sql.includes('FROM catalog_products WHERE id = ?')) return { id: 'base-1', related_json: '["other-1"]' };
+              if (sql.includes('FROM login_rate_limits')) return nonceSet.has(args[0]) ? { ip_hash: args[0] } : null;
+              return null;
+            },
+            all: async () => {
+              if (sql.includes('FROM catalog_categories WHERE img = ?')) return { results: [{ id: 'tricone', name_tr: 'Tricone' }] };
+              return { results: [] };
+            },
+            run: async () => {
+              if (sql.includes('INSERT INTO catalog_products')) savedRelatedJson = args[11];
+              if (sql.includes('UPDATE catalog_products SET is_deleted = 0')) return { meta: { changes: 0 } };
+              if (sql.includes('INSERT INTO login_rate_limits') && String(args[0]).startsWith('nonce:')) nonceSet.add(args[0]);
+              if (sql.includes('INSERT INTO rfq_requests')) {
+                rfqRows.push({ id: rfqRows.length + 1, rfq_code: args[0], full_name: args[1], email: args[3], status: 'PENDING_ENGINEERING_REVIEW' });
+              }
+              if (sql.includes('UPDATE rfq_requests SET status = ?')) {
+                const hit = rfqRows.find((r) => r.id === args[1]);
+                if (hit) hit.status = args[0];
+                return { meta: { changes: hit ? 1 : 0 } };
+              }
+              if (sql.includes('DELETE FROM rfq_requests')) {
+                const idx = rfqRows.findIndex((r) => r.id === args[0]);
+                if (idx >= 0) rfqRows.splice(idx, 1);
+              }
+              return { success: true, meta: { changes: 1 } };
+            }
+          };
+        },
+        all: async () => {
+          if (sql.includes('FROM catalog_categories')) {
+            return { results: [{ id: 'custom-cat', name_tr: 'Custom Cat', cols_json: '[]', featured_ids_json: '[]', sort_order: 100, is_hidden: 0 }] };
+          }
+          if (sql.includes('FROM catalog_products')) {
+            return { results: [{ id: 'cust-prod', cat: 'custom-cat', name_tr: 'Custom Prod', is_deleted: 0, sort_order: 0 }] };
+          }
+          if (sql.includes('FROM rfq_requests')) return { results: rfqRows };
+          return { results: [] };
+        }
+      };
+    }
+  };
+  const env = {
+    ADMIN_PASSWORD: 'correct-password-123',
+    SESSION_SECRET: secret,
+    DB: fakeDb,
+    MEDIA_BUCKET: { delete: async () => { throw new Error('Should not delete'); } },
+    ASSETS: { fetch: async () => new Response(JSON.stringify(baseCatalog), { status: 200 }) }
+  };
+
+  // Create duplicate ID rejected with 409
+  const dupRes = await productsPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({ isNew: true, id: 'base-1', cat: 'tricone', nameTr: 'Override' })
+    }),
+    env
+  });
+  assert.equal(dupRes.status, 409);
+
+  // Saving existing base product without related preserves stored related_json
+  const updRes = await productsPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({ isNew: false, id: 'base-1', cat: 'tricone', nameTr: 'Base 1 Updated' })
+    }),
+    env
+  });
+  assert.equal(updRes.status, 200);
+  assert.equal(savedRelatedJson, '["other-1"]');
+
+  // Hard delete on base product returns 400
+  const hardBase = await productsDelete({
+    request: new Request('https://sondaj.11hopem.com/api/admin/products?id=base-1&hard=1', {
+      method: 'DELETE',
+      headers: { Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` }
+    }),
+    env
+  });
+  assert.equal(hardBase.status, 400);
+
+  // Restore missing row returns 404
+  const restoreMiss = await productsPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({ action: 'restore', id: 'nonexistent-id' })
+    }),
+    env
+  });
+  assert.equal(restoreMiss.status, 404);
+
+  // Hard deleting custom category with existing products returns 409
+  const catDel = await categoriesDelete({
+    request: new Request('https://sondaj.11hopem.com/api/admin/categories?id=custom-cat&hard=1', {
+      method: 'DELETE',
+      headers: { Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` }
+    }),
+    env
+  });
+  assert.equal(catDel.status, 409);
+
+  // Media delete in use by category returns 409
+  const mediaBusy = await mediaDelete({
+    request: new Request('https://sondaj.11hopem.com/api/admin/media?key=products%2Fcat%2Fcover.webp', {
+      method: 'DELETE',
+      headers: { Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` }
+    }),
+    env
+  });
+  assert.equal(mediaBusy.status, 409);
+
+  // End-to-end RFQ challenge -> submit -> admin list -> status update -> delete
+  const chRes = await rfqGet({ env });
+  const chData = await chRes.json();
+  assert.equal(chData.ok, true);
+  assert.equal(chData.challenge.expectedAnswer, undefined);
+  const [aStr, , bStr] = chData.challenge.questionText.split(' ');
+  const sum = String(Number(aStr) + Number(bStr));
+
+  const badRfq = await rfqPost({
+    request: new Request('https://sondaj.11hopem.com/api/rfq', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
+      body: JSON.stringify({ full_name: 'Ayşe Yılmaz', email: 'ayse@example.com', phone: '05321112233', kvkk_consent: true, challengeToken: chData.challenge.token, captchaAnswer: '9999' })
+    }),
+    env
+  });
+  assert.equal(badRfq.status, 400);
+
+  const okRfq = await rfqPost({
+    request: new Request('https://sondaj.11hopem.com/api/rfq', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
+      body: JSON.stringify({ full_name: 'Ayşe Yılmaz', company_name: 'Kaya Ltd', email: 'ayse@example.com', phone: '05321112233', kvkk_consent: true, challengeToken: chData.challenge.token, captchaAnswer: sum })
+    }),
+    env
+  });
+  assert.equal(okRfq.status, 201);
+  const rfqCreated = await okRfq.json();
+  assert.match(rfqCreated.rfq_code, /^NMG-RFQ-\d{4}-[0-9A-F]{6}$/);
+  assert.equal(rfqRows.length, 1);
+
+  const listRes = await adminRfqGet({
+    request: new Request('https://sondaj.11hopem.com/api/admin/rfq', {
+      headers: { Cookie: `nmg_admin=${encodeURIComponent(token)}` }
+    }),
+    env
+  });
+  assert.equal((await listRes.json()).rfqs.length, 1);
+
+  const statRes = await adminRfqPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/rfq', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({ id: 1, status: 'QUOTED' })
+    }),
+    env
+  });
+  assert.equal(statRes.status, 200);
+  assert.equal(rfqRows[0].status, 'QUOTED');
+
+  const delRfq = await adminRfqDelete({
+    request: new Request('https://sondaj.11hopem.com/api/admin/rfq?id=1', {
+      method: 'DELETE',
+      headers: { Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` }
+    }),
+    env
+  });
+  assert.equal(delRfq.status, 200);
+  assert.equal(rfqRows.length, 0);
 });

@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { jsonResponse, logCloudAudit, requireAdmin } from '../../_lib/adminUtils.js';
+import { jsonResponse, logAdminAudit, requireAdmin } from '../../_lib/adminUtils.js';
 import {
   buildSiteConfigFromRows,
   ensureCmsSchema,
@@ -56,28 +56,28 @@ export async function onRequestPost(context) {
 
   if (body?.action === 'reset_layout') {
     await env.DB.prepare('DELETE FROM site_settings WHERE key = ?').bind('layout').run();
-    context.waitUntil(logCloudAudit('telemetry_logs', 'admin_layout_reset', {}));
+    await logAdminAudit(env, request, 'admin_layout_reset', {});
     const res = await env.DB.prepare('SELECT key, value_json FROM site_settings').all();
     return jsonResponse({ ok: true, ...buildSiteConfigFromRows(res?.results || []) }, 200);
   }
 
   if (body?.action === 'reset_texts') {
     await env.DB.prepare('DELETE FROM site_settings WHERE key = ?').bind('texts').run();
-    context.waitUntil(logCloudAudit('telemetry_logs', 'admin_texts_reset', {}));
+    await logAdminAudit(env, request, 'admin_texts_reset', {});
     const res = await env.DB.prepare('SELECT key, value_json FROM site_settings').all();
     return jsonResponse({ ok: true, ...buildSiteConfigFromRows(res?.results || []) }, 200);
   }
 
   if (body?.action === 'reset_videos') {
     await env.DB.prepare('DELETE FROM site_settings WHERE key = ?').bind('videos').run();
-    context.waitUntil(logCloudAudit('telemetry_logs', 'admin_videos_reset', {}));
+    await logAdminAudit(env, request, 'admin_videos_reset', {});
     const res = await env.DB.prepare('SELECT key, value_json FROM site_settings').all();
     return jsonResponse({ ok: true, ...buildSiteConfigFromRows(res?.results || []) }, 200);
   }
 
   if (body?.action === 'reset_bg_video') {
     await env.DB.prepare('DELETE FROM site_settings WHERE key = ?').bind('bg_video').run();
-    context.waitUntil(logCloudAudit('telemetry_logs', 'admin_bg_video_reset', {}));
+    await logAdminAudit(env, request, 'admin_bg_video_reset', {});
     const res = await env.DB.prepare('SELECT key, value_json FROM site_settings').all();
     return jsonResponse({ ok: true, ...buildSiteConfigFromRows(res?.results || []) }, 200);
   }
@@ -95,43 +95,35 @@ export async function onRequestPost(context) {
   if (body?.layout && typeof body.layout === 'object') {
     const cleanLayout = normalizeLayoutConfig(body.layout);
     await upsertSetting('layout', cleanLayout);
-    context.waitUntil(
-      logCloudAudit('telemetry_logs', 'admin_layout_update', {
-        sectionCount: cleanLayout.sections.length,
-        customCount: cleanLayout.customSections.length
-      })
-    );
+    await logAdminAudit(env, request, 'admin_layout_update', {
+      sectionCount: cleanLayout.sections.length,
+      customCount: cleanLayout.customSections.length
+    });
   }
 
   if (body?.texts && typeof body.texts === 'object') {
     const cleanTexts = normalizeTextOverrides(body.texts);
     await upsertSetting('texts', cleanTexts);
-    context.waitUntil(
-      logCloudAudit('telemetry_logs', 'admin_texts_update', {
-        overrideCount: Object.keys(cleanTexts).length
-      })
-    );
+    await logAdminAudit(env, request, 'admin_texts_update', {
+      overrideCount: Object.keys(cleanTexts).length
+    });
   }
 
   if (Array.isArray(body?.videos)) {
     const cleanVideos = normalizeHomepageVideos(body.videos);
     await upsertSetting('videos', cleanVideos);
-    context.waitUntil(
-      logCloudAudit('telemetry_logs', 'admin_videos_update', {
-        videoCount: cleanVideos.length
-      })
-    );
+    await logAdminAudit(env, request, 'admin_videos_update', {
+      videoCount: cleanVideos.length
+    });
   }
 
   if (body?.bgVideo && typeof body.bgVideo === 'object') {
     const cleanBg = normalizeBgVideo(body.bgVideo);
     await upsertSetting('bg_video', cleanBg);
-    context.waitUntil(
-      logCloudAudit('telemetry_logs', 'admin_bg_video_update', {
-        enabled: cleanBg.enabled,
-        blurPx: cleanBg.blurPx
-      })
-    );
+    await logAdminAudit(env, request, 'admin_bg_video_update', {
+      enabled: cleanBg.enabled,
+      blurPx: cleanBg.blurPx
+    });
   }
 
   const res = await env.DB.prepare('SELECT key, value_json FROM site_settings').all();

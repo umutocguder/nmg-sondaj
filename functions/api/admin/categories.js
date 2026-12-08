@@ -6,9 +6,10 @@
 
 import {
   jsonResponse,
-  logCloudAudit,
+  logAdminAudit,
   mergeCatalogWithOverrides,
   requireAdmin,
+  sanitizeSafeMediaUrl,
   slugify
 } from '../../_lib/adminUtils.js';
 import { ensureCmsSchema } from '../../_lib/cmsUtils.js';
@@ -23,12 +24,7 @@ async function loadBaseCatalog(request, env) {
 }
 
 function sanitizeCategoryImage(rawImg) {
-  const val = String(rawImg || '').trim();
-  if (!val) return '';
-  if (val.startsWith('/assets/') || val.startsWith('/api/media/') || val.startsWith('https://')) {
-    return val.slice(0, 400);
-  }
-  return '';
+  return sanitizeSafeMediaUrl(rawImg, 400);
 }
 
 function sanitizeColumns(rawCols, fallbackCols = []) {
@@ -163,7 +159,7 @@ export async function onRequestPost(context) {
       await upsertCategoryRow({ ...cat, sortOrder: idx * 10 });
       idx += 1;
     }
-    context.waitUntil(logCloudAudit('telemetry_logs', 'admin_categories_reorder', { count: idx }));
+    await logAdminAudit(env, request, 'admin_categories_reorder', { count: idx });
     return jsonResponse({ ok: true, reordered: idx, updatedAt: now });
   }
 
@@ -178,12 +174,10 @@ export async function onRequestPost(context) {
       ? [...new Set(body.featuredIds.map(String).filter((pid) => validProductIds.has(pid)))]
       : [];
     await upsertCategoryRow({ ...cat, featuredIds });
-    context.waitUntil(
-      logCloudAudit('telemetry_logs', 'admin_category_featured_update', {
-        categoryId: catId,
-        featuredCount: featuredIds.length
-      })
-    );
+    await logAdminAudit(env, request, 'admin_category_featured_update', {
+      categoryId: catId,
+      featuredCount: featuredIds.length
+    });
     return jsonResponse({ ok: true, id: catId, featuredIds, updatedAt: now });
   }
 
@@ -198,13 +192,11 @@ export async function onRequestPost(context) {
     const exists = current.includes(productId);
     const next = exists ? current.filter((x) => x !== productId) : [productId, ...current];
     await upsertCategoryRow({ ...cat, featuredIds: next });
-    context.waitUntil(
-      logCloudAudit('telemetry_logs', 'admin_category_featured_toggle', {
-        categoryId: catId,
-        productId,
-        featured: !exists
-      })
-    );
+    await logAdminAudit(env, request, 'admin_category_featured_toggle', {
+      categoryId: catId,
+      productId,
+      featured: !exists
+    });
     return jsonResponse({ ok: true, id: catId, productId, featured: !exists, featuredIds: next, updatedAt: now });
   }
 
@@ -249,13 +241,11 @@ export async function onRequestPost(context) {
     isHidden
   });
 
-  context.waitUntil(
-    logCloudAudit('telemetry_logs', 'admin_category_upsert', {
-      categoryId: id,
-      isHidden,
-      featuredCount: featuredIds.length
-    })
-  );
+  await logAdminAudit(env, request, 'admin_category_upsert', {
+    categoryId: id,
+    isHidden,
+    featuredCount: featuredIds.length
+  });
 
   return jsonResponse({ ok: true, id, updatedAt: now });
 }
@@ -290,8 +280,15 @@ export async function onRequestDelete(context) {
   }
 
   if (hard && !baseCat) {
+    const productCount = merged.products.filter((p) => p.cat === id).length;
+    if (productCount > 0) {
+      return jsonResponse({
+        ok: false,
+        error: `Bu kategoride ${productCount} ürün var; önce ürünleri başka kategoriye taşıyın.`
+      }, 409);
+    }
     await env.DB.prepare('DELETE FROM catalog_categories WHERE id = ?').bind(id).run();
-    context.waitUntil(logCloudAudit('security_audit_logs', 'admin_category_hard_delete', { categoryId: id }));
+    await logAdminAudit(env, request, 'admin_category_hard_delete', { categoryId: id });
     return jsonResponse({ ok: true, id, deleted: 'hard' });
   }
 
@@ -319,6 +316,6 @@ export async function onRequestDelete(context) {
     )
     .run();
 
-  context.waitUntil(logCloudAudit('security_audit_logs', 'admin_category_hide', { categoryId: id }));
+  await logAdminAudit(env, request, 'admin_category_hide', { categoryId: id });
   return jsonResponse({ ok: true, id, hidden: true });
 }

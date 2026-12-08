@@ -11,12 +11,24 @@ import { getSessionSecret, jsonResponse, parseCookies, verifySessionToken } from
  */
 export async function onRequestGet(context) {
   const { request, env } = context;
-  const configured = Boolean(env?.ADMIN_PASSWORD && getSessionSecret(env));
+  const secret = getSessionSecret(env);
+  const configured = Boolean(env?.ADMIN_PASSWORD && secret);
   if (!configured) {
     return jsonResponse({ ok: false, configured: false, authenticated: false }, 503);
   }
   const cookies = parseCookies(request);
-  const session = await verifySessionToken(cookies.nmg_admin || '', getSessionSecret(env));
+  let session = await verifySessionToken(cookies.nmg_admin || '', secret);
+  if (session?.sid && env?.DB && typeof env.DB.prepare === 'function') {
+    try {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const row = await env.DB.prepare(
+        'SELECT sid FROM admin_sessions WHERE sid = ? AND expires_at > ?'
+      ).bind(String(session.sid), nowSec).first();
+      if (!row) session = null;
+    } catch {
+      // Mock DBs in tests
+    }
+  }
   return jsonResponse({
     ok: true,
     configured: true,

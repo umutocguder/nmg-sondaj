@@ -89,20 +89,29 @@ function carryParams() {
 }
 
 const PRODUCT_ASSET_V = '20261207';
+const safeMediaSrc = (src) => {
+  const s = String(src || '').replace(/[\t\r\n]/g, '').trim();
+  if (!s || /["'<>\s\\]/.test(s) || s.startsWith('//')) return '';
+  return s;
+};
 const thumb = (src) => {
-  if (src.startsWith('/api/media/')) return src.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 480 px thumbnail
-  if (src.startsWith('https://')) return src;
-  if (src.startsWith('/assets/catalog/')) return `${src}-t.webp`;
-  if (src.startsWith('/assets/products/')) {
-    const base = /\.(webp|png|jpe?g)$/i.test(src) ? src.replace(/(\.[a-z0-9]+)$/i, '-t$1') : `${src}-t.webp`;
+  const s = safeMediaSrc(src);
+  if (!s) return '';
+  if (s.startsWith('/api/media/')) return s.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 480 px thumbnail
+  if (s.startsWith('https://')) return s;
+  if (s.startsWith('/assets/catalog/')) return `${s}-t.webp`;
+  if (s.startsWith('/assets/products/')) {
+    const base = /\.(webp|png|jpe?g)$/i.test(s) ? s.replace(/(\.[a-z0-9]+)$/i, '-t$1') : `${s}-t.webp`;
     return `${base}?v=${PRODUCT_ASSET_V}`;
   }
-  return /\.(webp|png|jpe?g)$/i.test(src) ? src : `${src}.webp`;
+  return /\.(webp|png|jpe?g)$/i.test(s) ? s : `${s}.webp`;
 };
 const full = (src) => {
-  if (src.startsWith('/api/media/') || src.startsWith('https://')) return src;
-  const resolved = /\.(webp|png|jpe?g)$/i.test(src) ? src : `${src}.webp`;
-  return src.startsWith('/assets/products/') ? `${resolved}?v=${PRODUCT_ASSET_V}` : resolved;
+  const s = safeMediaSrc(src);
+  if (!s) return '';
+  if (s.startsWith('/api/media/') || s.startsWith('https://')) return s;
+  const resolved = /\.(webp|png|jpe?g)$/i.test(s) ? s : `${s}.webp`;
+  return s.startsWith('/assets/products/') ? `${resolved}?v=${PRODUCT_ASSET_V}` : resolved;
 };
 const catOf = (id) => DATA.cats.find((c) => c.id === id);
 
@@ -128,16 +137,16 @@ function productTable(cat, products, withCat = false) {
     const im = (p.imgs || [])[0];
     const star = p._featured ? '<em class="ct-feat-star" aria-label="Featured">★</em>' : '';
     const catName = catOf(p.cat)?.name || p.cat;
-    return `<tr><th scope="row" data-l="${esc(COPY.product)}"><a class="ct-pl" href="${href({ u: p.id })}">${im ? `<img src="${thumb(im)}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}${star}</span></a></th>${withCat ? `<td data-l="${esc(COPY.category)}">${esc(t(catName))}</td>` : ''}${cols.map((c) => `<td data-l="${esc(t(c.label))}">${esc(t((p.cols || {})[c.key]) || '—')}</td>`).join('')}</tr>`;
+    return `<tr><th scope="row" data-l="${esc(COPY.product)}"><a class="ct-pl" href="${href({ u: p.id })}">${im ? `<img src="${esc(thumb(im))}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}${star}</span></a></th>${withCat ? `<td data-l="${esc(COPY.category)}">${esc(t(catName))}</td>` : ''}${cols.map((c) => `<td data-l="${esc(t(c.label))}">${esc(t((p.cols || {})[c.key]) || '—')}</td>`).join('')}</tr>`;
   }).join('');
-  return `<div class="table-wrap ct-table"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="table-wrap ct-table" tabindex="0" role="region" aria-label="${esc(t(cat?.name) || COPY.product)}"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function viewIndex() {
   document.title = `${COPY.title} — NMG Sondaj`;
   const tiles = DATA.cats.map((c) => {
     const media = c.img
-      ? `<img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" />`
+      ? `<img src="${esc(thumb(c.img))}" alt="" loading="lazy" decoding="async" />`
       : `<span class="ct-tile-catmark" aria-hidden="true">${esc(t(c.name))}</span>`;
     return `<a class="ct-tile" href="${href({ k: c.id })}">${media}<span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`;
   }).join('');
@@ -153,7 +162,7 @@ function viewIndex() {
 function galleryTile() {
   const f = DATA.figures || [];
   if (!f.length) return '';
-  return `<a class="ct-tile" href="${href({ galeri: '1' })}"><img src="${thumb(f[Math.min(8, f.length - 1)].img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(COPY.gallery)}</b><small>${f.length} · ${esc(COPY.gallerySub)}</small></span></a>`;
+  return `<a class="ct-tile" href="${href({ galeri: '1' })}"><img src="${esc(thumb(f[Math.min(8, f.length - 1)].img))}" alt="" loading="lazy" decoding="async" /><span><b>${esc(COPY.gallery)}</b><small>${f.length} · ${esc(COPY.gallerySub)}</small></span></a>`;
 }
 
 const TOPICS = () => [...DATA.cats.map((c) => [c.id, t(c.name)]), ['tech', COPY.topicTech], ['company', COPY.topicCompany], ['stock', COPY.topicStock]];
@@ -164,7 +173,7 @@ function viewGallery() {
     const items = figs.map((f, i) => [f, i]).filter(([f]) => f.topic === id);
     if (!items.length) return '';
     return `<section class="gl-group" id="gl-${id}" aria-labelledby="glh-${id}"><h2 class="sub" id="glh-${id}">${esc(label)} <small>${items.length}</small></h2>
-      <ul class="gl-grid">${items.map(([f, i]) => `<li><figure><button type="button" data-f="${i}" aria-label="${esc(COPY.open)}: ${esc(t(f.cap))}"><img src="${thumb(f.img)}" alt="${esc(t(f.cap))}" loading="lazy" decoding="async" /></button><figcaption>${esc(t(f.cap))}</figcaption></figure></li>`).join('')}</ul></section>`;
+      <ul class="gl-grid">${items.map(([f, i]) => `<li><figure><button type="button" data-f="${i}" aria-label="${esc(COPY.open)}: ${esc(t(f.cap))}"><img src="${esc(thumb(f.img))}" alt="${esc(t(f.cap))}" loading="lazy" decoding="async" /></button><figcaption>${esc(t(f.cap))}</figcaption></figure></li>`).join('')}</ul></section>`;
   }).join('');
   return `<nav class="ct-crumbs" aria-label="breadcrumb"><a href="${href({})}">${esc(COPY.title)}</a> <span aria-hidden="true">›</span> <span>${esc(COPY.gallery)}</span></nav>
     <div class="ct-layout">${sidebar('gallery')}<div class="ct-content">
@@ -211,7 +220,7 @@ function viewCategory(c) {
   const featHtml = featured.length
     ? `<div class="ct-featured-box"><h2>${esc(COPY.featured)}</h2>${cards(featured.map((p) => p.id))}</div>`
     : '';
-  const headMedia = c.img ? `<img src="${thumb(c.img)}" alt="" />` : '';
+  const headMedia = c.img ? `<img src="${esc(thumb(c.img))}" alt="" />` : '';
   return `<nav class="ct-crumbs" aria-label="breadcrumb"><a href="${href({})}">${esc(COPY.title)}</a> <span aria-hidden="true">›</span> <span>${esc(t(c.name))}</span></nav>
     <div class="ct-layout">${sidebar(c.id)}<div class="ct-content">
       <div class="ct-cathead${c.img ? '' : ' ct-cathead-noimg'}">${headMedia}<div><h1 id="ct-title">${esc(t(c.name))}</h1><p>${esc(t(c.intro))}</p></div></div>
@@ -237,19 +246,19 @@ function specRows(specs) {
   return specs.map(([k, v]) => `<tr><th scope="row">${esc(t(k))}</th><td>${esc(t(v))}</td></tr>`).join('');
 }
 function tableHtml(tb) {
-  return `<div class="ct-block"><h3>${esc(t(tb.title))}</h3><div class="table-wrap"><table><thead><tr>${tb.cols.map((c) => `<th scope="col">${esc(t(c))}</th>`).join('')}</tr></thead>
+  return `<div class="ct-block"><h2>${esc(t(tb.title))}</h2><div class="table-wrap" tabindex="0" role="region" aria-label="${esc(t(tb.title))}"><table><thead><tr>${tb.cols.map((c) => `<th scope="col">${esc(t(c))}</th>`).join('')}</tr></thead>
     <tbody>${tb.rows.map((r) => `<tr>${r.map((v, i) => (i === 0 ? `<th scope="row">${esc(t(v))}</th>` : `<td data-l="${esc(t(tb.cols[i]))}">${esc(t(v))}</td>`)).join('')}</tr>`).join('')}</tbody></table></div></div>`;
 }
 function listHtml(l) {
   const item = l.ref ? DATA.shared[l.ref] : l;
   if (item.pairs) {
-    return `<div class="ct-block"><h3>${esc(t(item.title))}</h3><dl class="ct-pairs">${item.pairs.map(([a, b]) => `<div><dt>${esc(t(a))}</dt><dd>${esc(t(b))}</dd></div>`).join('')}</dl></div>`;
+    return `<div class="ct-block"><h2>${esc(t(item.title))}</h2><dl class="ct-pairs">${item.pairs.map(([a, b]) => `<div><dt>${esc(t(a))}</dt><dd>${esc(t(b))}</dd></div>`).join('')}</dl></div>`;
   }
   const tag = item.ordered ? 'ol' : 'ul';
-  return `<div class="ct-block"><h3>${esc(t(item.title))}</h3><${tag} class="${item.inline ? 'ct-chips' : 'ct-list'}">${item.items.map((i) => `<li>${esc(t(i))}</li>`).join('')}</${tag}></div>`;
+  return `<div class="ct-block"><h2>${esc(t(item.title))}</h2><${tag} class="${item.inline ? 'ct-chips' : 'ct-list'}">${item.items.map((i) => `<li>${esc(t(i))}</li>`).join('')}</${tag}></div>`;
 }
 function cards(ids) {
-  return `<div class="ct-cards">${ids.map((id) => byId.get(id)).filter(Boolean).map((p) => `<a class="ct-card" href="${href({ u: p.id })}">${(p.imgs || [])[0] ? `<img src="${thumb(p.imgs[0])}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-card-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}</span></a>`).join('')}</div>`;
+  return `<div class="ct-cards">${ids.map((id) => byId.get(id)).filter(Boolean).map((p) => `<a class="ct-card" href="${href({ u: p.id })}">${(p.imgs || [])[0] ? `<img src="${esc(thumb(p.imgs[0]))}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-card-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}</span></a>`).join('')}</div>`;
 }
 
 function viewProduct(p) {
@@ -270,17 +279,17 @@ function viewProduct(p) {
   const prev = siblings[i - 1];
   const next = siblings[i + 1];
   const gallery = imgs.length ? `<div class="ct-gallery">
-      <button type="button" class="ct-main-img" data-i="0" aria-label="${esc(COPY.open)}"><img src="${full(imgs[0])}" alt="${esc(name)}" decoding="async" /></button>
+      <button type="button" class="ct-main-img" data-i="0" aria-label="${esc(COPY.open)}"><img src="${esc(full(imgs[0]))}" alt="${esc(name)}" decoding="async" /></button>
       ${p.caps?.length ? `<p class="ct-cap">${esc(t(p.caps[0]))}</p>` : ''}
-      ${imgs.length > 1 ? `<ul class="ct-thumbs">${imgs.map((s, k) => `<li><button type="button" data-i="${k}" aria-label="${esc(COPY.photo)} ${k + 1}"${k === 0 ? ' aria-current="true"' : ''}><img src="${thumb(s)}" alt="" loading="lazy" decoding="async" /></button></li>`).join('')}</ul>` : ''}
+      ${imgs.length > 1 ? `<ul class="ct-thumbs">${imgs.map((s, k) => `<li><button type="button" data-i="${k}" aria-label="${esc(COPY.photo)} ${k + 1}"${k === 0 ? ' aria-current="true"' : ''}><img src="${esc(thumb(s))}" alt="" loading="lazy" decoding="async" /></button></li>`).join('')}</ul>` : ''}
     </div>` : '';
   const videos = Array.isArray(p.videos) ? p.videos.filter((v) => v && v.url) : [];
   const videosHtml = videos.length
-    ? `<div class="ct-block ct-videos"><h3>${esc(COPY.videos)}</h3><div class="ct-vid-grid">${videos
+    ? `<div class="ct-block ct-videos"><h2>${esc(COPY.videos)}</h2><div class="ct-vid-grid">${videos
         .map((v) => {
           const vTitle = esc(t(v.title) || name);
-          const vPoster = v.poster ? ` poster="${esc(v.poster)}" preload="none"` : ' preload="metadata"';
-          return `<figure class="ct-vid-card"><video controls playsinline${vPoster}><source src="${esc(v.url)}" /></video>${t(v.title) ? `<figcaption>${vTitle}</figcaption>` : ''}</figure>`;
+          const vPoster = v.poster ? ` poster="${esc(safeMediaSrc(v.poster))}" preload="none"` : ' preload="none"';
+          return `<figure class="ct-vid-card"><video controls playsinline${vPoster}><source src="${esc(safeMediaSrc(v.url))}" /></video>${t(v.title) ? `<figcaption>${vTitle}</figcaption>` : ''}</figure>`;
         })
         .join('')}</div></div>`
     : '';
@@ -300,11 +309,11 @@ function viewProduct(p) {
       </div>
       ${videosHtml}
       ${keySpecs ? `<div class="ct-block">${keySpecs}</div>` : ''}
-      ${feats.length ? `<div class="ct-block"><h3>${esc(COPY.feats)}</h3><ul class="ct-chips">${feats.map((f) => `<li>${esc(t(f))}</li>`).join('')}</ul></div>` : ''}
+      ${feats.length ? `<div class="ct-block"><h2>${esc(COPY.feats)}</h2><ul class="ct-chips">${feats.map((f) => `<li>${esc(t(f))}</li>`).join('')}</ul></div>` : ''}
       ${tables.map(tableHtml).join('')}
       ${lists.map(listHtml).join('')}
       ${p.note ? `<p class="ct-note">${esc(t(p.note))}</p>` : ''}
-      ${related.length ? `<div class="ct-block"><h3>${esc(COPY.related)}</h3>${cards(related)}</div>` : ''}
+      ${related.length ? `<div class="ct-block"><h2>${esc(COPY.related)}</h2>${cards(related)}</div>` : ''}
       <nav class="ct-pager" aria-label="${esc(COPY.same)}">
         ${prev ? `<a href="${href({ u: prev.id })}" rel="prev"><small>← ${esc(COPY.prev)}</small><span>${esc(t(prev.name))}</span></a>` : '<span></span>'}
         ${next ? `<a href="${href({ u: next.id })}" rel="next"><small>${esc(COPY.next)} →</small><span>${esc(t(next.name))}</span></a>` : '<span></span>'}
@@ -399,7 +408,7 @@ async function loadLiveCatalog() {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const res = await fetch(endpoint, { cache: 'no-store', signal: controller.signal });
+      const res = await fetch(endpoint, { signal: controller.signal });
       if (!res.ok) continue;
       const data = await res.json();
       if (data && Array.isArray(data.products)) return data;

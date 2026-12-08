@@ -25,6 +25,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -78,8 +79,8 @@
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js",
-      "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.174.0/examples/jsm/"
+      "three": "/vendor/three/build/three.module.min.js",
+      "three/examples/jsm/": "/vendor/three/examples/jsm/"
     }
   }
   </script>
@@ -138,7 +139,7 @@
           <h1 id="hero-title" data-t-html="hero.title"><span>Her formasyona</span><span>doğru takım.</span></h1>
           <p class="hero-desc" data-t="hero.desc">NMG Sondaj 1995'ten beri Ankara İvedik'te DTH tabanca, buton bit, kaya delgi tiji ve su sondaj ekipmanı üretir. Kuyunuzun başlığını doldurun; logu birlikte çizelim.</p>
           <p class="hero-cat"><a class="btn" href="/urunler/"><span data-t="hero.catalog">Ürün kataloğunu aç</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a><a class="hero-cat-alt" href="/urunler/?k=dth-hammer" data-t="hero.catalogAlt">DTH çekiçler, bitler, tijler ve daha fazlası</a></p>
-          <form class="form" id="sim" aria-label="Kuyu simülatörü" data-t-attr="aria-label=form.label" onsubmit="return false">
+          <form class="form" id="sim" aria-label="Kuyu simülatörü" data-t-attr="aria-label=form.label">
             <fieldset class="field field-wide">
               <legend class="field-label" data-t="form.formation">Formasyon</legend>
               <div class="rocks" id="rocks"></div>
@@ -220,8 +221,8 @@
               <span class="dth3d-badge">TCI TRICONE CAD · 4 PARTS · .GLB</span>
               <span class="dth3d-hint" data-t="dth3d.hint">Sol tık: Döndür · Sağ tık: Kaydır · Tekerlek: Yakınlaş</span>
             </div>
-            <canvas id="tricone3d-canvas" class="dth3d-canvas" aria-label="TCI Tricone Drill Bit 3D CAD viewer"></canvas>
-            <div id="tricone3d-loading" class="dth3d-loading" data-t="dth3d.loading">3D CAD MODEL YÜKLENİYOR…</div>
+            <canvas id="tricone3d-canvas" class="dth3d-canvas" role="img" aria-label="TCI Tricone Drill Bit 3D CAD viewer"></canvas>
+            <div id="tricone3d-loading" class="dth3d-loading" role="status" data-t="dth3d.loading">3D CAD MODEL YÜKLENİYOR…</div>
             <div class="dth3d-controls">
               <div class="dth3d-slider-group">
                 <label for="tricone3d-explode" data-t="dth3d.explode">Patlatma</label>
@@ -231,7 +232,7 @@
               <div class="dth3d-actions">
                 <button id="tricone3d-xray" class="dth3d-btn" type="button" aria-pressed="false" data-t="dth3d.xray">X-Ray Kesit</button>
                 <button id="tricone3d-rotary" class="dth3d-btn" type="button" aria-pressed="true" data-t="tricone3d.rotary">Dönüş Simülasyonu</button>
-                <button id="tricone3d-view" class="dth3d-btn" type="button" aria-pressed="false">Üstten Bakış</button>
+                <button id="tricone3d-view" class="dth3d-btn" type="button" aria-pressed="false" data-t="tricone3d.faceView">Üstten Bakış</button>
                 <button id="tricone3d-reset" class="dth3d-btn" type="button" data-t="dth3d.reset">Sıfırla</button>
                 <a class="dth3d-btn" href="/models/download/nmg-tricone-bit.glb" download="nmg-tricone-bit.glb" data-t="dth3d.download">.GLB İndir</a>
               </div>
@@ -271,8 +272,8 @@
               <span class="dth3d-badge">5″ CLASS DTH · 9 PARTS · .GLB</span>
               <span class="dth3d-hint" data-t="dth3d.hint">Sol tık: Döndür · Sağ tık: Kaydır · Tekerlek: Yakınlaş</span>
             </div>
-            <canvas id="dth3d-canvas" class="dth3d-canvas" aria-label="5 inch DTH Hammer 3D CAD viewer"></canvas>
-            <div id="dth3d-loading" class="dth3d-loading" data-t="dth3d.loading">3D CAD MODEL YÜKLENİYOR…</div>
+            <canvas id="dth3d-canvas" class="dth3d-canvas" role="img" aria-label="5 inch DTH Hammer 3D CAD viewer"></canvas>
+            <div id="dth3d-loading" class="dth3d-loading" role="status" data-t="dth3d.loading">3D CAD MODEL YÜKLENİYOR…</div>
             <div class="dth3d-controls">
               <div class="dth3d-slider-group">
                 <label for="dth3d-explode" data-t="dth3d.explode">Patlatma</label>
@@ -387,11 +388,11 @@
               <div class="cell cell-wide">
                 <label class="field-label" for="rfqCaptchaAnswer" data-t="rfq.captcha">Güvenlik doğrulaması *</label>
                 <div class="captcha">
-                  <span class="q" id="captchaQuestion">? + ? = ?</span>
+                  <span class="q" id="captchaQuestion" aria-live="polite">? + ? = ?</span>
                   <button type="button" class="icon-btn" id="captchaRefreshBtn" aria-label="Yeni soru" data-t-attr="aria-label=rfq.captchaNew">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
                   </button>
-                  <input id="rfqCaptchaAnswer" type="text" inputmode="numeric" placeholder="Cevap" data-t-attr="placeholder=rfq.captchaPh" required />
+                  <input id="rfqCaptchaAnswer" type="text" inputmode="numeric" placeholder="Cevap" aria-describedby="captchaQuestion" data-t-attr="placeholder=rfq.captchaPh" required />
                 </div>
               </div>
               <div class="cell cell-wide">

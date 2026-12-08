@@ -60,12 +60,19 @@ const STOCK = [
   ['market-b', 4, 'NMG Sondaj Market', 'NMG Drilling Market']
 ];
 
-const SIZES = {"stock-05":[1400,723],"stock-06":[1400,785],"stock-07":[1400,812],"stock-09":[1400,827],"stock-12":[1400,819],"stock-13":[1400,790],"stock-15":[1400,811],"stock-16":[1400,891],"market-a":[1137,1400],"market-b":[1098,1400],"dth-bit-side":[413,742],"button-bit":[371,316],"core-tc":[810,506],"drag-reamer":[508,678],"dth-bit-face":[523,506],"ext-rod":[396,304],"stock-04":[1400,791],"auger-yellow":[718,1114],"stock-08":[1400,820],"core-impreg":[900,424],"stock-03":[1400,853],"swivel":[814,578],"core-tsp":[460,587],"pdc-face-b":[413,428],"drag-claw":[848,669],"stock-14":[1400,785],"stock-02":[1400,785],"drag-jet":[651,492],"stock-01":[1400,790],"tray":[900,438],"dth-bit-faces":[865,426],"pdc-side-a":[591,914],"tong":[889,1066],"claw-heads":[900,325],"pdc-gold":[485,586],"casing-driver":[437,812],"pdc-blue":[420,509],"core-adapters":[700,438],"friction-weld":[900,471],"stock-11":[1400,816],"chem-drums":[900,506],"taphole-bit":[482,376],"bucket-rock":[900,567],"stock-10":[1400,743],"rockbit-single":[464,712],"core-shells":[900,434],"clamp":[706,456],"bucket-clay":[518,535]};
+const PRODUCT_ASSET_V = '20261207';
+const HOME_VARIANTS = new Set([
+  'stock-01', 'stock-02', 'stock-03', 'stock-04', 'stock-05', 'stock-06', 'stock-07', 'stock-08',
+  'stock-09', 'stock-10', 'stock-11', 'stock-12', 'stock-13', 'stock-14', 'stock-15', 'stock-16',
+  'market-a', 'market-b', 'friction-weld'
+]);
+const SIZES = {"stock-05":[800,414],"stock-06":[800,449],"stock-07":[800,464],"stock-09":[800,473],"stock-12":[800,468],"stock-13":[800,452],"stock-15":[800,464],"stock-16":[800,510],"market-a":[800,986],"market-b":[800,1021],"dth-bit-side":[413,742],"button-bit":[371,316],"core-tc":[810,506],"drag-reamer":[508,678],"dth-bit-face":[523,506],"ext-rod":[396,304],"stock-04":[800,452],"auger-yellow":[718,1114],"stock-08":[800,469],"core-impreg":[900,424],"stock-03":[800,488],"swivel":[814,578],"core-tsp":[460,587],"pdc-face-b":[413,428],"drag-claw":[848,669],"stock-14":[800,449],"stock-02":[800,449],"drag-jet":[651,492],"stock-01":[800,452],"tray":[900,438],"dth-bit-faces":[865,426],"pdc-side-a":[591,914],"tong":[889,1066],"claw-heads":[900,325],"pdc-gold":[485,586],"casing-driver":[437,812],"pdc-blue":[420,509],"core-adapters":[700,438],"friction-weld":[800,480],"stock-11":[800,467],"chem-drums":[900,506],"taphole-bit":[482,376],"bucket-rock":[900,567],"stock-10":[800,425],"rockbit-single":[464,712],"core-shells":[900,434],"clamp":[706,456],"bucket-clay":[518,535]};
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const img = (key, alt) => {
   const [w, h] = SIZES[key];
-  return `<img src="${IMG}${key}.webp" width="${w}" height="${h}" alt="${esc(alt)}" decoding="async" />`;
+  const file = HOME_VARIANTS.has(key) ? `${key}-m.webp` : `${key}.webp`;
+  return `<img src="${IMG}${file}" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async" />`;
 };
 const photo = ([key, , tr, en]) => {
   const name = pick(tr, en);
@@ -79,18 +86,30 @@ const link = (params) => {
   const q = out.toString();
   return `/urunler/${q ? `?${q}` : ''}`;
 };
+const safeMediaSrc = (src) => {
+  const s = String(src || '').replace(/[\t\r\n]/g, '').trim();
+  if (!s || /["'<>\s\\]/.test(s) || s.startsWith('//')) return '';
+  return s;
+};
 const thumb = (src) => {
-  if (src.startsWith('/api/media/')) return src.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 480 px thumbnail
-  if (src.startsWith('https://')) return src;
-  return src.startsWith('/assets/catalog/') ? `${src}-t.webp` : `${src}.webp`;
+  const s = safeMediaSrc(src);
+  if (!s) return '';
+  if (s.startsWith('/api/media/')) return s.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 480 px thumbnail
+  if (s.startsWith('https://')) return s;
+  if (s.startsWith('/assets/catalog/')) return `${s}-t.webp`;
+  if (s.startsWith('/assets/products/')) {
+    const base = /\.(webp|png|jpe?g)$/i.test(s) ? s.replace(/(\.[a-z0-9]+)$/i, '-t$1') : `${s}-t.webp`;
+    return `${base}?v=${PRODUCT_ASSET_V}`;
+  }
+  return /\.(webp|png|jpe?g)$/i.test(s) ? s : `${s}.webp`;
 };
 
 async function fetchLiveCatalog() {
-  for (const [endpoint, timeoutMs] of [['/api/catalog', 4500], ['/data/catalog.json', 6000]]) {
+  for (const [endpoint, timeoutMs] of [['/api/catalog?view=home', 4500], ['/data/catalog.json', 6000]]) {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const res = await fetch(endpoint, { cache: 'no-store', signal: controller.signal });
+      const res = await fetch(endpoint, { signal: controller.signal });
       if (!res.ok) continue;
       const data = await res.json();
       if (data && Array.isArray(data.cats)) return data;
@@ -113,12 +132,12 @@ async function hydrateCatalogData() {
     if (tilesHost) {
       tilesHost.innerHTML = data.cats.map((c) => {
         const media = c.img
-          ? `<img src="${thumb(c.img)}" alt="" loading="lazy" decoding="async" />`
+          ? `<img src="${esc(thumb(c.img))}" alt="" loading="lazy" decoding="async" />`
           : `<span class="ct-tile-catmark" aria-hidden="true">${esc(t(c.name))}</span>`;
         return `<a class="ct-tile" href="${link({ k: c.id })}">${media}<span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`;
       }).join('')
         + `<a class="ct-tile ct-tile-guide" href="#rehber"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(COPY.guide)}</b><small>${esc(COPY.guideSub)}</small></span></a>`
-        + (data.figures?.length ? `<a class="ct-tile" href="${link({ galeri: '1' })}"><img src="${thumb(data.figures[Math.min(8, data.figures.length - 1)].img)}" alt="" loading="lazy" decoding="async" /><span><b>${esc(COPY.gallery)}</b><small>${data.figures.length} · ${esc(COPY.gallerySub)}</small></span></a>` : '');
+        + (data.figures?.length ? `<a class="ct-tile" href="${link({ galeri: '1' })}"><img src="${esc(thumb(data.figures[Math.min(8, data.figures.length - 1)].img))}" alt="" loading="lazy" decoding="async" /><span><b>${esc(COPY.gallery)}</b><small>${data.figures.length} · ${esc(COPY.gallerySub)}</small></span></a>` : '');
     }
     if (featuredHost) {
       const featured = (data.products || []).filter((p) => p._featured).slice(0, 8);
@@ -127,7 +146,7 @@ async function hydrateCatalogData() {
         featuredHost.innerHTML = `<h3 class="sub">${esc(COPY.featuredTitle)}</h3>
           <div class="hb-featured-grid">${featured.map((p) => {
             const im = (p.imgs || [])[0];
-            return `<a class="ct-card" href="${link({ u: p.id })}">${im ? `<img src="${thumb(im)}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-card-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}</span></a>`;
+            return `<a class="ct-card" href="${link({ u: p.id })}">${im ? `<img src="${esc(thumb(im))}" alt="" loading="lazy" decoding="async" />` : '<span class="ct-card-noimg" aria-hidden="true">—</span>'}<span>${esc(t(p.name))}</span></a>`;
           }).join('')}</div>`;
       } else {
         featuredHost.hidden = true;

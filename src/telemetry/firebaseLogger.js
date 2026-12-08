@@ -68,24 +68,39 @@ function toFirestoreFields(obj) {
 }
 
 /**
- * Logs telemetry or audit event to Cloud Firestore via REST without crashing if offline.
+ * Logs telemetry or audit event to Cloud Firestore without crashing if offline.
+ * Supports (collection, eventName, eventData) and 2-arg (eventName, eventData).
  * @param {string} collection
- * @param {string} eventName
- * @param {Record<string, unknown>} eventData
+ * @param {string | Record<string, unknown>} eventName
+ * @param {Record<string, unknown>} [eventData]
+ * @param {{ dryRun?: boolean }} [options]
  */
 export async function logTelemetryEvent(
   collection = 'telemetry_logs',
   eventName = 'unknown_event',
-  eventData = {}
+  eventData = {},
+  options = {}
 ) {
+  let targetCollection = collection;
+  let targetEvent = eventName;
+  let payloadData = eventData;
+  if (typeof eventName === 'object' && eventName !== null) {
+    targetCollection = 'telemetry_logs';
+    targetEvent = String(collection || 'unknown_event');
+    payloadData = eventName;
+  }
+
   const timestamp = new Date().toISOString();
-  const cleanData = scrubSensitivePayload(eventData);
+  const cleanData = scrubSensitivePayload(payloadData);
+  const envName = typeof location !== 'undefined' && location?.hostname === 'sondaj.11hopem.com'
+    ? 'production'
+    : 'local';
 
   const eventPayload = {
     appId: 'nmg-sondaj',
     appName: 'NMG Sondaj Industrial Platform',
-    eventName,
-    environment: typeof process !== 'undefined' && process.env?.NODE_ENV === 'production' ? 'production' : 'local',
+    eventName: String(targetEvent),
+    environment: envName,
     timestamp,
     ...cleanData
   };
@@ -96,12 +111,12 @@ export async function logTelemetryEvent(
   }
 
   try {
-    const targetUrl = `${FIRESTORE_BASE_URL}/${collection}`;
+    const targetUrl = `${FIRESTORE_BASE_URL}/${targetCollection}`;
     const body = JSON.stringify({
       fields: toFirestoreFields(eventPayload)
     });
 
-    if (typeof fetch !== 'undefined') {
+    if (!options?.dryRun && typeof fetch !== 'undefined') {
       await fetch(targetUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -113,7 +128,7 @@ export async function logTelemetryEvent(
     // Non-blocking zero-crash resilience
   }
 
-  return { ok: true, collection, event: eventName, timestamp, cachedLocally: true };
+  return { ok: true, collection: targetCollection, event: String(targetEvent), timestamp, cachedLocally: true };
 }
 
 /**

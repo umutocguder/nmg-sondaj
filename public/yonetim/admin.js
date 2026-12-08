@@ -13,11 +13,14 @@ const state = {
   products: [],
   deletedProducts: [],
   mediaAssets: [],
+  rfqs: [],
   layout: { sections: [], customSections: [] },
   texts: {},
   videos: [],
   bgVideo: { enabled: true, url: '/assets/media/bg-production.mp4', poster: '/assets/media/bg-production-poster.jpg', blurPx: 7 },
   editingId: null,
+  editingProduct: null,
+  editingIsNew: false,
   draftImages: [],
   draftSpecs: [],
   draftVideos: []
@@ -106,6 +109,7 @@ function updateStats() {
   $('st-cats').textContent = String(state.cats.length);
   $('st-deleted').textContent = String(state.deletedProducts.length);
   $('st-media').textContent = String(state.mediaAssets.length);
+  if ($('st-rfq')) $('st-rfq').textContent = String(state.rfqs.length);
 }
 
 function renderCategorySelects() {
@@ -214,11 +218,47 @@ function renderMediaGrid() {
   }).join('');
 }
 
+function renderRfqList() {
+  const host = $('adm-rfqs-list');
+  if (!host) return;
+  if (!state.rfqs.length) {
+    host.innerHTML = '<p class="adm-muted">Henüz kaydedilmiş teklif talebi yok.</p>';
+    return;
+  }
+  const labels = {
+    PENDING_ENGINEERING_REVIEW: 'İnceleme Bekliyor',
+    QUOTED: 'Teklif Verildi',
+    CLOSED: 'Kapatıldı',
+    SPAM: 'Spam'
+  };
+  host.innerHTML = state.rfqs.map((r) => `
+    <article class="adm-stack-item">
+      <div class="adm-stack-body">
+        <div class="adm-stack-head">
+          <strong>${esc(r.rfq_code)} · ${esc(r.full_name)}</strong>
+          <span class="adm-badge">${esc(labels[r.status] || r.status)}</span>
+        </div>
+        <p class="adm-muted">${esc(r.company_name || 'Firma belirtilmedi')} · ${esc(r.email)} · ${esc(r.phone)}</p>
+        <p class="adm-muted">Kategori: ${esc(r.product_category)} · Çap: ${esc(r.target_diameter_mm || 0)} mm · Derinlik: ${esc(r.target_depth_meters || 0)} m · ${esc(String(r.created_at || '').slice(0, 16).replace('T', ' '))}</p>
+        ${r.project_notes ? `<p>${esc(r.project_notes)}</p>` : ''}
+      </div>
+      <div class="adm-row-actions">
+        <select data-rfq-status="${esc(r.id)}" aria-label="Durum">
+          ${Object.entries(labels).map(([val, lbl]) => `<option value="${val}" ${r.status === val ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}
+        </select>
+        <button type="button" class="btn-danger btn-sm" data-rfq-del="${esc(r.id)}">Sil</button>
+      </div>
+    </article>
+  `).join('');
+}
+
 function renderActiveTab() {
   if (state.tab === 'media') {
     renderMediaGrid();
   } else if (state.tab === 'categories') {
     cmsHandlers?.renderCategoriesPanel();
+  } else if (state.tab === 'rfqs') {
+    renderRfqList();
   } else if (state.tab === 'layout') {
     cmsHandlers?.renderLayoutPanel();
   } else if (state.tab === 'videos') {
@@ -237,6 +277,7 @@ function switchTab(nextTab) {
   });
   $('adm-products-panel').hidden = nextTab !== 'products' && nextTab !== 'deleted';
   $('adm-categories-panel').hidden = nextTab !== 'categories';
+  if ($('adm-rfqs-panel')) $('adm-rfqs-panel').hidden = nextTab !== 'rfqs';
   $('adm-layout-panel').hidden = nextTab !== 'layout';
   $('adm-videos-panel').hidden = nextTab !== 'videos';
   $('adm-texts-panel').hidden = nextTab !== 'texts';
@@ -245,15 +286,17 @@ function switchTab(nextTab) {
 }
 
 async function refreshWorkspaceData() {
-  const [prodData, mediaData, siteConfig] = await Promise.all([
+  const [prodData, mediaData, siteConfig, rfqData] = await Promise.all([
     apiJson('/api/admin/products'),
     apiJson('/api/admin/media'),
-    apiJson('/api/admin/site-config')
+    apiJson('/api/admin/site-config'),
+    apiJson('/api/admin/rfq').catch(() => ({ rfqs: [] }))
   ]);
   state.cats = prodData.cats || [];
   state.products = prodData.products || [];
   state.deletedProducts = prodData.deletedProducts || [];
   state.mediaAssets = mediaData.assets || [];
+  state.rfqs = Array.isArray(rfqData?.rfqs) ? rfqData.rfqs : [];
   state.layout = siteConfig.layout || { sections: [], customSections: [] };
   state.texts = siteConfig.texts || {};
   state.videos = Array.isArray(siteConfig.videos) ? siteConfig.videos : [];
@@ -322,6 +365,8 @@ function renderEditorGallery() {
 function openProductEditor(product = null) {
   const isNew = !product;
   state.editingId = product ? product.id : null;
+  state.editingProduct = product || null;
+  state.editingIsNew = isNew;
   $('adm-ed-mode').textContent = isNew ? 'YENİ ÜRÜN EKLE' : `DÜZENLE · ${product.id}`;
   $('adm-ed-title').textContent = isNew ? 'Yeni Ürün Kartı' : trText(product.name);
 
@@ -337,7 +382,12 @@ function openProductEditor(product = null) {
   renderEditorColumns(catId, product?.cols || {});
 
   state.draftSpecs = Array.isArray(product?.specs)
-    ? product.specs.map(([l, v]) => [trText(l), trText(v)])
+    ? product.specs.map(([l, v]) => [
+        trText(l),
+        trText(v),
+        l && typeof l === 'object' ? (l.en || '') : '',
+        v && typeof v === 'object' ? (v.en || '') : ''
+      ])
     : [];
   renderEditorSpecs();
 
@@ -362,7 +412,11 @@ function renderEditorVideos() {
 
   const imgs = Array.isArray(product?.imgs) ? product.imgs : [];
   const caps = Array.isArray(product?.caps) ? product.caps : [];
-  state.draftImages = imgs.map((url, i) => ({ url, cap: trText(caps[i] || '') }));
+  state.draftImages = imgs.map((url, i) => ({
+    url,
+    cap: trText(caps[i] || ''),
+    capEn: caps[i] && typeof caps[i] === 'object' ? (caps[i].en || '') : ''
+  }));
   renderEditorGallery();
 
   const vids = Array.isArray(product?.videos) ? product.videos : [];
@@ -866,29 +920,83 @@ function bindEvents() {
     }
   });
 
+  $('adm-rfqs-list')?.addEventListener('change', async (e) => {
+    const id = e.target.dataset.rfqStatus;
+    if (!id) return;
+    try {
+      await apiJson('/api/admin/rfq', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: Number(id), status: e.target.value })
+      });
+      await refreshWorkspaceData();
+      showToast('Teklif durumu güncellendi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $('adm-rfqs-list')?.addEventListener('click', async (e) => {
+    const delId = e.target.closest('[data-rfq-del]')?.dataset.rfqDel;
+    if (!delId) return;
+    if (!window.confirm('Bu teklif talebini silmek istiyor musunuz?')) return;
+    try {
+      await apiJson(`/api/admin/rfq?id=${encodeURIComponent(delId)}`, { method: 'DELETE' });
+      await refreshWorkspaceData();
+      showToast('Teklif kaydı silindi.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
   $('adm-ed-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const orig = state.editingProduct;
     const cols = {};
     $('ed-cols-grid').querySelectorAll('[data-col-key]').forEach((inp) => {
-      cols[inp.dataset.colKey] = inp.value.trim();
+      const key = inp.dataset.colKey;
+      const val = inp.value.trim();
+      const origCol = orig?.cols?.[key];
+      if (origCol && typeof origCol === 'object' && origCol.en && origCol.en !== origCol.tr) {
+        cols[key] = { tr: val, en: val === origCol.tr ? origCol.en : (origCol.en || val) };
+      } else {
+        cols[key] = val;
+      }
     });
 
     const descRaw = $('ed-desc').value.trim();
+    const origText = Array.isArray(orig?.text) ? orig.text : [];
     const text = descRaw
-      ? descRaw.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+      ? descRaw.split(/\n{2,}/).map((p, idx) => {
+          const tr = p.trim();
+          const prev = origText[idx];
+          if (prev && typeof prev === 'object' && prev.en && prev.en !== prev.tr) {
+            return { tr, en: prev.en };
+          }
+          return tr;
+        }).filter(Boolean)
       : [];
+
+    const specs = state.draftSpecs
+      .filter(([l, v]) => String(l || '').trim() || String(v || '').trim())
+      .map(([l, v, lEn, vEn]) => [
+        lEn && lEn !== l ? { tr: l.trim(), en: lEn } : l.trim(),
+        vEn && vEn !== v ? { tr: v.trim(), en: vEn } : v.trim()
+      ]);
 
     const payload = {
       id: $('ed-id').value.trim() || undefined,
+      isNew: Boolean(state.editingIsNew),
       cat: $('ed-cat').value,
       code: $('ed-code').value.trim(),
       nameTr: $('ed-name-tr').value.trim(),
       nameEn: $('ed-name-en').value.trim(),
       cols,
       text,
-      specs: state.draftSpecs.filter(([l, v]) => l.trim() || v.trim()),
+      specs,
       imgs: state.draftImages.map((x) => x.url),
-      caps: state.draftImages.map((x) => x.cap || ''),
+      caps: state.draftImages.map((x) => (x.capEn && x.capEn !== x.cap ? { tr: x.cap || '', en: x.capEn } : (x.cap || ''))),
+      related: Array.isArray(orig?.related) ? orig.related : undefined,
       videos: state.draftVideos.filter((v) => v.url && v.url.trim())
     };
 

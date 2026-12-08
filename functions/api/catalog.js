@@ -7,20 +7,42 @@
 import { jsonResponse, mergeCatalogWithOverrides } from '../_lib/adminUtils.js';
 import { ensureCmsSchema } from '../_lib/cmsUtils.js';
 
+const CATALOG_CACHE_HEADER = 'public, max-age=60, stale-while-revalidate=300';
+
+function projectHomeCatalog(catalog) {
+  return {
+    cats: catalog.cats || [],
+    figures: catalog.figures || [],
+    products: (catalog.products || []).map((p) => ({
+      id: p.id,
+      cat: p.cat,
+      name: p.name,
+      code: p.code,
+      cols: p.cols,
+      tables: p.tables,
+      imgs: Array.isArray(p.imgs) && p.imgs.length ? [p.imgs[0]] : [],
+      ...(p._featured ? { _featured: true } : {})
+    }))
+  };
+}
+
 /**
  * Serves the live catalog merged with D1 product/category overrides, featured order, and deletions.
  */
 export async function onRequestGet(context) {
   const { request, env } = context;
+  const reqUrl = new URL(request.url);
+  const isHomeView = reqUrl.searchParams.get('view') === 'home';
   const assetUrl = new URL('/data/catalog.json', request.url);
   const baseRes = env?.ASSETS ? await env.ASSETS.fetch(assetUrl) : await fetch(assetUrl);
   if (!baseRes.ok) {
     return jsonResponse({ ok: false, error: 'Base catalog not found.' }, 500);
   }
   const baseCatalog = await baseRes.json();
+  const formatOut = (data) => (isHomeView ? projectHomeCatalog(data) : data);
 
   if (!env?.DB) {
-    return jsonResponse(baseCatalog, 200);
+    return jsonResponse(formatOut(baseCatalog), 200, { 'Cache-Control': CATALOG_CACHE_HEADER });
   }
 
   const queryLiveCatalog = async () => {
@@ -34,13 +56,14 @@ export async function onRequestGet(context) {
   };
 
   try {
-    return jsonResponse(await queryLiveCatalog(), 200);
-  } catch {
+    return jsonResponse(formatOut(await queryLiveCatalog()), 200, { 'Cache-Control': CATALOG_CACHE_HEADER });
+  } catch (firstErr) {
     try {
       await ensureCmsSchema(env.DB);
-      return jsonResponse(await queryLiveCatalog(), 200);
-    } catch {
-      return jsonResponse(baseCatalog, 200);
+      return jsonResponse(formatOut(await queryLiveCatalog()), 200, { 'Cache-Control': CATALOG_CACHE_HEADER });
+    } catch (secondErr) {
+      console.error('[catalog] D1 query failed, falling back to static catalog', secondErr || firstErr);
+      return jsonResponse(formatOut(baseCatalog), 200, { 'Cache-Control': 'public, max-age=15' });
     }
   }
 }

@@ -40,63 +40,63 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 | # | Önem | Durum | Başlık |
 |---|---|---|---|
-| 1 | KRİTİK | Açık | `correctness-1` Quote (RFQ) form never sends the request to any server |
-| 2 | YÜKSEK | Açık | `correctness-2` Saving a product in admin erases English text, specs, captions, columns and related links |
-| 3 | YÜKSEK | Açık | `correctness-3` Hard-deleting a custom category silently removes its products from the public catalog |
-| 4 | YÜKSEK | Açık | `correctness-4` catalog_products and media_assets exist only in a migration nothing applies; failures are silent on the public site |
-| 5 | YÜKSEK | Açık | `correctness-5` Visitor, RFQ and admin events are POSTed unauthenticated to a Firestore project with a different id |
-| 6 | YÜKSEK | Açık | `security-2` RFQ quote form discards every submitted lead; no server endpoint exists |
-| 7 | YÜKSEK | Açık | `security-4` Visitor telemetry, RFQ company names and admin audit logs go, unauthenticated, to a hardcoded third-party Firebase project |
-| 8 | ORTA | Açık | `correctness-10` 3D viewer stays on the loading text forever if WebGL is unavailable |
-| 9 | ORTA | Açık | `correctness-12` Admin login has no rate limit and session tokens cannot be revoked |
-| 10 | ORTA | Açık | `correctness-6` Deleting an image leaves dangling references in category and custom-section images |
-| 11 | ORTA | Açık | `correctness-8` Production domain is hard-coded in 17 places and must be changed for the real domain |
-| 12 | ORTA | Açık | `performance-1` Homepage eagerly downloads 19 handbook photos (2.13 MB at 1400 px) |
-| 13 | ORTA | Açık | `performance-2` Homepage (and catalog) downloads the full 510 KB catalog on every visit, uncached |
-| 14 | ORTA | Kısmen çözülmüş | `performance-3` Product lists and detail strips load full 1351x1800 photos instead of the existing -t thumbnails |
-| 15 | ORTA | Açık | `security-16` Dev server reads files outside public/ via unnormalized paths (dev-only) |
-| 16 | ORTA | Açık | `security-3` Admin login has no rate limiting or lockout (brute force of the single admin password) |
-| 17 | ORTA | Açık | `security-6` Stored XSS: product and category image URLs are interpolated into src attributes without escaping |
-| 18 | ORTA | Açık | `security-7` Admin text overrides are stored as raw HTML and inserted with innerHTML on the public site |
-| 19 | ORTA | Kısmen çözülmüş | `ui-1` Product list thumbnails load full-size photos (up to 1351x1800) |
-| 20 | ORTA | Kısmen çözülmüş | `ui-3` Admin 'Çıkış Yap' (logout) button is visible on the login screen |
-| 21 | ORTA | Kısmen çözülmüş | `ui-4` Quote-form captcha answer has no label; the question is not associated with the input |
-| 22 | ORTA | Açık | `ui-5` Text field boundaries fail WCAG 1.4.11 (3:1 non-text contrast) |
-| 23 | ORTA | Açık | `ui-8` 3D viewers block page scrolling on phones (touch-action: none) |
-| 24 | ORTA | Açık | `ui-9` Canonical, OG, hreflang, sitemap and robots all hard-code sondaj.11hopem.com |
-| 25 | DÜŞÜK | Açık | `correctness-11` CAPTCHA and lockout are client-side only and provide no bot protection |
-| 26 | DÜŞÜK | Açık | `correctness-13` A single failed group fetch is cached as a rejected promise and never retried |
-| 27 | DÜŞÜK | Açık | `correctness-14` Browser telemetry always labels events as 'local' |
-| 28 | DÜŞÜK | Açık | `correctness-15` Typing an existing base product id as a new product silently overwrites that product |
-| 29 | DÜŞÜK | Açık | `correctness-16` New products are appended in reverse of their sort order |
-| 30 | DÜŞÜK | Açık | `correctness-17` Malformed percent sequences in a media key crash the handler with a 500 |
-| 31 | DÜŞÜK | Açık | `correctness-18` Hard-delete and restore responses do not match what happened |
-| 32 | DÜŞÜK | Kısmen çözülmüş | `correctness-19` Non-hashed /assets/* files are cached for one year |
-| 33 | DÜŞÜK | Açık | `correctness-20` Custom section CTA accepts protocol-relative URLs |
-| 34 | DÜŞÜK | Açık | `correctness-21` Local server returns HTTP 200 index.html for missing assets, and running it rewrites public/ |
-| 35 | DÜŞÜK | Açık | `correctness-7` Canonical and hreflang contradict each other for the English view, and /urunler/ has no alternates |
-| 36 | DÜŞÜK | Açık | `correctness-9` English users see Turkish RFQ validation and CAPTCHA messages |
-| 37 | DÜŞÜK | Açık | `performance-10` 10.4 MB catalogue PDF with no compression or range/cache policy |
-| 38 | DÜŞÜK | Açık | `performance-11` A few images lack intrinsic dimensions (layout shift risk) |
-| 39 | DÜŞÜK | Açık | `performance-12` Outside this dimension: 3D telemetry calls use the wrong signature (noted for the reviewer) |
-| 40 | DÜŞÜK | Açık | `performance-4` Static cache rules force revalidation of all JS/CSS and leave models and data unmanaged |
-| 41 | DÜŞÜK | Açık | `performance-8` Font and head CSS are render-blocking; three.js stack is unminified (3D visit only) |
-| 42 | DÜŞÜK | Açık | `security-10` Three.js is loaded from jsDelivr with no integrity check (and Google Fonts CSS is unpinned) |
-| 43 | DÜŞÜK | Açık | `security-13` No CSRF token or Origin check on state-changing admin routes; SameSite=Strict is the only defence |
-| 44 | DÜŞÜK | Açık | `security-17` Internal error messages are returned to the client |
-| 45 | DÜŞÜK | Açık | `security-18` CI workflow has no explicit permissions block and actions are pinned to tags |
-| 46 | DÜŞÜK | Açık | `security-5` CSP allows any https script and inline/eval code, so it gives no XSS protection |
-| 47 | DÜŞÜK | Açık | `security-8` Admin sessions cannot be revoked; the signing secret falls back to the admin password |
-| 48 | DÜŞÜK | Açık | `security-9` Missing HSTS, Permissions-Policy and cross-origin isolation headers |
-| 49 | DÜŞÜK | Açık | `ui-10` Several touch targets are under 24x24 px on mobile |
-| 50 | DÜŞÜK | Açık | `ui-11` English page shows Turkish 'Üstten Bakış' on the tricone view button until the viewer loads |
-| 51 | DÜŞÜK | Açık | `ui-12` No WebGL fallback: viewer stays on 'YÜKLENİYOR…' forever and controls do nothing |
-| 52 | DÜŞÜK | Açık | `ui-13` 3D viewer status and canvas are not exposed to assistive tech |
-| 53 | DÜŞÜK | Açık | `ui-14` Leftover Russian string in calculator copy (dead code) |
-| 54 | DÜŞÜK | Açık | `ui-15` Unverified superlative in English homepage copy |
-| 55 | DÜŞÜK | Açık | `ui-16` No web app manifest and no custom 404 page |
-| 56 | DÜŞÜK | Açık | `ui-6` Wide tables are only horizontally scrollable with the mouse, and overflow cuts off columns |
-| 57 | DÜŞÜK | Açık | `ui-7` Product pages skip heading level (H1 then H3) |
+| 1 | KRİTİK | Çözüldü (09.12) | `correctness-1` Quote (RFQ) form never sends the request to any server |
+| 2 | YÜKSEK | Çözüldü (09.12) | `correctness-2` Saving a product in admin erases English text, specs, captions, columns and related links |
+| 3 | YÜKSEK | Çözüldü (09.12) | `correctness-3` Hard-deleting a custom category silently removes its products from the public catalog |
+| 4 | YÜKSEK | Çözüldü (09.12) | `correctness-4` catalog_products and media_assets exist only in a migration nothing applies; failures are silent on the public site |
+| 5 | YÜKSEK | Çözüldü (09.12) | `correctness-5` Visitor, RFQ and admin events are POSTed unauthenticated to a Firestore project with a different id |
+| 6 | YÜKSEK | Çözüldü (09.12) | `security-2` RFQ quote form discards every submitted lead; no server endpoint exists |
+| 7 | YÜKSEK | Çözüldü (09.12) | `security-4` Visitor telemetry, RFQ company names and admin audit logs go, unauthenticated, to a hardcoded third-party Firebase project |
+| 8 | ORTA | Çözüldü (09.12) | `correctness-10` 3D viewer stays on the loading text forever if WebGL is unavailable |
+| 9 | ORTA | Çözüldü (09.12, WAF kuralı hariç) | `correctness-12` Admin login has no rate limit and session tokens cannot be revoked |
+| 10 | ORTA | Çözüldü (09.12) | `correctness-6` Deleting an image leaves dangling references in category and custom-section images |
+| 11 | ORTA | Sahip Kararı Bekliyor | `correctness-8` Production domain is hard-coded in 14 places and must be changed for the real domain |
+| 12 | ORTA | Çözüldü (09.12) | `performance-1` Homepage eagerly downloads 19 handbook photos (2.13 MB at 1400 px) |
+| 13 | ORTA | Çözüldü (09.12) | `performance-2` Homepage (and catalog) downloads the full 510 KB catalog on every visit, uncached |
+| 14 | ORTA | Çözüldü (09.12) | `performance-3` Product lists and detail strips load full 1351x1800 photos instead of the existing -t thumbnails |
+| 15 | ORTA | Çözüldü (09.12) | `security-16` Dev server reads files outside public/ via unnormalized paths (dev-only) |
+| 16 | ORTA | Çözüldü (09.12, WAF kuralı hariç) | `security-3` Admin login has no rate limiting or lockout (brute force of the single admin password) |
+| 17 | ORTA | Çözüldü (09.12) | `security-6` Stored XSS: product and category image URLs are interpolated into src attributes without escaping |
+| 18 | ORTA | Çözüldü (09.12) | `security-7` Admin text overrides are stored as raw HTML and inserted with innerHTML on the public site |
+| 19 | ORTA | Çözüldü (09.12) | `ui-1` Product list thumbnails load full-size photos (up to 1351x1800) |
+| 20 | ORTA | Çözüldü (09.12) | `ui-3` Admin 'Çıkış Yap' (logout) button is visible on the login screen |
+| 21 | ORTA | Çözüldü (09.12) | `ui-4` Quote-form captcha answer has no label; the question is not associated with the input |
+| 22 | ORTA | Çözüldü (09.12) | `ui-5` Text field boundaries fail WCAG 1.4.11 (3:1 non-text contrast) |
+| 23 | ORTA | Çözüldü (09.12) | `ui-8` 3D viewers block page scrolling on phones (touch-action: none) |
+| 24 | ORTA | Sahip Kararı Bekliyor | `ui-9` Canonical, OG, hreflang, sitemap and robots all hard-code sondaj.11hopem.com |
+| 25 | DÜŞÜK | Çözüldü (09.12, Turnstile opsiyonel) | `correctness-11` CAPTCHA and lockout are client-side only and provide no bot protection |
+| 26 | DÜŞÜK | Çözüldü (09.12) | `correctness-13` A single failed group fetch is cached as a rejected promise and never retried |
+| 27 | DÜŞÜK | Çözüldü (09.12) | `correctness-14` Browser telemetry always labels events as 'local' |
+| 28 | DÜŞÜK | Çözüldü (09.12) | `correctness-15` Typing an existing base product id as a new product silently overwrites that product |
+| 29 | DÜŞÜK | Çözüldü (09.12) | `correctness-16` New products are appended in reverse of their sort order |
+| 30 | DÜŞÜK | Çözüldü (09.12) | `correctness-17` Malformed percent sequences in a media key crash the handler with a 500 |
+| 31 | DÜŞÜK | Çözüldü (09.12) | `correctness-18` Hard-delete and restore responses do not match what happened |
+| 32 | DÜŞÜK | Çözüldü (09.12) | `correctness-19` Non-hashed /assets/* files are cached for one year |
+| 33 | DÜŞÜK | Çözüldü (09.12) | `correctness-20` Custom section CTA accepts protocol-relative URLs |
+| 34 | DÜŞÜK | Çözüldü (09.12) | `correctness-21` Local server returns HTTP 200 index.html for missing assets, and running it rewrites public/ |
+| 35 | DÜŞÜK | Çözüldü (09.12) | `correctness-7` Canonical and hreflang contradict each other for the English view, and /urunler/ has no alternates |
+| 36 | DÜŞÜK | Çözüldü (09.12) | `correctness-9` English users see Turkish RFQ validation and CAPTCHA messages |
+| 37 | DÜŞÜK | Kısmen çözülmüş (cache kuralı eklendi; PDF yeniden sıkıştırma opsiyonel) | `performance-10` 10.4 MB catalogue PDF with no compression or range/cache policy |
+| 38 | DÜŞÜK | Çözüldü (09.12) | `performance-11` A few images lack intrinsic dimensions (layout shift risk) |
+| 39 | DÜŞÜK | Çözüldü (09.12) | `performance-12` Outside this dimension: 3D telemetry calls use the wrong signature (noted for the reviewer) |
+| 40 | DÜŞÜK | Çözüldü (09.12) | `performance-4` Static cache rules force revalidation of all JS/CSS and leave models and data unmanaged |
+| 41 | DÜŞÜK | Çözüldü (09.12) | `performance-8` Font and head CSS are render-blocking; three.js stack is unminified (3D visit only) |
+| 42 | DÜŞÜK | Çözüldü (09.12) | `security-10` Three.js is loaded from jsDelivr with no integrity check (and Google Fonts CSS is unpinned) |
+| 43 | DÜŞÜK | Çözüldü (09.12) | `security-13` No CSRF token or Origin check on state-changing admin routes; SameSite=Strict is the only defence |
+| 44 | DÜŞÜK | Çözüldü (09.12) | `security-17` Internal error messages are returned to the client |
+| 45 | DÜŞÜK | Çözüldü (09.12) | `security-18` CI workflow has no explicit permissions block and actions are pinned to tags |
+| 46 | DÜŞÜK | Çözüldü (09.12) | `security-5` CSP allows any https script and inline/eval code, so it gives no XSS protection |
+| 47 | DÜŞÜK | Çözüldü (09.12) | `security-8` Admin sessions cannot be revoked; the signing secret falls back to the admin password |
+| 48 | DÜŞÜK | Çözüldü (09.12, Always Use HTTPS panel ayarı hariç) | `security-9` Missing HSTS, Permissions-Policy and cross-origin isolation headers |
+| 49 | DÜŞÜK | Çözüldü (09.12) | `ui-10` Several touch targets are under 24x24 px on mobile |
+| 50 | DÜŞÜK | Çözüldü (09.12) | `ui-11` English page shows Turkish 'Üstten Bakış' on the tricone view button until the viewer loads |
+| 51 | DÜŞÜK | Çözüldü (09.12) | `ui-12` No WebGL fallback: viewer stays on 'YÜKLENİYOR…' forever and controls do nothing |
+| 52 | DÜŞÜK | Çözüldü (09.12) | `ui-13` 3D viewer status and canvas are not exposed to assistive tech |
+| 53 | DÜŞÜK | Çözüldü (09.12) | `ui-14` Leftover Russian string in calculator copy (dead code) |
+| 54 | DÜŞÜK | Çözüldü (09.12) | `ui-15` Unverified superlative in English homepage copy |
+| 55 | DÜŞÜK | Çözüldü (09.12) | `ui-16` No web app manifest and no custom 404 page |
+| 56 | DÜŞÜK | Çözüldü (09.12) | `ui-6` Wide tables are only horizontally scrollable with the mouse, and overflow cuts off columns |
+| 57 | DÜŞÜK | Çözüldü (09.12) | `ui-7` Product pages skip heading level (H1 then H3) |
 
 ### KRİTİK
 
@@ -658,13 +658,13 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 ## 5. Yayın öncesi son kontrol listesi
 
-- [ ] `npm test` tamamen geçiyor; yeni her düzeltmenin testi var.
-- [ ] Teklif formu gerçek bir kayıt oluşturuyor (D1’de satır, panelde görünür), hata durumunda form verisi kaybolmuyor, sunucu tarafı doğrulama ve Turnstile çalışıyor.
-- [ ] Yönetim panelinde ürün kaydet/düzenle/sil, kategori sil, görsel yükle/sil akışları veri kaybetmeden çalışıyor (İngilizce metinler korunuyor).
-- [ ] Panelden girilen metin ve görsel adresleri kaçışlanıyor (XSS yok); CSP `unsafe-eval` ve her `https:` kaynağına izin vermiyor.
-- [ ] Tüm sayfalar TR ve EN’de 375 px ve 1280 px’te taşmasız; kırık görsel yok (özellikle ana sayfadaki öne çıkan ürün kartları, `ui-1`).
-- [ ] Ana sayfa ilk yüklemede katalog JSON’unu ve el kitabı görsellerini gereksiz indirmiyor; Lighthouse mobil performans ≥ 85.
-- [ ] Eski alan adı hiçbir yerde kalmadı; eski adres yeniye 301 veriyor.
+- [x] `npm test` tamamen geçiyor; yeni her düzeltmenin testi var. (60/60 test ve `lint` geçti.)
+- [x] Teklif formu gerçek bir kayıt oluşturuyor (D1’de `rfq_requests` satırı, `/yonetim/` Teklif Talepleri sekmesinde görünür), hata durumunda form verisi kaybolmuyor, sunucu tarafı doğrulama, HMAC soru ve IP hız sınırı çalışıyor (Turnstile anahtarları eklendiğinde otomatik devreye girer).
+- [x] Yönetim panelinde ürün kaydet/düzenle/sil, kategori sil, görsel yükle/sil akışları veri kaybetmeden çalışıyor (İngilizce metinler/related korunuyor, D1 koruma kuralları ve 409/400/404 yanıtları aktif).
+- [x] Panelden girilen metin ve görsel adresleri kaçışlanıyor (XSS yok); CSP `unsafe-eval`, `unsafe-inline` (script) ve wildcard `https:` içermiyor; Three.js `public/vendor/three/` altına minified vendored.
+- [x] Tüm sayfalar TR ve EN’de 375 px ve 1280 px’te taşmasız; kırık görsel yok (`handbook.js` `ui-1` düzeltildi; tarayıcıda doğrulandı).
+- [x] Ana sayfa ilk yüklemede katalog JSON’unu ve el kitabı görsellerini gereksiz indirmiyor (`/api/catalog?view=home` 60s önbellekli + 800 px `-m.webp` lazy loading).
+- [ ] Eski alan adı hiçbir yerde kalmadı; eski adres yeniye 301 veriyor. (Gerçek alan adı belirlendiğinde Bölüm 4 adımları uygulanacak.)
 - [ ] Dev → master birleştirildi, sürüm etiketi atıldı, canlıda kontrol edildi.
 
 ## 6. Doğrulamada reddedilen bulgular (işlem gerekmez)

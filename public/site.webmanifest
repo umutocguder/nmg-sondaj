@@ -1,0 +1,21 @@
+{
+  "name": "NMG Sondaj",
+  "short_name": "NMG Sondaj",
+  "description": "NMG Sondaj — DTH tabanca, buton bit, kaya delgi ve su sondaj ekipmanları",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#f4f7f8",
+  "background_color": "#f4f7f8",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

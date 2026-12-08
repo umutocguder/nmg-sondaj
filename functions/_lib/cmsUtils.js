@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { slugify } from './adminUtils.js';
+import { sanitizeSafeMediaUrl, slugify } from './adminUtils.js';
 
 export const DEFAULT_SECTIONS = [
   { id: 'giris', label: 'Giriş & Kuyu Simülatörü (Hero)', visible: true },
@@ -31,6 +31,33 @@ const ensuredDbs = new WeakSet();
 export async function ensureCmsSchema(db) {
   if (!db || ensuredDbs.has(db)) return;
   const statements = [
+    `CREATE TABLE IF NOT EXISTS catalog_products (
+      id TEXT PRIMARY KEY,
+      cat TEXT NOT NULL,
+      code TEXT NOT NULL DEFAULT '',
+      name_tr TEXT NOT NULL,
+      name_en TEXT NOT NULL DEFAULT '',
+      name_ru TEXT NOT NULL DEFAULT '',
+      cols_json TEXT NOT NULL DEFAULT '{}',
+      text_json TEXT NOT NULL DEFAULT '[]',
+      specs_json TEXT NOT NULL DEFAULT '[]',
+      imgs_json TEXT NOT NULL DEFAULT '[]',
+      caps_json TEXT NOT NULL DEFAULT '[]',
+      related_json TEXT NOT NULL DEFAULT '[]',
+      is_deleted INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      videos_json TEXT NOT NULL DEFAULT '[]'
+    )`,
+    `CREATE TABLE IF NOT EXISTS media_assets (
+      key TEXT PRIMARY KEY,
+      filename TEXT NOT NULL,
+      content_type TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL DEFAULT 0,
+      product_id TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    )`,
     `CREATE TABLE IF NOT EXISTS catalog_categories (
       id TEXT PRIMARY KEY,
       name_tr TEXT NOT NULL,
@@ -50,6 +77,42 @@ export async function ensureCmsSchema(db) {
       key TEXT PRIMARY KEY,
       value_json TEXT NOT NULL,
       updated_at TEXT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS rfq_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      rfq_code TEXT UNIQUE NOT NULL,
+      full_name TEXT NOT NULL,
+      company_name TEXT NOT NULL DEFAULT '',
+      email TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      product_category TEXT NOT NULL DEFAULT 'DTH_HAMMER_BIT',
+      target_diameter_mm REAL NOT NULL DEFAULT 0,
+      target_depth_meters REAL NOT NULL DEFAULT 0,
+      project_notes TEXT NOT NULL DEFAULT '',
+      kvkk_consent INTEGER NOT NULL CHECK (kvkk_consent = 1),
+      status TEXT NOT NULL DEFAULT 'PENDING_ENGINEERING_REVIEW',
+      ip_hash TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS admin_audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      action TEXT NOT NULL,
+      actor TEXT NOT NULL DEFAULT 'admin',
+      country TEXT NOT NULL DEFAULT '',
+      ip_hash TEXT NOT NULL DEFAULT '',
+      detail_json TEXT NOT NULL DEFAULT '{}',
+      created_at TEXT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS login_rate_limits (
+      ip_hash TEXT PRIMARY KEY,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      first_attempt_at INTEGER NOT NULL,
+      locked_until INTEGER NOT NULL DEFAULT 0
+    )`,
+    `CREATE TABLE IF NOT EXISTS admin_sessions (
+      sid TEXT PRIMARY KEY,
+      expires_at INTEGER NOT NULL,
+      created_at TEXT NOT NULL
     )`,
     `ALTER TABLE catalog_products ADD COLUMN videos_json TEXT NOT NULL DEFAULT '[]'`
   ];
@@ -95,13 +158,11 @@ export function sanitizeCustomSection(raw) {
   if (!id) id = slugify(title.tr) || `section-${Date.now().toString(36).slice(-4)}`;
   const fullId = `custom-${id}`;
 
-  const img = String(raw.img || '').trim();
-  const safeImg = (img.startsWith('/assets/') || img.startsWith('/api/media/') || img.startsWith('https://'))
-    ? img.slice(0, 400)
-    : '';
+  const safeImg = sanitizeSafeMediaUrl(raw.img, 400);
 
-  const ctaUrl = String(raw.ctaUrl || '').trim().slice(0, 300);
-  const safeUrl = (ctaUrl.startsWith('/') || ctaUrl.startsWith('#') || ctaUrl.startsWith('https://') || ctaUrl.startsWith('tel:') || ctaUrl.startsWith('mailto:'))
+  const ctaUrl = String(raw.ctaUrl || '').replace(/[\t\r\n]/g, '').trim().slice(0, 300);
+  const hasControlOrUnsafeSlash = /^[\/\\]{2}/.test(ctaUrl) || /["'<>\s]/.test(ctaUrl);
+  const safeUrl = (!hasControlOrUnsafeSlash && (ctaUrl.startsWith('/') || ctaUrl.startsWith('#') || ctaUrl.startsWith('https://') || ctaUrl.startsWith('tel:') || ctaUrl.startsWith('mailto:')))
     ? ctaUrl
     : '';
 
@@ -177,6 +238,44 @@ export function normalizeLayoutConfig(rawLayout = {}) {
 }
 
 /**
+ * Strips disallowed tags and attributes, keeping only safe inline formatting for CMS text overrides.
+ * Allowed: b, i, em, strong, br, span (no attrs), and a[href] limited to https:, mailto:, tel:, or single-slash /.
+ * @param {unknown} raw
+ * @param {number} [maxLen]
+ * @returns {string}
+ */
+export function sanitizeInlineHtml(raw, maxLen = 4000) {
+  const input = String(raw ?? '').trim().slice(0, maxLen);
+  if (!input || !input.includes('<')) return input;
+  return input.replace(/<\/?([a-zA-Z0-9-]+)([^>]*)>/g, (full, tagName, attrs) => {
+    const tag = tagName.toLowerCase();
+    const isClosing = full.startsWith('</');
+    if (tag === 'b' || tag === 'i' || tag === 'em' || tag === 'strong' || tag === 'span') {
+      return isClosing ? `</${tag}>` : `<${tag}>`;
+    }
+    if (tag === 'br') {
+      return isClosing ? '' : '<br>';
+    }
+    if (tag === 'a') {
+      if (isClosing) return '</a>';
+      const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
+      const rawHref = (hrefMatch ? (hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? '') : '')
+        .replace(/[\t\r\n]/g, '')
+        .trim();
+      const safeHref = rawHref
+        && !/^[\/\\]{2}/.test(rawHref)
+        && (rawHref.startsWith('https://') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || (rawHref.startsWith('/') && !rawHref.startsWith('//')))
+        ? rawHref.replace(/["<>]/g, '')
+        : '';
+      if (!safeHref) return '<a>';
+      const rel = safeHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<a href="${safeHref}"${rel}>`;
+    }
+    return '';
+  });
+}
+
+/**
  * Normalizes bilingual text override entries keyed by i18n identifier.
  * @param {Record<string, any>} rawTexts
  * @returns {Record<string, { tr: string, en: string }>}
@@ -190,8 +289,8 @@ export function normalizeTextOverrides(rawTexts = {}) {
     const k = String(key || '').trim().slice(0, 80);
     if (!k || !/^[a-zA-Z0-9_.-]+$/.test(k)) continue;
     if (!val || typeof val !== 'object') continue;
-    const tr = String(val.tr ?? '').trim().slice(0, 4000);
-    const en = String(val.en ?? '').trim().slice(0, 4000);
+    const tr = sanitizeInlineHtml(val.tr ?? '', 4000);
+    const en = sanitizeInlineHtml(val.en ?? '', 4000);
     if (!tr && !en) continue;
     clean[k] = {
       tr,
@@ -212,10 +311,7 @@ export function normalizeHomepageVideos(rawVideos = []) {
   const seen = new Set();
   for (const item of rawVideos) {
     if (!item || typeof item !== 'object') continue;
-    const rawUrl = String(item.url || '').trim().slice(0, 400);
-    const safeUrl = (rawUrl.startsWith('/assets/') || rawUrl.startsWith('/api/media/') || rawUrl.startsWith('https://'))
-      ? rawUrl
-      : '';
+    const safeUrl = sanitizeSafeMediaUrl(item.url, 400);
     if (!safeUrl) continue;
     const title = cleanBiText(item.title, 200);
     if (!title.tr) continue;
@@ -223,10 +319,7 @@ export function normalizeHomepageVideos(rawVideos = []) {
     const id = seen.has(baseId) ? `${baseId}-${out.length + 1}` : baseId;
     seen.add(id);
 
-    const rawPoster = String(item.poster || '').trim().slice(0, 400);
-    const safePoster = (rawPoster.startsWith('/assets/') || rawPoster.startsWith('/api/media/') || rawPoster.startsWith('https://'))
-      ? rawPoster
-      : '';
+    const safePoster = sanitizeSafeMediaUrl(item.poster, 400);
 
     out.push({
       id,
@@ -259,14 +352,11 @@ export function normalizeBgVideo(raw = {}) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const enabled = src.enabled !== false;
 
-  const isSafeMediaUrl = (val) =>
-    val.startsWith('/assets/') || val.startsWith('/api/media/') || val.startsWith('https://');
+  const rawUrl = sanitizeSafeMediaUrl(src.url, 400);
+  const url = rawUrl || DEFAULT_BG_VIDEO.url;
 
-  const rawUrl = String(src.url || '').trim().slice(0, 400);
-  const url = isSafeMediaUrl(rawUrl) ? rawUrl : DEFAULT_BG_VIDEO.url;
-
-  const rawPoster = String(src.poster || '').trim().slice(0, 400);
-  const poster = isSafeMediaUrl(rawPoster)
+  const rawPoster = sanitizeSafeMediaUrl(src.poster, 400);
+  const poster = rawPoster
     ? rawPoster
     : url === DEFAULT_BG_VIDEO.url
       ? DEFAULT_BG_VIDEO.poster

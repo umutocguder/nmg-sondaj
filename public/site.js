@@ -7,15 +7,13 @@
 import {
   calculateDrillingPerformance,
   EQUIPMENT_CATALOG,
-  generateSingleUseCaptcha,
-  verifySingleUseCaptcha,
   validateRfqRequest
 } from './src/lib/drillingEngine.js?v=20261204c';
-import { logTelemetryEvent } from './src/telemetry/firebaseLogger.js?v=20261204c';
-import { getLanguage, localizeCatalogItem, translateEngineText } from './i18n.js?v=20261204c';
+import { getLanguage, localizeCatalogItem, syncCanonicalAndHreflang, translateEngineText } from './i18n.js?v=20261204c';
 import { L, applyPageTranslations } from './site.i18n.js?v=20261204c';
 
 applyPageTranslations();
+syncCanonicalAndHreflang();
 
 const LOCALE = { tr: 'tr-TR', en: 'en-GB' }[getLanguage()] || 'tr-TR';
 const FORMATIONS = [
@@ -39,6 +37,7 @@ let lastResult = null;
 
 /* Simulator: the log header fields drive the drawn borehole */
 const rocks = $('rocks');
+$('sim')?.addEventListener('submit', (e) => e.preventDefault());
 FORMATIONS.forEach((f) => {
   const b = document.createElement('button');
   b.type = 'button';
@@ -106,13 +105,23 @@ update(true);
 const form = $('rfqForm');
 const errorBox = $('rfqError');
 const receipt = $('rfqReceipt');
-let captchaNonce = null;
+let captchaToken = '';
 
-function refreshCaptcha() {
-  const challenge = generateSingleUseCaptcha();
-  captchaNonce = challenge.nonce;
-  $('captchaQuestion').textContent = challenge.questionText;
+async function refreshCaptcha() {
   $('rfqCaptchaAnswer').value = '';
+  try {
+    const res = await fetch('/api/rfq', { cache: 'no-store' });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data?.challenge?.token) {
+      captchaToken = data.challenge.token;
+      $('captchaQuestion').textContent = data.challenge.questionText;
+      return;
+    }
+  } catch {
+    // Fallback if offline
+  }
+  captchaToken = '';
+  $('captchaQuestion').textContent = '? + ? = ?';
 }
 
 function goToForm() {
@@ -156,21 +165,22 @@ function showError(message) {
   errorBox.hidden = false;
 }
 
-form.addEventListener('submit', (e) => {
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
   errorBox.hidden = true;
 
-  const captchaCheck = verifySingleUseCaptcha(captchaNonce, $('rfqCaptchaAnswer').value);
-  if (!captchaCheck.ok) {
-    showError(captchaCheck.error ? translateEngineText(captchaCheck.error) : L('rfq.captchaFailed'));
-    refreshCaptcha();
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const companyName = $('rfqCompany').value;
+  const productCategory = $('rfqCategory').value;
+  const captchaAnswer = $('rfqCaptchaAnswer').value.trim();
+  if (!captchaToken || !captchaAnswer) {
+    showError(L('rfq.captchaFailed'));
+    if (!captchaToken) await refreshCaptcha();
     $('rfqCaptchaAnswer').focus();
     return;
   }
 
-  const companyName = $('rfqCompany').value;
-  const productCategory = $('rfqCategory').value;
-  const result = validateRfqRequest({
+  const rawPayload = {
     full_name: $('rfqName').value,
     company_name: companyName,
     email: $('rfqEmail').value,
@@ -181,26 +191,43 @@ form.addEventListener('submit', (e) => {
     project_notes: $('rfqNotes').value,
     kvkk_consent: $('rfqKvkk').checked,
     honeypot: $('rfqHoneypot').value
-  });
+  };
 
+  const result = validateRfqRequest(rawPayload);
   if (!result.ok) {
     showError(translateEngineText(result.error));
-    refreshCaptcha();
     return;
   }
 
-  logTelemetryEvent('telemetry_logs', 'rfq_submission_success', {
-    rfqCode: result.rfqCode,
-    category: productCategory,
-    company: companyName
-  });
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    const res = await fetch('/api/rfq', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...rawPayload,
+        challengeToken: captchaToken,
+        captchaAnswer
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.rfq_code) {
+      showError(data?.error ? translateEngineText(data.error) : L('rfq.captchaFailed'));
+      await refreshCaptcha();
+      return;
+    }
 
-  $('rfqCode').textContent = result.rfqCode;
-  form.reset();
-  refreshCaptcha();
-  form.hidden = true;
-  receipt.hidden = false;
-  receipt.focus();
+    $('rfqCode').textContent = data.rfq_code;
+    form.reset();
+    await refreshCaptcha();
+    form.hidden = true;
+    receipt.hidden = false;
+    receipt.focus();
+  } catch {
+    showError(translateEngineText('RFQ storage is not configured.'));
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 });
 
 $('rfqAgain').addEventListener('click', () => {

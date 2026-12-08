@@ -38,7 +38,12 @@ export function buildProject() {
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(publicDir, name));
   }
 
-  copyRecursive(path.join(ROOT_DIR, 'src'), path.join(publicDir, 'src'));
+  // Copy only client-side engineering modules into public/src (exclude third-party telemetry)
+  copyRecursive(path.join(ROOT_DIR, 'src', 'lib'), path.join(publicDir, 'src', 'lib'));
+  const staleTelemetryDir = path.join(publicDir, 'src', 'telemetry');
+  if (fs.existsSync(staleTelemetryDir)) {
+    fs.rmSync(staleTelemetryDir, { recursive: true, force: true });
+  }
   const backupResult = createVerifiedBackup();
 
   console.log(`[BUILD] Assets synchronized. Backup SHA-256: ${backupResult.bundleChecksum.slice(0, 16)}...`);
