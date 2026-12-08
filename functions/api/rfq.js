@@ -24,6 +24,12 @@ function getChallengeSecret(env) {
   return String(env?.SESSION_SECRET || 'nmg-rfq-challenge-hmac-key');
 }
 
+async function hashCaptchaAnswer(secret, nonce, answer) {
+  const bytes = new TextEncoder().encode(`${secret}:${nonce}:${String(answer).trim()}`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 /**
  * Issues a server-signed CAPTCHA challenge (never exposing the expected answer) and public Turnstile site key.
  */
@@ -32,9 +38,11 @@ export async function onRequestGet(context) {
   const a = Math.floor(Math.random() * 12) + 3;
   const b = Math.floor(Math.random() * 12) + 2;
   const nonce = crypto.randomUUID().slice(0, 12);
+  const secret = getChallengeSecret(env);
+  const ansHash = await hashCaptchaAnswer(secret, nonce, String(a + b));
   const token = await signSessionToken(
-    { purpose: 'rfq_captcha', nonce, ans: String(a + b) },
-    getChallengeSecret(env)
+    { purpose: 'rfq_captcha', nonce, ansHash },
+    secret
   );
   return jsonResponse({
     ok: true,
@@ -114,7 +122,9 @@ export async function onRequestPost(context) {
       return jsonResponse({ ok: false, error: 'CAPTCHA challenge expired or invalid.' }, 400);
     }
     const answer = String(body?.captchaAnswer || '').trim();
-    if (!answer || !timingSafeEqual(answer, String(verifiedChallenge.ans || ''))) {
+    const expectedHash = String(verifiedChallenge.ansHash || '');
+    const actualHash = await hashCaptchaAnswer(getChallengeSecret(env), String(verifiedChallenge.nonce), answer);
+    if (!answer || !expectedHash || !timingSafeEqual(actualHash, expectedHash)) {
       return jsonResponse({ ok: false, error: 'Incorrect CAPTCHA answer.' }, 400);
     }
     // Enforce single-use server nonce using login_rate_limits table if available
