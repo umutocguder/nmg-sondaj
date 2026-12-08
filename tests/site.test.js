@@ -453,6 +453,7 @@ test('security & SEO & UX: zero third-party telemetry in public/, complete i18n 
   assert.ok(fs.existsSync(path.join(PUB, '404.html')));
   assert.ok(fs.existsSync(path.join(PUB, 'vendor/three/build/three.module.min.js')));
   assert.ok(fs.existsSync(path.join(PUB, 'vendor/three/build/three.core.min.js')));
+  assert.ok(fs.existsSync(path.join(PUB, 'vendor/three/LICENSE')));
 
   const indexHtml = read('index.html');
   assert.equal(indexHtml.includes('cdn.jsdelivr.net'), false);

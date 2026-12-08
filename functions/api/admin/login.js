@@ -56,9 +56,13 @@ export async function onRequestPost(context) {
     );
   }
 
+  const rawBody = await request.text();
+  if (rawBody.length > 4096) {
+    return jsonResponse({ ok: false, error: 'Request payload is too large.' }, 413);
+  }
   let body = {};
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody || '{}');
   } catch {
     return jsonResponse({ ok: false, error: 'Invalid JSON payload.' }, 400);
   }

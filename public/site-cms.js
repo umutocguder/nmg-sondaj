@@ -130,7 +130,7 @@ export function applyCmsTexts(config) {
   }
 
   const emailVal = resolve('contact.emailValue');
-  if (emailVal) {
+  if (emailVal && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(emailVal.trim())) {
     document.querySelectorAll('a[data-t="contact.emailValue"]').forEach((a) => {
       a.setAttribute('href', `mailto:${emailVal.trim()}`);
     });
@@ -239,7 +239,15 @@ export async function renderHomepageVideos(config) {
   const pick = (obj) => (obj && typeof obj === 'object' ? obj[lang] || obj.tr || '' : String(obj || ''));
   const cmsVideos = Array.isArray(config?.videos) ? config.videos : [];
   const staticVideos = await loadStaticVideos();
-  const list = (cmsVideos.length ? cmsVideos : staticVideos).filter((v) => v && v.visible !== false && v.url);
+  const isSafeMediaUrl = (raw) => {
+    const u = String(raw || '').replace(/[\t\r\n]/g, '').trim();
+    if (!u || /["'<>\s\\]/.test(u) || u.startsWith('//')) return '';
+    return (u.startsWith('/assets/') || u.startsWith('/api/media/') || u.startsWith('https://')) ? u : '';
+  };
+
+  const list = (cmsVideos.length ? cmsVideos : staticVideos)
+    .map((v) => (v && v.visible !== false ? { ...v, url: isSafeMediaUrl(v.url), poster: isSafeMediaUrl(v.poster) } : null))
+    .filter((v) => v && v.url);
 
   if (!list.length) {
     host.innerHTML = `<p class="vid-empty">${esc(getEffectiveString('videos.empty', lang))}</p>`;
@@ -261,7 +269,7 @@ export async function renderHomepageVideos(config) {
              <span class="vid-play-badge" aria-hidden="true">▶</span>
              ${duration ? `<span class="vid-duration">${duration}</span>` : ''}
            </button>`
-        : `<video controls playsinline preload="metadata"><source src="${url}" /></video>`;
+        : `<video controls playsinline preload="none"><source src="${url}" /></video>`;
 
       return `
         <article class="vid-card">
@@ -278,13 +286,16 @@ export async function renderHomepageVideos(config) {
 
   host.querySelectorAll('.vid-poster-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const safeSrc = isSafeMediaUrl(btn.dataset.vidSrc);
+      if (!safeSrc) return;
+      const safePoster = isSafeMediaUrl(btn.dataset.vidPoster);
       const video = document.createElement('video');
       video.controls = true;
       video.autoplay = true;
       video.playsInline = true;
       video.preload = 'metadata';
-      if (btn.dataset.vidPoster) video.poster = btn.dataset.vidPoster;
-      video.src = btn.dataset.vidSrc;
+      if (safePoster) video.poster = safePoster;
+      video.src = safeSrc;
       btn.replaceWith(video);
     });
   });
@@ -314,17 +325,16 @@ export function applyBgVideoConfig(config) {
     document.documentElement.style.setProperty('--bg-video-blur', `${clamped}px`);
   }
 
-  const nextUrl = String(cfg.url || '').trim();
-  const safeUrl =
-    nextUrl.startsWith('/assets/') || nextUrl.startsWith('/api/media/') || nextUrl.startsWith('https://')
-      ? nextUrl
-      : '';
+  const isCleanUrl = (u) => u && !/["'<>\s\\]/.test(u) && !u.startsWith('//')
+    && (u.startsWith('/assets/') || u.startsWith('/api/media/') || u.startsWith('https://'));
+  const nextUrl = String(cfg.url || '').replace(/[\t\r\n]/g, '').trim();
+  const safeUrl = isCleanUrl(nextUrl) ? nextUrl : '';
   const sourceEl = video.querySelector('source');
   const currentUrl = sourceEl?.getAttribute('src') || video.getAttribute('src') || '';
 
   if (safeUrl && safeUrl !== currentUrl) {
-    const nextPoster = String(cfg.poster || '').trim();
-    if (nextPoster && (nextPoster.startsWith('/assets/') || nextPoster.startsWith('/api/media/') || nextPoster.startsWith('https://'))) {
+    const nextPoster = String(cfg.poster || '').replace(/[\t\r\n]/g, '').trim();
+    if (isCleanUrl(nextPoster)) {
       video.poster = nextPoster;
     } else {
       video.removeAttribute('poster');

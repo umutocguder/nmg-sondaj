@@ -1047,13 +1047,34 @@ test('Correctness & XSS fixes: RFQ flow, product EN/related preservation, duplic
 
   const sanitizedTexts = normalizeTextOverrides({
     'kvkk.p3': {
-      tr: '<img src=x onerror=alert(1)><b>Güvenli</b> <a href="javascript:alert(1)">bad</a> <a href="mailto:info@nmgsondaj.com.tr">mail</a>'
+      tr: '<img src=x onerror=alert(1)><b>Güvenli</b> <a href="javascript:alert(1)">bad</a> <a href="mailto:info@nmgsondaj.com.tr">mail</a> <script'
     }
   });
   assert.equal(sanitizedTexts['kvkk.p3'].tr.includes('<img'), false);
+  assert.equal(sanitizedTexts['kvkk.p3'].tr.includes('<script'), false);
   assert.equal(sanitizedTexts['kvkk.p3'].tr.includes('javascript:'), false);
   assert.match(sanitizedTexts['kvkk.p3'].tr, /<b>Güvenli<\/b>/);
   assert.match(sanitizedTexts['kvkk.p3'].tr, /href="mailto:info@nmgsondaj\.com\.tr"/);
+
+  // Oversized login payload rejected (413), SQL LIKE wildcard media key rejected (400)
+  const bigLogin = await loginPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
+      body: JSON.stringify({ password: 'x'.repeat(5000) })
+    }),
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret }
+  });
+  assert.equal(bigLogin.status, 413);
+
+  const wildcardMedia = await mediaDelete({
+    request: new Request('https://sondaj.11hopem.com/api/admin/media?key=products%2F%25', {
+      method: 'DELETE',
+      headers: { Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` }
+    }),
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: { prepare: () => ({}) }, MEDIA_BUCKET: { delete: async () => {} } }
+  });
+  assert.equal(wildcardMedia.status, 400);
 
   // 3. Sort order preservation for multiple new products (-10 before 0)
   const mergedOrder = mergeCatalogWithOverrides(

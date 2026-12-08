@@ -248,8 +248,9 @@ export async function checkRateLimit(db, key, maxAttempts, windowSeconds, lockSe
     if (lockedUntil > nowSec) {
       return { allowed: false, retryAfter: lockSeconds };
     }
-  } catch {
-    // Allow traffic cleanly if mock DB does not implement rate-limit table
+  } catch (err) {
+    console.error('Rate limit DB failure', err);
+    return { allowed: false, retryAfter: 60 };
   }
   return { allowed: true, retryAfter: 0 };
 }
@@ -310,8 +311,12 @@ export async function requireAdmin(context) {
           response: jsonResponse({ ok: false, error: 'Session revoked or expired.' }, 401)
         };
       }
-    } catch {
-      // Mock DBs in unit tests may not model admin_sessions
+    } catch (err) {
+      console.error('Admin session verification failed', err);
+      return {
+        ok: false,
+        response: jsonResponse({ ok: false, error: 'Session verification unavailable.' }, 503)
+      };
     }
   }
   if (STATE_CHANGING_METHODS.has(String(request.method || 'GET').toUpperCase()) && !hasValidSameOrigin(request)) {
