@@ -4,8 +4,8 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { STRINGS } from '../site.i18n.js?v=20261204c';
-import { CMS_TEXT_GROUPS } from './cms-fields.js?v=20261204c';
+import { STRINGS } from '../site.i18n.js?v=20261209a';
+import { CMS_TEXT_GROUPS } from './cms-fields.js?v=20261209a';
 
 function cleanHeroDefault(val) {
   const s = String(val || '');

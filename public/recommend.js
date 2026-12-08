@@ -6,7 +6,7 @@
 
 import { EQUIPMENT_CATALOG } from './src/lib/drillingEngine.js?v=20261204c';
 import { getLanguage, localizeCatalogItem } from './i18n.js?v=20261204c';
-import { L } from './site.i18n.js?v=20261204c';
+import { L } from './site.i18n.js?v=20261209a';
 
 /* Compact recommendation box beside the quote form: appears after "request a quote" in the simulator and follows its selections. */
 

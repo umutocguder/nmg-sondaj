@@ -10,7 +10,7 @@ import {
   validateRfqRequest
 } from './src/lib/drillingEngine.js?v=20261204c';
 import { getLanguage, localizeCatalogItem, syncCanonicalAndHreflang, translateEngineText } from './i18n.js?v=20261204c';
-import { L, applyPageTranslations } from './site.i18n.js?v=20261204c';
+import { L, applyPageTranslations } from './site.i18n.js?v=20261209a';
 
 applyPageTranslations();
 syncCanonicalAndHreflang();
