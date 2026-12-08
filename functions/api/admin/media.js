@@ -217,12 +217,18 @@ export async function onRequestDelete(context) {
     return jsonResponse({ ok: false, error: 'Valid media key is required.' }, 400);
   }
 
-  await env.MEDIA_BUCKET.delete([
+  const deleteKeys = [...new Set([
     key,
     key.replace(/(\.[a-z0-9]+)$/, '-t$1'),
     key.replace(/(\.[a-z0-9]+)$/, '-poster.webp')
-  ]);
-  await env.DB.prepare('DELETE FROM media_assets WHERE key = ?').bind(key).run();
+  ])].filter(Boolean);
+
+  try {
+    await Promise.all(deleteKeys.map((k) => env.MEDIA_BUCKET.delete(k)));
+    await env.DB.prepare('DELETE FROM media_assets WHERE key = ?').bind(key).run();
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err?.message || 'Failed to delete media.' }, 500);
+  }
 
   // Remove stale media URL from any custom product overrides referencing it
   const targetUrl = `/api/media/${key}`;

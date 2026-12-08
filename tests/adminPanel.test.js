@@ -29,6 +29,7 @@ import {
 import { onRequestPost as categoriesPost } from '../functions/api/admin/categories.js';
 import { onRequestPost as siteConfigPost } from '../functions/api/admin/site-config.js';
 import { onRequestGet as publicSiteConfigGet } from '../functions/api/site-config.js';
+import { onRequestDelete as mediaDelete } from '../functions/api/admin/media.js';
 import { onRequestGet as mediaGet } from '../functions/api/media/[[key]].js';
 import { onRequestPost as mediaPost } from '../functions/api/admin/media.js';
 import { buildSiteConfigFromRows, DEFAULT_SECTIONS } from '../functions/_lib/cmsUtils.js';
@@ -829,4 +830,56 @@ test('Admin background video and blur CMS config updates, clamps, serves publicl
     poster: '/assets/media/bg-production-poster.jpg',
     blurPx: 7
   });
+});
+
+test('Admin media DELETE calls R2 delete with individual string keys and removes D1 metadata', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin' }, secret);
+  const deletedKeys = [];
+  const dbStatements = [];
+
+  const fakeBucket = {
+    async delete(keyArg) {
+      assert.equal(typeof keyArg, 'string', 'R2 delete must be called with single string keys');
+      deletedKeys.push(keyArg);
+    }
+  };
+  const fakeDb = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          dbStatements.push({ sql, args });
+          return {
+            run: async () => ({ success: true }),
+            all: async () => ({ results: [] })
+          };
+        }
+      };
+    }
+  };
+
+  const res = await mediaDelete({
+    request: new Request('https://sondaj.11hopem.com/api/admin/media?key=products%2Fvideolar%2Fclip.mp4', {
+      method: 'DELETE',
+      headers: { Cookie: `nmg_admin=${encodeURIComponent(token)}` }
+    }),
+    env: {
+      ADMIN_PASSWORD: 'correct-password-123',
+      SESSION_SECRET: secret,
+      MEDIA_BUCKET: fakeBucket,
+      DB: fakeDb
+    },
+    waitUntil: () => {}
+  });
+
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.deleted, true);
+  assert.deepEqual(deletedKeys, [
+    'products/videolar/clip.mp4',
+    'products/videolar/clip-t.mp4',
+    'products/videolar/clip-poster.webp'
+  ]);
+  assert.ok(dbStatements.some((s) => s.sql.includes('DELETE FROM media_assets')));
 });
