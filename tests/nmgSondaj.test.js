@@ -240,4 +240,9 @@ test('Official social media channels and field operations media feed are valid a
   assert.equal(indexHtml.includes('id="medya"'), false);
   assert.equal(handbookJs.includes('hb-photos'), false);
   assert.equal(handbookJs.includes('hb-dl'), false);
+  assert.equal(handbookJs.includes('ct-tile-guide'), false);
+  assert.equal(handbookJs.includes("galeri: '1'"), false);
+  const catalogJs = fs.readFileSync(path.join(ROOT_DIR, 'public', 'catalog.js'), 'utf8');
+  assert.equal(catalogJs.includes('ct-tile-guide'), true);
+  assert.equal(catalogJs.includes("galeri: '1'"), true);
 });
