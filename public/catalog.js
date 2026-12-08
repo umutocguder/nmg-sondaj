@@ -5,7 +5,7 @@
  */
 
 import { getLanguage } from './i18n.js?v=20261204c';
-import { applyPageTranslations, getEffectiveString } from './site.i18n.js?v=20261204c';
+import { applyPageTranslations, getEffectiveString } from './site.i18n.js?v=20261209a';
 import { loadSiteConfig } from './site-cms.js?v=20261204g';
 import { createGuide } from './guide.js?v=20261204h';
 

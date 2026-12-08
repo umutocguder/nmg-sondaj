@@ -395,8 +395,9 @@ footer { position: relative; z-index: 1; display: grid; grid-template-columns: c
 footer .td { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 600; color: var(--ink); border-right: 1px solid var(--rule-strong); padding: 14px 0; }
 footer .f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px var(--gutter) 14px clamp(20px, 3vw, 44px); }
 .foot-social { display: inline-flex; align-items: center; gap: 10px; }
-.foot-social a { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--rule); color: var(--ink); text-decoration: none; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
-.foot-social a:hover, .foot-social a:focus-visible { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+footer .foot-social a { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--rule); color: var(--ink); text-decoration: none; line-height: 1; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+footer .foot-social a svg { display: block; }
+footer .foot-social a:hover, footer .foot-social a:focus-visible { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 
 .sub { margin: 0 0 8px; font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
 

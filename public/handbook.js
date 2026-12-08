@@ -6,7 +6,7 @@
 
 import { getLanguage } from './i18n.js?v=20261204c';
 import { createGuide } from './guide.js?v=20261204h';
-import { getEffectiveString } from './site.i18n.js?v=20261204c';
+import { getEffectiveString } from './site.i18n.js?v=20261209a';
 import { loadSiteConfig } from './site-cms.js?v=20261204g';
 
 /* Homepage catalog section: product group tiles linking to the catalog page, featured products, and the friction welding line. */

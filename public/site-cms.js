@@ -5,7 +5,7 @@
  */
 
 import { getLanguage } from './i18n.js?v=20261204c';
-import { applyPageTranslations, getEffectiveString, sanitizeSafeHtml, setRuntimeTextOverrides } from './site.i18n.js?v=20261204c';
+import { applyPageTranslations, getEffectiveString, sanitizeSafeHtml, setRuntimeTextOverrides } from './site.i18n.js?v=20261209a';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
