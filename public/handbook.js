@@ -20,10 +20,6 @@ function getCopy() {
   return {
     title: getEffectiveString('hb.title', lang),
     lede: getEffectiveString('hb.lede', lang),
-    guide: pick('Birim ve kod rehberi', 'Units and codes guide'),
-    guideSub: pick('Birim çevirici, tablolar, kodlar', 'Converter, tables, codes'),
-    gallery: pick('Görseller', 'Images'),
-    gallerySub: pick('El kitabındaki tüm fotoğraf ve çizimler', 'Every photo and drawing in the handbook'),
     all: getEffectiveString('hb.all', lang),
     items: pick('ürün', 'products'),
     featuredTitle: pick('Öne çıkan ana ürünler', 'Featured primary products'),
@@ -109,9 +105,7 @@ async function hydrateCatalogData() {
           ? `<img src="${esc(thumb(c.img))}" alt="" loading="lazy" decoding="async" />`
           : `<span class="ct-tile-catmark" aria-hidden="true">${esc(t(c.name))}</span>`;
         return `<a class="ct-tile" href="${link({ k: c.id })}">${media}<span><b>${esc(t(c.name))}</b><small>${c.count} ${esc(COPY.items)}</small></span></a>`;
-      }).join('')
-        + `<a class="ct-tile ct-tile-guide" href="#rehber"><span class="ct-tile-mark" aria-hidden="true">psi · bar<br />mm · ″<br />IADC</span><span><b>${esc(COPY.guide)}</b><small>${esc(COPY.guideSub)}</small></span></a>`
-        + (data.figures?.length ? `<a class="ct-tile" href="${link({ galeri: '1' })}"><img src="${esc(thumb(data.figures[Math.min(8, data.figures.length - 1)].img))}" alt="" loading="lazy" decoding="async" /><span><b>${esc(COPY.gallery)}</b><small>${data.figures.length} · ${esc(COPY.gallerySub)}</small></span></a>` : '');
+      }).join('');
     }
     if (featuredHost) {
       const featured = (data.products || []).filter((p) => p._featured).slice(0, 8);
