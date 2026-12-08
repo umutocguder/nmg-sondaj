@@ -1,5 +1,55 @@
 [
   {
+    "timestamp": "2026-12-08T23:15:05.993Z",
+    "bundleSha256": "bde5537039029e9bfc047c968b9ca962ef50994af3f99e0457df71bfc9e5028a",
+    "totalFiles": 18,
+    "fileHashes": {
+      "package.json": "fef4d3a2492d163c79c693567ebba3c7465924193260fedc484ec98cd08db27e",
+      "AGENTS.md": "96e20c63fb269f1c263233190f2ab67dec9db192e425dd3a0e238b43e7c8660e",
+      "CLAUDE.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
+      "WORKLOG.md": "86ebf9af14530d919093faecff4a367eac105b8c828a9bf5edec87c38cc1fd63",
+      "README.md": "39cf6c9f5d174f8fd838fe2ea93c76ff6cec05b29a260ca25dbb226146bcac84",
+      ".gitignore": "48b451e2fadf978073bc6d929b5a6817c76d602a5eba392f3240ddd8a654a25e",
+      "assets/images/logo.svg": "d44489b437e7e9f3243bb142faaa965a8057b155be5469c83965ec645e55e2ef",
+      "src/lib/drillingEngine.js": "fbcd3007fcd6d6f9fb29a584ab1372877824457f2131c76ad5bbcb8db6a644d0",
+      "src/telemetry/firebaseLogger.js": "370a7eed7b5e4af2deac7d67f9a3fdb71678179a97e1e30eed60715c00da5afe",
+      "public/index.html": "006b10c6d9ec6c8972d579ef59df269e80caf203cff16184b5bfc5a8caab7ab1",
+      "public/site.js": "c40f2a31172d023b184281a4981bfe50d3ac9592fb45b618f5f89af7d9f88c5f",
+      "public/site.i18n.js": "1a54b14b91a5b9c6e720ef8a644a158277374df36628a96259ecfa775ed5821f",
+      "public/theme.js": "00cd61730c0299422cf292dbceb159029b0f92d25da7390ded699e59833da2ad",
+      "public/i18n.js": "eeaafaef47bcc95b971b7a8d589ffb7ea54279213ae272bede2ca54b182cc5c7",
+      "scripts/lintCheck.js": "b3f574b2e8c63df4f1ad0e37f7e9d3469501c1e79f277000f507b890a43a9b70",
+      "scripts/build.js": "3ea75223325a1fc304d51e98ab8539818eba2e74220556a92eca469bc5836121",
+      "scripts/backupService.js": "eede2a5e88392c520ac8f8137d063537de3459ca78cd3597f87924cca2456627",
+      "tests/nmgSondaj.test.js": "ef21b866bc5d67d84569bb7afd60f83795e936ee3d79bd2729d0c0c3ad9c4755"
+    }
+  },
+  {
+    "timestamp": "2026-12-08T23:15:05.748Z",
+    "bundleSha256": "4f8e18542623208f38268fca5a9debf3060fe0b339028156db45f11c6c4d2c28",
+    "totalFiles": 18,
+    "fileHashes": {
+      "package.json": "fef4d3a2492d163c79c693567ebba3c7465924193260fedc484ec98cd08db27e",
+      "AGENTS.md": "96e20c63fb269f1c263233190f2ab67dec9db192e425dd3a0e238b43e7c8660e",
+      "CLAUDE.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
+      "WORKLOG.md": "86ebf9af14530d919093faecff4a367eac105b8c828a9bf5edec87c38cc1fd63",
+      "README.md": "39cf6c9f5d174f8fd838fe2ea93c76ff6cec05b29a260ca25dbb226146bcac84",
+      ".gitignore": "48b451e2fadf978073bc6d929b5a6817c76d602a5eba392f3240ddd8a654a25e",
+      "assets/images/logo.svg": "d44489b437e7e9f3243bb142faaa965a8057b155be5469c83965ec645e55e2ef",
+      "src/lib/drillingEngine.js": "fbcd3007fcd6d6f9fb29a584ab1372877824457f2131c76ad5bbcb8db6a644d0",
+      "src/telemetry/firebaseLogger.js": "370a7eed7b5e4af2deac7d67f9a3fdb71678179a97e1e30eed60715c00da5afe",
+      "public/index.html": "006b10c6d9ec6c8972d579ef59df269e80caf203cff16184b5bfc5a8caab7ab1",
+      "public/site.js": "c40f2a31172d023b184281a4981bfe50d3ac9592fb45b618f5f89af7d9f88c5f",
+      "public/site.i18n.js": "1a54b14b91a5b9c6e720ef8a644a158277374df36628a96259ecfa775ed5821f",
+      "public/theme.js": "00cd61730c0299422cf292dbceb159029b0f92d25da7390ded699e59833da2ad",
+      "public/i18n.js": "eeaafaef47bcc95b971b7a8d589ffb7ea54279213ae272bede2ca54b182cc5c7",
+      "scripts/lintCheck.js": "b3f574b2e8c63df4f1ad0e37f7e9d3469501c1e79f277000f507b890a43a9b70",
+      "scripts/build.js": "3ea75223325a1fc304d51e98ab8539818eba2e74220556a92eca469bc5836121",
+      "scripts/backupService.js": "eede2a5e88392c520ac8f8137d063537de3459ca78cd3597f87924cca2456627",
+      "tests/nmgSondaj.test.js": "ef21b866bc5d67d84569bb7afd60f83795e936ee3d79bd2729d0c0c3ad9c4755"
+    }
+  },
+  {
     "timestamp": "2026-12-08T23:13:49.627Z",
     "bundleSha256": "0eebab2c8f9741b0393175e9246d749ed2a2fda7e184599936e83310a0c3dbfb",
     "totalFiles": 18,
@@ -302,56 +352,6 @@
   {
     "timestamp": "2026-12-07T12:19:31.924Z",
     "bundleSha256": "a8c2587b1c639fe7a4829de8db6e3c28a6d7e4fbc38ef511e00b33f4f68f1a69",
-    "totalFiles": 18,
-    "fileHashes": {
-      "package.json": "9d6e3b0ba489f49cb724c1301deb32483ac18c83f309b91fddae0c01c257f399",
-      "AGENTS.md": "96e20c63fb269f1c263233190f2ab67dec9db192e425dd3a0e238b43e7c8660e",
-      "CLAUDE.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
-      "WORKLOG.md": "86ebf9af14530d919093faecff4a367eac105b8c828a9bf5edec87c38cc1fd63",
-      "README.md": "39cf6c9f5d174f8fd838fe2ea93c76ff6cec05b29a260ca25dbb226146bcac84",
-      ".gitignore": "48b451e2fadf978073bc6d929b5a6817c76d602a5eba392f3240ddd8a654a25e",
-      "assets/images/logo.svg": "d44489b437e7e9f3243bb142faaa965a8057b155be5469c83965ec645e55e2ef",
-      "src/lib/drillingEngine.js": "fbcd3007fcd6d6f9fb29a584ab1372877824457f2131c76ad5bbcb8db6a644d0",
-      "src/telemetry/firebaseLogger.js": "6f3b43ad3299db6b556615b1461263504e44a98e1d489fb305e570a453207712",
-      "public/index.html": "ac03da6505cc770c369ea01fa674c79ba2ffd23f819b5a0366cc1fadaf1a8438",
-      "public/site.js": "cca3847fd5e18d8a6213f0b29226dfee8cd4d26322e8faa0e2f94beec3b75cde",
-      "public/site.i18n.js": "1ca47168ec583c708040176a6c88cd06089c0769f72472a9d286cdb7adae5411",
-      "public/theme.js": "013292aa674a7757bcacf90316180383226e2e3a2cf61ca49983343b9b0bff48",
-      "public/i18n.js": "4b58434b6769be814aff5cac13616165ed28ed1e7e7d047e203093c9a382eb66",
-      "scripts/lintCheck.js": "08d57d7ed4cd159ee7e26698c54a95b088cda693618a346617dab8d548e5a07f",
-      "scripts/build.js": "7a7ac68073902caa4a8b97f046d952e3d6b2b7e215cec381c19803a47ecb36e5",
-      "scripts/backupService.js": "eede2a5e88392c520ac8f8137d063537de3459ca78cd3597f87924cca2456627",
-      "tests/nmgSondaj.test.js": "9638609fb970f54fec8de96db83f4ec90c29ac3695b75fb1d466288d4b1add4c"
-    }
-  },
-  {
-    "timestamp": "2026-12-07T12:19:31.659Z",
-    "bundleSha256": "46198faa0238272f9e1deb3bba7ce699475a7af58d8513eb2422b0537991863c",
-    "totalFiles": 18,
-    "fileHashes": {
-      "package.json": "9d6e3b0ba489f49cb724c1301deb32483ac18c83f309b91fddae0c01c257f399",
-      "AGENTS.md": "96e20c63fb269f1c263233190f2ab67dec9db192e425dd3a0e238b43e7c8660e",
-      "CLAUDE.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
-      "WORKLOG.md": "86ebf9af14530d919093faecff4a367eac105b8c828a9bf5edec87c38cc1fd63",
-      "README.md": "39cf6c9f5d174f8fd838fe2ea93c76ff6cec05b29a260ca25dbb226146bcac84",
-      ".gitignore": "48b451e2fadf978073bc6d929b5a6817c76d602a5eba392f3240ddd8a654a25e",
-      "assets/images/logo.svg": "d44489b437e7e9f3243bb142faaa965a8057b155be5469c83965ec645e55e2ef",
-      "src/lib/drillingEngine.js": "fbcd3007fcd6d6f9fb29a584ab1372877824457f2131c76ad5bbcb8db6a644d0",
-      "src/telemetry/firebaseLogger.js": "6f3b43ad3299db6b556615b1461263504e44a98e1d489fb305e570a453207712",
-      "public/index.html": "ac03da6505cc770c369ea01fa674c79ba2ffd23f819b5a0366cc1fadaf1a8438",
-      "public/site.js": "cca3847fd5e18d8a6213f0b29226dfee8cd4d26322e8faa0e2f94beec3b75cde",
-      "public/site.i18n.js": "1ca47168ec583c708040176a6c88cd06089c0769f72472a9d286cdb7adae5411",
-      "public/theme.js": "013292aa674a7757bcacf90316180383226e2e3a2cf61ca49983343b9b0bff48",
-      "public/i18n.js": "4b58434b6769be814aff5cac13616165ed28ed1e7e7d047e203093c9a382eb66",
-      "scripts/lintCheck.js": "08d57d7ed4cd159ee7e26698c54a95b088cda693618a346617dab8d548e5a07f",
-      "scripts/build.js": "7a7ac68073902caa4a8b97f046d952e3d6b2b7e215cec381c19803a47ecb36e5",
-      "scripts/backupService.js": "eede2a5e88392c520ac8f8137d063537de3459ca78cd3597f87924cca2456627",
-      "tests/nmgSondaj.test.js": "9638609fb970f54fec8de96db83f4ec90c29ac3695b75fb1d466288d4b1add4c"
-    }
-  },
-  {
-    "timestamp": "2026-12-07T12:19:31.222Z",
-    "bundleSha256": "8a950d9de980134c4edc23aa145444900b1b9b0eb6e928b6537aecc2301b3486",
     "totalFiles": 18,
     "fileHashes": {
       "package.json": "9d6e3b0ba489f49cb724c1301deb32483ac18c83f309b91fddae0c01c257f399",
