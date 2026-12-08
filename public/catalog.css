@@ -130,6 +130,10 @@
 .ct-tile-guide { background: var(--accent); color: var(--accent-ink); }
 .ct-tile-guide .ct-tile-mark { display: grid; place-items: center; height: 130px; padding: 10px; font-family: var(--mono); font-weight: 600; font-size: 1rem; line-height: 1.5; text-align: center; border-bottom: 1px solid currentColor; }
 .ct-tile-guide small { color: inherit; opacity: 0.85; }
+.gd-topics { margin: 0 0 8px; }
+.gd-topic { scroll-margin-top: 90px; }
+.gd-topic .tk-body { padding: 8px 4px 28px; }
+.gd-hint-end { margin-top: 14px; margin-bottom: 0; }
 .gd-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; }
 .gd-toc a { padding: 8px 14px; border: 1px solid var(--rule-strong); background: var(--paper); font-family: var(--cond); font-weight: 700; text-decoration: none; color: var(--ink); }
 .gd-toc a:hover { border-color: var(--accent); color: var(--accent); }
