@@ -229,8 +229,15 @@ test('Official social media channels and field operations media feed are valid a
   assert.equal(fbPosts.length >= 1, true);
 
   const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'public', 'index.html'), 'utf8');
-  assert.equal(indexHtml.includes('https://www.instagram.com/nmgsondaj/'), true);
-  assert.equal(indexHtml.includes('https://www.youtube.com/@nmgsondajankara2888'), true);
-  assert.equal(indexHtml.includes('https://www.facebook.com/nmgsondajj/'), true);
-  assert.equal(indexHtml.includes('id="medya"'), true);
+  const catalogHtml = fs.readFileSync(path.join(ROOT_DIR, 'public', 'urunler', 'index.html'), 'utf8');
+  const handbookJs = fs.readFileSync(path.join(ROOT_DIR, 'public', 'handbook.js'), 'utf8');
+  for (const html of [indexHtml, catalogHtml]) {
+    assert.equal(html.includes('https://www.instagram.com/nmgsondaj/'), true);
+    assert.equal(html.includes('https://www.youtube.com/@nmgsondajankara2888'), true);
+    assert.equal(html.includes('https://www.facebook.com/nmgsondajj/'), true);
+    assert.equal(html.includes('class="foot-social"'), true);
+  }
+  assert.equal(indexHtml.includes('id="medya"'), false);
+  assert.equal(handbookJs.includes('hb-photos'), false);
+  assert.equal(handbookJs.includes('hb-dl'), false);
 });

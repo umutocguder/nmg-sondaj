@@ -393,17 +393,12 @@ tbody tr:hover { background: var(--sheet); }
 footer { position: relative; z-index: 1; display: grid; grid-template-columns: calc(var(--ruler-w) + var(--strip-w)) 1fr; border-top: 3px double var(--rule-strong); font-size: 0.95rem; color: var(--ink-2); background: rgba(244, 247, 248, 0.85); }
 :root[data-mode='dark'] footer { background: rgba(14, 20, 25, 0.85); }
 footer .td { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 600; color: var(--ink); border-right: 1px solid var(--rule-strong); padding: 14px 0; }
-footer .f { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 14px var(--gutter) 14px clamp(20px, 3vw, 44px); }
+footer .f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px var(--gutter) 14px clamp(20px, 3vw, 44px); }
+.foot-social { display: inline-flex; align-items: center; gap: 10px; }
+.foot-social a { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--rule); color: var(--ink); text-decoration: none; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+.foot-social a:hover, .foot-social a:focus-visible { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 
-/* Channels: field media as log remark rows */
-.channels { margin-top: clamp(48px, 6vw, 80px); }
 .sub { margin: 0 0 8px; font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
-.channel { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) auto; gap: 10px 36px; align-items: baseline; padding: 16px 0 18px; border-bottom: 1px solid var(--rule); }
-.channel p { margin: 0; color: var(--ink-2); }
-.channel .ch-name { font-family: var(--cond); font-weight: 700; font-size: 1.1rem; color: var(--ink); }
-.channel .ch-name small { display: block; font-family: var(--mono); font-weight: 400; font-size: 0.75rem; color: var(--ink-2); }
-.channel a { display: inline-flex; align-items: center; gap: 6px; font-family: var(--cond); font-weight: 700; font-size: 0.95rem; color: var(--accent); white-space: nowrap; }
-.channel a svg { width: 14px; height: 14px; }
 
 /* Quote form: the same boxed log-header grammar */
 .rfq-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px clamp(32px, 4vw, 64px); align-items: start; }
@@ -503,7 +498,6 @@ footer .credit a { color: var(--ink); }
   .row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .row ul { grid-column: auto; }
   .rfq-form { grid-template-columns: minmax(0, 1fr); }
-  .channel { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .station { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; width: 100%; background: var(--rule); }
   .tab { border: 0; background: var(--paper); text-align: left; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }

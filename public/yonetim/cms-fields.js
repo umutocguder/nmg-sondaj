@@ -51,10 +51,6 @@ export const CMS_TEXT_GROUPS = [
       { key: 'hb.all', label: 'Tüm Ürünleri Gör Butonu', type: 'text' },
       { key: 'hb.weldTitle', label: 'Sürtünme Kaynağı Başlığı', type: 'text' },
       { key: 'hb.weldText', label: 'Sürtünme Kaynağı Açıklaması', type: 'textarea' },
-      { key: 'hb.stockTitle', label: 'Stok Deposu Başlığı', type: 'text' },
-      { key: 'hb.dlTitle', label: 'PDF Katalog Başlığı', type: 'text' },
-      { key: 'hb.dlMeta', label: 'PDF Katalog Alt Bilgisi', type: 'text' },
-      { key: 'hb.dlBtn', label: 'PDF İndirme Butonu', type: 'text' },
       { key: 'tech.title', label: 'Teknik Referans Başlığı', type: 'text' },
       { key: 'tech.lede', label: 'Teknik Referans Alt Yazısı', type: 'text' }
     ]
@@ -96,7 +92,7 @@ export const CMS_TEXT_GROUPS = [
   },
   {
     id: 'plant',
-    label: 'Tesis & Sosyal Medya',
+    label: 'Tesis',
     fields: [
       { key: 'plant.title', label: 'Tesis Bölümü Başlığı', type: 'text' },
       { key: 'plant.lede', label: 'Tesis Bölümü Alt Yazısı', type: 'text' },
@@ -107,15 +103,7 @@ export const CMS_TEXT_GROUPS = [
       { key: 'p3.title', label: 'İstasyon 3 Başlık', type: 'text' },
       { key: 'p3.desc', label: 'İstasyon 3 Açıklama', type: 'textarea' },
       { key: 'p4.title', label: 'İstasyon 4 Başlık', type: 'text' },
-      { key: 'p4.desc', label: 'İstasyon 4 Açıklama', type: 'textarea' },
-      { key: 'media.title', label: 'Sosyal Medya Başlığı', type: 'text' },
-      { key: 'media.lede', label: 'Sosyal Medya Alt Yazısı', type: 'textarea' },
-      { key: 'media.ig', label: 'Instagram Açıklaması', type: 'text' },
-      { key: 'media.igCta', label: 'Instagram Buton Yazısı', type: 'text' },
-      { key: 'media.yt', label: 'YouTube Açıklaması', type: 'text' },
-      { key: 'media.ytCta', label: 'YouTube Buton Yazısı', type: 'text' },
-      { key: 'media.fb', label: 'Facebook Açıklaması', type: 'text' },
-      { key: 'media.fbCta', label: 'Facebook Buton Yazısı', type: 'text' }
+      { key: 'p4.desc', label: 'İstasyon 4 Açıklama', type: 'textarea' }
     ]
   },
   {
