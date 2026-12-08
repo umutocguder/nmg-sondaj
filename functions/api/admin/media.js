@@ -86,6 +86,9 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'File field is required.' }, 400);
   }
   const declaredType = String(file.type || '').toLowerCase();
+  if (declaredType.startsWith('video/') && (file.size <= 0 || file.size > MAX_VIDEO_BYTES)) {
+    return jsonResponse({ ok: false, error: 'Video must be at most 25 MB (run optimize-media first).' }, 400);
+  }
   const rawBuffer = await file.arrayBuffer();
   const rawBytes = new Uint8Array(rawBuffer);
   const vInfo = videoInfo(rawBytes);
@@ -111,21 +114,28 @@ export async function onRequestPost(context) {
     await env.MEDIA_BUCKET.put(key, rawBuffer, {
       httpMetadata: { contentType: vInfo.type }
     });
+    let posterKey = '';
     let posterUrl = '';
     if (poster) {
-      const posterKey = key.replace(/(\.[a-z0-9]+)$/, `-poster.${poster.info.ext}`);
+      posterKey = key.replace(/(\.[a-z0-9]+)$/, `-poster.${poster.info.ext}`);
       await env.MEDIA_BUCKET.put(posterKey, poster.buffer, {
         httpMetadata: { contentType: poster.info.type }
       });
       posterUrl = `/api/media/${posterKey}`;
     }
 
-    await env.DB.prepare(`
-      INSERT INTO media_assets (key, filename, content_type, size_bytes, product_id, created_at)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `)
-      .bind(key, origName, vInfo.type, rawBuffer.byteLength, productId, now)
-      .run();
+    try {
+      await env.DB.prepare(`
+        INSERT INTO media_assets (key, filename, content_type, size_bytes, product_id, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `)
+        .bind(key, origName, vInfo.type, rawBuffer.byteLength, productId, now)
+        .run();
+    } catch (err) {
+      await Promise.all([env.MEDIA_BUCKET.delete(key), posterKey ? env.MEDIA_BUCKET.delete(posterKey) : null].filter(Boolean));
+      console.error('media_assets video insert failed', err);
+      return jsonResponse({ ok: false, error: 'Failed to store video metadata.' }, 500);
+    }
 
     const mediaUrl = `/api/media/${key}`;
     await logAdminAudit(env, request, 'admin_video_upload', {
@@ -164,20 +174,27 @@ export async function onRequestPost(context) {
   const key = `products/${productId}/${stamp}-${rand}.${ext}`;
   const origName = String(file.name || `photo.${ext}`).slice(0, 120);
 
+  const thumbKey = thumb ? key.replace(/(\.[a-z0-9]+)$/, '-t$1') : '';
   await env.MEDIA_BUCKET.put(key, buffer, {
     httpMetadata: { contentType }
   });
   if (thumb) {
     // thumbnail key = main key with "-t" before the extension (the public site derives it the same way)
-    await env.MEDIA_BUCKET.put(key.replace(/(\.[a-z0-9]+)$/, '-t$1'), thumb.buffer, { httpMetadata: { contentType: thumb.info.type } });
+    await env.MEDIA_BUCKET.put(thumbKey, thumb.buffer, { httpMetadata: { contentType: thumb.info.type } });
   }
 
-  await env.DB.prepare(`
-    INSERT INTO media_assets (key, filename, content_type, size_bytes, product_id, created_at)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `)
-    .bind(key, origName, contentType, buffer.byteLength, productId, now)
-    .run();
+  try {
+    await env.DB.prepare(`
+      INSERT INTO media_assets (key, filename, content_type, size_bytes, product_id, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `)
+      .bind(key, origName, contentType, buffer.byteLength, productId, now)
+      .run();
+  } catch (err) {
+    await Promise.all([env.MEDIA_BUCKET.delete(key), thumbKey ? env.MEDIA_BUCKET.delete(thumbKey) : null].filter(Boolean));
+    console.error('media_assets image insert failed', err);
+    return jsonResponse({ ok: false, error: 'Failed to store media metadata.' }, 500);
+  }
 
   const mediaUrl = `/api/media/${key}`;
   await logAdminAudit(env, request, 'admin_media_upload', {
@@ -220,7 +237,7 @@ export async function onRequestDelete(context) {
   await ensureCmsSchema(env.DB);
   const url = new URL(request.url);
   const key = String(url.searchParams.get('key') || '').trim();
-  if (!key || key.includes('..') || !key.startsWith('products/')) {
+  if (!/^products\/[a-z0-9-]+\/[a-zA-Z0-9._-]+$/.test(key) || key.includes('..')) {
     return jsonResponse({ ok: false, error: 'Valid media key is required.' }, 400);
   }
 

@@ -247,17 +247,23 @@ export function normalizeLayoutConfig(rawLayout = {}) {
 export function sanitizeInlineHtml(raw, maxLen = 4000) {
   const input = String(raw ?? '').trim().slice(0, maxLen);
   if (!input || !input.includes('<')) return input;
-  return input.replace(/<\/?([a-zA-Z0-9-]+)([^>]*)>/g, (full, tagName, attrs) => {
+  const emitted = [];
+  const placeholder = (html) => {
+    const idx = emitted.length;
+    emitted.push(html);
+    return `\u0000SAFE${idx}\u0000`;
+  };
+  const replaced = input.replace(/<\/?([a-zA-Z0-9-]+)([^>]*)>/g, (full, tagName, attrs) => {
     const tag = tagName.toLowerCase();
     const isClosing = full.startsWith('</');
     if (tag === 'b' || tag === 'i' || tag === 'em' || tag === 'strong' || tag === 'span') {
-      return isClosing ? `</${tag}>` : `<${tag}>`;
+      return placeholder(isClosing ? `</${tag}>` : `<${tag}>`);
     }
     if (tag === 'br') {
-      return isClosing ? '' : '<br>';
+      return isClosing ? '' : placeholder('<br>');
     }
     if (tag === 'a') {
-      if (isClosing) return '</a>';
+      if (isClosing) return placeholder('</a>');
       const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
       const rawHref = (hrefMatch ? (hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? '') : '')
         .replace(/[\t\r\n]/g, '')
@@ -267,12 +273,15 @@ export function sanitizeInlineHtml(raw, maxLen = 4000) {
         && (rawHref.startsWith('https://') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || (rawHref.startsWith('/') && !rawHref.startsWith('//')))
         ? rawHref.replace(/["<>]/g, '')
         : '';
-      if (!safeHref) return '<a>';
+      if (!safeHref) return placeholder('<a>');
       const rel = safeHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : '';
-      return `<a href="${safeHref}"${rel}>`;
+      return placeholder(`<a href="${safeHref}"${rel}>`);
     }
     return '';
   });
+  // Escape any leftover unclosed angle brackets to neutralize HTML parser differentials
+  const escapedLeftovers = replaced.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return escapedLeftovers.replace(/\u0000SAFE(\d+)\u0000/g, (_, idx) => emitted[Number(idx)] || '');
 }
 
 /**

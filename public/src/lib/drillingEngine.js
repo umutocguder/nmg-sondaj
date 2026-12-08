@@ -38,7 +38,7 @@ export const PRODUCT_CATEGORIES = [
       'Top-Hammer R32, T38, T45 ve T51 diş profilli delgi tijleri',
       'Yüksek tork aktarımlı shank adaptörleri ve coupling manşonları',
       'Kaya çatlaklarında sıkışmayı önleyici Retrac buton bit tasarımları',
-      'Sandvik, Epiroc ve Furukawa delgi makineleriyle %100 uyumluluk'
+      'Evrensel Top-Hammer kaya delgi makineleriyle tam diş uyumluluğu'
     ]
   },
   {
@@ -431,8 +431,10 @@ export function validateRfqRequest(rawInput = {}) {
   const email = sanitizeInput(rawInput.email, 120);
   const phone = sanitizeInput(rawInput.phone, 40);
   const productCategory = sanitizeInput(rawInput.product_category || 'DTH_HAMMER_BIT', 60);
-  const targetDiameterMm = Math.max(0, Number(rawInput.target_diameter_mm) || 0);
-  const targetDepthMeters = Math.max(0, Number(rawInput.target_depth_meters) || 0);
+  const rawDiam = Number(rawInput.target_diameter_mm);
+  const rawDepth = Number(rawInput.target_depth_meters);
+  const targetDiameterMm = Number.isFinite(rawDiam) ? Math.max(0, Math.min(50000, rawDiam)) : 0;
+  const targetDepthMeters = Number.isFinite(rawDepth) ? Math.max(0, Math.min(50000, rawDepth)) : 0;
   const projectNotes = sanitizeInput(rawInput.project_notes, 2000);
   const kvkkConsent = Boolean(rawInput.kvkk_consent);
 

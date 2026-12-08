@@ -89,7 +89,15 @@ const link = (params) => {
 const safeMediaSrc = (src) => {
   const s = String(src || '').replace(/[\t\r\n]/g, '').trim();
   if (!s || /["'<>\s\\]/.test(s) || s.startsWith('//')) return '';
-  return s;
+  if (s.startsWith('/')) return s;
+  if (s.startsWith('https://')) {
+    try {
+      return new URL(s).protocol === 'https:' ? s : '';
+    } catch {
+      return '';
+    }
+  }
+  return '';
 };
 const thumb = (src) => {
   const s = safeMediaSrc(src);
