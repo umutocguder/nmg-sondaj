@@ -12,7 +12,7 @@ import {
   sanitizeSafeMediaUrl,
   slugify
 } from '../../_lib/adminUtils.js';
-import { ensureCmsSchema } from '../../_lib/cmsUtils.js';
+import { ensureCmsSchema, loadProductOrderMap, saveProductOrderMap } from '../../_lib/cmsUtils.js';
 
 async function loadBaseCatalog(request, env) {
   const assetUrl = new URL('/data/catalog.json', request.url);
@@ -45,13 +45,15 @@ function sanitizeColumns(rawCols, fallbackCols = []) {
 
 async function loadAllRows(db) {
   await ensureCmsSchema(db);
-  const [prodRes, catRes] = await Promise.all([
+  const [prodRes, catRes, productOrderByCat] = await Promise.all([
     db.prepare('SELECT * FROM catalog_products ORDER BY sort_order ASC, updated_at DESC').all(),
-    db.prepare('SELECT * FROM catalog_categories ORDER BY sort_order ASC, updated_at DESC').all()
+    db.prepare('SELECT * FROM catalog_categories ORDER BY sort_order ASC, updated_at DESC').all(),
+    loadProductOrderMap(db)
   ]);
   return {
     productRows: Array.isArray(prodRes?.results) ? prodRes.results : [],
-    categoryRows: Array.isArray(catRes?.results) ? catRes.results : []
+    categoryRows: Array.isArray(catRes?.results) ? catRes.results : [],
+    productOrderByCat
   };
 }
 
@@ -68,8 +70,11 @@ export async function onRequestGet(context) {
   }
 
   const baseCatalog = await loadBaseCatalog(request, env);
-  const { productRows, categoryRows } = await loadAllRows(env.DB);
-  const merged = mergeCatalogWithOverrides(baseCatalog, productRows, categoryRows, { includeHidden: true });
+  const { productRows, categoryRows, productOrderByCat } = await loadAllRows(env.DB);
+  const merged = mergeCatalogWithOverrides(baseCatalog, productRows, categoryRows, {
+    includeHidden: true,
+    productOrderByCat
+  });
 
   return jsonResponse({
     ok: true,
@@ -98,8 +103,11 @@ export async function onRequestPost(context) {
   }
 
   const baseCatalog = await loadBaseCatalog(request, env);
-  const { productRows, categoryRows } = await loadAllRows(env.DB);
-  const merged = mergeCatalogWithOverrides(baseCatalog, productRows, categoryRows, { includeHidden: true });
+  const { productRows, categoryRows, productOrderByCat } = await loadAllRows(env.DB);
+  const merged = mergeCatalogWithOverrides(baseCatalog, productRows, categoryRows, {
+    includeHidden: true,
+    productOrderByCat
+  });
   const catById = new Map(merged.cats.map((c) => [c.id, c]));
   const now = new Date().toISOString();
 
@@ -198,6 +206,49 @@ export async function onRequestPost(context) {
       featured: !exists
     });
     return jsonResponse({ ok: true, id: catId, productId, featured: !exists, featuredIds: next, updatedAt: now });
+  }
+
+  if (body?.action === 'reorder_products') {
+    const catId = String(body.catId || body.id || '').trim();
+    const cat = catById.get(catId);
+    if (!cat) {
+      return jsonResponse({ ok: false, error: 'Category not found.' }, 404);
+    }
+    const catProducts = merged.products.filter((p) => p.cat === catId);
+    const validIds = new Set(catProducts.map((p) => p.id));
+    const cleanOrder = [];
+    const seen = new Set();
+    for (const rawId of (Array.isArray(body.order) ? body.order : [])) {
+      const pid = String(rawId || '').trim();
+      if (!pid || seen.has(pid) || !validIds.has(pid)) continue;
+      seen.add(pid);
+      cleanOrder.push(pid);
+    }
+    for (const p of catProducts) {
+      if (!seen.has(p.id)) {
+        seen.add(p.id);
+        cleanOrder.push(p.id);
+      }
+    }
+    const nextMap = { ...productOrderByCat, [catId]: cleanOrder };
+    await saveProductOrderMap(env.DB, nextMap);
+    await logAdminAudit(env, request, 'admin_products_reorder', {
+      categoryId: catId,
+      count: cleanOrder.length
+    });
+    return jsonResponse({ ok: true, id: catId, order: cleanOrder, count: cleanOrder.length, updatedAt: now });
+  }
+
+  if (body?.action === 'reset_product_order') {
+    const catId = String(body.catId || body.id || '').trim();
+    if (!catById.has(catId)) {
+      return jsonResponse({ ok: false, error: 'Category not found.' }, 404);
+    }
+    const nextMap = { ...productOrderByCat };
+    delete nextMap[catId];
+    await saveProductOrderMap(env.DB, nextMap);
+    await logAdminAudit(env, request, 'admin_products_order_reset', { categoryId: catId });
+    return jsonResponse({ ok: true, id: catId, reset: true, updatedAt: now });
   }
 
   const nameTr = String(body?.nameTr || body?.name?.tr || '').trim().slice(0, 120);

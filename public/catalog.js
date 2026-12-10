@@ -224,7 +224,7 @@ function wireFigures() {
 function viewCategory(c) {
   document.title = `${t(c.name)} — NMG Sondaj`;
   const list = DATA.products.filter((p) => p.cat === c.id);
-  const featured = list.filter((p) => p._featured);
+  const featured = list.filter((p) => p._featured).sort((a, b) => (a._featuredRank ?? 9999) - (b._featuredRank ?? 9999));
   const featHtml = featured.length
     ? `<div class="ct-featured-box"><h2>${esc(COPY.featured)}</h2>${cards(featured.map((p) => p.id))}</div>`
     : '';

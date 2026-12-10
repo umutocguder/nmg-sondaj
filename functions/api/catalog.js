@@ -5,7 +5,7 @@
  */
 
 import { jsonResponse, mergeCatalogWithOverrides } from '../_lib/adminUtils.js';
-import { ensureCmsSchema } from '../_lib/cmsUtils.js';
+import { ensureCmsSchema, loadProductOrderMap } from '../_lib/cmsUtils.js';
 
 const CATALOG_CACHE_HEADER = 'public, max-age=60, stale-while-revalidate=300';
 
@@ -21,7 +21,7 @@ function projectHomeCatalog(catalog) {
       cols: p.cols,
       tables: p.tables,
       imgs: Array.isArray(p.imgs) && p.imgs.length ? [p.imgs[0]] : [],
-      ...(p._featured ? { _featured: true } : {})
+      ...(p._featured ? { _featured: true, _featuredRank: p._featuredRank ?? 0 } : {})
     }))
   };
 }
@@ -46,13 +46,14 @@ export async function onRequestGet(context) {
   }
 
   const queryLiveCatalog = async () => {
-    const [prodRes, catRes] = await Promise.all([
+    const [prodRes, catRes, productOrderByCat] = await Promise.all([
       env.DB.prepare('SELECT * FROM catalog_products ORDER BY sort_order ASC, updated_at DESC').all(),
-      env.DB.prepare('SELECT * FROM catalog_categories ORDER BY sort_order ASC, updated_at DESC').all()
+      env.DB.prepare('SELECT * FROM catalog_categories ORDER BY sort_order ASC, updated_at DESC').all(),
+      loadProductOrderMap(env.DB)
     ]);
     const rows = Array.isArray(prodRes?.results) ? prodRes.results : [];
     const catRows = Array.isArray(catRes?.results) ? catRes.results : [];
-    return mergeCatalogWithOverrides(baseCatalog, rows, catRows);
+    return mergeCatalogWithOverrides(baseCatalog, rows, catRows, { productOrderByCat });
   };
 
   try {

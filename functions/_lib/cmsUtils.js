@@ -396,4 +396,69 @@ export function buildSiteConfigFromRows(rows = []) {
   return { layout, texts, videos, bgVideo };
 }
 
+export const PRODUCT_ORDER_KEY = 'catalog_product_order';
+
+/**
+ * Sanitizes a category -> ordered product IDs mapping.
+ * @param {unknown} raw
+ * @returns {Record<string, Array<string>>}
+ */
+export function normalizeProductOrderMap(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [rawCat, rawList] of Object.entries(raw)) {
+    const catId = slugify(rawCat);
+    if (!catId || !Array.isArray(rawList)) continue;
+    const clean = [];
+    const seen = new Set();
+    for (const item of rawList) {
+      const pid = String(item || '').trim().slice(0, 100);
+      if (!pid || seen.has(pid)) continue;
+      seen.add(pid);
+      clean.push(pid);
+    }
+    if (clean.length) out[catId] = clean;
+  }
+  return out;
+}
+
+/**
+ * Reads saved per-category product ordering map from site_settings (fails safe to empty map).
+ * @param {Record<string, any>} db
+ * @returns {Promise<Record<string, Array<string>>>}
+ */
+export async function loadProductOrderMap(db) {
+  if (!db) return {};
+  try {
+    const row = await db.prepare('SELECT value_json FROM site_settings WHERE key = ?')
+      .bind(PRODUCT_ORDER_KEY)
+      .first();
+    if (!row?.value_json) return {};
+    return normalizeProductOrderMap(safeParseJson(row.value_json, {}));
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Saves per-category product ordering map into site_settings.
+ * @param {Record<string, any>} db
+ * @param {Record<string, Array<string>>} map
+ * @returns {Promise<Record<string, Array<string>>>}
+ */
+export async function saveProductOrderMap(db, map) {
+  const clean = normalizeProductOrderMap(map);
+  const now = new Date().toISOString();
+  await db.prepare(`
+    INSERT INTO site_settings (key, value_json, updated_at)
+    VALUES (?, ?, ?)
+    ON CONFLICT(key) DO UPDATE SET
+      value_json = excluded.value_json,
+      updated_at = excluded.updated_at
+  `)
+    .bind(PRODUCT_ORDER_KEY, JSON.stringify(clean), now)
+    .run();
+  return clean;
+}
+
 export { rowToCatalogCategory } from './adminUtils.js';

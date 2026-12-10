@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;700;800&family=Fira+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/base.css?v=20261210b" />
-  <link rel="stylesheet" href="/yonetim/admin.css?v=20261210c" />
+  <link rel="stylesheet" href="/yonetim/admin.css?v=20261211a" />
 </head>
 <body>
   <header class="top">
@@ -88,6 +88,7 @@
               <input id="adm-no-img" type="checkbox" />
               <span>Sadece fotoğrafsızlar</span>
             </label>
+            <button id="adm-prod-sort-btn" class="btn-ghost btn-sm" type="button">↕ Ürünleri Sırala</button>
           </div>
         </div>
         <div id="adm-grid" class="adm-grid"></div>
@@ -97,10 +98,11 @@
       <section id="adm-categories-panel" class="adm-panel" hidden>
         <div class="adm-media-head">
           <div>
-            <h2>Kategoriler ve Ana Ürün Yönetimi</h2>
-            <p class="adm-muted">Kategorilerin sırasını değiştirin, yeni kategori ekleyin, gizleyin veya her kategorinin en üstte gösterilecek ana ürünlerini seçin.</p>
+            <h2>Kategoriler ve Ürün Sıralaması</h2>
+            <p class="adm-muted">Kategorileri sürükleyerek, sıra numarası yazarak veya oklarla sıralayın; her kategorinin ürün gösterim sırasını <strong>Ürünleri Sırala</strong> ile büyüklüğe göre veya istediğiniz sıraya göre ayarlayın.</p>
           </div>
           <div class="adm-photo-tools">
+            <span id="adm-cat-order-status" class="adm-muted" hidden></span>
             <button id="adm-cat-save-order" class="btn-ghost" type="button">Sıralamayı Kaydet</button>
             <button id="adm-cat-new-btn" class="btn" type="button">+ Yeni Kategori Ekle</button>
           </div>
@@ -452,6 +454,46 @@
         </div>
       </dialog>
 
+      <!-- Per-Category Product Display Ordering Modal -->
+      <dialog id="adm-order-editor" class="adm-dialog" aria-labelledby="adm-order-title">
+        <div class="adm-ed-form">
+          <div class="adm-ed-head">
+            <div>
+              <span class="adm-ed-kicker">KATEGORİ ÜRÜN SIRALAMASI</span>
+              <h2 id="adm-order-title">Ürün Gösterim Sırası</h2>
+            </div>
+            <div class="adm-ed-head-actions">
+              <label class="adm-ord-cat-pick">
+                <span class="sr-only">Kategori seçin</span>
+                <select id="adm-order-cat"></select>
+              </label>
+              <button id="adm-order-close" class="btn-ghost" type="button">Kapat</button>
+            </div>
+          </div>
+          <div class="adm-ed-body">
+            <div class="adm-ord-toolbar">
+              <div class="adm-ord-presets">
+                <button id="adm-ord-size-asc" class="btn-ghost btn-sm" type="button">Ölçü: Küçük → Büyük</button>
+                <button id="adm-ord-size-desc" class="btn-ghost btn-sm" type="button">Ölçü: Büyük → Küçük</button>
+                <button id="adm-ord-name-asc" class="btn-ghost btn-sm" type="button">İsim: A → Z</button>
+                <button id="adm-ord-name-desc" class="btn-ghost btn-sm" type="button">İsim: Z → A</button>
+                <button id="adm-ord-reverse" class="btn-ghost btn-sm" type="button">Sırayı Ters Çevir</button>
+              </div>
+              <input id="adm-ord-search" type="search" placeholder="Ürün ara veya filtrele…" class="adm-feat-search" />
+            </div>
+            <p class="adm-muted">Sıralamak için satırları sürükleyip bırakın, sıra numarası kutusuna istediğiniz sırayı yazıp Enter’a basın veya yukarı/aşağı butonlarını kullanın. Kaydettiğiniz anda canlı sitede bu sırayla yayınlanır.</p>
+            <div id="adm-order-list" class="adm-stack-list adm-ord-list"></div>
+          </div>
+          <div class="adm-ed-foot">
+            <button id="adm-ord-reset" class="btn-danger" type="button">Varsayılan Sıraya Dön</button>
+            <div class="adm-ed-foot-right">
+              <button id="adm-ord-cancel" class="btn-ghost" type="button">İptal</button>
+              <button id="adm-ord-save" class="btn" type="button">Sıralamayı Kaydet ve Yayınla</button>
+            </div>
+          </div>
+        </div>
+      </dialog>
+
       <!-- Custom Homepage Section Modal -->
       <dialog id="adm-custom-sec-editor" class="adm-dialog" aria-labelledby="adm-csec-title">
         <form id="adm-csec-form" class="adm-ed-form" method="dialog">
@@ -636,6 +678,6 @@
     <span>Created by <a href="https://11hopem.com" target="_blank" rel="noopener noreferrer">11Hopem</a></span>
   </footer>
 
-  <script type="module" src="/yonetim/admin.js?v=20261204g"></script>
+  <script type="module" src="/yonetim/admin.js?v=20261211a"></script>
 </body>
 </html>

@@ -528,7 +528,7 @@ export function rowToCatalogCategory(row) {
  * @param {Record<string, any>} baseCatalog
  * @param {Array<Record<string, any>>} rows
  * @param {Array<Record<string, any>>} [categoryRows]
- * @param {{ includeHidden?: boolean }} [options]
+ * @param {{ includeHidden?: boolean, productOrderByCat?: Record<string, Array<string>> }} [options]
  * @returns {Record<string, any>}
  */
 export function mergeCatalogWithOverrides(baseCatalog, rows = [], categoryRows = [], options = {}) {
@@ -643,21 +643,58 @@ export function mergeCatalogWithOverrides(baseCatalog, rows = [], categoryRows =
     }
   }
 
+  const orderMapByCat = new Map();
+  if (options?.productOrderByCat && typeof options.productOrderByCat === 'object') {
+    for (const [cid, list] of Object.entries(options.productOrderByCat)) {
+      if (Array.isArray(list) && list.length) {
+        orderMapByCat.set(String(cid), new Map(list.map((pid, idx) => [String(pid), idx])));
+      }
+    }
+  }
+
   let finalProducts = mergedProducts.map((p) => {
     const rankMap = featuredRankByCat.get(p.cat);
     const rank = rankMap?.get(p.id);
     return rank !== undefined ? { ...p, _featured: true, _featuredRank: rank } : p;
   });
 
-  if (featuredRankByCat.size > 0) {
-    const featured = [];
-    const regular = [];
+  if (featuredRankByCat.size > 0 || orderMapByCat.size > 0) {
+    const customOrdered = [];
+    const defaultFeatured = [];
+    const defaultRegular = [];
     for (const p of finalProducts) {
-      if (p._featured) featured.push(p);
-      else regular.push(p);
+      if (orderMapByCat.has(p.cat)) {
+        customOrdered.push(p);
+      } else if (p._featured) {
+        defaultFeatured.push(p);
+      } else {
+        defaultRegular.push(p);
+      }
     }
-    featured.sort((a, b) => (a._featuredRank ?? 9999) - (b._featuredRank ?? 9999));
-    finalProducts = [...featured, ...regular];
+    defaultFeatured.sort((a, b) => (a._featuredRank ?? 9999) - (b._featuredRank ?? 9999));
+
+    if (orderMapByCat.size > 0) {
+      const byCatBuckets = new Map();
+      for (const p of customOrdered) {
+        if (!byCatBuckets.has(p.cat)) byCatBuckets.set(p.cat, []);
+        byCatBuckets.get(p.cat).push(p);
+      }
+      const orderedCustomFlat = [];
+      for (const c of allCats) {
+        const bucket = byCatBuckets.get(c.id);
+        if (!bucket) continue;
+        const posMap = orderMapByCat.get(c.id);
+        bucket.sort((a, b) => {
+          const ra = posMap.has(a.id) ? posMap.get(a.id) : Number.MAX_SAFE_INTEGER;
+          const rb = posMap.has(b.id) ? posMap.get(b.id) : Number.MAX_SAFE_INTEGER;
+          return ra - rb;
+        });
+        orderedCustomFlat.push(...bucket);
+      }
+      finalProducts = [...defaultFeatured, ...orderedCustomFlat, ...defaultRegular];
+    } else {
+      finalProducts = [...defaultFeatured, ...defaultRegular];
+    }
   }
 
   const visibleCatSet = new Set(allCats.filter((c) => !c.isHidden).map((c) => c.id));
@@ -672,7 +709,8 @@ export function mergeCatalogWithOverrides(baseCatalog, rows = [], categoryRows =
 
   const cats = (includeHidden ? allCats : allCats.filter((c) => !c.isHidden)).map((c) => ({
     ...c,
-    count: countsByCat.get(c.id) || 0
+    count: countsByCat.get(c.id) || 0,
+    ...(includeHidden && orderMapByCat.has(c.id) ? { hasCustomOrder: true } : {})
   }));
 
   return {

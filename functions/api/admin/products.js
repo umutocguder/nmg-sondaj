@@ -15,7 +15,7 @@ import {
   serializeCodeField,
   slugify
 } from '../../_lib/adminUtils.js';
-import { ensureCmsSchema } from '../../_lib/cmsUtils.js';
+import { ensureCmsSchema, loadProductOrderMap } from '../../_lib/cmsUtils.js';
 
 async function loadBaseCatalog(request, env) {
   const assetUrl = new URL('/data/catalog.json', request.url);
@@ -55,13 +55,17 @@ export async function onRequestGet(context) {
 
   await ensureCmsSchema(env.DB);
   const baseCatalog = await loadBaseCatalog(request, env);
-  const [res, catRes] = await Promise.all([
+  const [res, catRes, productOrderByCat] = await Promise.all([
     env.DB.prepare('SELECT * FROM catalog_products ORDER BY sort_order ASC, updated_at DESC').all(),
-    env.DB.prepare('SELECT * FROM catalog_categories ORDER BY sort_order ASC, updated_at DESC').all()
+    env.DB.prepare('SELECT * FROM catalog_categories ORDER BY sort_order ASC, updated_at DESC').all(),
+    loadProductOrderMap(env.DB)
   ]);
   const rows = Array.isArray(res?.results) ? res.results : [];
   const catRows = Array.isArray(catRes?.results) ? catRes.results : [];
-  const merged = mergeCatalogWithOverrides(baseCatalog, rows, catRows, { includeHidden: true });
+  const merged = mergeCatalogWithOverrides(baseCatalog, rows, catRows, {
+    includeHidden: true,
+    productOrderByCat
+  });
   const baseById = new Map((baseCatalog.products || []).map((p) => [p.id, p]));
 
   const deletedProducts = rows
@@ -138,7 +142,7 @@ export async function onRequestPost(context) {
 
   let existingRow = null;
   try {
-    existingRow = await env.DB.prepare('SELECT id, related_json FROM catalog_products WHERE id = ?').bind(id).first();
+    existingRow = await env.DB.prepare('SELECT id, related_json, sort_order FROM catalog_products WHERE id = ?').bind(id).first();
   } catch {
     existingRow = null;
   }
@@ -215,7 +219,11 @@ export async function onRequestPost(context) {
   const videosArr = normalizeProductVideos(body?.videos);
 
   const now = new Date().toISOString();
-  const sortOrder = Number.isFinite(Number(body?.sortOrder)) ? Number(body.sortOrder) : -10;
+  const sortOrder = Number.isFinite(Number(body?.sortOrder))
+    ? Number(body.sortOrder)
+    : Number.isFinite(Number(existingRow?.sort_order))
+      ? Number(existingRow.sort_order)
+      : (baseProductEntry ? 0 : -10);
 
   await env.DB.prepare(`
     INSERT INTO catalog_products (

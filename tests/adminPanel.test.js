@@ -43,7 +43,8 @@ import {
   onRequestGet as adminRfqGet,
   onRequestPost as adminRfqPost
 } from '../functions/api/admin/rfq.js';
-import { buildSiteConfigFromRows, DEFAULT_SECTIONS, normalizeTextOverrides, sanitizeCustomSection } from '../functions/_lib/cmsUtils.js';
+import { onRequestGet as publicCatalogGet } from '../functions/api/catalog.js';
+import { buildSiteConfigFromRows, DEFAULT_SECTIONS, normalizeTextOverrides, PRODUCT_ORDER_KEY, sanitizeCustomSection } from '../functions/_lib/cmsUtils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1272,4 +1273,103 @@ test('Correctness & XSS fixes: RFQ flow, product EN/related preservation, duplic
   });
   assert.equal(delRfq.status, 200);
   assert.equal(rfqRows.length, 0);
+});
+
+test('Per-category custom product display order persists, serves via /api/catalog, and resets cleanly', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin' }, secret);
+  const fakeCatalog = {
+    cats: [{ id: 'dth-bit', name: { tr: 'DTH bitler' }, cols: [], count: 3 }],
+    products: [
+      { id: 'bit-large', cat: 'dth-bit', name: { tr: '203 mm bit' }, cols: { mm: '203' }, imgs: [] },
+      { id: 'bit-small', cat: 'dth-bit', name: { tr: '76 mm bit' }, cols: { mm: '76' }, imgs: [] },
+      { id: 'bit-mid', cat: 'dth-bit', name: { tr: '115 mm bit' }, cols: { mm: '115' }, imgs: [] }
+    ]
+  };
+  const settings = new Map();
+  const categories = new Map([
+    ['dth-bit', { id: 'dth-bit', name_tr: 'DTH bitler', featured_ids_json: '["bit-large"]', cols_json: '[]', sort_order: 0, is_hidden: 0 }]
+  ]);
+
+  const fakeDb = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            first: async () => {
+              if (sql.includes('FROM site_settings WHERE key = ?')) {
+                return settings.get(args[0]) || null;
+              }
+              return null;
+            },
+            run: async () => {
+              if (sql.includes('INSERT INTO site_settings')) {
+                settings.set(args[0], { key: args[0], value_json: args[1], updated_at: args[2] });
+              }
+              return { success: true };
+            }
+          };
+        },
+        all: async () => {
+          if (sql.includes('catalog_categories')) return { results: [...categories.values()] };
+          if (sql.includes('site_settings')) return { results: [...settings.values()] };
+          return { results: [] };
+        }
+      };
+    }
+  };
+  const env = {
+    ADMIN_PASSWORD: 'correct-password-123',
+    SESSION_SECRET: secret,
+    DB: fakeDb,
+    ASSETS: { fetch: async () => new Response(JSON.stringify(fakeCatalog), { status: 200 }) }
+  };
+
+  // Direct merge helper preserves customer order regardless of featured badge, while retaining _featuredRank
+  const directMerged = mergeCatalogWithOverrides(fakeCatalog, [], [...categories.values()], {
+    includeHidden: true,
+    productOrderByCat: { 'dth-bit': ['bit-small', 'bit-mid'] }
+  });
+  assert.deepEqual(directMerged.products.map((p) => p.id), ['bit-small', 'bit-mid', 'bit-large']);
+  assert.equal(directMerged.products.find((p) => p.id === 'bit-large')._featured, true);
+  assert.equal(directMerged.cats[0].hasCustomOrder, true);
+
+  // Admin API reorder_products ignores bogus/foreign IDs and appends missing category items
+  const saveRes = await categoriesPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/categories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({ action: 'reorder_products', catId: 'dth-bit', order: ['bit-small', 'foreign-id', 'bit-mid'] })
+    }),
+    env,
+    waitUntil: () => {}
+  });
+  assert.equal(saveRes.status, 200);
+  const saved = await saveRes.json();
+  assert.deepEqual(saved.order, ['bit-small', 'bit-mid', 'bit-large']);
+  assert.equal(settings.has(PRODUCT_ORDER_KEY), true);
+
+  // Public /api/catalog returns sorted order
+  const pubRes = await publicCatalogGet({ request: new Request('https://sondaj.11hopem.com/api/catalog'), env });
+  const pubData = await pubRes.json();
+  assert.deepEqual(pubData.products.map((p) => p.id), ['bit-small', 'bit-mid', 'bit-large']);
+
+  // Reset returns category to default featured-first order
+  const resetRes = await categoriesPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/categories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({ action: 'reset_product_order', catId: 'dth-bit' })
+    }),
+    env,
+    waitUntil: () => {}
+  });
+  assert.equal(resetRes.status, 200);
+  const afterReset = await (await publicCatalogGet({ request: new Request('https://sondaj.11hopem.com/api/catalog'), env })).json();
+  assert.deepEqual(afterReset.products.map((p) => p.id), ['bit-large', 'bit-small', 'bit-mid']);
+
+  const adminHtml = fs.readFileSync(path.join(ROOT_DIR, 'public/yonetim/index.html'), 'utf8');
+  for (const id of ['adm-prod-sort-btn', 'adm-order-editor', 'adm-ord-size-asc', 'adm-ord-size-desc', 'adm-ord-save']) {
+    assert.equal(adminHtml.includes(`id="${id}"`), true, `missing ${id}`);
+  }
 });

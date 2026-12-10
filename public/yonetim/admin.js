@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { initCmsAdmin } from './cms-admin.js?v=20261204g';
+import { initCmsAdmin } from './cms-admin.js?v=20261211a';
 
 const state = {
   authenticated: false,
@@ -642,6 +642,11 @@ function bindEvents() {
   $('adm-only-custom').addEventListener('change', renderProductGrid);
   $('adm-no-img')?.addEventListener('change', renderProductGrid);
   $('adm-new-btn').addEventListener('click', () => openProductEditor(null));
+  $('adm-prod-sort-btn')?.addEventListener('click', () => {
+    const selected = $('adm-cat-filter').value;
+    const catId = selected && selected !== 'ALL' ? selected : state.cats[0]?.id;
+    if (catId) cmsHandlers?.openProductOrderEditor?.(catId);
+  });
 
   $('adm-grid').addEventListener('click', async (e) => {
     const featBtn = e.target.closest('[data-toggle-feat]');

@@ -108,7 +108,10 @@ async function hydrateCatalogData() {
       }).join('');
     }
     if (featuredHost) {
-      const featured = (data.products || []).filter((p) => p._featured).slice(0, 8);
+      const featured = (data.products || [])
+        .filter((p) => p._featured)
+        .sort((a, b) => (a._featuredRank ?? 9999) - (b._featuredRank ?? 9999))
+        .slice(0, 8);
       if (featured.length) {
         featuredHost.hidden = false;
         featuredHost.innerHTML = `<h3 class="sub">${esc(COPY.featuredTitle)}</h3>
