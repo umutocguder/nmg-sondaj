@@ -43,7 +43,7 @@ const img = (key, alt) => {
 const link = (params) => {
   const cur = new URLSearchParams(window.location.search);
   const out = new URLSearchParams();
-  for (const k of ['lang', 'mod']) if (cur.get(k)) out.set(k, cur.get(k));
+  for (const k of ['lang']) if (cur.get(k)) out.set(k, cur.get(k));
   for (const [k, v] of Object.entries(params)) out.set(k, v);
   const q = out.toString();
   return `/urunler/${q ? `?${q}` : ''}`;

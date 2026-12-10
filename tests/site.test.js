@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 import { FACTORS, convert, parseIadc, createGuide } from '../public/guide.js';
@@ -478,4 +479,27 @@ test('security & SEO & UX: zero third-party telemetry in public/, complete i18n 
   const handbookSrc = read('handbook.js');
   assert.match(handbookSrc, /\/assets\/products\//);
   assert.match(handbookSrc, /loading="lazy"/);
+});
+
+const ALL_PAGES = ['index.html', 'urunler/index.html', '404.html', 'yonetim/index.html', 'marka-sunumu/index.html'];
+
+test('every inline script is allowed by the CSP hash list', () => {
+  const csp = read('_headers').match(/script-src[^;]*/)[0];
+  for (const page of ALL_PAGES) {
+    for (const [, attrs, body] of read(page).matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
+      if (attrs.includes('ld+json')) continue;
+      const hash = `sha256-${createHash('sha256').update(body).digest('base64')}`;
+      assert.ok(csp.includes(hash), `${page}: inline script ${hash} missing from CSP`);
+    }
+  }
+});
+
+test('every page is dark-only', () => {
+  for (const page of ALL_PAGES) {
+    const html = read(page);
+    assert.match(html, /<html[^>]*data-mode="dark"/, page);
+    assert.match(html, /<meta name="color-scheme" content="dark"/, page);
+    assert.equal(html.includes("'acik'"), false, page);
+  }
+  assert.equal(read('theme.js').includes('acik'), false);
 });

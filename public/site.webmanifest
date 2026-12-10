@@ -4,8 +4,8 @@
   "description": "NMG Sondaj — DTH tabanca, buton bit, kaya delgi ve su sondaj ekipmanları",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#f4f7f8",
-  "background_color": "#f4f7f8",
+  "theme_color": "#0e1419",
+  "background_color": "#0e1419",
   "icons": [
     {
       "src": "/favicon.svg",

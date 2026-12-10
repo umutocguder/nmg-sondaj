@@ -7,7 +7,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-site
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-soQ/EVuYQ4nvogXyl3BXPN92Bc3AsXXTiafNP0/zeV8=' 'sha256-Q8WcoaXhwmICOzMoC/uiJQUfqE2okD47g1pI2kG1BNo=' 'sha256-OtcaYbIH71ryNSZFR0rEBjUn6ZkSYZzAAMyMr+AYYT4=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self'; frame-src 'self' https://www.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nrAaf8VhUlSUKvkComOwT4PXZwwklEjoUYlI9UmFAVc=' 'sha256-Q8WcoaXhwmICOzMoC/uiJQUfqE2okD47g1pI2kG1BNo=' 'sha256-sBffYl4ynwY6pPQ8yc8KLjzIk7/3CvKNPwIw1CEijHg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self'; frame-src 'self' https://www.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /
   Cache-Control: public, max-age=0, must-revalidate
