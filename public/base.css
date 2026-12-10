@@ -160,6 +160,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .lang a:hover { color: var(--ink); }
 .lang a.active { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
 .mode { padding: 0 10px; border-left: 1px solid var(--rule); }
+.top > .mode[hidden] { display: none; }
 .mode button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer; }
 .mode button:hover { border-color: var(--rule-strong); }
 .mode .icon-sun, [data-mode='dark'] .mode .icon-moon { display: none; }

@@ -24,7 +24,6 @@ function initModeToggle() {
   const root = document.documentElement;
   const button = document.getElementById('modeToggle');
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
   function applyMode(mode) {
     root.setAttribute('data-mode', mode);
@@ -49,11 +48,6 @@ function initModeToggle() {
       initLanguageLinks();
     });
   }
-
-  systemDark.addEventListener('change', (event) => {
-    const explicit = new URLSearchParams(window.location.search).get(MODE_PARAM);
-    if (!explicit) applyMode(event.matches ? 'dark' : 'light');
-  });
 }
 
 /**
