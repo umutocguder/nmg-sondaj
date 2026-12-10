@@ -962,3 +962,57 @@
     grid-template-columns: 1fr;
   }
 }
+
+.adm-drag-handle {
+  cursor: grab;
+  user-select: none;
+  font: 700 15px/1 'JetBrains Mono', monospace;
+  color: var(--muted, #5c6576);
+  padding: 4px 2px;
+}
+
+.adm-drag-handle:active {
+  cursor: grabbing;
+}
+
+.adm-pos-input {
+  width: 58px !important;
+  padding: 5px 6px !important;
+  text-align: center;
+  font: 600 13px/1.2 'JetBrains Mono', monospace !important;
+}
+
+.adm-row-card.is-dragging {
+  opacity: 0.45;
+}
+
+.adm-row-card.is-drag-over {
+  border-color: var(--accent, #020d6f);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #020d6f) 28%, transparent);
+}
+
+.adm-ord-cat-pick select {
+  min-width: 210px;
+  padding: 7px 10px !important;
+}
+
+.adm-ord-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.adm-ord-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.adm-ord-list {
+  max-height: 54vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}

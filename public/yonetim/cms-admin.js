@@ -21,6 +21,120 @@ function getFieldDefault(key, lang) {
   return key === 'hero.title' ? cleanHeroDefault(raw) : String(raw);
 }
 
+function parseDimensionMm(rawText) {
+  const s = String(rawText || '').trim();
+  if (!s || s === '—') return null;
+
+  const mmMatch = s.match(/(\d+(?:[.,]\d+)?)\s*mm\b/i);
+  if (mmMatch) {
+    const val = Number(mmMatch[1].replace(',', '.'));
+    return Number.isFinite(val) && val > 0 ? val : null;
+  }
+
+  const mixedIn = s.match(/(\d+)\s+(\d+)\s*\/\s*(\d+)\s*[″"]/);
+  if (mixedIn) {
+    const val = (Number(mixedIn[1]) + Number(mixedIn[2]) / Number(mixedIn[3])) * 25.4;
+    return Number.isFinite(val) && val > 0 ? val : null;
+  }
+
+  const fracIn = s.match(/(\d+)\s*\/\s*(\d+)\s*[″"]/);
+  if (fracIn) {
+    const val = (Number(fracIn[1]) / Number(fracIn[2])) * 25.4;
+    return Number.isFinite(val) && val > 0 ? val : null;
+  }
+
+  const decIn = s.match(/(\d+(?:[.,]\d+)?)\s*[″"]/);
+  if (decIn) {
+    const val = Number(decIn[1].replace(',', '.')) * 25.4;
+    return Number.isFinite(val) && val > 0 ? val : null;
+  }
+
+  const plainNum = s.match(/^(\d+(?:[.,]\d+)?)\s*\*?$/);
+  if (plainNum) {
+    const val = Number(plainNum[1].replace(',', '.'));
+    return Number.isFinite(val) && val > 0 ? val : null;
+  }
+
+  return null;
+}
+
+function extractProductSizeMm(product, trTextFn) {
+  const cols = product?.cols || {};
+  const candidates = [
+    trTextFn(cols.mm),
+    trTextFn(cols.od),
+    trTextFn(cols.size),
+    trTextFn(cols.bitrange),
+    trTextFn(product?.name),
+    trTextFn(product?.code)
+  ];
+  for (const val of candidates) {
+    const parsed = parseDimensionMm(val);
+    if (parsed !== null) return parsed;
+  }
+  return null;
+}
+
+function moveArrayItem(list, fromIdx, toIdx) {
+  if (!Array.isArray(list) || fromIdx < 0 || fromIdx >= list.length) return false;
+  const clamped = Math.max(0, Math.min(list.length - 1, toIdx));
+  if (clamped === fromIdx) return false;
+  const [item] = list.splice(fromIdx, 1);
+  list.splice(clamped, 0, item);
+  return true;
+}
+
+function wireDragReorder(container, cardSelector, getIdx, onMove) {
+  if (!container) return;
+  let dragFrom = null;
+
+  container.addEventListener('dragstart', (e) => {
+    const card = e.target.closest(cardSelector);
+    if (!card) return;
+    dragFrom = getIdx(card);
+    if (!Number.isInteger(dragFrom)) {
+      dragFrom = null;
+      return;
+    }
+    card.classList.add('is-dragging');
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(dragFrom));
+    }
+  });
+
+  container.addEventListener('dragover', (e) => {
+    if (dragFrom === null) return;
+    const card = e.target.closest(cardSelector);
+    if (!card) return;
+    e.preventDefault();
+    container.querySelectorAll('.is-drag-over').forEach((el) => el.classList.remove('is-drag-over'));
+    card.classList.add('is-drag-over');
+  });
+
+  container.addEventListener('drop', (e) => {
+    const card = e.target.closest(cardSelector);
+    if (!card || dragFrom === null) return;
+    e.preventDefault();
+    const toIdx = getIdx(card);
+    container.querySelectorAll('.is-drag-over, .is-dragging').forEach((el) => {
+      el.classList.remove('is-drag-over', 'is-dragging');
+    });
+    const from = dragFrom;
+    dragFrom = null;
+    if (Number.isInteger(toIdx) && toIdx !== from) {
+      onMove(from, toIdx);
+    }
+  });
+
+  container.addEventListener('dragend', () => {
+    dragFrom = null;
+    container.querySelectorAll('.is-drag-over, .is-dragging').forEach((el) => {
+      el.classList.remove('is-drag-over', 'is-dragging');
+    });
+  });
+}
+
 /**
  * Initializes dynamic CMS tabs and dialogs in the admin panel.
  * @param {Record<string, any>} ctx
@@ -44,10 +158,49 @@ export function initCmsAdmin(ctx) {
   let editingCatId = null;
   let featCatId = null;
   let draftFeaturedIds = [];
+  let orderCatId = null;
+  let draftOrderIds = [];
+  let catOrderSaveTimer = null;
   let editingCustomSecId = null;
   let editingVideoIdx = null;
 
   /* ---------------- Categories & Featured Primary Products ---------------- */
+
+  function setCatOrderStatus(msg = '') {
+    const el = $('adm-cat-order-status');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
+  async function persistCategoryOrder(silent = false) {
+    if (catOrderSaveTimer) {
+      window.clearTimeout(catOrderSaveTimer);
+      catOrderSaveTimer = null;
+    }
+    try {
+      setCatOrderStatus('Kaydediliyor…');
+      await apiJson('/api/admin/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reorder', order: state.cats.map((c) => c.id) })
+      });
+      await refreshWorkspaceData();
+      setCatOrderStatus('✓ Sıralama yayında');
+      if (!silent) showToast('Kategori sırası yayınlandı.');
+    } catch (err) {
+      setCatOrderStatus('');
+      showToast(err.message, true);
+    }
+  }
+
+  function scheduleCategoryOrderSave() {
+    setCatOrderStatus('Otomatik kaydediliyor…');
+    if (catOrderSaveTimer) window.clearTimeout(catOrderSaveTimer);
+    catOrderSaveTimer = window.setTimeout(() => {
+      persistCategoryOrder(true);
+    }, 700);
+  }
 
   function renderCategoriesPanel() {
     const list = $('adm-cat-list');
@@ -57,20 +210,23 @@ export function initCmsAdmin(ctx) {
       return;
     }
 
+    const total = state.cats.length;
     list.innerHTML = state.cats
       .map((c, idx) => {
         const thumb = c.img ? resolveImgSrc(c.img) : '';
         const featCount = Array.isArray(c.featuredIds) ? c.featuredIds.length : 0;
         return `
-          <article class="adm-row-card${c.isHidden ? ' is-hidden-item' : ''}" data-cat-id="${esc(c.id)}">
+          <article class="adm-row-card${c.isHidden ? ' is-hidden-item' : ''}" draggable="true" data-cat-idx="${idx}" data-cat-id="${esc(c.id)}">
             <div class="adm-row-left">
-              <span class="adm-row-order">#${idx + 1}</span>
+              <span class="adm-drag-handle" title="Sürükle bırak ile taşı">⠿</span>
+              <input type="number" class="adm-pos-input" min="1" max="${total}" value="${idx + 1}" data-cat-pos="${idx}" aria-label="${esc(trText(c.name))} sıra numarası" />
               ${thumb ? `<img class="adm-row-thumb" src="${esc(thumb)}" alt="" />` : '<span class="adm-row-nothumb">FOTO YOK</span>'}
               <div class="adm-row-meta">
                 <strong>${esc(trText(c.name))}</strong>
                 <small>
                   <code>${esc(c.id)}</code> · ${c.count || 0} ürün
                   · <span class="adm-pill is-star">★ ${featCount} ana ürün</span>
+                  ${c.hasCustomOrder ? '<span class="adm-pill">↕ Özel ürün sırası</span>' : ''}
                   ${c.isHidden ? '<span class="adm-pill is-warn">Gizli</span>' : '<span class="adm-pill">Yayında</span>'}
                 </small>
               </div>
@@ -78,8 +234,10 @@ export function initCmsAdmin(ctx) {
             <div class="adm-row-actions">
               <button type="button" class="btn-ghost btn-sm" data-cat-top="${idx}" ${idx === 0 ? 'disabled' : ''}>En Üste</button>
               <button type="button" class="btn-ghost btn-sm" data-cat-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-              <button type="button" class="btn-ghost btn-sm" data-cat-down="${idx}" ${idx === state.cats.length - 1 ? 'disabled' : ''}>↓</button>
-              <button type="button" class="btn-ghost btn-sm" data-cat-feat="${esc(c.id)}">★ Ana Ürünleri Seç</button>
+              <button type="button" class="btn-ghost btn-sm" data-cat-down="${idx}" ${idx === total - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn-ghost btn-sm" data-cat-bottom="${idx}" ${idx === total - 1 ? 'disabled' : ''}>En Alta</button>
+              <button type="button" class="btn-ghost btn-sm" data-cat-order="${esc(c.id)}">↕ Ürünleri Sırala</button>
+              <button type="button" class="btn-ghost btn-sm" data-cat-feat="${esc(c.id)}">★ Ana Ürünler</button>
               <button type="button" class="btn-ghost btn-sm" data-cat-edit="${esc(c.id)}">Düzenle</button>
             </div>
           </article>
@@ -214,6 +372,134 @@ export function initCmsAdmin(ctx) {
     $('adm-feat-search').value = '';
     renderFeaturedEditor();
     $('adm-feat-editor').showModal();
+  }
+
+  /* ---------------- Per-Category Product Display Order ---------------- */
+
+  function renderOrderCategoryOptions() {
+    const sel = $('adm-order-cat');
+    if (!sel) return;
+    sel.innerHTML = state.cats
+      .map((c) => `<option value="${esc(c.id)}">${esc(trText(c.name))} (${c.count || 0})</option>`)
+      .join('');
+    if (orderCatId) sel.value = orderCatId;
+  }
+
+  function formatProductSizeMeta(product) {
+    const parts = [];
+    const size = trText(product?.cols?.size);
+    const mm = trText(product?.cols?.mm);
+    const od = trText(product?.cols?.od);
+    const code = trText(product?.code);
+    if (size && size !== '—') parts.push(size);
+    if (mm && mm !== '—' && !size.includes(mm)) parts.push(`${mm} mm`);
+    if (od && od !== '—') parts.push(od);
+    if (code && code !== '—') parts.push(code);
+    return parts.join(' · ') || product.id;
+  }
+
+  function renderProductOrderEditor() {
+    const list = $('adm-order-list');
+    if (!list) return;
+    const catProducts = state.products.filter((p) => p.cat === orderCatId);
+    const byId = new Map(catProducts.map((p) => [p.id, p]));
+    const q = ($('adm-ord-search')?.value || '').trim().toLowerCase();
+    const total = draftOrderIds.length;
+
+    const visibleRows = draftOrderIds
+      .map((pid, idx) => ({ pid, idx, p: byId.get(pid) }))
+      .filter(({ p }) => {
+        if (!p) return false;
+        if (!q) return true;
+        const hay = `${p.id} ${trText(p.name)} ${formatProductSizeMeta(p)}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+    if (!visibleRows.length) {
+      list.innerHTML = '<p class="adm-muted">Bu kategoride listelenecek ürün bulunamadı.</p>';
+      return;
+    }
+
+    list.innerHTML = visibleRows
+      .map(({ p, idx }) => {
+        const thumb = p.imgs?.[0] ? resolveImgSrc(p.imgs[0]) : '';
+        return `
+          <div class="adm-row-card" draggable="true" data-ord-idx="${idx}">
+            <div class="adm-row-left">
+              <span class="adm-drag-handle" title="Sürükle bırak ile taşı">⠿</span>
+              <input type="number" class="adm-pos-input" min="1" max="${total}" value="${idx + 1}" data-ord-pos="${idx}" aria-label="${esc(trText(p.name))} sıra numarası" />
+              ${thumb ? `<img class="adm-row-thumb" src="${esc(thumb)}" alt="" />` : '<span class="adm-row-nothumb">FOTO YOK</span>'}
+              <div class="adm-row-meta">
+                <strong>${esc(trText(p.name))}</strong>
+                <small>
+                  ${esc(formatProductSizeMeta(p))}
+                  ${p._featured ? ' · <span class="adm-pill is-star">★ Ana Ürün</span>' : ''}
+                </small>
+              </div>
+            </div>
+            <div class="adm-row-actions">
+              <button type="button" class="btn-ghost btn-sm" data-ord-top="${idx}" ${idx === 0 ? 'disabled' : ''}>En Üste</button>
+              <button type="button" class="btn-ghost btn-sm" data-ord-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn-ghost btn-sm" data-ord-down="${idx}" ${idx === total - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn-ghost btn-sm" data-ord-bottom="${idx}" ${idx === total - 1 ? 'disabled' : ''}>En Alta</button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function loadOrderDraftForCategory(catId) {
+    const cat = state.cats.find((c) => c.id === catId) || state.cats[0];
+    if (!cat) return;
+    orderCatId = cat.id;
+    draftOrderIds = state.products.filter((p) => p.cat === cat.id).map((p) => p.id);
+    $('adm-order-title').textContent = `${trText(cat.name)} — Ürün Sıralaması (${draftOrderIds.length} ürün)`;
+    if ($('adm-ord-search')) $('adm-ord-search').value = '';
+    renderOrderCategoryOptions();
+    renderProductOrderEditor();
+  }
+
+  function openProductOrderEditor(catId) {
+    loadOrderDraftForCategory(catId);
+    $('adm-order-editor').showModal();
+  }
+
+  function sortDraftOrder(mode) {
+    const catProducts = state.products.filter((p) => p.cat === orderCatId);
+    const byId = new Map(catProducts.map((p) => [p.id, p]));
+    if (mode === 'reverse') {
+      draftOrderIds.reverse();
+      renderProductOrderEditor();
+      return;
+    }
+
+    const indexed = draftOrderIds.map((pid, origIdx) => {
+      const p = byId.get(pid);
+      return {
+        pid,
+        origIdx,
+        name: trText(p?.name || pid),
+        sizeMm: extractProductSizeMm(p, trText)
+      };
+    });
+
+    if (mode === 'size-asc' || mode === 'size-desc') {
+      const dir = mode === 'size-asc' ? 1 : -1;
+      indexed.sort((a, b) => {
+        if (a.sizeMm === null && b.sizeMm === null) return a.origIdx - b.origIdx;
+        if (a.sizeMm === null) return 1;
+        if (b.sizeMm === null) return -1;
+        if (a.sizeMm !== b.sizeMm) return (a.sizeMm - b.sizeMm) * dir;
+        return a.origIdx - b.origIdx;
+      });
+    } else if (mode === 'name-asc' || mode === 'name-desc') {
+      const dir = mode === 'name-asc' ? 1 : -1;
+      indexed.sort((a, b) => a.name.localeCompare(b.name, 'tr', { numeric: true }) * dir || (a.origIdx - b.origIdx));
+    }
+
+    draftOrderIds = indexed.map((item) => item.pid);
+    renderProductOrderEditor();
   }
 
   /* ---------------- Homepage Layout & Custom Sections ---------------- */
@@ -439,31 +725,76 @@ export function initCmsAdmin(ctx) {
     }
   });
 
+  wireDragReorder(
+    $('adm-cat-list'),
+    '[data-cat-idx]',
+    (el) => Number(el.dataset.catIdx),
+    (from, to) => {
+      if (moveArrayItem(state.cats, from, to)) {
+        renderCategoriesPanel();
+        scheduleCategoryOrderSave();
+      }
+    }
+  );
+
+  $('adm-cat-list')?.addEventListener('change', (e) => {
+    const posInp = e.target.closest('[data-cat-pos]');
+    if (!posInp) return;
+    const from = Number(posInp.dataset.catPos);
+    const to = Number(posInp.value) - 1;
+    if (Number.isFinite(to) && moveArrayItem(state.cats, from, to)) {
+      renderCategoriesPanel();
+      scheduleCategoryOrderSave();
+    } else {
+      renderCategoriesPanel();
+    }
+  });
+
+  $('adm-cat-list')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.closest('[data-cat-pos]')) {
+      e.preventDefault();
+      e.target.blur();
+    }
+  });
+
   $('adm-cat-list')?.addEventListener('click', (e) => {
     const topIdx = e.target.closest('[data-cat-top]')?.dataset.catTop;
     if (topIdx !== undefined) {
-      const i = Number(topIdx);
-      const [item] = state.cats.splice(i, 1);
-      state.cats.unshift(item);
-      renderCategoriesPanel();
+      if (moveArrayItem(state.cats, Number(topIdx), 0)) {
+        renderCategoriesPanel();
+        scheduleCategoryOrderSave();
+      }
       return;
     }
     const upIdx = e.target.closest('[data-cat-up]')?.dataset.catUp;
     if (upIdx !== undefined) {
       const i = Number(upIdx);
-      if (i > 0) {
-        [state.cats[i - 1], state.cats[i]] = [state.cats[i], state.cats[i - 1]];
+      if (moveArrayItem(state.cats, i, i - 1)) {
         renderCategoriesPanel();
+        scheduleCategoryOrderSave();
       }
       return;
     }
     const downIdx = e.target.closest('[data-cat-down]')?.dataset.catDown;
     if (downIdx !== undefined) {
       const i = Number(downIdx);
-      if (i < state.cats.length - 1) {
-        [state.cats[i + 1], state.cats[i]] = [state.cats[i], state.cats[i + 1]];
+      if (moveArrayItem(state.cats, i, i + 1)) {
         renderCategoriesPanel();
+        scheduleCategoryOrderSave();
       }
+      return;
+    }
+    const bottomIdx = e.target.closest('[data-cat-bottom]')?.dataset.catBottom;
+    if (bottomIdx !== undefined) {
+      if (moveArrayItem(state.cats, Number(bottomIdx), state.cats.length - 1)) {
+        renderCategoriesPanel();
+        scheduleCategoryOrderSave();
+      }
+      return;
+    }
+    const orderCat = e.target.closest('[data-cat-order]')?.dataset.catOrder;
+    if (orderCat) {
+      openProductOrderEditor(orderCat);
       return;
     }
     const editId = e.target.closest('[data-cat-edit]')?.dataset.catEdit;
@@ -476,15 +807,98 @@ export function initCmsAdmin(ctx) {
     if (featId) openFeaturedEditor(featId);
   });
 
-  $('adm-cat-save-order')?.addEventListener('click', async () => {
+  $('adm-cat-save-order')?.addEventListener('click', () => {
+    persistCategoryOrder(false);
+  });
+
+  /* Per-category product ordering modal events */
+  $('adm-order-close')?.addEventListener('click', () => $('adm-order-editor').close());
+  $('adm-ord-cancel')?.addEventListener('click', () => $('adm-order-editor').close());
+  $('adm-order-cat')?.addEventListener('change', (e) => loadOrderDraftForCategory(e.target.value));
+  $('adm-ord-search')?.addEventListener('input', renderProductOrderEditor);
+  $('adm-ord-size-asc')?.addEventListener('click', () => sortDraftOrder('size-asc'));
+  $('adm-ord-size-desc')?.addEventListener('click', () => sortDraftOrder('size-desc'));
+  $('adm-ord-name-asc')?.addEventListener('click', () => sortDraftOrder('name-asc'));
+  $('adm-ord-name-desc')?.addEventListener('click', () => sortDraftOrder('name-desc'));
+  $('adm-ord-reverse')?.addEventListener('click', () => sortDraftOrder('reverse'));
+
+  wireDragReorder(
+    $('adm-order-list'),
+    '[data-ord-idx]',
+    (el) => Number(el.dataset.ordIdx),
+    (from, to) => {
+      if (moveArrayItem(draftOrderIds, from, to)) renderProductOrderEditor();
+    }
+  );
+
+  $('adm-order-list')?.addEventListener('change', (e) => {
+    const posInp = e.target.closest('[data-ord-pos]');
+    if (!posInp) return;
+    const from = Number(posInp.dataset.ordPos);
+    const to = Number(posInp.value) - 1;
+    if (Number.isFinite(to)) moveArrayItem(draftOrderIds, from, to);
+    renderProductOrderEditor();
+  });
+
+  $('adm-order-list')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.closest('[data-ord-pos]')) {
+      e.preventDefault();
+      e.target.blur();
+    }
+  });
+
+  $('adm-order-list')?.addEventListener('click', (e) => {
+    const topIdx = e.target.closest('[data-ord-top]')?.dataset.ordTop;
+    if (topIdx !== undefined) {
+      if (moveArrayItem(draftOrderIds, Number(topIdx), 0)) renderProductOrderEditor();
+      return;
+    }
+    const upIdx = e.target.closest('[data-ord-up]')?.dataset.ordUp;
+    if (upIdx !== undefined) {
+      const i = Number(upIdx);
+      if (moveArrayItem(draftOrderIds, i, i - 1)) renderProductOrderEditor();
+      return;
+    }
+    const downIdx = e.target.closest('[data-ord-down]')?.dataset.ordDown;
+    if (downIdx !== undefined) {
+      const i = Number(downIdx);
+      if (moveArrayItem(draftOrderIds, i, i + 1)) renderProductOrderEditor();
+      return;
+    }
+    const bottomIdx = e.target.closest('[data-ord-bottom]')?.dataset.ordBottom;
+    if (bottomIdx !== undefined) {
+      if (moveArrayItem(draftOrderIds, Number(bottomIdx), draftOrderIds.length - 1)) renderProductOrderEditor();
+    }
+  });
+
+  $('adm-ord-save')?.addEventListener('click', async () => {
+    if (!orderCatId) return;
     try {
       await apiJson('/api/admin/categories', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'reorder', order: state.cats.map((c) => c.id) })
+        body: JSON.stringify({ action: 'reorder_products', catId: orderCatId, order: draftOrderIds })
       });
+      $('adm-order-editor').close();
       await refreshWorkspaceData();
-      showToast('Kategori sırası yayınlandı.');
+      showToast('Kategorideki ürün sırası kaydedildi ve canlı sitede yayınlandı.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $('adm-ord-reset')?.addEventListener('click', async () => {
+    if (!orderCatId) return;
+    if (!window.confirm('Bu kategorinin ürün sırası varsayılana sıfırlansın mı?')) return;
+    try {
+      await apiJson('/api/admin/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reset_product_order', catId: orderCatId })
+      });
+      $('adm-order-editor').close();
+      await refreshWorkspaceData();
+      showToast('Kategorinin ürün sırası varsayılana döndürüldü.');
     } catch (err) {
       showToast(err.message, true);
     }
@@ -1071,6 +1485,7 @@ export function initCmsAdmin(ctx) {
     renderCategoriesPanel,
     renderLayoutPanel,
     renderTextsPanel,
-    renderVideosPanel
+    renderVideosPanel,
+    openProductOrderEditor
   };
 }
