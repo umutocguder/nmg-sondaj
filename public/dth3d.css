@@ -208,7 +208,7 @@
 }
 
 .dth3d-part-item:hover {
-  background: var(--sheet);
+  background: var(--sheet-2);
 }
 
 .dth3d-part-item.is-active {

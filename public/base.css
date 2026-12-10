@@ -428,6 +428,7 @@ footer .foot-social a:hover, footer .foot-social a:focus-visible { color: var(--
 .cell select option { background: var(--paper); color: var(--ink); }
 .cell input:focus-visible, .cell select:focus-visible, .cell textarea:focus-visible { outline: 0; border-bottom-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
 .cell ::placeholder { color: var(--ink-2); opacity: 0.8; }
+.cell input:-webkit-autofill, .cell input:-webkit-autofill:focus, .cell textarea:-webkit-autofill, .cell select:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px var(--paper) inset; -webkit-text-fill-color: var(--ink); caret-color: var(--ink); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .captcha { display: flex; align-items: center; gap: 12px; }
 .captcha .q { font-family: var(--mono); font-weight: 600; font-size: 1.1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -559,7 +560,7 @@ footer .credit a { color: var(--ink); }
 .cms-custom-media {
   margin: 0;
   border: 2px solid var(--rule-strong);
-  background: #fff;
+  background: var(--paper);
   padding: 12px;
 }
 .cms-custom-media img {
@@ -651,6 +652,7 @@ footer .credit a { color: var(--ink); }
 .vid-poster-btn:hover .vid-play-badge {
   transform: translate(-50%, -50%) scale(1.06);
   background: var(--accent);
+  color: var(--accent-ink);
 }
 .vid-duration {
   position: absolute;

@@ -2,12 +2,13 @@
 <!-- Created by 11Hopem -->
 <!-- Copyright (c) 2026 11Hopem. All rights reserved. -->
 <!-- Licensed under 11Hopem Proprietary License. -->
-<html lang="tr">
+<html lang="tr" data-mode="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <meta name="color-scheme" content="light" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0e1419" />
   <title>NMG Sondaj Kurumsal Kimlik</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,14 +16,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --sheet: #f4f7f8; --paper: #fff; --rule: #8fa6b8; --rule-soft: #cfdbe3; --rule-strong: #2e4a62;
-      --ink: #111417; --ink-2: #44505c; --navy: #020d6f; --navy-2: #13238c; --night: #a9b8ec;
+      --sheet: #0e1419; --paper: #121a21; --rule: #4a6378; --rule-soft: #243241; --rule-strong: #8aa9c2;
+      --ink: #e6edf2; --ink-2: #a5b4c1; --frame: #fff; --navy: #020d6f; --navy-2: #13238c; --night: #a9b8ec;
       --soil: #d8ccb6; --soft: #dfdfb3; --medium: #c0d6e5; --hard: #edcdd0; --vhard: #b6bfc9;
       --f-head: 'Barlow Semi Condensed', system-ui, sans-serif;
       --f-body: 'Barlow', system-ui, sans-serif;
       --f-mono: 'Red Hat Mono', ui-monospace, monospace;
     }
     * { box-sizing: border-box; }
+    .print { --sheet: #f4f7f8; --paper: #fff; --rule: #8fa6b8; --rule-soft: #cfdbe3; --rule-strong: #2e4a62; --ink: #111417; --ink-2: #44505c; --frame: none; color: var(--ink); }
+    a { color: var(--night); }
     html { background: var(--sheet); color: var(--ink); }
     body { margin: 0; font: 400 1.0625rem/1.55 var(--f-body); background: var(--sheet); }
     h1, h2, h3 { font-family: var(--f-head); font-weight: 800; margin: 0; line-height: 1.02; letter-spacing: -0.015em; }
@@ -52,8 +55,8 @@
     .card .mono { display: block; margin-bottom: 12px; }
     .stage { display: grid; place-items: center; min-height: 160px; padding: 24px; border: 2px solid var(--rule-strong); background: var(--paper); }
     .stage.navy { background: var(--navy); }
-    .stage.ink { background: var(--ink); }
-    .stage.sheet { background: var(--sheet); }
+    .stage.ink { background: #111417; }
+    .stage.sheet { background: #f4f7f8; }
     .cap { margin-top: 8px; }
     .mk { width: 137px; height: 40px; display: block; }
     .mk.l { width: 100%; max-width: 200px; height: auto; aspect-ratio: 3908/1145; }
@@ -61,15 +64,15 @@
     /* words */
     .words { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .words span { border: 2px solid var(--rule-strong); background: var(--paper); font: 700 1.1rem var(--f-head); padding: 6px 14px; }
-    .slogan { font: 800 clamp(2.2rem, 6vw, 4.2rem)/1 var(--f-head); color: var(--navy); margin: 8px 0 16px; }
-    .yes, .no2 { border-left: 6px solid var(--navy); }
-    .no2 { border-left-color: #9b1c1c; }
+    .slogan { font: 800 clamp(2.2rem, 6vw, 4.2rem)/1 var(--f-head); color: var(--night); margin: 8px 0 16px; }
+    .yes, .no2 { border-left: 6px solid var(--night); }
+    .no2 { border-left-color: #f2a7a7; }
     .yes p, .no2 p { font-size: 1.0625rem; color: var(--ink); }
 
     /* logo */
     .clear { display: inline-block; padding: 10px; border: 1px dashed var(--rule-strong); }
     .bad { position: relative; overflow: hidden; }
-    .bad::after { content: '✕'; position: absolute; top: 8px; right: 12px; font: 800 1.5rem var(--f-head); color: #9b1c1c; }
+    .bad::after { content: '✕'; position: absolute; top: 8px; right: 12px; font: 800 1.5rem var(--f-head); color: #f2a7a7; }
 
     /* colour */
     .sw { border: 2px solid var(--rule-strong); background: var(--paper); }
@@ -78,7 +81,7 @@
     .sw b { font: 700 1.1rem var(--f-head); display: block; }
     .sw .mono { line-height: 1.6; }
     .lith { display: grid; grid-template-columns: repeat(5, 1fr); border: 2px solid var(--rule-strong); }
-    .lith div { padding: 40px 10px 12px; font: 600 0.8rem var(--f-mono); text-transform: uppercase; }
+    .lith div { padding: 40px 10px 12px; font: 600 0.8rem var(--f-mono); text-transform: uppercase; color: #111417; }
     .lith div + div { border-left: 2px solid var(--rule-strong); }
 
     /* type */
@@ -187,14 +190,14 @@
   <section class="blk"><div class="wrap">
     <div class="sh"><div class="no">2</div><div><h2>Logo</h2><p>NMG’nin özgün logosu kullanılır: üç lacivert kare içinde beyaz, tırnaklı N, M ve G harfleri. Yeni logo çizilmez, harfler değiştirilmez. Buradaki dosyalar eski sitedeki ve basılı katalogdaki logodan birebir vektöre aktarılmıştır.</p></div></div>
     <div class="grid c4">
-      <div><div class="stage"><svg class="mk l" role="img" aria-label="Ana logo"><use href="#nmg" /></svg></div><span class="mono cap">Ana logo</span></div>
+      <div><div class="stage print"><svg class="mk l" role="img" aria-label="Ana logo"><use href="#nmg" /></svg></div><span class="mono cap">Ana logo</span></div>
       <div><div class="stage navy"><svg class="mk l" style="--frame:#fff" role="img" aria-label="Lacivert zeminde logo"><use href="#nmg" /></svg></div><span class="mono cap">Lacivert zeminde, beyaz çerçeveyle</span></div>
-      <div><div class="stage"><svg class="mk l" style="--tile:#111417" role="img" aria-label="Tek renk logo"><use href="#nmg" /></svg></div><span class="mono cap">Tek renk siyah (kaşe, faks)</span></div>
+      <div><div class="stage print"><svg class="mk l" style="--tile:#111417" role="img" aria-label="Tek renk logo"><use href="#nmg" /></svg></div><span class="mono cap">Tek renk siyah (kaşe, faks)</span></div>
       <div><div class="stage ink"><svg class="mk l" style="--frame:#fff" role="img" aria-label="Koyu zemin logo"><use href="#nmg" /></svg></div><span class="mono cap">Koyu zeminde, beyaz çerçeveyle</span></div>
     </div>
     <div class="grid" style="margin-top:16px">
       <div class="card"><span class="mono">Kullanım biçimi</span>
-        <img src="/logo-full.svg" alt="NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti." style="display:block;width:100%;max-width:260px;height:auto" />
+        <img src="/logo-full.svg" alt="NMG Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti." style="display:block;width:100%;max-width:260px;height:auto;background:#fff;padding:10px" />
         <p style="margin-top:12px">Ticari unvanla birlikte: logonun altında “Sondaj Malzemeleri Sanayi İç ve Dış Ticaret Ltd. Şti.” yazısı, logo genişliğinde ve lacivert.</p></div>
       <div class="card"><span class="mono">Boşluk</span>
         <div class="clear"><svg class="mk" role="img" aria-label="NMG"><use href="#nmg" /></svg></div>
@@ -256,18 +259,18 @@
     <div class="apps">
       <div class="app"><span class="mono">Kartvizit · ön ve arka</span>
         <div class="bc f"><svg class="mk" style="--frame:#fff" role="img" aria-label="NMG"><use href="#nmg" /></svg></div>
-        <div class="bc b"><div class="strip"><s></s><s></s><s></s><s></s><s></s></div><b>Ad Soyad</b><em>Unvan</em><em>+90 (312) 354 58 24 · info@nmgsondaj.com.tr</em><em>Yuvaköy Mah, İvedikköy, 3703. Sk. No:8, Yenimahalle / Ankara</em></div></div>
+        <div class="bc b print"><div class="strip"><s></s><s></s><s></s><s></s><s></s></div><b>Ad Soyad</b><em>Unvan</em><em>+90 (312) 354 58 24 · info@nmgsondaj.com.tr</em><em>Yuvaköy Mah, İvedikköy, 3703. Sk. No:8, Yenimahalle / Ankara</em></div></div>
       <div class="app"><span class="mono">Antetli kâğıt · A4</span>
-        <div class="a4"><div class="strip"><s></s><s></s><s></s><s></s><s></s></div><svg class="mk" role="img" aria-label="NMG"><use href="#nmg" /></svg>
+        <div class="a4 print"><div class="strip"><s></s><s></s><s></s><s></s><s></s></div><svg class="mk" role="img" aria-label="NMG"><use href="#nmg" /></svg>
           <div class="lines"><u style="width:40%"></u><u></u><u></u><u style="width:92%"></u><u></u><u style="width:70%"></u></div>
           <div class="foot">NMG SONDAJ MALZEMELERİ SAN. VE TİC. LTD. ŞTİ.<br>İvedikköy, Yenimahalle / Ankara · +90 312 354 58 24</div></div></div>
       <div class="app"><span class="mono">Katalog kapağı</span>
-        <div class="cover-cat"><div class="strip"><s></s><s></s><s></s><s></s><s></s></div><svg class="mk" role="img" aria-label="NMG"><use href="#nmg" /></svg><div class="ph">Ürün fotoğrafı</div><div class="h4">Her formasyona doğru takım.</div><span class="mono">Ürün kataloğu</span></div></div>
+        <div class="cover-cat print"><div class="strip"><s></s><s></s><s></s><s></s><s></s></div><svg class="mk" role="img" aria-label="NMG"><use href="#nmg" /></svg><div class="ph">Ürün fotoğrafı</div><div class="h4">Her formasyona doğru takım.</div><span class="mono">Ürün kataloğu</span></div></div>
       <div class="app"><span class="mono">Ürün üzerine lazer işaret</span>
         <div class="steel"><span>NMG · DTH 600</span><span>SN 000001 · ANKARA · TR</span></div>
         <p style="color:var(--ink-2);font-size:.95rem">Çekiç gövdesine işlenen künye: aynı mono yazı, aynı sıra. Sahada ürün tanınır, seri numarasıyla izlenir.</p>
         <span class="mono" style="margin-top:8px">Sosyal medya</span>
-        <div class="social"><div class="avatar"><svg class="mk" style="--frame:#fff" role="img" aria-label="NMG"><use href="#nmg" /></svg></div><div class="post p1">Her formasyona doğru takım.</div><div class="post p2">Sert formasyon, doğru çekiç.</div><div class="post p3">Ankara'da üretim.</div></div></div>
+        <div class="social"><div class="avatar"><svg class="mk" style="--frame:#fff" role="img" aria-label="NMG"><use href="#nmg" /></svg></div><div class="post p1">Her formasyona doğru takım.</div><div class="post p2 print">Sert formasyon, doğru çekiç.</div><div class="post p3 print">Ankara'da üretim.</div></div></div>
     </div>
   </div></section>
 
@@ -289,7 +292,7 @@
   function drawRuler() {
     var svg = document.getElementById('ruler');
     var ns = 'http://www.w3.org/2000/svg';
-    var cols = ['#d8ccb6', '#dfdfb3', '#c0d6e5', '#edcdd0', '#b6bfc9'];
+    var cols = ['#3d3628', '#3a3b24', '#1e3a4e', '#4a2e33', '#2e3742'];
     var cuts = [0, 56, 140, 200, 256, 320];
     for (var i = 0; i < 5; i++) {
       var r = document.createElementNS(ns, 'rect');
@@ -300,15 +303,15 @@
       var major = y % 40 === 0;
       var l = document.createElementNS(ns, 'line');
       l.setAttribute('x1', major ? 14 : 28); l.setAttribute('x2', 40); l.setAttribute('y1', y + 0.5); l.setAttribute('y2', y + 0.5);
-      l.setAttribute('stroke', '#2e4a62'); l.setAttribute('stroke-width', major ? 2 : 1); svg.appendChild(l);
+      l.setAttribute('stroke', '#8aa9c2'); l.setAttribute('stroke-width', major ? 2 : 1); svg.appendChild(l);
       if (major && y > 0 && y < 320) {
         var t = document.createElementNS(ns, 'text');
-        t.setAttribute('x', 2); t.setAttribute('y', y - 3); t.setAttribute('font-size', 9); t.setAttribute('font-family', 'Red Hat Mono, monospace'); t.setAttribute('fill', '#44505c');
+        t.setAttribute('x', 2); t.setAttribute('y', y - 3); t.setAttribute('font-size', 9); t.setAttribute('font-family', 'Red Hat Mono, monospace'); t.setAttribute('fill', '#a5b4c1');
         t.textContent = String(y / 8 * 10); svg.appendChild(t);
       }
     }
     var v = document.createElementNS(ns, 'line');
-    v.setAttribute('x1', 40); v.setAttribute('x2', 40); v.setAttribute('y1', 0); v.setAttribute('y2', 320); v.setAttribute('stroke', '#2e4a62'); v.setAttribute('stroke-width', 2); svg.appendChild(v);
+    v.setAttribute('x1', 40); v.setAttribute('x2', 40); v.setAttribute('y1', 0); v.setAttribute('y2', 320); v.setAttribute('stroke', '#8aa9c2'); v.setAttribute('stroke-width', 2); svg.appendChild(v);
   }
   drawRuler();
 })();

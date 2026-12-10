@@ -4,10 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage, syncCanonicalAndHreflang, t } from './i18n.js?v=20261204c';
-
-const MODE_PARAM = 'mod';
-const MODE_VALUES = { dark: 'koyu', light: 'acik' };
+import { getLanguage, syncCanonicalAndHreflang } from './i18n.js?v=20261204c';
 
 document.addEventListener('DOMContentLoaded', () => {
   initModeToggle();
@@ -17,37 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initBackgroundVideo();
 });
 
-/**
- * Light/dark toggle. The choice is kept only in the URL (?mod=), never in browser storage.
- */
 function initModeToggle() {
-  const root = document.documentElement;
-  const button = document.getElementById('modeToggle');
-  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-
-  function applyMode(mode) {
-    root.setAttribute('data-mode', mode);
-    if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
-    }
-    if (button) {
-      button.setAttribute('aria-label', mode === 'dark' ? t('mode.toLight') : t('mode.toDark'));
-      button.setAttribute('aria-pressed', String(mode === 'dark'));
-    }
-  }
-
-  applyMode(root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light');
-
-  if (button) {
-    button.addEventListener('click', () => {
-      const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
-      applyMode(next);
-      const params = new URLSearchParams(window.location.search);
-      params.set(MODE_PARAM, MODE_VALUES[next]);
-      window.history.replaceState(null, '', `?${params.toString()}${window.location.hash}`);
-      initLanguageLinks();
-    });
-  }
+  document.documentElement.setAttribute('data-mode', 'dark');
 }
 
 /**
@@ -57,6 +25,7 @@ function initLanguageLinks() {
   const activeLang = getLanguage();
   document.querySelectorAll('.lang-switch a[data-lang]').forEach((link) => {
     const params = new URLSearchParams(window.location.search);
+    params.delete('mod');
     const lang = link.dataset.lang;
     if (lang === 'tr') {
       params.delete('lang');

@@ -2,7 +2,7 @@
 <!-- Created by 11Hopem -->
 <!-- Copyright (c) 2026 11Hopem. All rights reserved. -->
 <!-- Licensed under 11Hopem Proprietary License. -->
-<html lang="tr">
+<html lang="tr" data-mode="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,7 +10,8 @@
   <meta name="description" content="NMG Sondaj ürün kataloğu: DTH çekiç ve bitler, üç konili ve PDC matkaplar, karot takımları, API sondaj tijleri, pompalar ve kimyasallar; her ürünün ölçüleri ve teknik özellikleri." />
   <meta name="author" content="11Hopem" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#f4f7f8" />
+  <meta name="theme-color" content="#0e1419" />
+  <meta name="color-scheme" content="dark" />
   <meta property="og:title" content="Ürün kataloğu — NMG Sondaj" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sondaj.11hopem.com/urunler/" />
@@ -27,9 +28,7 @@
     (function () {
       var root = document.documentElement;
       var params = new URLSearchParams(window.location.search);
-      var mode = params.get('mod');
-      if (mode !== 'koyu' && mode !== 'acik') mode = 'koyu';
-      root.setAttribute('data-mode', mode === 'koyu' ? 'dark' : 'light');
+      root.setAttribute('data-mode', 'dark');
       var lang = params.get('lang');
       if (lang === 'en') {
         root.setAttribute('lang', lang);
@@ -41,8 +40,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/base.css?v=20261210a" />
-  <link rel="stylesheet" href="/catalog.css?v=20261204h" />
+  <link rel="stylesheet" href="/base.css?v=20261210b" />
+  <link rel="stylesheet" href="/catalog.css?v=20261210b" />
 </head>
 <body>
   <div class="site-bg-video" aria-hidden="true">
@@ -108,8 +107,8 @@
     </div>
   </footer>
 
-  <script type="module" src="/theme.js?v=20261210a"></script>
+  <script type="module" src="/theme.js?v=20261210b"></script>
   <script type="module" src="/site-cms.js?v=20261204g"></script>
-  <script type="module" src="/catalog.js?v=20261204h"></script>
+  <script type="module" src="/catalog.js?v=20261210b"></script>
 </body>
 </html>

@@ -292,7 +292,7 @@ class DthHammerViewer {
       entry.object.traverse((child) => {
         if (!child.isMesh || !child.material) return;
         if (isSelected) {
-          child.material.emissive.setHex(0x1b2c6b);
+          child.material.emissive.setHex(0x3652c4);
           child.material.emissiveIntensity = 0.6;
         } else {
           child.material.emissive.setHex(0x000000);
