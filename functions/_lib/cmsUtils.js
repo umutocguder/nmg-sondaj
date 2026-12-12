@@ -353,6 +353,10 @@ export const DEFAULT_BG_VIDEO = {
 };
 
 const LEGACY_BG_MEDIA = new Set(['/assets/media/bg-production.mp4', '/assets/media/bg-production-poster.jpg']);
+const LIGHT_BG_VIDEO = new Map([
+  ['/assets/videos/surtunme-kaynagi-tij-imalati.mp4', '/assets/videos/surtunme-kaynagi-tij-imalati-bg.mp4'],
+  ['/assets/videos/surtunme-kaynagi-tij-imalati-720.mp4', '/assets/videos/surtunme-kaynagi-tij-imalati-bg.mp4']
+]);
 
 /**
  * Normalizes site-wide ambient background video configuration managed via CMS site_settings.
@@ -364,7 +368,7 @@ export function normalizeBgVideo(raw = {}) {
   const enabled = src.enabled !== false;
 
   const rawUrl = sanitizeSafeMediaUrl(src.url, 400);
-  const url = (LEGACY_BG_MEDIA.has(rawUrl) ? '' : rawUrl) || DEFAULT_BG_VIDEO.url;
+  const url = LIGHT_BG_VIDEO.get(rawUrl) || (LEGACY_BG_MEDIA.has(rawUrl) ? '' : rawUrl) || DEFAULT_BG_VIDEO.url;
 
   const rawPosterIn = sanitizeSafeMediaUrl(src.poster, 400);
   const rawPoster = LEGACY_BG_MEDIA.has(rawPosterIn) ? '' : rawPosterIn;
