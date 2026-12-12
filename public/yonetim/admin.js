@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { initCmsAdmin } from './cms-admin.js?v=20261211a';
+import { initCmsAdmin } from './cms-admin.js?v=20261212a';
 
 const state = {
   authenticated: false,
@@ -17,7 +17,7 @@ const state = {
   layout: { sections: [], customSections: [] },
   texts: {},
   videos: [],
-  bgVideo: { enabled: true, url: '/assets/media/bg-production.mp4', poster: '/assets/media/bg-production-poster.jpg', blurPx: 7 },
+  bgVideo: { enabled: true, url: '/assets/media/bg-production-480.mp4', poster: '/assets/media/bg-production-poster-640.jpg', blurPx: 7 },
   editingId: null,
   editingProduct: null,
   editingIsNew: false,
@@ -51,7 +51,7 @@ function trText(val) {
 function resolveImgSrc(src) {
   const s = String(src || '').trim();
   if (!s) return '';
-  if (s.startsWith('/api/media/')) return s.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 480 px thumbnail
+  if (s.startsWith('/api/media/')) return s.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 320 px thumbnail
   if (s.startsWith('https://')) return s;
   if (s.startsWith('/assets/catalog/')) return `${s}-t.webp`;
   if (/\.(webp|png|jpe?g)$/i.test(s)) return s;
@@ -302,7 +302,7 @@ async function refreshWorkspaceData() {
   state.videos = Array.isArray(siteConfig.videos) ? siteConfig.videos : [];
   state.bgVideo = siteConfig.bgVideo && typeof siteConfig.bgVideo === 'object'
     ? siteConfig.bgVideo
-    : { enabled: true, url: '/assets/media/bg-production.mp4', poster: '/assets/media/bg-production-poster.jpg', blurPx: 7 };
+    : { enabled: true, url: '/assets/media/bg-production-480.mp4', poster: '/assets/media/bg-production-poster-640.jpg', blurPx: 7 };
   updateStats();
   renderCategorySelects();
   renderActiveTab();
@@ -441,12 +441,12 @@ function renderEditorVideos() {
 }
 
 /**
- * Resizes a photo in the browser before upload: the photo to at most 1800 px and a 480 px thumbnail,
- * both WebP (JPEG where the browser cannot encode WebP). The server rejects anything larger, so a file the
+ * Resizes a photo in the browser before upload: the photo to at most 1800 px, a 960 px detail image and a
+ * 320 px list thumbnail, all WebP (JPEG where the browser cannot encode WebP). The server rejects anything larger, so a file the
  * browser cannot decode (for example HEIC outside Safari) is refused here with a clear message instead of
  * being uploaded at full size.
  * @param {File} file
- * @returns {Promise<{ photo: File, thumb: File }>}
+ * @returns {Promise<{ photo: File, mid: File, thumb: File }>}
  */
 async function prepareImage(file) {
   let bitmap;
@@ -468,16 +468,17 @@ async function prepareImage(file) {
     return new File([blob], `${file.name.replace(/\.[^.]+$/, '')}.${ext}`, { type: blob.type });
   };
   try {
-    return { photo: await encode(1800, 0.86), thumb: await encode(480, 0.8) };
+    return { photo: await encode(1800, 0.86), mid: await encode(960, 0.8), thumb: await encode(320, 0.78) };
   } finally {
     bitmap.close();
   }
 }
 
 async function uploadSingleImage(rawFile, productId) {
-  const { photo, thumb } = await prepareImage(rawFile);
+  const { photo, mid, thumb } = await prepareImage(rawFile);
   const fd = new FormData();
   fd.append('file', photo);
+  fd.append('mid', mid);
   fd.append('thumb', thumb);
   if (productId) fd.append('productId', productId);
   const res = await fetch('/api/admin/media', {
@@ -756,8 +757,14 @@ function bindEvents() {
   $('ed-specs-list').addEventListener('input', (e) => {
     const li = e.target.dataset.specLabel;
     const vi = e.target.dataset.specVal;
-    if (li !== undefined) state.draftSpecs[Number(li)][0] = e.target.value;
-    if (vi !== undefined) state.draftSpecs[Number(vi)][1] = e.target.value;
+    if (li !== undefined) {
+      state.draftSpecs[Number(li)][0] = e.target.value;
+      state.draftSpecs[Number(li)][2] = '';
+    }
+    if (vi !== undefined) {
+      state.draftSpecs[Number(vi)][1] = e.target.value;
+      state.draftSpecs[Number(vi)][3] = '';
+    }
   });
 
   $('ed-specs-list').addEventListener('click', (e) => {
@@ -770,7 +777,10 @@ function bindEvents() {
 
   $('ed-gallery').addEventListener('input', (e) => {
     const idx = e.target.dataset.capIdx;
-    if (idx !== undefined) state.draftImages[Number(idx)].cap = e.target.value;
+    if (idx !== undefined) {
+      state.draftImages[Number(idx)].cap = e.target.value;
+      state.draftImages[Number(idx)].capEn = '';
+    }
   });
 
   $('ed-gallery').addEventListener('click', (e) => {
@@ -963,22 +973,20 @@ function bindEvents() {
       const val = inp.value.trim();
       const origCol = orig?.cols?.[key];
       if (origCol && typeof origCol === 'object' && origCol.en && origCol.en !== origCol.tr) {
-        cols[key] = { tr: val, en: val === origCol.tr ? origCol.en : (origCol.en || val) };
+        cols[key] = val === origCol.tr ? { tr: val, en: origCol.en } : val;
       } else {
         cols[key] = val;
       }
     });
 
     const descRaw = $('ed-desc').value.trim();
-    const origText = Array.isArray(orig?.text) ? orig.text : [];
+    const enByTr = new Map((Array.isArray(orig?.text) ? orig.text : [])
+      .filter((p) => p && typeof p === 'object' && p.en && p.en !== p.tr)
+      .map((p) => [p.tr, p.en]));
     const text = descRaw
-      ? descRaw.split(/\n{2,}/).map((p, idx) => {
+      ? descRaw.split(/\n{2,}/).map((p) => {
           const tr = p.trim();
-          const prev = origText[idx];
-          if (prev && typeof prev === 'object' && prev.en && prev.en !== prev.tr) {
-            return { tr, en: prev.en };
-          }
-          return tr;
+          return enByTr.has(tr) ? { tr, en: enByTr.get(tr) } : tr;
         }).filter(Boolean)
       : [];
 
