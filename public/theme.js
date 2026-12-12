@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage, syncCanonicalAndHreflang } from './i18n.js?v=20261204c';
+import { getLanguage, syncCanonicalAndHreflang } from './i18n.js?v=20261212a';
 
 document.addEventListener('DOMContentLoaded', () => {
   initModeToggle();
@@ -12,7 +12,33 @@ document.addEventListener('DOMContentLoaded', () => {
   syncCanonicalAndHreflang();
   initScrollProgress();
   initBackgroundVideo();
+  initNavToggle();
 });
+
+/**
+ * Mobile and tablet section menu: toggles the header nav panel, closes on link click or Escape.
+ */
+function initNavToggle() {
+  const toggle = document.getElementById('navToggle');
+  const nav = document.getElementById('sections');
+  if (!toggle || !nav) return;
+  const setOpen = (open) => {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', (e) => {
+    if (e.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !nav.classList.contains('is-open')) return;
+    setOpen(false);
+    toggle.focus();
+  });
+  window.matchMedia('(min-width: 1241px)').addEventListener('change', (e) => {
+    if (e.matches) setOpen(false);
+  });
+}
 
 function initModeToggle() {
   document.documentElement.setAttribute('data-mode', 'dark');
@@ -72,17 +98,27 @@ function initScrollProgress() {
 }
 
 /**
- * Ensures the ambient background video loops muted unless reduced motion is preferred.
+ * Desktop only: no motion for reduced-motion users or data-saver connections; phones keep the poster.
+ */
+function bgVideoAllowed() {
+  return window.matchMedia('(min-width: 721px)').matches
+    && navigator.connection?.saveData !== true
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Ensures the ambient background video loops muted when allowed; the src is set here, not in markup.
  */
 function initBackgroundVideo() {
   const video = document.getElementById('siteBgVideo');
   if (!video) return;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const sync = () => {
-    if (reduceMotion.matches) {
+    if (!bgVideoAllowed()) {
       video.pause();
       return;
     }
+    if (!video.getAttribute('src') && video.dataset.src) video.src = video.dataset.src;
     video.muted = true;
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === 'function') {
@@ -91,5 +127,6 @@ function initBackgroundVideo() {
   };
   sync();
   reduceMotion.addEventListener('change', sync);
+  window.matchMedia('(min-width: 721px)').addEventListener('change', sync);
 }
 

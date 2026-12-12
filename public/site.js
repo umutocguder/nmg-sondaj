@@ -9,8 +9,8 @@ import {
   EQUIPMENT_CATALOG,
   validateRfqRequest
 } from './src/lib/drillingEngine.js?v=20261204c';
-import { getLanguage, localizeCatalogItem, syncCanonicalAndHreflang, translateEngineText } from './i18n.js?v=20261204c';
-import { L, applyPageTranslations } from './site.i18n.js?v=20261209a';
+import { getLanguage, localizeCatalogItem, syncCanonicalAndHreflang, translateEngineText } from './i18n.js?v=20261212a';
+import { L, applyPageTranslations } from './site.i18n.js?v=20261212a';
 
 applyPageTranslations();
 syncCanonicalAndHreflang();
@@ -106,12 +106,63 @@ const form = $('rfqForm');
 const errorBox = $('rfqError');
 const receipt = $('rfqReceipt');
 let captchaToken = '';
+let turnstileKey = '';
+let turnstileToken = '';
+let turnstileWidget = null;
+let turnstileScript = null;
+
+function loadTurnstile() {
+  turnstileScript ??= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true;
+    s.onload = () => resolve(window.turnstile);
+    s.onerror = () => {
+      turnstileScript = null;
+      s.remove();
+      reject(new Error('turnstile load failed'));
+    };
+    document.head.appendChild(s);
+  });
+  return turnstileScript;
+}
+
+async function mountTurnstile() {
+  const api = await loadTurnstile();
+  turnstileToken = '';
+  if (turnstileWidget === null) {
+    turnstileWidget = api.render($('rfqTurnstile'), {
+      sitekey: turnstileKey,
+      theme: 'dark',
+      language: getLanguage(),
+      callback: (token) => {
+        turnstileToken = token;
+      },
+      'expired-callback': () => {
+        turnstileToken = '';
+      },
+      'error-callback': () => {
+        turnstileToken = '';
+      }
+    });
+  } else {
+    api.reset(turnstileWidget);
+  }
+}
 
 async function refreshCaptcha() {
   $('rfqCaptchaAnswer').value = '';
   try {
     const res = await fetch('/api/rfq', { cache: 'no-store' });
     const data = await res.json().catch(() => ({}));
+    if (res.ok && typeof data?.turnstileSiteKey === 'string' && data.turnstileSiteKey) {
+      turnstileKey = data.turnstileSiteKey;
+      $('rfqCaptchaRow').hidden = true;
+      $('rfqTurnstile').hidden = false;
+      if (await mountTurnstile().then(() => true, () => false)) return;
+      $('rfqTurnstile').hidden = true;
+      $('rfqCaptchaRow').hidden = false;
+    }
     if (res.ok && data?.challenge?.token) {
       captchaToken = data.challenge.token;
       $('captchaQuestion').textContent = data.challenge.questionText;
@@ -173,7 +224,12 @@ form.addEventListener('submit', async (e) => {
   const companyName = $('rfqCompany').value;
   const productCategory = $('rfqCategory').value;
   const captchaAnswer = $('rfqCaptchaAnswer').value.trim();
-  if (!captchaToken || !captchaAnswer) {
+  if (turnstileKey) {
+    if (!turnstileToken) {
+      showError(L('rfq.captchaFailed'));
+      return;
+    }
+  } else if (!captchaToken || !captchaAnswer) {
     showError(L('rfq.captchaFailed'));
     if (!captchaToken) await refreshCaptcha();
     $('rfqCaptchaAnswer').focus();
@@ -207,7 +263,8 @@ form.addEventListener('submit', async (e) => {
       body: JSON.stringify({
         ...rawPayload,
         challengeToken: captchaToken,
-        captchaAnswer
+        captchaAnswer,
+        turnstileToken
       })
     });
     const data = await res.json().catch(() => ({}));
@@ -224,7 +281,8 @@ form.addEventListener('submit', async (e) => {
     receipt.hidden = false;
     receipt.focus();
   } catch {
-    showError(translateEngineText('RFQ storage is not configured.'));
+    showError(L('rfq.networkError'));
+    await refreshCaptcha();
   } finally {
     if (submitBtn) submitBtn.disabled = false;
   }

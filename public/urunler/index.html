@@ -24,6 +24,10 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta property="og:image" content="https://sondaj.11hopem.com/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ürün kataloğu — NMG Sondaj" />
+  <meta name="twitter:description" content="NMG Sondaj ürün kataloğu: DTH çekiç ve bitler, üç konili ve PDC matkaplar, karot takımları, API sondaj tijleri, pompalar ve kimyasallar; her ürünün ölçüleri ve teknik özellikleri." />
+  <meta name="twitter:image" content="https://sondaj.11hopem.com/og-image.png" />
   <script>
     (function () {
       var root = document.documentElement;
@@ -40,20 +44,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/base.css?v=20261210b" />
+  <link rel="stylesheet" href="/base.css?v=20261212a" />
   <link rel="stylesheet" href="/catalog.css?v=20261210b" />
 </head>
 <body>
   <div class="site-bg-video" aria-hidden="true">
-    <video id="siteBgVideo" autoplay muted loop playsinline preload="metadata" disablepictureinpicture poster="/assets/media/bg-production-poster.jpg">
-      <source src="/assets/media/bg-production.mp4" type="video/mp4" />
-    </video>
+    <video id="siteBgVideo" muted loop playsinline preload="none" disablepictureinpicture data-src="/assets/media/bg-production-480.mp4" poster="/assets/media/bg-production-poster-640.jpg"></video>
   </div>
   <a class="skip" href="#ct-main" data-t="skip">İçeriğe geç</a>
   <header class="top">
     <a class="top-mark" href="/" aria-label="NMG Sondaj"><img src="/logo.svg" alt="NMG Sondaj" width="89" height="26" /></a>
     <div class="top-name" data-t="brand.header">NMG Sondaj · Ankara</div>
-    <nav class="sections" aria-label="Bölümler" data-t-attr="aria-label=nav.label">
+    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="sections" data-t-attr="aria-label=nav.menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></button>
+    <nav class="sections" id="sections" aria-label="Bölümler" data-t-attr="aria-label=nav.label">
       <a href="/#gruplar" data-t="nav.groups">Ürün grupları</a>
       <a href="/#videolar" data-t="nav.videos">Videolar</a>
       <a href="/#rehber" data-t="nav.guide">Birim ve kodlar</a>
@@ -62,6 +65,7 @@
       <a href="/#tesis" data-t="nav.plant">Tesis</a>
       <a href="/#teklif-al" data-t="nav.quote">Teklif</a>
       <a href="/#iletisim" data-t="nav.contact">İletişim</a>
+      <a class="nav-phone" href="tel:+903123545824" data-t="contact.hotline">0312 354 58 24</a>
     </nav>
     <nav class="lang lang-switch" aria-label="Dil" data-t-attr="aria-label=nav.lang">
       <a href="?lang=tr" hreflang="tr" data-lang="tr">TR</a>
@@ -107,8 +111,8 @@
     </div>
   </footer>
 
-  <script type="module" src="/theme.js?v=20261210b"></script>
-  <script type="module" src="/site-cms.js?v=20261204g"></script>
-  <script type="module" src="/catalog.js?v=20261211a"></script>
+  <script type="module" src="/theme.js?v=20261212a"></script>
+  <script type="module" src="/site-cms.js?v=20261212a"></script>
+  <script type="module" src="/catalog.js?v=20261212a"></script>
 </body>
 </html>
