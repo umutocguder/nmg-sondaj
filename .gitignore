@@ -43,3 +43,6 @@ __pycache__/
 
 # Wrangler cache
 .wrangler/
+
+# Source documents (local only, 29 MB)
+docs/kaynak-belgeler/
