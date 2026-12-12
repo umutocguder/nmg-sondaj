@@ -50,6 +50,33 @@ export function parseCookies(request) {
 }
 
 /**
+ * Reads a request body as text, returning null when it exceeds maxBytes (declared or streamed).
+ * @param {Request} request
+ * @param {number} maxBytes
+ * @returns {Promise<string | null>}
+ */
+export async function readBodyCapped(request, maxBytes) {
+  const declared = request.headers.get('Content-Length');
+  if (declared !== null && Number(declared) > maxBytes) return null;
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let text = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
+/**
  * Constant-time string comparison using UTF-8 byte lengths.
  * @param {string} a
  * @param {string} b
@@ -212,41 +239,41 @@ export async function hashClientIp(request, salt = 'nmg-rate') {
  * @returns {Promise<{ allowed: boolean, retryAfter: number }>}
  */
 export async function checkRateLimit(db, key, maxAttempts, windowSeconds, lockSeconds, options = {}) {
-  if (!db || typeof db.prepare !== 'function') return { allowed: true, retryAfter: 0 };
+  if (!db || typeof db.prepare !== 'function') return { allowed: false, retryAfter: 60 };
   const nowSec = Math.floor(Date.now() / 1000);
   try {
     if (options.reset) {
       await db.prepare('DELETE FROM login_rate_limits WHERE ip_hash = ?').bind(key).run();
       return { allowed: true, retryAfter: 0 };
     }
-    const row = await db.prepare(
-      'SELECT attempts, first_attempt_at, locked_until FROM login_rate_limits WHERE ip_hash = ?'
-    ).bind(key).first();
-
-    if (row && Number(row.locked_until) > nowSec) {
-      return { allowed: false, retryAfter: Number(row.locked_until) - nowSec };
-    }
-
     if (!options.increment) {
+      const row = await db.prepare(
+        'SELECT attempts, first_attempt_at, locked_until FROM login_rate_limits WHERE ip_hash = ?'
+      ).bind(key).first();
+      if (row && Number(row.locked_until) > nowSec) {
+        return { allowed: false, retryAfter: Number(row.locked_until) - nowSec };
+      }
       return { allowed: true, retryAfter: 0 };
     }
 
-    const windowExpired = !row || (nowSec - Number(row.first_attempt_at)) > windowSeconds;
-    const attempts = windowExpired ? 1 : Number(row.attempts || 0) + 1;
-    const firstAttemptAt = windowExpired ? nowSec : Number(row.first_attempt_at);
-    const lockedUntil = attempts >= maxAttempts ? nowSec + lockSeconds : 0;
-
-    await db.prepare(`
+    const row = await db.prepare(`
       INSERT INTO login_rate_limits (ip_hash, attempts, first_attempt_at, locked_until)
-      VALUES (?, ?, ?, ?)
+      VALUES (?1, 1, ?2, CASE WHEN 1 >= ?3 THEN ?2 + ?4 ELSE 0 END)
       ON CONFLICT(ip_hash) DO UPDATE SET
-        attempts = excluded.attempts,
-        first_attempt_at = excluded.first_attempt_at,
-        locked_until = excluded.locked_until
-    `).bind(key, attempts, firstAttemptAt, lockedUntil).run();
-
+        attempts = CASE WHEN ?2 - first_attempt_at > ?5 THEN 1 ELSE attempts + 1 END,
+        locked_until = CASE
+          WHEN ?2 - first_attempt_at > ?5 THEN CASE WHEN 1 >= ?3 THEN ?2 + ?4 ELSE 0 END
+          WHEN locked_until > ?2 THEN locked_until
+          WHEN attempts + 1 >= ?3 THEN ?2 + ?4
+          ELSE locked_until
+        END,
+        first_attempt_at = CASE WHEN ?2 - first_attempt_at > ?5 THEN ?2 ELSE first_attempt_at END
+      RETURNING attempts, locked_until
+    `).bind(key, nowSec, maxAttempts, lockSeconds, windowSeconds).first();
+    if (!row) return { allowed: false, retryAfter: 60 };
+    const lockedUntil = Number(row.locked_until || 0);
     if (lockedUntil > nowSec) {
-      return { allowed: false, retryAfter: lockSeconds };
+      return { allowed: false, retryAfter: lockedUntil - nowSec };
     }
   } catch (err) {
     console.error('Rate limit DB failure', err);
@@ -352,7 +379,8 @@ export async function logAdminAudit(env, request, action, detail = {}) {
   try {
     const now = new Date().toISOString();
     const country = String(request?.cf?.country || '');
-    const ipHash = request ? await hashClientIp(request, String(env?.SESSION_SECRET || 'nmg-audit')) : '';
+    const auditSecret = getSessionSecret(env);
+    const ipHash = request && auditSecret ? await hashClientIp(request, `${auditSecret}:audit`) : '';
     await env.DB.prepare(`
       INSERT INTO admin_audit_logs (action, actor, country, ip_hash, detail_json, created_at)
       VALUES (?, 'admin', ?, ?, ?, ?)
@@ -408,19 +436,6 @@ export function parseCodeField(rawCode) {
 }
 
 /**
- * Sanitizes a media asset URL to known safe prefixes.
- * @param {unknown} raw
- * @returns {string}
- */
-export function sanitizeMediaUrl(raw) {
-  const s = String(raw ?? '').trim().slice(0, 400);
-  if (s.startsWith('/assets/') || s.startsWith('/api/media/') || s.startsWith('https://')) {
-    return s;
-  }
-  return '';
-}
-
-/**
  * Normalizes product or section video entries into validated bilingual objects.
  * @param {unknown} rawVideos
  * @returns {Array<{ url: string, poster: string, title: { tr: string, en: string } }>}
@@ -431,9 +446,9 @@ export function normalizeProductVideos(rawVideos) {
   for (const item of rawVideos) {
     if (!item) continue;
     const rawUrl = typeof item === 'string' ? item : item.url;
-    const url = sanitizeMediaUrl(rawUrl);
+    const url = sanitizeSafeMediaUrl(rawUrl);
     if (!url) continue;
-    const poster = typeof item === 'object' ? sanitizeMediaUrl(item.poster) : '';
+    const poster = typeof item === 'object' ? sanitizeSafeMediaUrl(item.poster) : '';
     const rawTitle = typeof item === 'object' ? item.title : '';
     let title;
     if (rawTitle && typeof rawTitle === 'object') {
@@ -584,14 +599,10 @@ export function mergeCatalogWithOverrides(baseCatalog, rows = [], categoryRows =
     seenIds.add(base.id);
   }
 
-  // Append newly created products not present in static catalog.json
   const newRows = rows
     .filter((r) => r && r.id && !seenIds.has(r.id) && Number(r.is_deleted) !== 1)
     .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
 
-  for (const row of newRows) {
-    // No op: handled below as single spread to preserve ascending order
-  }
   if (newRows.length) {
     mergedProducts.unshift(...newRows.map(rowToCatalogProduct));
   }

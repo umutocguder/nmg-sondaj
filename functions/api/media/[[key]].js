@@ -34,13 +34,12 @@ export async function onRequestGet(context) {
   }
 
   const rangeHeader = context.request?.headers?.get('Range') || '';
-  const isThumb = /-t\.[a-z0-9]+$/i.test(objectKey);
+  const isDerived = /-[tm]\.[a-z0-9]+$/i.test(objectKey);
   let obj = rangeHeader
     ? await env.MEDIA_BUCKET.get(objectKey, { range: context.request.headers })
     : await env.MEDIA_BUCKET.get(objectKey);
-  // photos uploaded before thumbnails existed have no "-t" object: serve the photo itself
-  if (!obj && isThumb) {
-    obj = await env.MEDIA_BUCKET.get(objectKey.replace(/-t(\.[a-z0-9]+)$/i, '$1'));
+  if (!obj && isDerived) {
+    obj = await env.MEDIA_BUCKET.get(objectKey.replace(/-[tm](\.[a-z0-9]+)$/i, '$1'));
   }
   if (!obj) {
     return new Response('Not found.', { status: 404 });

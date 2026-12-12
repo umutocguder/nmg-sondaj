@@ -16,6 +16,7 @@ import {
   imageInfo,
   mergeCatalogWithOverrides,
   parseCodeField,
+  readBodyCapped,
   serializeCodeField,
   signSessionToken,
   slugify,
@@ -60,6 +61,34 @@ function withAdminSession(db) {
       }
       return db.prepare(sql);
     }
+  };
+}
+
+function applyLoginRateUpsert(rates, args) {
+  const prev = rates.get(args[0]);
+  const attempts = (prev?.attempts || 0) + 1;
+  const lockedUntil = attempts >= args[2] ? args[1] + args[3] : (prev?.locked_until || 0);
+  rates.set(args[0], { attempts, locked_until: lockedUntil });
+  return { attempts, locked_until: lockedUntil };
+}
+
+function rateLimitDb(rates = new Map()) {
+  return {
+    prepare: (sql) => ({
+      bind: (...args) => ({
+        first: async () => {
+          if (sql.includes('INSERT INTO login_rate_limits')) return applyLoginRateUpsert(rates, args);
+          if (sql.includes('FROM login_rate_limits')) return rates.get(args[0]) || null;
+          return null;
+        },
+        run: async () => {
+          if (sql.includes('DELETE FROM login_rate_limits')) rates.delete(args[0]);
+          return { success: true, meta: { changes: 1 } };
+        }
+      }),
+      all: async () => ({ results: [] }),
+      run: async () => ({ success: true, meta: { changes: 1 } })
+    })
   };
 }
 
@@ -117,7 +146,7 @@ test('Admin login endpoint enforces fail-closed config and issues HttpOnly cooki
       headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
       body: JSON.stringify({ password: 'wrong' })
     }),
-    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret },
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: rateLimitDb() },
     waitUntil: () => {}
   });
   assert.equal(badRes.status, 401);
@@ -128,7 +157,7 @@ test('Admin login endpoint enforces fail-closed config and issues HttpOnly cooki
       headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
       body: JSON.stringify({ password: 'correct-password-123' })
     }),
-    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret },
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: rateLimitDb() },
     waitUntil: () => {}
   });
   assert.equal(okRes.status, 200);
@@ -679,9 +708,8 @@ test('Media upload stores only real images within the size limits, with the thum
   assert.equal((await upload([['file', 'fake.svg', 'image/webp']])).status, 400);
   // over the pixel limit
   const big = await upload([['file', 'big.png', 'image/png', (() => { const b = FIX('img-640x480.png').slice(); new DataView(b.buffer).setUint32(16, 4000); return b; })()]]);
-  assert.equal(big.status, 400);
-  // a thumbnail larger than 600 px is refused
-  assert.equal((await upload([['file', 'img-640x480.webp', 'image/webp'], ['thumb', 'img-640x480.png', 'image/png']])).status, 400);
+  assert.equal(big.status, 422);
+  assert.equal((await upload([['file', 'img-640x480.webp', 'image/webp'], ['thumb', 'img-640x480.png', 'image/png']])).status, 422);
   // a real JPEG declared as WebP is stored as JPEG, thumbnail next to it with "-t"
   const ok = await upload([['file', 'img-640x480.jpg', 'image/webp'], ['thumb', 'img-300x200-alpha.webp', 'image/webp']]);
   assert.equal(ok.status, 200);
@@ -851,7 +879,7 @@ test('Admin background video and blur CMS config updates, clamps, serves publicl
   assert.equal(clamped.status, 200);
   const pub = await (await publicSiteConfigGet({ env: { DB: cmsDb } })).json();
   assert.equal(pub.bgVideo.enabled, false);
-  assert.equal(pub.bgVideo.url, '/assets/media/bg-production.mp4');
+  assert.equal(pub.bgVideo.url, '/assets/media/bg-production-480.mp4');
   assert.equal(pub.bgVideo.blurPx, 30);
 
   const reset = await siteConfigPost({
@@ -867,8 +895,8 @@ test('Admin background video and blur CMS config updates, clamps, serves publicl
   const pubReset = await (await publicSiteConfigGet({ env: { DB: cmsDb } })).json();
   assert.deepEqual(pubReset.bgVideo, {
     enabled: true,
-    url: '/assets/media/bg-production.mp4',
-    poster: '/assets/media/bg-production-poster.jpg',
+    url: '/assets/media/bg-production-480.mp4',
+    poster: '/assets/media/bg-production-poster-640.jpg',
     blurPx: 7
   });
 });
@@ -920,7 +948,10 @@ test('Admin media DELETE calls R2 delete with individual string keys and removes
   assert.deepEqual(deletedKeys, [
     'products/videolar/clip.mp4',
     'products/videolar/clip-t.mp4',
-    'products/videolar/clip-poster.webp'
+    'products/videolar/clip-m.mp4',
+    'products/videolar/clip-poster.webp',
+    'products/videolar/clip-poster.jpg',
+    'products/videolar/clip-poster.png'
   ]);
   assert.ok(dbStatements.some((s) => s.sql.includes('DELETE FROM media_assets')));
 });
@@ -937,6 +968,7 @@ test('Security hardening: Origin CSRF check, HTTPS enforcement, rate limit, and 
           return {
             first: async () => {
               if (sql.includes('FROM admin_sessions')) return sessions.get(args[0]) ? { sid: args[0] } : null;
+              if (sql.includes('INSERT INTO login_rate_limits')) return applyLoginRateUpsert(rates, args);
               if (sql.includes('FROM login_rate_limits')) return rates.get(args[0]) || null;
               return null;
             },
@@ -1077,7 +1109,7 @@ test('Correctness & XSS fixes: RFQ flow, product EN/related preservation, duplic
       headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
       body: JSON.stringify({ password: 'x'.repeat(5000) })
     }),
-    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret }
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: rateLimitDb() }
   });
   assert.equal(bigLogin.status, 413);
 
@@ -1103,6 +1135,7 @@ test('Correctness & XSS fixes: RFQ flow, product EN/related preservation, duplic
   // 4. Category delete guard (409 when products exist), media 409 guard, duplicate create 409, base hard-delete 400, related preservation, RFQ D1 persistence
   const rfqRows = [];
   const nonceSet = new Set();
+  const rates = new Map();
   const baseCatalog = {
     cats: [{ id: 'tricone', name: { tr: 'Tricone' }, cols: [], count: 1 }],
     products: [{ id: 'base-1', cat: 'tricone', name: { tr: 'Base 1', en: 'Base 1 EN' }, imgs: [], related: ['other-1'] }]
@@ -1115,7 +1148,7 @@ test('Correctness & XSS fixes: RFQ flow, product EN/related preservation, duplic
           return {
             first: async () => {
               if (sql.includes('FROM catalog_products WHERE id = ?')) return { id: 'base-1', related_json: '["other-1"]' };
-              if (sql.includes('FROM login_rate_limits')) return nonceSet.has(args[0]) ? { ip_hash: args[0] } : null;
+              if (sql.includes('INSERT INTO login_rate_limits')) return applyLoginRateUpsert(rates, args);
               return null;
             },
             all: async () => {
@@ -1125,7 +1158,11 @@ test('Correctness & XSS fixes: RFQ flow, product EN/related preservation, duplic
             run: async () => {
               if (sql.includes('INSERT INTO catalog_products')) savedRelatedJson = args[11];
               if (sql.includes('UPDATE catalog_products SET is_deleted = 0')) return { meta: { changes: 0 } };
-              if (sql.includes('INSERT INTO login_rate_limits') && String(args[0]).startsWith('nonce:')) nonceSet.add(args[0]);
+              if (sql.includes('INSERT OR IGNORE INTO login_rate_limits')) {
+                const fresh = !nonceSet.has(args[0]);
+                nonceSet.add(args[0]);
+                return { meta: { changes: fresh ? 1 : 0 } };
+              }
               if (sql.includes('INSERT INTO rfq_requests')) {
                 rfqRows.push({ id: rfqRows.length + 1, rfq_code: args[0], full_name: args[1], email: args[3], status: 'PENDING_ENGINEERING_REVIEW' });
               }
@@ -1404,4 +1441,183 @@ test('requireAdmin rejects signed tokens that are not live admin sessions', asyn
   const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
   const res = await requireAdmin({ request: new Request('https://sondaj.11hopem.com/x', { headers: { Cookie: `nmg_admin=${token}` } }), env: noDb });
   assert.equal(res.response.status, 503);
+});
+
+test('RFQ security fails closed without a secret and RFQ challenge tokens never work as admin cookies', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const origin = 'https://sondaj.11hopem.com';
+  assert.equal((await rfqGet({ env: {} })).status, 503);
+  const noSecretPost = await rfqPost({
+    request: new Request(`${origin}/api/rfq`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: '{}' }),
+    env: { DB: withAdminSession(rateLimitDb()) }
+  });
+  assert.equal(noSecretPost.status, 503);
+
+  const chData = await (await rfqGet({ env: { SESSION_SECRET: secret } })).json();
+  const rfqToken = chData.challenge.token;
+  assert.notEqual(await verifySessionToken(rfqToken, `${secret}:rfq-challenge`), null);
+  assert.equal(await verifySessionToken(rfqToken, secret), null);
+  const adminRes = await adminRfqGet({
+    request: new Request(`${origin}/api/admin/rfq`, { headers: { Cookie: `nmg_admin=${encodeURIComponent(rfqToken)}` } }),
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: withAdminSession(rateLimitDb()) }
+  });
+  assert.equal(adminRes.status, 401);
+});
+
+test('RFQ challenge nonce is single-use: a replayed submission is rejected', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const rfqRows = [];
+  const rates = new Map();
+  const nonces = new Set();
+  const db = {
+    prepare: (sql) => ({
+      bind: (...args) => ({
+        first: async () => (sql.includes('INSERT INTO login_rate_limits') ? applyLoginRateUpsert(rates, args) : null),
+        run: async () => {
+          if (sql.includes('INSERT OR IGNORE INTO login_rate_limits')) {
+            const fresh = !nonces.has(args[0]);
+            nonces.add(args[0]);
+            return { meta: { changes: fresh ? 1 : 0 } };
+          }
+          if (sql.includes('INSERT INTO rfq_requests')) rfqRows.push({ rfq_code: args[0] });
+          return { success: true, meta: { changes: 1 } };
+        }
+      }),
+      all: async () => ({ results: [] }),
+      run: async () => ({ success: true, meta: { changes: 1 } })
+    })
+  };
+  const env = { SESSION_SECRET: secret, DB: db };
+  const ch = await (await rfqGet({ env })).json();
+  const [a, , b] = ch.challenge.questionText.split(' ');
+  const body = JSON.stringify({
+    full_name: 'Ayşe Yılmaz',
+    email: 'ayse@example.com',
+    phone: '05321112233',
+    kvkk_consent: true,
+    challengeToken: ch.challenge.token,
+    captchaAnswer: String(Number(a) + Number(b))
+  });
+  const post = () => rfqPost({
+    request: new Request('https://sondaj.11hopem.com/api/rfq', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' }, body }),
+    env
+  });
+  assert.equal((await post()).status, 201);
+  assert.equal((await post()).status, 400);
+  assert.equal(rfqRows.length, 1);
+});
+
+test('RFQ rejects bodies over the cap with 413 and readBodyCapped enforces the streamed limit', async () => {
+  const url = 'https://sondaj.11hopem.com/api/rfq';
+  const res = await rfqPost({
+    request: new Request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' }, body: JSON.stringify({ project_notes: 'x'.repeat(20 * 1024) }) }),
+    env: { SESSION_SECRET: 'test-hmac-secret-nmg-2026', DB: withAdminSession(rateLimitDb()) }
+  });
+  assert.equal(res.status, 413);
+  assert.equal(await readBodyCapped(new Request(url, { method: 'POST', body: 'x'.repeat(2048) }), 1024), null);
+  assert.equal(await readBodyCapped(new Request(url, { method: 'POST', body: '{"a":1}' }), 1024), '{"a":1}');
+});
+
+test('Product image captions stay aligned with their photos after filtering and de-duplication', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
+  const baseCatalog = { cats: [{ id: 'tricone', name: { tr: 'Tricone' }, cols: [], count: 0 }], products: [] };
+  let saved = null;
+  const db = {
+    prepare: () => ({
+      bind: (...args) => ({
+        first: async () => null,
+        run: async () => {
+          if (args.length > 10) saved = args;
+          return { success: true, meta: { changes: 1 } };
+        }
+      }),
+      all: async () => ({ results: [] })
+    })
+  };
+  const res = await productsPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
+      body: JSON.stringify({
+        cat: 'tricone',
+        nameTr: 'Captioned',
+        imgs: ['/assets/a.webp', 'javascript:alert(1)', '/assets/a.webp', '/assets/b.webp'],
+        caps: ['A', 'SKIPPED', 'A-dup', { tr: 'B', en: 'B EN' }]
+      })
+    }),
+    env: {
+      ADMIN_PASSWORD: 'correct-password-123',
+      SESSION_SECRET: secret,
+      DB: withAdminSession(db),
+      ASSETS: { fetch: async () => new Response(JSON.stringify(baseCatalog), { status: 200 }) }
+    }
+  });
+  assert.equal(res.status, 200);
+  assert.deepEqual(JSON.parse(saved[9]), ['/assets/a.webp', '/assets/b.webp']);
+  assert.deepEqual(JSON.parse(saved[10]), [{ tr: 'A', en: 'A' }, { tr: 'B', en: 'B EN' }]);
+});
+
+test('Hard delete of a missing custom product returns 404 and login fails closed without a DB binding', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
+  const db = {
+    prepare: () => ({
+      bind: () => ({
+        first: async () => null,
+        run: async () => ({ success: true, meta: { changes: 0 } })
+      }),
+      all: async () => ({ results: [] })
+    })
+  };
+  const delRes = await productsDelete({
+    request: new Request('https://sondaj.11hopem.com/api/admin/products?id=ghost&hard=1', {
+      method: 'DELETE',
+      headers: { Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` }
+    }),
+    env: {
+      ADMIN_PASSWORD: 'correct-password-123',
+      SESSION_SECRET: secret,
+      DB: withAdminSession(db),
+      ASSETS: { fetch: async () => new Response(JSON.stringify({ cats: [], products: [] }), { status: 200 }) }
+    }
+  });
+  assert.equal(delRes.status, 404);
+
+  const noDbLogin = await loginPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
+      body: JSON.stringify({ password: 'correct-password-123' })
+    }),
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret }
+  });
+  assert.equal(noDbLogin.status, 503);
+});
+
+test('Public site-config is cacheable for every success response while admin responses stay no-store', async () => {
+  const cacheFor = async (env) => (await publicSiteConfigGet({ env })).headers.get('Cache-Control');
+  assert.equal(await cacheFor({}), 'public, max-age=60');
+  const dbOk = { prepare: () => ({ all: async () => ({ results: [] }) }) };
+  assert.equal(await cacheFor({ DB: dbOk }), 'public, max-age=60');
+  const dbDown = { prepare: () => { throw new Error('d1 down'); } };
+  assert.equal(await cacheFor({ DB: dbDown }), 'no-store');
+});
+
+test('Login counts only failed passwords: a correct password passes before the fifth failure, and the fifth failure locks', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const env = { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: rateLimitDb() };
+  const attempt = (password) => loginPost({
+    request: new Request('https://sondaj.11hopem.com/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com' },
+      body: JSON.stringify({ password })
+    }),
+    env
+  });
+  for (let i = 0; i < 4; i += 1) assert.equal((await attempt('wrong')).status, 401);
+  assert.equal((await attempt('correct-password-123')).status, 200);
+  for (let i = 0; i < 4; i += 1) assert.equal((await attempt('wrong')).status, 401);
+  assert.equal((await attempt('wrong')).status, 429);
+  assert.equal((await attempt('correct-password-123')).status, 429);
 });

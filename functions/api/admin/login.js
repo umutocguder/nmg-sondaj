@@ -12,6 +12,7 @@ import {
   hashClientIp,
   jsonResponse,
   logAdminAudit,
+  readBodyCapped,
   signSessionToken,
   timingSafeEqual
 } from '../../_lib/adminUtils.js';
@@ -42,22 +43,13 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Admin password or session secret is not configured on server.' }, 503);
   }
 
-  if (env?.DB) {
-    await ensureCmsSchema(env.DB);
+  if (!env?.DB || typeof env.DB.prepare !== 'function') {
+    return jsonResponse({ ok: false, error: 'Login storage is not configured.' }, 503);
   }
-  const ipHash = await hashClientIp(request, secret);
-  const rateKey = `login:${ipHash}`;
-  const preCheck = await checkRateLimit(env?.DB, rateKey, LOGIN_MAX_FAILS, LOGIN_WINDOW_SEC, LOGIN_LOCK_SEC);
-  if (!preCheck.allowed) {
-    return jsonResponse(
-      { ok: false, error: 'Too many login attempts. Please wait 15 minutes.' },
-      429,
-      { 'Retry-After': String(preCheck.retryAfter) }
-    );
-  }
+  await ensureCmsSchema(env.DB);
 
-  const rawBody = await request.text();
-  if (rawBody.length > 4096) {
+  const rawBody = await readBodyCapped(request, 4096);
+  if (rawBody === null) {
     return jsonResponse({ ok: false, error: 'Request payload is too large.' }, 413);
   }
   let body = {};
@@ -67,21 +59,32 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Invalid JSON payload.' }, 400);
   }
 
+  const ipHash = await hashClientIp(request, secret);
+  const rateKey = `login:${ipHash}`;
+  const attempt = await checkRateLimit(env.DB, rateKey, LOGIN_MAX_FAILS, LOGIN_WINDOW_SEC, LOGIN_LOCK_SEC);
+  if (!attempt.allowed) {
+    return jsonResponse(
+      { ok: false, error: 'Too many login attempts. Please wait 15 minutes.' },
+      429,
+      { 'Retry-After': String(attempt.retryAfter) }
+    );
+  }
+
   const candidate = String(body?.password || '');
   if (!candidate || !timingSafeEqual(candidate, expected)) {
-    const postCheck = await checkRateLimit(env?.DB, rateKey, LOGIN_MAX_FAILS, LOGIN_WINDOW_SEC, LOGIN_LOCK_SEC, { increment: true });
+    const failed = await checkRateLimit(env.DB, rateKey, LOGIN_MAX_FAILS, LOGIN_WINDOW_SEC, LOGIN_LOCK_SEC, { increment: true });
     await logAdminAudit(env, request, 'admin_login_failed', { path: '/api/admin/login' });
-    if (!postCheck.allowed) {
+    if (!failed.allowed) {
       return jsonResponse(
         { ok: false, error: 'Too many login attempts. Please wait 15 minutes.' },
         429,
-        { 'Retry-After': String(postCheck.retryAfter) }
+        { 'Retry-After': String(failed.retryAfter) }
       );
     }
     return jsonResponse({ ok: false, error: 'Invalid credentials.' }, 401);
   }
 
-  await checkRateLimit(env?.DB, rateKey, LOGIN_MAX_FAILS, LOGIN_WINDOW_SEC, LOGIN_LOCK_SEC, { reset: true });
+  await checkRateLimit(env.DB, rateKey, LOGIN_MAX_FAILS, LOGIN_WINDOW_SEC, LOGIN_LOCK_SEC, { reset: true });
 
   const sid = crypto.randomUUID();
   const nowSec = Math.floor(Date.now() / 1000);
@@ -91,8 +94,9 @@ export async function onRequestPost(context) {
       await env.DB.prepare(
         'INSERT INTO admin_sessions (sid, expires_at, created_at) VALUES (?, ?, ?)'
       ).bind(sid, nowSec + SESSION_TTL_SEC, new Date().toISOString()).run();
-    } catch {
-      // Allow tests whose mock DB does not track admin_sessions
+    } catch (err) {
+      console.error('Admin session insert failed', err);
+      return jsonResponse({ ok: false, error: 'Session storage unavailable.' }, 503);
     }
   }
 
