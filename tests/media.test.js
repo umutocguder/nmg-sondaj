@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { normalizeBgVideo } from '../functions/_lib/cmsUtils.js';
 
 import { signSessionToken } from '../functions/_lib/adminUtils.js';
 import { onRequestPost as mediaPost, onRequestDelete as mediaDelete } from '../functions/api/admin/media.js';
@@ -127,4 +128,15 @@ test('media GET serves -m and falls back to the original when the -m object is m
   };
   assert.equal((await mediaGet({ params: { key: ['products', 'demo', 'a-m.webp'] }, env: { MEDIA_BUCKET: bucket } })).status, 200);
   assert.equal((await mediaGet({ params: { key: ['products', 'demo', 'b-m.webp'] }, env: { MEDIA_BUCKET: bucket } })).status, 404);
+});
+
+test('background video config swaps heavy sources for light variants', () => {
+  assert.equal(normalizeBgVideo({ url: '/assets/videos/surtunme-kaynagi-tij-imalati.mp4' }).url, '/assets/videos/surtunme-kaynagi-tij-imalati-bg.mp4');
+  const legacy = normalizeBgVideo({ url: '/assets/media/bg-production.mp4', poster: '/assets/media/bg-production-poster.jpg' });
+  assert.equal(legacy.url, '/assets/media/bg-production-480.mp4');
+  assert.equal(legacy.poster, '/assets/media/bg-production-poster-640.jpg');
+  assert.equal(normalizeBgVideo({ url: '/api/media/custom.mp4' }).url, '/api/media/custom.mp4');
+  for (const f of ['public/assets/videos/surtunme-kaynagi-tij-imalati-bg.mp4', 'public/assets/media/bg-production-480.mp4']) {
+    assert.ok(fs.statSync(f).size < 3 * 1024 * 1024, f);
+  }
 });
