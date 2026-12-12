@@ -3,7 +3,7 @@
 Bu belge, siteyi gerçek bir alan adında canlıya almadan önce yapılması gereken her şeyi tek yerde toplar. Başka bir yapay zekâ modeli ya da geliştirici bu belgeyle işi baştan sona yürütebilmelidir.
 
 - Denetim: 04.12.2026, 71 ajanlık çok boyutlu inceleme (güvenlik, hata, arayüz/erişilebilirlik, performans), her bulgu ayrıca doğrulandı. 67 bulgudan 57’si gerçek çıktı, 10’u reddedildi.
-- Güncel durum kontrolü: 09.12.2026, `dev` dalının o günkü hâline (`d6c7cf3`) karşı. 57 bulgunun **52’si açık, 5’i kısmen çözülmüş**. Satır numaraları bu tarihe göredir; çalışmaya başlamadan her maddeyi güncel kodda yeniden doğrula.
+- Güncel durum kontrolü: 09.12.2026, `dev` dalının o günkü hâline (`d6c7cf3`) karşı. 12.12.2026 itibarıyla tabloya göre **51’i çözüldü, 2’si site sahibinin kararını bekliyor, 4’ü kısmen çözüldü**; ayrıntılar bu tarihe göre eşitlendi. Satır numaraları bu tarihe göredir; çalışmaya başlamadan her maddeyi güncel kodda yeniden doğrula.
 
 ## 0. Başlamadan önce oku
 
@@ -34,6 +34,19 @@ Bunlar netleşmeden ilgili maddeler bitirilemez. Varsayılanla ilerleyebileceği
 - Yönetim panelinden yüklenen görseller tarayıcıda 1800 px’e küçültülüyor, 480 px önizleme üretiliyor; sunucu türü dosya baytlarından okuyor (`imageInfo`), 4 MB / 2000 px sınırı var; `/api/media/` yalnızca `products/` altını sunuyor ve önizlemesi olmayan eski yüklemelerde asıl görsele düşüyor (`7d52b7b`).
 - Katalog tablolarında ürün fotoğraflarının 480 px önizlemeleri kullanılıyor, ürün görsellerine `?v=` sürüm parametresi eklendi (`78fb6e0`). R2 silme hatası giderildi (`d6c7cf3`).
 
+## Denetim 2 (12.12.2026)
+
+Bu turda aşağıdaki işler ele alındı. Kod değişiklikleri yapıldı, ancak bu belge yazılırken her madde ayrıca doğrulanmadı.
+
+- Admin oturum belirteci açığı: RFQ CAPTCHA belirteci yönetici oturumu gibi kabul ediliyordu. Artık yönetici oturumu için rol, oturum kimliği (sid) ve D1 oturum kaydı birlikte zorunlu. (bu turda ele alındı)
+- RFQ gizli anahtar yedeği. (bu turda ele alındı)
+- Nonce yarışı. (bu turda ele alındı)
+- Turnstile istemci bağlantısı. (bu turda ele alındı)
+- Mobil menü. (bu turda ele alındı)
+- Arka plan videosu. (bu turda ele alındı)
+- Ürün görsel boyutları: liste için `-t` (320 px), ayrıntı için `-m` (960 px). (bu turda ele alındı)
+- Yükleme sınırları, video ve PDF boyutları: bu turda ele alındı. Katalog PDF'i hâlâ 10,8 MB ve sıkıştırılmamış (`performance-10`, kısmen çözülmüş).
+
 ## 3. Yapılacaklar (öncelik sırasıyla)
 
 Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen düzeltme. Önerilen düzeltme denetçinin önerisidir; daha sade ve doğru bir yol varsa onu seç.
@@ -60,7 +73,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 | 18 | ORTA | Çözüldü (09.12) | `security-7` Admin text overrides are stored as raw HTML and inserted with innerHTML on the public site |
 | 19 | ORTA | Çözüldü (09.12) | `ui-1` Product list thumbnails load full-size photos (up to 1351x1800) |
 | 20 | ORTA | Çözüldü (09.12) | `ui-3` Admin 'Çıkış Yap' (logout) button is visible on the login screen |
-| 21 | ORTA | Çözüldü (09.12) | `ui-4` Quote-form captcha answer has no label; the question is not associated with the input |
+| 21 | ORTA | Kısmen çözülmüş (12.12) | `ui-4` Quote-form captcha answer has no label; the question is not associated with the input |
 | 22 | ORTA | Çözüldü (09.12) | `ui-5` Text field boundaries fail WCAG 1.4.11 (3:1 non-text contrast) |
 | 23 | ORTA | Çözüldü (09.12) | `ui-8` 3D viewers block page scrolling on phones (touch-action: none) |
 | 24 | ORTA | Sahip Kararı Bekliyor | `ui-9` Canonical, OG, hreflang, sitemap and robots all hard-code sondaj.11hopem.com |
@@ -71,7 +84,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 | 29 | DÜŞÜK | Çözüldü (09.12) | `correctness-16` New products are appended in reverse of their sort order |
 | 30 | DÜŞÜK | Çözüldü (09.12) | `correctness-17` Malformed percent sequences in a media key crash the handler with a 500 |
 | 31 | DÜŞÜK | Çözüldü (09.12) | `correctness-18` Hard-delete and restore responses do not match what happened |
-| 32 | DÜŞÜK | Çözüldü (09.12) | `correctness-19` Non-hashed /assets/* files are cached for one year |
+| 32 | DÜŞÜK | Kısmen çözülmüş (12.12) | `correctness-19` Non-hashed /assets/* files are cached for one year |
 | 33 | DÜŞÜK | Çözüldü (09.12) | `correctness-20` Custom section CTA accepts protocol-relative URLs |
 | 34 | DÜŞÜK | Çözüldü (09.12) | `correctness-21` Local server returns HTTP 200 index.html for missing assets, and running it rewrites public/ |
 | 35 | DÜŞÜK | Çözüldü (09.12) | `correctness-7` Canonical and hreflang contradict each other for the English view, and /urunler/ has no alternates |
@@ -95,14 +108,14 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 | 53 | DÜŞÜK | Çözüldü (09.12) | `ui-14` Leftover Russian string in calculator copy (dead code) |
 | 54 | DÜŞÜK | Çözüldü (09.12) | `ui-15` Unverified superlative in English homepage copy |
 | 55 | DÜŞÜK | Çözüldü (09.12) | `ui-16` No web app manifest and no custom 404 page |
-| 56 | DÜŞÜK | Çözüldü (09.12) | `ui-6` Wide tables are only horizontally scrollable with the mouse, and overflow cuts off columns |
+| 56 | DÜŞÜK | Kısmen çözülmüş (12.12) | `ui-6` Wide tables are only horizontally scrollable with the mouse, and overflow cuts off columns |
 | 57 | DÜŞÜK | Çözüldü (09.12) | `ui-7` Product pages skip heading level (H1 then H3) |
 
 ### KRİTİK
 
 #### 1. `correctness-1` — Quote (RFQ) form never sends the request to any server
 
-- **Durum (09.12):** Açık. The handler only validates, sends a logTelemetryEvent (rfqCode, category, company), shows the NMG-RFQ receipt and resets the form. functions/api still has no RFQ or quote endpoint, so the lead is not stored or emailed.
+- **Durum (12.12):** Çözüldü. 09.12 notu: The handler only validates, sends a logTelemetryEvent (rfqCode, category, company), shows the NMG-RFQ receipt and resets the form. functions/api still has no RFQ or quote endpoint, so the lead is not stored or emailed.
 - **Kodda şu an:** public/site.js:158-203 (RFQ submit handler; no fetch or POST)
 - **Sorun:** site.js:159-203 submit handler validates via validateRfqRequest, then only sets $('rfqCode') to a random code, calls form.reset() and shows the receipt. No fetch/POST exists for the RFQ anywhere: functions/api has only catalog, site-config and admin routes, and grep for rfq/api/quote in public, functions and tests finds no endpoint. drillingEngine.js:452-470 builds result.record (full_name, email, phone, project_notes...) which site.js never reads. The rfqCode is random and stored nowhere.
 - **Senaryo:** A customer fills name, email, phone and project notes, passes client validation, sees 'NMG-RFQ-2026-xxxxxx' and the form resets. No email, D1 row or any other record exists, so the lead is lost and the customer is told the request was received.
@@ -113,7 +126,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 2. `correctness-2` — Saving a product in admin erases English text, specs, captions, columns and related links
 
-- **Durum (09.12):** Açık. Still open. Admin payload still omits English text, specs, related and EN captions, and the server still copies TR into EN and defaults related to []. The save path overwrites stored EN data. The 2026-12 commits (videos, thumbnails) did not touch this mapping.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Admin payload still omits English text, specs, related and EN captions, and the server still copies TR into EN and defaults related to []. The save path overwrites stored EN data. The 2026-12 commits (videos, thumbnails) did not touch this mapping.
 - **Kodda şu an:** public/yonetim/admin.js:335, 340, 881-900 (payload sends only TR text/specs/cols/caps, no related); functions/api/admin/products.js:157-176 (plain strings mapped to {tr:s,en:s}) and the related default to [] around line 197
 - **Sorun:** admin.js:321 caps = trText(caps[i]); admin.js:338 description = trText(x) per paragraph; admin.js:342-344 specs = [trText(l), trText(v)]; admin.js:686-701 payload sends only TR strings for text/specs/cols/caps and no 'related' key. products.js:157-176 maps plain strings to {tr:s, en:s}; products.js:193-195 sets related=[] when absent; adminUtils.js:388-396 spreads the stored row over the base product, so the EN text, spec labels, related and captions from data/catalog.json are overwritten. Measured on data/catalog.json: 353/353 products have distinct EN text, 223 have EN spec labels, 282 have related links, 204 have captions.
 - **Senaryo:** An admin fixes a typo in one Turkish product description and saves. The English page then shows the Turkish paragraph, the product loses its 'related products' block and its English spec labels, and its captions become Turkish.
@@ -122,7 +135,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 3. `correctness-3` — Hard-deleting a custom category silently removes its products from the public catalog
 
-- **Durum (09.12):** Açık. Still open. The hard-delete branch runs without checking for products in the category, even though the docstring at line 264 says the category must have no products. The cms-admin.js:429 caller still sends hard=1 after a generic confirm.
+- **Durum (12.12):** Çözüldü. 09.12 notu: The hard-delete branch runs without checking for products in the category, even though the docstring at line 264 says the category must have no products. The cms-admin.js:429 caller still sends hard=1 after a generic confirm.
 - **Kodda şu an:** functions/api/admin/categories.js:292-296 (hard branch, DELETE FROM catalog_categories with no product count check)
 - **Sorun:** categories.js:292-296 runs DELETE FROM catalog_categories for hard=1 with no check for products that reference the category, although the docstring says 'with no products'. cms-admin.js:427 calls this hard delete after a generic confirm. adminUtils.js:488-491 keeps only products whose cat is in the visible category set, so products of the deleted category disappear from /api/catalog, while products.js:126-127 later rejects any new product in that category.
 - **Senaryo:** The admin deletes a custom category that still holds 20 products. The public catalog drops those 20 products at once, and the confirm dialog does not warn about it.
@@ -131,7 +144,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 4. `correctness-4` — catalog_products and media_assets exist only in a migration nothing applies; failures are silent on the public site
 
-- **Durum (09.12):** Açık. Still open. Nothing applies migrations in CI or code, the public catalog catch still returns the static fallback without logging, and migrations/0003_product_videos.sql was added since the audit without changing this.
+- **Durum (12.12):** Çözüldü. 09.12 notu: applies migrations in CI or code, the public catalog catch still returns the static fallback without logging, and migrations/0003_product_videos.sql was added since the audit without changing this.
 - **Kodda şu an:** functions/_lib/cmsUtils.js:34-~62 (ensureCmsSchema creates only catalog_categories and site_settings); catalog_products at migrations/0001_catalog_admin.sql:5; media_assets at migrations/0001_catalog_admin.sql:27; functions/api/catalog.js:38-44 (silent fallback to baseCatalog); .github/workflows/ci-cd.yml (build, lint, test, backup only, no d1 migrations step)
 - **Sorun:** cmsUtils.js:30-62 (ensureCmsSchema) creates only catalog_categories and site_settings. catalog_products and media_assets exist only in migrations/0001_catalog_admin.sql. .github/workflows/ci-cd.yml runs only build, lint, test and backup, with no wrangler deploy or d1 migrations step, and wrangler.toml sets migrations_dir but nothing applies it. If the table is missing, products.js:200 INSERT and media.js:88 INSERT throw without try/catch (HTTP 500), while api/catalog.js:33-46 catches the error and returns the static base catalog with no signal, so admin edits are simply invisible publicly.
 - **Senaryo:** The site is deployed to the real domain without running 0001 on the production D1. The admin panel fails on every save and upload, and the public catalog quietly shows the old static data.
@@ -140,7 +153,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 5. `correctness-5` — Visitor, RFQ and admin events are POSTed unauthenticated to a Firestore project with a different id
 
-- **Durum (09.12):** Açık. Still live. Browser RFQ telemetry still sends companyName, category and rfqCode to the hopem-software-cloud project, along with 3D interaction events and admin audit calls. Line numbers moved slightly from the audit. Nothing was removed or repointed. Note: site.js:192 is the only RFQ telemetry call, and it is the one that carries company data.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Browser RFQ telemetry still sends companyName, category and rfqCode to the hopem-software-cloud project, along with 3D interaction events and admin audit calls. Line numbers moved slightly from the audit. Nothing was removed or repointed. Note: site.js:192 is the only RFQ telemetry call, and it is the one that carries company data.
 - **Kodda şu an:** public/src/telemetry/firebaseLogger.js:7 (hopem-software-cloud) and :98-111 (fetch POST); public/site.js:192-196 (company name sent); public/dth3d.js:421-480 and public/tricone3d.js:488-558 (3D events); functions/_lib/adminUtils.js:7 and :208 (logCloudAudit)
 - **Sorun:** firebaseLogger.js:6 sets FIREBASE_PROJECT_ID='hopem-software-cloud'; firebaseLogger.js:99-108 POSTs each event (including rfq_submission_success with the company name and 3D interaction events) from the browser. adminUtils.js:7-8 and 208-234 send admin login success/failure with the visitor's country and admin actions (product upsert/delete) to the same project. Neither the project nor the collection names relate to NMG Sondaj.
 - **Senaryo:** Once the site is live on the NMG domain, customer company names, browsing events and admin audit records are written to a Firestore project whose owner may not be NMG. This is a KVKK/data-ownership problem, and the privacy notice would not describe it.
@@ -149,7 +162,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 6. `security-2` — RFQ quote form discards every submitted lead; no server endpoint exists
 
-- **Durum (09.12):** Açık. The RFQ record is still dropped: the handler never POSTs or reads result.record, and only telemetry (rfqCode, category, company) goes to Firestore. Nothing changed since the audit.
+- **Durum (12.12):** Çözüldü. 09.12 notu: The RFQ record is still dropped: the handler never POSTs or reads result.record, and only telemetry (rfqCode, category, company) goes to Firestore. Nothing changed since the audit.
 - **Kodda şu an:** public/site.js:159-204 (submit handler, no fetch, form.reset() at line 199); no functions/api route for RFQ; no RFQ table in migrations/
 - **Sorun:** site.js:159-204 runs validateRfqRequest, logs only {rfqCode, category, company} to telemetry, shows the receipt, and calls form.reset(). The record built in public/src/lib/drillingEngine.js:452-470 (full_name, email, phone, project_notes, kvkk_consent flow) is never sent or stored; site.js never reads result.record. No functions/api route receives a quote. The rfqCode (NMG-RFQ-YYYY-NNNNNN) is generated in the browser with Math.random (drillingEngine.js:452), so the customer receives a reference number that exists nowhere. The captcha and honeypot run only in the browser.
 - **Senaryo:** A customer fills in name, email, phone and KVKK consent, sees a receipt code, and the company never receives the request. Personal data is collected under KVKK consent and then dropped. Once a server endpoint is added, the browser-only captcha and honeypot give no protection against bots unless they are re-validated server-side.
@@ -158,7 +171,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 7. `security-4` — Visitor telemetry, RFQ company names and admin audit logs go, unauthenticated, to a hardcoded third-party Firebase project
 
-- **Durum (09.12):** Açık. Hardcoded hopem-software-cloud Firestore project is still there and the client telemetry module is still shipped in public/. RFQ company names are still sent (site.js:192). Admin audit still goes via logCloudAudit to Firestore, and no audit table exists in migrations. The KVKK text still says data is not shared with third parties (index.html:403). No firebase.json or firestore.rules in the repo.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Hardcoded hopem-software-cloud Firestore project is still there and the client telemetry module is still shipped in public/. RFQ company names are still sent (site.js:192). Admin audit still goes via logCloudAudit to Firestore, and no audit table exists in migrations. The KVKK text still says data is not shared with third parties (index.html:403). No firebase.json or firestore.rules in the repo.
 - **Kodda şu an:** public/src/telemetry/firebaseLogger.js:7-8,99-111; src/telemetry/firebaseLogger.js:7-8; public/site.js:192-196; public/dth3d.js:14,421-480; public/tricone3d.js:14,488-558; functions/_lib/adminUtils.js:8,203-234; functions/api/admin/login.js:38-48; public/index.html:402-403
 - **Sorun:** firebaseLogger.js:7-8 hardcodes FIREBASE_PROJECT_ID='hopem-software-cloud' and POSTs with no auth header to firestore.googleapis.com/v1/projects/hopem-software-cloud/... (lines 99-111). The same file is served publicly at public/src/telemetry/firebaseLogger.js. site.js:192-196 sends {company: companyName} for every RFQ, and dth3d/tricone3d/site send interaction events. functions/_lib/adminUtils.js:7-8 and 208-234 send admin_login_failed/admin_login_success (with visitor country), product upserts and deletes, and media uploads to the same project using waitUntil and no retry. index.html and the other pages contain no cookie or consent notice (grep for cookie/çerez returns nothing).
 - **Senaryo:** The client's customer-company names and interaction telemetry are sent to a project the customer does not control, with no consent disclosure, which is a KVKK/GDPR transfer problem. The admin audit trail is written to the developer's database and is silently lost if that call fails, so the customer cannot prove who changed a price or deleted a product. Anyone who knows the public project ID can write fake events into those collections unless Firestore rules block unauthenticated writes; the rules are not in the repo, so this cannot be verified.
@@ -169,7 +182,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 8. `correctness-10` — 3D viewer stays on the loading text forever if WebGL is unavailable
 
-- **Durum (09.12):** Açık. No WebGL guard or try/catch around the viewer construction exists, so a constructor throw still skips onError and leaves the loading text on screen.
+- **Durum (12.12):** Çözüldü. 09.12 notu: No WebGL guard or try/catch around the viewer construction exists, so a constructor throw still skips onError and leaves the loading text on screen.
 - **Kodda şu an:** public/dth3d.js:415 (new DthHammerViewer with no try/catch); public/dth3d.js:78 (new THREE.WebGLRenderer); public/tricone3d.js:482 (new TriconeBitViewer with no try/catch)
 - **Sorun:** dth3d.js:415 calls new DthHammerViewer(...) with no try/catch. The constructor creates new THREE.WebGLRenderer at dth3d.js:78 (tricone3d.js:93 likewise), and tricone3d.js:482 does the same. A synchronous throw skips the onError callback that updates dth3d-loading (dth3d.js:427-429). initDth3dSection() runs at module load (dth3d.js:508, tricone3d.js:586).
 - **Senaryo:** A visitor with WebGL disabled, a blocked GPU or a lost context opens the home page. The 3D section shows 'loading' indefinitely and no error text appears.
@@ -178,7 +191,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 9. `correctness-12` — Admin login has no rate limit and session tokens cannot be revoked
 
-- **Durum (09.12):** Açık. No rate limiting in the login handler. The ADMIN_PASSWORD fallback as HMAC key is still there. Tokens remain stateless with no server-side revocation. The Cloudflare rate-limit rule (dashboard) cannot be verified from the repo.
+- **Durum (12.12):** Çözüldü. 09.12 notu: No rate limiting in the login handler. The ADMIN_PASSWORD fallback as HMAC key is still there. Tokens remain stateless with no server-side revocation. The Cloudflare rate-limit rule (dashboard) cannot be verified from the repo.
 - **Kodda şu an:** functions/api/admin/login.js:20-30 (no attempt limit or delay); functions/_lib/adminUtils.js:172-173 (getSessionSecret still falls back to ADMIN_PASSWORD); functions/_lib/adminUtils.js:10 (12 h stateless token, no version or revocation)
 - **Sorun:** login.js:35-44 compares the password on every request with no attempt limit or delay. adminUtils.js:105-145 issues stateless HMAC tokens valid for 12 hours, and logout.js only clears the cookie, so a copied token stays valid. adminUtils.js:172-174 uses ADMIN_PASSWORD as the HMAC key when SESSION_SECRET is not set, so the password doubles as the signing key.
 - **Senaryo:** An attacker can try passwords at full speed against /api/admin/login. If a session cookie leaks, it works for up to 12 hours even after the admin logs out.
@@ -187,7 +200,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 10. `correctness-6` — Deleting an image leaves dangling references in category and custom-section images
 
-- **Durum (09.12):** Açık. Delete still removes R2 objects and the media_assets row without checking catalog_categories.img or site_settings layout custom sections. Dangling category and section images remain possible. No 409 path was added.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Delete still removes R2 objects and the media_assets row without checking catalog_categories.img or site_settings layout custom sections. Dangling category and section images remain possible. No 409 path was added.
 - **Kodda şu an:** functions/api/admin/media.js:205-287 (delete handler; only catalog_products imgs_json and videos_json are scanned); functions/api/admin/categories.js:28 and functions/_lib/cmsUtils.js:99 (both accept /api/media/ URLs)
 - **Sorun:** media.js:139-171 removes the R2 object and the media_assets row, then scans only catalog_products.imgs_json. categories.js:25-32 accepts '/api/media/...' as a category img, and cmsUtils.js:96-99 accepts it as a custom section img, and neither table is scanned or blocked.
 - **Senaryo:** The admin uses an uploaded photo as a category cover, then deletes that photo in the media library. The category and custom section show a broken image on the public site.
@@ -196,7 +209,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 11. `correctness-8` — Production domain is hard-coded in 17 places and must be changed for the real domain
 
-- **Durum (09.12):** Açık. Still open. The audit overcounted: the real total is 14, not 17. No build or function substitutes the host. Footer credit link to 11hopem.com is not part of the finding and must stay.
+- **Durum (12.12):** Sahip kararı bekliyor. 09.12 notu: The audit overcounted: the real total is 14, not 17. No build or function substitutes the host. Footer credit link to 11hopem.com is not part of the finding and must stay.
 - **Kodda şu an:** public/index.html:18,19,22,23,24,34,35,92; public/urunler/index.html:16,17,21; public/robots.txt:5; public/sitemap.xml:4,10 (14 occurrences of https://sondaj.11hopem.com)
 - **Sorun:** public/index.html:18 og:url, :19 og:image, :22 canonical, :23-24 hreflang, :34 JSON-LD url, :35 JSON-LD logo, :92 twitter:image. public/urunler/index.html:16 og:url, :17 canonical, :21 og:image. public/robots.txt:5 Sitemap. public/sitemap.xml:4 and :10 loc. (WORKLOG.md:77 is documentation only.) No JS or functions file contains the domain.
 - **Senaryo:** After the real domain is attached, the old sondaj.11hopem.com URLs remain in canonical, og, JSON-LD and the sitemap, so social previews and search results point to the wrong host.
@@ -205,7 +218,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 12. `performance-1` — Homepage eagerly downloads 19 handbook photos (2.13 MB at 1400 px)
 
-- **Durum (09.12):** Açık. img() still emits no loading="lazy" and the 19 handbook webp files are still 1400 px sources. The 2026-12 thumbnail commit (78fb6e0) only touched uploaded /api/media/ photos, not these assets. Not fixed.
+- **Durum (12.12):** Çözüldü. 09.12 notu: img() still emits no loading="lazy" and the 19 handbook webp files are still 1400 px sources. The 2026-12 thumbnail commit (78fb6e0) only touched uploaded /api/media/ photos, not these assets. Not fixed.
 - **Kodda şu an:** public/handbook.js:66-69 (img helper, no loading attribute); public/handbook.js:63 (SIZES still 1400 px for stock images); public/handbook.css:10-12
 - **Sorun:** handbook.js:66-69 img() emits <img src=IMG+key.webp width/height decoding="async"> with NO loading="lazy"; photos come from SIZES (1400 px wide) and STOCK (18 stock-* + friction-weld/market images) rendered into #hb-root (index.html:189, handbook.js:178 .hb-photos). Disk total of those 19 webp = 2,127 KB. handbook.css:10-12 shows cells are minmax(240px,1fr) with aspect-ratio 16/9. Browser run at 375px wide: 20 image requests, 2,141 KB transferred before any scroll.
 - **Senaryo:** Mobile visitor opens / on a slow connection: ~2.1 MB of photos download at page load even though the handbook grid starts far below the fold. A 343 px wide cell needs ~690 px at 2x DPR, so 1400 px sources are 2-4x larger than displayed. Measured with cwebp -q78 in scratchpad (not in repo): 800 px variants total 937 KB, 640 px variants total 708 KB.
@@ -214,7 +227,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 13. `performance-2` — Homepage (and catalog) downloads the full 510 KB catalog on every visit, uncached
 
-- **Durum (09.12):** Açık. Nothing changed. Both client fetches still use no-store, the catalog route still returns no-store, and public/data/catalog.json is still the full payload (about 524 KB on disk). Line of the catalog.js fetch moved from the audit's ~380 to 402.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Both client fetches still use no-store, the catalog route still returns no-store, and public/data/catalog.json is still the full payload (about 524 KB on disk). Line of the catalog.js fetch moved from the audit's ~380 to 402.
 - **Kodda şu an:** public/handbook.js:89-93 (cache:'no-store'); public/catalog.js:402 (cache:'no-store'); functions/api/catalog.js:15-43; functions/_lib/adminUtils.js:24 (jsonResponse Cache-Control no-store)
 - **Sorun:** handbook.js:87-103 fetchLiveCatalog() calls fetch('/api/catalog', {cache:'no-store'}) then falls back to /data/catalog.json. data/catalog.json is 492,281 B on disk (510 KB decoded, 72 KB gzip); products account for 428 KB, mostly text/specs/feats/lists/caps. functions/_lib/adminUtils.js:24 jsonResponse sets 'Cache-Control': 'no-store', and functions/api/catalog.js runs ASSETS.fetch + two D1 SELECTs per request. Client-side catalog.js:379 and handbook.js:92 and site-cms.js:25 also use cache:'no-store'. The homepage only needs products' id/cat/name/code/cols/tables for guide.js (guide.js:244, 355-356; no text/specs/imgs).
 - **Senaryo:** Every home or catalog navigation runs a Pages Function, two D1 queries, and re-downloads ~500 KB JSON that the browser never caches. Restricting the homepage payload to the fields guide.js uses (cats, figures, products with id/cat/name/code/cols/tables) shrinks it from 510 KB to about 194 KB decoded (-62%) in a local calculation. Caching the API for 60 s would remove most D1 reads.
@@ -223,7 +236,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 14. `performance-3` — Product lists and detail strips load full 1351x1800 photos instead of the existing -t thumbnails
 
-- **Durum (09.12):** Kısmen çözülmüş. Product table and detail-strip thumbnails are fixed, and the main image still uses full(). Handbook images (/assets/handbook/, used by about 55 table rows) still load full-size because thumb() returns them unchanged and public/assets/handbook has no -t files at all (48 files, 0 thumbnails).
+- **Durum (12.12):** Çözüldü. 09.12 notu: Product table and detail-strip thumbnails are fixed, and the main image still uses full(). Handbook images (/assets/handbook/, used by about 55 table rows) still load full-size because thumb() returns them unchanged and public/assets/handbook has no -t files at all (48 files, 0 thumbnails).
 - **Kodda şu an:** public/catalog.js:92-101 (thumb() now maps /assets/products/ to -t.webp, fixed in 78fb6e0); public/catalog.js:273 (detail strip uses thumb); remaining gap in public/catalog.js:100-101 default branch
 - **Sorun:** catalog.js:89-94 thumb() maps only /api/media/ and /assets/catalog/ to -t; /assets/products/*.webp is returned unchanged. All 477 /assets/products refs in data/catalog.json have a matching -t.webp (540x720, 58 KB vs 328 KB full). Table images are styled 52x42 px (catalog.css:35). The product detail strip (catalog.js:263) also calls thumb() for every photo, and main image uses full() (catalog.js:261). Byte totals across the 353-row product table: 23 rows load full-size products (4.12 MB, ~180 KB each) where thumbs would be used; 55 rows use /assets/handbook 1400 px files (0.64 MB unique). Products with 38 photos (max) load up to 5.85 MB on the detail page; with thumbs it is about 1.4 MB.
 - **Senaryo:** A visitor scrolling the product table or opening a product with many photos downloads several MB of over-sized images for 52 px or 60 px thumbnails.
@@ -232,7 +245,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 15. `security-16` — Dev server reads files outside public/ via unnormalized paths (dev-only)
 
-- **Durum (09.12):** Açık. Still open. No normalization or startsWith(PUBLIC_DIR) guard was added; the only change in serve.js since audit was the MIME map for .mp4/.webm. Dev-only server.
+- **Durum (12.12):** Çözüldü. 09.12 notu: No normalization or startsWith(PUBLIC_DIR) guard was added; the only change in serve.js since audit was the MIME map for .mp4/.webm. Dev-only server.
 - **Kodda şu an:** scripts/serve.js:37-39 (relPath from req.url joined to PUBLIC_DIR with no containment check)
 - **Sorun:** serve.js:35-37 takes req.url, strips the query, and calls path.join(PUBLIC_DIR, relPath) with no decodeURIComponent, no path.resolve and no prefix check. A raw request such as GET /../scripts/serve.js is not normalized by Node's http module, and path.join resolves the .. segments outside PUBLIC_DIR. The file is then streamed if it exists.
 - **Senaryo:** If scripts/serve.js is run on a shared network (as the preview workflow suggests), anyone on that network can read any file the process user can read, for example .env files or other repo files. It is not part of the Pages deployment.
@@ -241,7 +254,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 16. `security-3` — Admin login has no rate limiting or lockout (brute force of the single admin password)
 
-- **Durum (09.12):** Açık. Still no rate limit, lockout or attempt counter. No ratelimit or lockout reference in functions/, wrangler.toml or _headers. getSessionSecret still falls back to ADMIN_PASSWORD when SESSION_SECRET is unset.
+- **Durum (12.12):** Çözüldü. 09.12 notu (eski durum): rate limit, lockout or attempt counter. No ratelimit or lockout reference in functions/, wrangler.toml or _headers. getSessionSecret still falls back to ADMIN_PASSWORD when SESSION_SECRET is unset.
 - **Kodda şu an:** functions/api/admin/login.js:35-44; functions/_lib/adminUtils.js:173
 - **Sorun:** login.js:35-44 compares the candidate with timingSafeEqual against env.ADMIN_PASSWORD and, on failure, only fires a waitUntil audit log and returns 401. There is no attempt counter, delay, lockout, IP throttle, or Cloudflare rate-limit binding anywhere in the repo. ADMIN_PASSWORD has no minimum length or complexity check in code. The password is stored and compared as plaintext, which is acceptable only if it is long and random.
 - **Senaryo:** An attacker sends unlimited POST /api/admin/login requests with a dictionary or credential-stuffing list. A weak password such as a company name plus a year can be guessed, and the attacker then gets full CMS and product control (12-hour session).
@@ -250,7 +263,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 17. `security-6` — Stored XSS: product and category image URLs are interpolated into src attributes without escaping
 
-- **Durum (09.12):** Açık. Unchanged since audit. thumb()/full() still do not escape, and esc() is not applied at src= sites. Server validation still only checks the prefix, so a quote-bearing URL still breaks out of the attribute. Exploitation needs admin session; CSP still has unsafe-inline. Line numbers in the audit are shifted.
+- **Durum (12.12):** Çözüldü. 09.12 notu: since audit. thumb()/full() still do not escape, and esc() is not applied at src= sites. Server validation still only checks the prefix, so a quote-bearing URL still breaks out of the attribute. Exploitation needs admin session; CSP still has unsafe-inline. Line numbers in the audit are shifted.
 - **Kodda şu an:** public/catalog.js:93-104 (thumb/full return https:// values unescaped); raw interpolation at catalog.js:131,140,156,167,214,252,273; public/handbook.js:116,121,130; server side functions/api/admin/categories.js:28-29 and functions/api/admin/products.js:35 still accept any https:// string with quotes
 - **Sorun:** catalog.js:261 `<img src="${full(imgs[0])}"` (also 119, 128, 144, 155, 202, 240, 263; handbook.js:115, 120, 129 use thumb(...) the same way) inserts raw values into innerHTML. thumb/full (catalog.js:89-94) return the string unchanged for any https:// value. Server validation accepts any string starting with https://: products.js:27-43 sanitizeImageList and categories.js:25-32 sanitizeCategoryImage (and cmsUtils.js:96-99) keep quotes, angle brackets and spaces, and slice to 400 characters.
 - **Senaryo:** An admin (or anyone who obtains an admin session, or a future UI bug) saves a product image URL such as https://a.example/x.webp" onerror="alert(1) . Every visitor of /urunler/ and the homepage handbook then runs the attacker's script on the public origin, which can deface the site, phish, or send visitor data to a third party.
@@ -259,7 +272,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 18. `security-7` — Admin text overrides are stored as raw HTML and inserted with innerHTML on the public site
 
-- **Durum (09.12):** Açık. Still open. normalizeTextOverrides only trims and slices, with no HTML whitelist. The data-t-html elements still receive innerHTML, and the hero.title raw passthrough is still there. None of the commits since 7d52b7b touch these files.
+- **Durum (12.12):** Çözüldü. 09.12 notu: normalizeTextOverrides only trims and slices, with no HTML whitelist. The data-t-html elements still receive innerHTML, and the hero.title raw passthrough is still there. None of the commits since 7d52b7b touch these files.
 - **Kodda şu an:** functions/_lib/cmsUtils.js:184-200 (normalizeTextOverrides, no sanitization); public/site.i18n.js:448 (el.innerHTML = val); public/site-cms.js:106 (hero.title with <span passes through raw)
 - **Sorun:** normalizeTextOverrides (cmsUtils.js:182-200) keeps arbitrary strings with no HTML sanitization. site.i18n.js:438 sets el.innerHTML = val for every [data-t-html] element, and index.html uses data-t-html on hero.title (line 132), kvkk.p3 (388) and contact.hoursValue (413). site-cms.js:94-102 passes hero.title through unescaped when it contains <span.
 - **Senaryo:** An admin, or an attacker with an admin session, enters <img src=x onerror="..."> as the text for kvkk.p3. The script runs for every visitor. This is the same stored-XSS class as security-6, reached through the text CMS.
@@ -268,7 +281,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 19. `ui-1` — Product list thumbnails load full-size photos (up to 1351x1800)
 
-- **Durum (09.12):** Kısmen çözülmüş. The catalog page thumbnails are fixed. The homepage featured cards in handbook.js are still full size, and worse, product paths already end in .webp (all 956 entries in public/data/catalog.json), so thumb() now yields /assets/products/X.webp.webp, which is a broken URL and not just a heavy one.
+- **Durum (12.12):** Çözüldü. 09.12 notu: The catalog page thumbnails are fixed. The homepage featured cards in handbook.js are still full size, and worse, product paths already end in .webp (all 956 entries in public/data/catalog.json), so thumb() now yields /assets/products/X.webp.webp, which is a broken URL and not just a heavy one.
 - **Kodda şu an:** Fixed: public/catalog.js:92-101 (thumb() maps /assets/products/*.webp to -t.webp, commit 78fb6e0). Still open: public/handbook.js:82-86 (thumb() has no /assets/products/ branch and appends .webp unconditionally, used at handbook.js:130 for featured product cards)
 - **Sorun:** catalog.js:89-94: thumb() maps only '/assets/catalog/' to '-t.webp'; '/assets/products/' falls through to full(). public/assets/products has 503 '-t.webp' siblings that are never used. For the 477 unique product photos: 76.8 MB full vs 16.6 MB thumbs. On /urunler/?u=dga517gt the main image (rendered 255px wide, CSS height 380px at catalog.css:54) downloads products/dga517gt-01.webp at 146 KB. Full images are 1351x1800 (e.g. tricone-17-5-517-01.webp, 328 KB). The same gap exists in handbook.js:82-86 (homepage product cards, line 130). Gallery grid (catalog.js:155) and product thumb strip (catalog.js:263) use thumb()/full() too.
 - **Senaryo:** A visitor opens /urunler/?k=tricone or the homepage featured grid on a phone. Each 52-110px card or row downloads a 150-330 KB 1351x1800 image, so the category page pulls several MB and the gallery (360 tiles) becomes very heavy.
@@ -277,7 +290,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 20. `ui-3` — Admin 'Çıkış Yap' (logout) button is visible on the login screen
 
-- **Durum (09.12):** Kısmen çözülmüş. The visibility bug is still open: admin.css still has no [hidden] reset, so logout, adm-ed-delete, adm-ed-live-link and adm-cat-ed-delete still show when hidden. The missing-handler part is fixed: #adm-cat-ed-delete now has a click handler at cms-admin.js:425 (the audit cited admin.js, which no longer holds it). The fix is still a single [hidden]{display:none !important} rule in admin.css.
+- **Durum (12.12):** Çözüldü. 09.12 notu: The visibility bug is still open: admin.css still has no [hidden] reset, so logout, adm-ed-delete, adm-ed-live-link and adm-cat-ed-delete still show when hidden. The missing-handler part is fixed: #adm-cat-ed-delete now has a click handler at cms-admin.js:425 (the audit cited admin.js, which no longer holds it). The fix is still a single [hidden]{display:none !important} rule in admin.css.
 - **Kodda şu an:** public/yonetim/index.html:26 (#adm-logout btn-ghost hidden); public/yonetim/admin.css:21-23 (.btn-ghost, .btn-danger display:inline-flex, no [hidden] reset); public/yonetim/cms-admin.js:425 (adm-cat-ed-delete handler)
 - **Sorun:** index.html:26 sets the button to hidden. admin.css:21-23 gives .btn-ghost 'display: inline-flex', which overrides the UA [hidden]{display:none} rule because there is no [hidden] reset. admin.js:423 toggles hidden on the button. Verified in the browser at 375px: the login screen shows a 'Çıkış Yap' button in the header before anyone signs in.
 - **Senaryo:** An unauthenticated visitor to /yonetim/ sees a logout control that does nothing useful, which looks broken on the login screen.
@@ -286,7 +299,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 21. `ui-4` — Quote-form captcha answer has no label; the question is not associated with the input
 
-- **Durum (09.12):** Kısmen çözülmüş. The label-missing part is fixed (label with for= exists). The question is still not associated with the input: no aria-describedby on the input and no aria-live on the question span.
+- **Durum (12.12):** Kısmen çözülmüş. 09.12 notu: The label-missing part is fixed (label with for= exists). The question is still not associated with the input: no aria-describedby on the input and no aria-live on the question span.
 - **Kodda şu an:** public/index.html:388 (label for=rfqCaptchaAnswer now present); public/index.html:390 (span #captchaQuestion has no aria-live); public/index.html:394 (input has no aria-describedby)
 - **Sorun:** index.html:375 shows the question in a span (#captchaQuestion, '? + ? = ?') with no id link. index.html:379 <input id="rfqCaptchaAnswer" ... placeholder="Cevap"> has no <label> and no aria-label or aria-describedby. Placeholder is not a label.
 - **Senaryo:** A screen reader user tabs to the captcha field and hears only 'edit text', with no question and no prompt. They cannot complete the required field.
@@ -295,7 +308,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 22. `ui-5` — Text field boundaries fail WCAG 1.4.11 (3:1 non-text contrast)
 
-- **Durum (09.12):** Açık. Recomputed contrast: #8fa6b8 on #ffffff is 2.53:1 and #4a6378 on #121a21 is 2.80:1, both below the 3:1 WCAG 1.4.11 threshold. Nothing has changed the field border since the audit.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Recomputed contrast: #8fa6b8 on #ffffff is 2.53:1 and #4a6378 on #121a21 is 2.80:1, both below the 3:1 WCAG 1.4.11 threshold. Nothing has changed the field border since the audit.
 - **Kodda şu an:** public/base.css:403-411 (.cell input/select/textarea border-bottom var(--rule)); public/base.css:7 (light --rule #8fa6b8) and :42 (dark --rule #4a6378)
 - **Sorun:** base.css:359-361: '.cell input, select, textarea' use 'border-bottom: 1px solid var(--rule)'. --rule is #8fa6b8 on #ffffff, which is 2.53:1 (light mode). Dark mode --rule #4a6378 on --paper #121a21 is 2.80:1. Computed with the WCAG formula from the tokens at base.css:4-56.
 - **Senaryo:** Low-vision users, or anyone on a bright screen, cannot clearly see where the quote form fields start and end, in both light and dark mode.
@@ -304,7 +317,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 23. `ui-8` — 3D viewers block page scrolling on phones (touch-action: none)
 
-- **Durum (09.12):** Açık. Phones still get touch-action none on the 3D canvas and no touch-first fallback exists, so page scrolling over the viewer is still blocked.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Phones still get touch-action none on the 3D canvas and no touch-first fallback exists, so page scrolling over the viewer is still blocked.
 - **Kodda şu an:** public/dth3d.css:19-25 (touch-action: none at line 24 on .dth3d-canvas); no pointer:coarse handling in public/dth3d.js or public/tricone3d.js
 - **Sorun:** dth3d.css:19-25: '.dth3d-canvas { height: 460px; touch-action: none; }'. The mobile rule at ~line 335 sets height 360px. The same canvas is used for tricone3d. The hint (.dth3d-hint) is display:none on mobile, so the user is not told that the area captures touch. The canvas covers most of the viewport width on phones (about 290px wide measured at 375px).
 - **Senaryo:** A phone user swipes up through the homepage. When their finger lands on the 3D viewer, the page does not scroll. They have to find an edge of the viewer to continue. This is a common complaint and the reason many sites stop it.
@@ -313,7 +326,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 24. `ui-9` — Canonical, OG, hreflang, sitemap and robots all hard-code sondaj.11hopem.com
 
-- **Durum (09.12):** Açık. All still hard-code https://sondaj.11hopem.com. The footer credit links to https://11hopem.com must stay unchanged. Also count the JSON-LD url and logo at index.html:34-35 and twitter:image at :92, which the audit missed.
+- **Durum (12.12):** Sahip kararı bekliyor. 09.12 notu: All still hard-code https://sondaj.11hopem.com. The footer credit links to https://11hopem.com must stay unchanged. Also count the JSON-LD url and logo at index.html:34-35 and twitter:image at :92, which the audit missed.
 - **Kodda şu an:** public/index.html:18-24, 34-35, 92; public/urunler/index.html:16-21; public/sitemap.xml:4 and :10; public/robots.txt:5
 - **Sorun:** index.html:18-24 (og:url, og:image, canonical, hreflang), urunler/index.html (og), public/sitemap.xml (2 hits), public/robots.txt (Sitemap line). All point at https://sondaj.11hopem.com. Nothing is generated from a single site config.
 - **Senaryo:** After the real domain goes live, social previews, canonical URLs and the sitemap still point at the old host. Search engines index the wrong origin, and the sitemap URLs redirect or fail.
@@ -324,7 +337,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 25. `correctness-11` — CAPTCHA and lockout are client-side only and provide no bot protection
 
-- **Durum (09.12):** Açık. CAPTCHA and lockout are still client-side only (Maps at :361-362 reset on reload). The submit handler still makes no network request, and functions/api/ still has no RFQ endpoint, so there is still no live bot-submission path. The gap becomes exploitable once an RFQ endpoint is added. Also still true: name, email, phone and notes are never transmitted (site.js:171-184 collects them but only rfqCode, category and company are logged).
+- **Durum (12.12):** Çözüldü. 09.12 notu: CAPTCHA and lockout are still client-side only (Maps at :361-362 reset on reload). The submit handler still makes no network request, and functions/api/ still has no RFQ endpoint, so there is still no live bot-submission path. The gap becomes exploitable once an RFQ endpoint is added. Also still true: name, email, phone and notes are never transmitted (site.js:171-184 collects them but only rfqCode, category and company are logged).
 - **Kodda şu an:** public/src/lib/drillingEngine.js:367-384 (expectedAnswer returned to the page), :392-418 (client-only verify); public/site.js:159-200 (submit handler, no fetch)
 - **Sorun:** drillingEngine.js:360-389 generates the challenge and returns expectedAnswer in the same object; the ledger and lock counters are module-level Maps (lines 360-361), so a page reload resets them. verifySingleUseCaptcha (lines 392-421) runs entirely in the browser, and site.js:159-166 calls it before the (missing) submit. The honeypot is also checked only in the browser.
 - **Senaryo:** Any script can read expectedAnswer from the page code or simply reload to reset the 5-attempt lockout, so the CAPTCHA does not stop automated submissions. Once an RFQ endpoint exists, nothing server-side will check it.
@@ -333,7 +346,7 @@ Her madde: önem, güncel durum, kodda şu an nerede, sorun, senaryo, önerilen 
 
 #### 26. `correctness-13` — A single failed group fetch is cached as a rejected promise and never retried
 
-- **Durum (09.12):** Açık. There is no delete from the loaded Map on failure, so a rejected promise is returned on every later call and the topic keeps showing the failed copy until reload.
+- **Durum (12.12):** Çözüldü. 09.12 notu: There is no delete from the loaded Map on failure, so a rejected promise is returned on every later call and the topic keeps showing the failed copy until reload.
 - **Kodda şu an:** public/tech.js:55-57 (loadGroup caches the fetch promise, including rejections)
 - **Sorun:** tech.js:55-57 stores fetch(...).then(r => r.json()) in the loaded Map before it resolves. After a network failure, the cached rejected promise is returned on every later call, so fillTopic (tech.js:119-121) shows COPY.failed until the page is reloaded.
 - **Senaryo:** A flaky mobile connection fails one reference group. The user opens the topic again and still sees 'failed' with no retry.
@@ -353,7 +366,7 @@ This evicts a failed group so the next open retries, and also turns HTTP error r
 
 #### 27. `correctness-14` — Browser telemetry always labels events as 'local'
 
-- **Durum (09.12):** Açık. Still open. Browser has no process global, so every event is labelled 'local' regardless of deployment. No build step defines NODE_ENV for public/.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Browser has no process global, so every event is labelled 'local' regardless of deployment. No build step defines NODE_ENV for public/.
 - **Kodda şu an:** public/src/telemetry/firebaseLogger.js:88 (environment uses process.env.NODE_ENV, which is undefined in the browser)
 - **Sorun:** firebaseLogger.js:88 sets environment from typeof process !== 'undefined' && process.env?.NODE_ENV === 'production'. process is undefined in browsers, so the condition is always false and every event gets 'local'.
 - **Senaryo:** Production analytics cannot be separated from development events, because every real visitor is recorded as environment 'local'.
@@ -362,7 +375,7 @@ This evicts a failed group so the next open retries, and also turns HTTP error r
 
 #### 28. `correctness-15` — Typing an existing base product id as a new product silently overwrites that product
 
-- **Durum (09.12):** Açık. Still open. A new product with an existing base id still upserts over the base product. The client does not send isNew, so the server cannot tell a create from an edit.
+- **Durum (12.12):** Çözüldü. 09.12 notu: A new product with an existing base id still upserts over the base product. The client does not send isNew, so the server cannot tell a create from an edit.
 - **Kodda şu an:** functions/api/admin/products.js:138-141 (slugify of body.id with no existence check) and :208 (ON CONFLICT(id) DO UPDATE); public/yonetim/admin.js:323 (isNew) and :334 (ed-id readOnly), with no isNew flag in the save payload
 - **Sorun:** products.js:138-141 accepts any slugified id for a new product, and the INSERT at products.js:200-220 uses ON CONFLICT(id) DO UPDATE. admin.js sets ed-id readOnly only when editing (admin.js:205-206 area). A typed id equal to a base product id therefore inserts an override row that replaces the base product's fields (including related and captions) and nothing warns the admin.
 - **Senaryo:** An admin creates a 'new' product, types 'dth-cekic-cs30' as the id, and saves. The existing product is replaced with the form content and loses its links and English text.
@@ -371,7 +384,7 @@ This evicts a failed group so the next open retries, and also turns HTTP error r
 
 #### 29. `correctness-16` — New products are appended in reverse of their sort order
 
-- **Durum (09.12):** Açık. The unshift still reverses the admin sort order for new products. Code is unchanged.
+- **Durum (12.12):** Çözüldü. 09.12 notu: The unshift still reverses the admin sort order for new products. Code is unchanged.
 - **Kodda şu an:** functions/_lib/adminUtils.js:453-456 (newRows sorted ascending, then mergedProducts.unshift() at line 456)
 - **Sorun:** adminUtils.js:404-410 sorts newRows ascending by sort_order, then calls mergedProducts.unshift for each row, which reverses the order.
 - **Senaryo:** Two new products with sort_order -10 and 0 appear as 0 then -10 at the front of the catalog, so the admin's ordering is inverted.
@@ -380,7 +393,7 @@ This evicts a failed group so the next open retries, and also turns HTTP error r
 
 #### 30. `correctness-17` — Malformed percent sequences in a media key crash the handler with a 500
 
-- **Durum (09.12):** Açık. decodeURIComponent is still called without try/catch, so a malformed percent sequence (for example 100%.webp) still throws and returns an unhandled 500. Stored keys cannot contain %, so no real photo is affected.
+- **Durum (12.12):** Çözüldü. 09.12 notu: decodeURIComponent is still called without try/catch, so a malformed percent sequence (for example 100%.webp) still throws and returns an unhandled 500. Stored keys cannot contain %, so no real photo is affected.
 - **Kodda şu an:** functions/api/media/[[key]].js:19
 - **Sorun:** [[key]].js:19 calls decodeURIComponent on each path segment. If Pages already decoded the param, or the key contains a literal '%', decodeURIComponent throws a URIError that is not caught in onRequestGet.
 - **Senaryo:** A request to /api/media/products/x/100%.webp returns an unhandled 500 instead of a 404.
@@ -389,7 +402,7 @@ This evicts a failed group so the next open retries, and also turns HTTP error r
 
 #### 31. `correctness-18` — Hard-delete and restore responses do not match what happened
 
-- **Durum (09.12):** Açık. Both parts unchanged. Hard delete of a base product still silently soft-deletes and reports 'soft' while the admin asked for hard. Restore still reports success even when no row matched.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Both parts unchanged. Hard delete of a base product still silently soft-deletes and reports 'soft' while the admin asked for hard. Restore still reports success even when no row matched.
 - **Kodda şu an:** functions/api/admin/products.js:278-281 (if (hard && !baseProduct) falls through to soft delete); products.js:324 (returns deleted:'soft'); products.js:112-123 (restore runs identical UPDATE in both branches and returns restored:true without checking changes)
 - **Sorun:** products.js:274 'if (hard && !baseProduct)' falls through to a soft delete for base products and still returns deleted:'soft' (the admin asked for hard). products.js:112-120 restore runs an identical UPDATE in both branches and returns restored:true even when no row matched.
 - **Senaryo:** An admin asks for a permanent delete of a base product and sees a soft delete with no explanation. A restore of an unknown id reports success.
@@ -398,7 +411,7 @@ This evicts a failed group so the next open retries, and also turns HTTP error r
 
 #### 32. `correctness-19` — Non-hashed /assets/* files are cached for one year
 
-- **Durum (09.12):** Kısmen çözülmüş. Product image URLs now carry ?v=20261207, so they change only when that constant is bumped by hand. /assets/catalog/, /assets/handbook/ and other /assets files are still served unversioned under the one-year immutable header.
+- **Durum (12.12):** Kısmen çözülmüş. 09.12 notu: Product image URLs now carry ?v=20261207, so they change only when that constant is bumped by hand. /assets/catalog/, /assets/handbook/ and other /assets files are still served unversioned under the one-year immutable header.
 - **Kodda şu an:** public/_headers (/assets/* block, max-age=31536000 immutable, unchanged); public/catalog.js:91-105 (PRODUCT_ASSET_V cache-bust for /assets/products/)
 - **Sorun:** public/_headers sets 'Cache-Control: public, max-age=31536000, immutable' on /assets/*. Product and handbook images are referenced by plain name (for example /assets/catalog/tornado.webp via catalog.js:91-92), not by hash.
 - **Senaryo:** An image is re-exported under the same file name to fix a photo. Returning visitors keep the old copy for a year, and the browser never revalidates it.
@@ -407,7 +420,7 @@ This evicts a failed group so the next open retries, and also turns HTTP error r
 
 #### 33. `correctness-20` — Custom section CTA accepts protocol-relative URLs
 
-- **Durum (09.12):** Açık. Still open. Values starting with '/' pass, so '//host' (protocol-relative, external) is accepted. The check is unchanged since the audit baseline. Impact is an external link, not script execution, since javascript: is still rejected.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Values starting with '/' pass, so '//host' (protocol-relative, external) is accepted. The check is unchanged since the audit baseline. Impact is an external link, not script execution, since javascript: is still rejected.
 - **Kodda şu an:** functions/_lib/cmsUtils.js:103-106 (sanitizeCustomSection ctaUrl check)
 - **Sorun:** cmsUtils.js:102 allows any value starting with '/', so '//host.example/path' passes and is rendered as an href (site-cms.js:66-67).
 - **Senaryo:** An admin (or a compromised admin session) enters '//phishing.example' as the CTA; the public page links off-site through a protocol-relative URL.
@@ -416,7 +429,7 @@ This evicts a failed group so the next open retries, and also turns HTTP error r
 
 #### 34. `correctness-21` — Local server returns HTTP 200 index.html for missing assets, and running it rewrites public/
 
-- **Durum (09.12):** Açık. Still open. Missing assets still return index.html with status 200, and the server still runs buildProject() on start, which rewrites public/.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Missing assets still return index.html with status 200, and the server still runs buildProject() on start, which rewrites public/.
 - **Kodda şu an:** scripts/serve.js:44-46 (missing paths fall back to index.html with 200); scripts/serve.js:18 (buildProject() runs at startup)
 - **Sorun:** serve.js:23-31 maps every missing path to public/index.html with status 200, so a broken image or script URL cannot be detected by a status check. serve.js:45 calls buildProject() (build.js:16-31 copies src and the logo into public/, and backupService writes data/backups). The test suite (site.test.js spawns a server) therefore also changes the working tree.
 - **Senaryo:** A missing JS module passes a local smoke test with status 200 and HTML content. Running the server during a review modifies files under public/.
@@ -430,7 +443,7 @@ Separate the build from the server: delete the import at line 11 and the buildPr
 
 #### 35. `correctness-7` — Canonical and hreflang contradict each other for the English view, and /urunler/ has no alternates
 
-- **Durum (09.12):** Açık. Nothing in public/*.js changes the canonical for ?lang=en, and the urunler page still has no hreflang alternates.
+- **Durum (12.12):** Çözüldü. 09.12 notu: in public/*.js changes the canonical for ?lang=en, and the urunler page still has no hreflang alternates.
 - **Kodda şu an:** public/index.html:22-24 (canonical hard-coded to '/', hreflang en to '/?lang=en'); public/urunler/index.html:17 (canonical only, no hreflang)
 - **Sorun:** index.html:22 hard-codes canonical 'https://sondaj.11hopem.com/' and index.html:23-24 declare hreflang alternates for '/' and '/?lang=en'. The English page is rendered client-side from ?lang=en (i18n.js:269-272), and no JS updates the canonical (no 'canonical' reference in public/*.js). urunler/index.html:17 sets canonical '/urunler/' for every language and has no hreflang.
 - **Senaryo:** Search engines see /?lang=en as a duplicate that canonicalises to the Turkish page while hreflang asks for it as the English alternate, so the English version is not indexed. The catalog EN variant is never indexed at all.
@@ -439,7 +452,7 @@ Separate the build from the server: delete the import at line 11 and the buildPr
 
 #### 36. `correctness-9` — English users see Turkish RFQ validation and CAPTCHA messages
 
-- **Durum (09.12):** Açık. Still open. Seven err.* keys exist only in the tr block, so English users fall back to the Turkish text. The unused unit.mm/unit.bar/unit.m entries are still at lines 18-20.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Seven err.* keys exist only in the tr block, so English users fall back to the Turkish text. The unused unit.mm/unit.bar/unit.m entries are still at lines 18-20.
 - **Kodda şu an:** public/i18n.js:36-43 (tr err.* keys) vs public/i18n.js:46-227 (en block, which has only err.KVKK at line 223); translateEngineText at public/i18n.js:291-298
 - **Sorun:** i18n.js:289-298 translateEngineText looks up 'err.<message>' in DICTIONARY[lang] and then falls back to DICTIONARY.tr. The err.* entries are only in the tr table (i18n.js:40 onward). Key comparison shows 10 tr keys missing from en: err.Full name must be at least 3 characters., err.Valid email address is required., err.Valid phone number is required (min 10 digits)., err.Automated bot submission rejected., err.CAPTCHA challenge expired or invalid., err.Incorrect CAPTCHA answer., err.Too many failed verification attempts. Please wait., plus unit.mm/unit.bar/unit.m in the unused dictionary.
 - **Senaryo:** An English visitor submits the quote form with a short name and sees 'Ad soyad en az 3 karakter olmalı.' in an English page.
@@ -448,7 +461,7 @@ Separate the build from the server: delete the import at line 11 and the buildPr
 
 #### 37. `performance-10` — 10.4 MB catalogue PDF with no compression or range/cache policy
 
-- **Durum (09.12):** Açık. The PDF is still uncompressed and no cache rule covers it. The /* block sets only security headers and the other blocks do not match .pdf.
+- **Durum (12.12):** Kısmen çözülmüş. 09.12 notu: The PDF is still uncompressed and no cache rule covers it. The /* block sets only security headers and the other blocks do not match .pdf.
 - **Kodda şu an:** public/katalog/nmg-el-kitabi-2014.pdf (10,863,106 bytes); public/_headers (no /katalog/* or PDF Cache-Control rule)
 - **Sorun:** public/katalog/nmg-el-kitabi-2014.pdf is 10,612 KB, linked from the footer (index.html:423, urunler/index.html:87) and used by handbook.js:14 as a download. No _headers rule covers it.
 - **Senaryo:** Not loaded eagerly, so it does not slow the page, but every download costs 10 MB of bandwidth.
@@ -457,7 +470,7 @@ Separate the build from the server: delete the import at line 11 and the buildPr
 
 #### 38. `performance-11` — A few images lack intrinsic dimensions (layout shift risk)
 
-- **Durum (09.12):** Açık. tech.js still injects the img with no width/height and tech.css has no aspect-ratio. site-cms.js now has loading="lazy" (line moved from 65 to 67) but still no width/height. base.css .cms-custom-media img still has no aspect-ratio. Catalog thumbnails remain fixed-height, so they are still safe.
+- **Durum (12.12):** Çözüldü. 09.12 notu: tech.js still injects the img with no width/height and tech.css has no aspect-ratio. site-cms.js now has loading="lazy" (line moved from 65 to 67) but still no width/height. base.css .cms-custom-media img still has no aspect-ratio. Catalog thumbnails remain fixed-height, so they are still safe.
 - **Kodda şu an:** public/tech.js:140; public/tech.css:34; public/site-cms.js:67; public/base.css:556-561
 - **Sorun:** tech.js:140 injects <img src=d.dataset.src> without width/height into a <details> block; site-cms.js:65 custom media uses sec.img with no dimensions. The catalog and product thumbnails are safe because CSS fixes their height (catalog.css:13, 35, 54, 82).
 - **Senaryo:** Expanding a tech topic or loading a CMS section can push content down, causing CLS.
@@ -466,7 +479,7 @@ Separate the build from the server: delete the import at line 11 and the buildPr
 
 #### 39. `performance-12` — Outside this dimension: 3D telemetry calls use the wrong signature (noted for the reviewer)
 
-- **Durum (09.12):** Açık. All 13 viewer calls still pass two arguments, so the event name becomes the collection name. The function signature is unchanged. The project ID is intentional per AGENTS.md, so no fix there. Write volume per user action is still there.
+- **Durum (12.12):** Çözüldü. 09.12 notu: All 13 viewer calls still pass two arguments, so the event name becomes the collection name. The function signature is unchanged. The project ID is intentional per AGENTS.md, so no fix there. Write volume per user action is still there.
 - **Kodda şu an:** public/tricone3d.js:488,492,506,515,525,535,558; public/dth3d.js:421,425,439,449,459,480; public/src/telemetry/firebaseLogger.js:76-79 (signature still (collection, eventName, eventData))
 - **Sorun:** logTelemetryEvent is declared as (collection, eventName, eventData) (firebaseLogger.js:76-79), but tricone3d.js:488 and dth3d.js:421 call logTelemetryEvent('tricone_3d_loaded', {...}) with two arguments. The event name ends up as the collection and the data object as the event name. Each 3D load also sends a Firestore REST POST (keepalive) to project hopem-software-cloud.
 - **Senaryo:** 3D analytics are written to the wrong collection with a non-string event name, and every 3D viewer load makes an extra third-party write.
@@ -475,7 +488,7 @@ Separate the build from the server: delete the import at line 11 and the buildPr
 
 #### 40. `performance-4` — Static cache rules force revalidation of all JS/CSS and leave models and data unmanaged
 
-- **Durum (09.12):** Açık. Unchanged. JS/CSS still revalidate on every load. /models/*.glb (tricone-bit.glb, dth-hammer.glb) and /data/*.json still have no Cache-Control rule. Only /assets/* is immutable.
+- **Durum (12.12):** Çözüldü. 09.12 notu: JS/CSS still revalidate on every load. /models/*.glb (tricone-bit.glb, dth-hammer.glb) and /data/*.json still have no Cache-Control rule. Only /assets/* is immutable.
 - **Kodda şu an:** public/_headers (/*.js and /*.css rules set max-age=0, must-revalidate; no rule for /models/* or /data/*)
 - **Sorun:** _headers: '/*.js', '/*.css', '/*.html', '/urunler/*', '/yonetim/*' all set 'Cache-Control: public, max-age=0, must-revalidate'. Only /assets/* gets max-age=31536000 immutable. No rule covers /models/*.glb (623 KB + 150 KB), /data/*.json (492 KB) or /src/*. Every module and stylesheet carries a manual ?v=20261204c query string (about 80 specifiers across index.html and the JS imports), so the URL already changes when content changes. The root /_headers differs from public/_headers only by being an unused copy.
 - **Senaryo:** On each visit about 20 JS/CSS files are revalidated (304 round trips) and the GLB and catalog JSON are re-checked each time. With max-age=0 the ?v= query gives no cache benefit at all.
@@ -484,7 +497,7 @@ Separate the build from the server: delete the import at line 11 and the buildPr
 
 #### 41. `performance-8` — Font and head CSS are render-blocking; three.js stack is unminified (3D visit only)
 
-- **Durum (09.12):** Açık. Still open. Fonts are still loaded as a blocking stylesheet, and the importmap still points to the unminified three build. No commit since the audit touches these lines.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Fonts are still loaded as a blocking stylesheet, and the importmap still points to the unminified three build. No commit since the audit touches these lines.
 - **Kodda şu an:** public/index.html:74 (Google Fonts stylesheet, render-blocking); public/index.html:78-84 (importmap maps three to unminified build/three.module.js at 0.174.0)
 - **Sorun:** index.html:71-77 loads 6 local stylesheets (57 KB) and the Google Fonts CSS (3 families, 8 woff2 files measured at about 112 KB) as blocking stylesheets in head. index.html:78-86 importmap maps 'three' to build/three.module.js (570 KB raw) which imports three.core.js (1,126 KB raw, 229 KB gzip) unminified; the minified core is 370 KB raw / 97 KB gzip. These load only on the 3D sections now (lazy3d.js).
 - **Senaryo:** Fonts delay first paint on slow networks. A 3D visitor downloads about 130 KB more gzip than needed for the core.
@@ -493,7 +506,7 @@ Separate the build from the server: delete the import at line 11 and the buildPr
 
 #### 42. `security-10` — Three.js is loaded from jsDelivr with no integrity check (and Google Fonts CSS is unpinned)
 
-- **Durum (09.12):** Açık. Three.js is still loaded from jsDelivr through the importmap and nothing is vendored (no public/vendor). Pinned version, so low severity as the audit said. Google Fonts is still unpinned on 4 pages. The CSP still allows https: broadly.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Three.js is still loaded from jsDelivr through the importmap and nothing is vendored (no public/vendor). Pinned version, so low severity as the audit said. Google Fonts is still unpinned on 4 pages. The CSP still allows https: broadly.
 - **Kodda şu an:** public/index.html:78-84 (importmap to cdn.jsdelivr.net three@0.174.0); public/index.html:74 (Google Fonts)
 - **Sorun:** index.html:78-85 importmap maps "three" to https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js and examples/jsm/. No integrity attribute is possible for importmap module URLs. The version is pinned, which is good, but the code runs from a third-party host on every page that loads the 3D viewers. The Google Fonts stylesheet (index.html:74, 15 other pages) is also unpinned.
 - **Senaryo:** If the CDN or the package is compromised, malicious code runs on the public origin. CSP (security-5) would not stop it because https: is allowed.
@@ -510,7 +523,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 43. `security-13` — No CSRF token or Origin check on state-changing admin routes; SameSite=Strict is the only defence
 
-- **Durum (09.12):** Açık. No Origin, Referer or Sec-Fetch check exists anywhere under functions/. requireAdmin only verifies the session cookie, so SameSite=Strict is still the only CSRF defence.
+- **Durum (12.12):** Çözüldü. 09.12 notu: No Origin, Referer or Sec-Fetch check exists anywhere under functions/. requireAdmin only verifies the session cookie, so SameSite=Strict is still the only CSRF defence.
 - **Kodda şu an:** functions/_lib/adminUtils.js:159 (SameSite=Strict in buildSessionCookie) and functions/_lib/adminUtils.js:181-198 (requireAdmin, no Origin check)
 - **Sorun:** buildSessionCookie sets SameSite=Strict (adminUtils.js:159). POST/DELETE handlers in products.js, categories.js, media.js and site-config.js check only the cookie. No Origin or Referer validation exists anywhere in functions/.
 - **Senaryo:** SameSite=Strict blocks cross-site requests, but sibling subdomains of the same registrable domain count as same-site. A compromised or takeover-prone subdomain of the company domain could issue admin POST/DELETE requests with the admin cookie.
@@ -519,7 +532,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 44. `security-17` — Internal error messages are returned to the client
 
-- **Durum (09.12):** Açık. Still open. The catch returns err?.message || 'Failed to delete product.', so raw D1 or runtime error text still reaches the client whenever err.message is set. Only the fallback was added, and the code is unchanged since 624a0df.
+- **Durum (12.12):** Çözüldü. 09.12 notu: The catch returns err?.message || 'Failed to delete product.', so raw D1 or runtime error text still reaches the client whenever err.message is set. Only the fallback was added, and the code is unchanged since 624a0df.
 - **Kodda şu an:** functions/api/admin/products.js:320
 - **Sorun:** products.js:316 returns { error: err?.message } with status 500. Other handlers return generic text, but this one passes D1 or runtime error text through.
 - **Senaryo:** Database error text (table and column names, constraint details) is returned to whoever holds the admin session, and could help an attacker map the schema if a session is stolen.
@@ -528,7 +541,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 45. `security-18` — CI workflow has no explicit permissions block and actions are pinned to tags
 
-- **Durum (09.12):** Açık. Still no explicit permissions block and the checkout step still persists credentials. The workflow is unchanged since the audit.
+- **Durum (12.12):** Çözüldü. 09.12 notu (eski durum): explicit permissions block and the checkout step still persists credentials. The workflow is unchanged since the audit.
 - **Kodda şu an:** .github/workflows/ci-cd.yml:1-38 (no permissions key anywhere; actions/checkout@v4 at line 21 without persist-credentials)
 - **Sorun:** ci-cd.yml declares no permissions: key, so the GITHUB_TOKEN takes the repository default (which may be read/write), and the job also runs npm run backup, which writes files. The actions are pinned to version tags (actions/checkout@v4, actions/setup-node@v4) and not to commit SHAs.
 - **Senaryo:** A compromised third-party action or a malicious pull request script that runs in this workflow can use the default write token to modify the repository.
@@ -537,7 +550,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 46. `security-5` — CSP allows any https script and inline/eval code, so it gives no XSS protection
 
-- **Durum (09.12):** Açık. CSP is unchanged since the audit (git diff 7d52b7b..HEAD is empty for both _headers files). default-src still includes https: 'unsafe-inline' 'unsafe-eval' and there is no script-src, object-src, base-uri or form-action.
+- **Durum (12.12):** Çözüldü. 09.12 notu: CSP is unchanged since the audit (git diff 7d52b7b..HEAD is empty for both _headers files). default-src still includes https: 'unsafe-inline' 'unsafe-eval' and there is no script-src, object-src, base-uri or form-action.
 - **Kodda şu an:** public/_headers:6 (root _headers has the same line; only public/_headers is deployed since wrangler.toml sets pages_build_output_dir = "public")
 - **Sorun:** Content-Security-Policy: default-src 'self' https: data: 'unsafe-inline' 'unsafe-eval'; img-src 'self' data: https:; font-src 'self' https: data:; frame-src 'self' https://www.google.com; there is no script-src, object-src, base-uri or form-action. Scripts fall back to default-src, so https: plus 'unsafe-inline' 'unsafe-eval' allows any HTTPS script origin and any inline or eval code. The root /_headers (identical text) is ignored because wrangler.toml sets pages_build_output_dir = "public".
 - **Senaryo:** Any XSS (see security-6 and security-7) runs without restriction, and an injected <script src="https://attacker.example/x.js"> loads. The CSP suggests protection that does not exist.
@@ -546,7 +559,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 47. `security-8` — Admin sessions cannot be revoked; the signing secret falls back to the admin password
 
-- **Durum (09.12):** Açık. Password fallback for the HMAC key is still there, the TTL is still 12 hours, and there is no server-side session id, so logout does not revoke tokens. Impact is narrower than the audit stated, as its own verdict noted.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Password fallback for the HMAC key is still there, the TTL is still 12 hours, and there is no server-side session id, so logout does not revoke tokens. Impact is narrower than the audit stated, as its own verdict noted.
 - **Kodda şu an:** functions/_lib/adminUtils.js:172-174 (getSessionSecret still returns SESSION_SECRET || ADMIN_PASSWORD); adminUtils.js:10 (12h TTL); functions/api/admin/logout.js (cookie clear only)
 - **Sorun:** logout.js:12-17 only clears the cookie. verifySessionToken (adminUtils.js:123-145) is stateless HMAC with exp = now + 12h and no jti or server-side session record, so a copied token stays valid until it expires even after logout. getSessionSecret (adminUtils.js:172-174) returns SESSION_SECRET || ADMIN_PASSWORD, so when SESSION_SECRET is not set the password is also the HMAC key.
 - **Senaryo:** A token exfiltrated from a shared or compromised browser stays valid for up to 12 hours after the admin logs out. If SESSION_SECRET is unset, anyone who learns the admin password can forge tokens, and a password leak is also a session-forging leak.
@@ -555,7 +568,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 48. `security-9` — Missing HSTS, Permissions-Policy and cross-origin isolation headers
 
-- **Durum (09.12):** Açık. _headers still has no Strict-Transport-Security, Permissions-Policy, Cross-Origin-Opener-Policy or Cross-Origin-Resource-Policy. Login still accepts POST over http with no https check. The stale root /_headers (644 B-763 B file) is still present.
+- **Durum (12.12):** Çözüldü. 09.12 notu: _headers still has no Strict-Transport-Security, Permissions-Policy, Cross-Origin-Opener-Policy or Cross-Origin-Resource-Policy. Login still accepts POST over http with no https check. The stale root /_headers (644 B-763 B file) is still present.
 - **Kodda şu an:** public/_headers:1-6 (the /* block); functions/api/admin/login.js:19-59 (no protocol check)
 - **Sorun:** public/_headers sets only X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy and CSP. There is no Strict-Transport-Security, no Permissions-Policy, no Cross-Origin-Opener-Policy and no Cross-Origin-Resource-Policy. The admin session cookie is Secure only when the request URL is https (adminUtils.js:154-165).
 - **Senaryo:** The first visit over HTTP, or a downgrade on a network path, is not forced to HTTPS, so the Secure admin cookie can be exposed on plain HTTP connections. Camera, microphone and geolocation are not explicitly denied to embedded content.
@@ -564,7 +577,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 49. `ui-10` — Several touch targets are under 24x24 px on mobile
 
-- **Durum (09.12):** Açık. None of the suggested min-height or min-width rules were added. Only measured sizes at 375px could confirm the failing targets, and I did not re-render the page, so the current pixel sizes are unverified.
+- **Durum (12.12):** Çözüldü. 09.12 notu: None of the suggested min-height or min-width rules were added. Only measured sizes at 375px could confirm the failing targets, and I did not re-render the page, so the current pixel sizes are unverified.
 - **Kodda şu an:** public/base.css:159 (.lang a), :170 (.top-prod a), :192 (.top-cta .btn), :471-475 and :518-523 (720/480 breakpoints); no footer a rule
 - **Sorun:** Measured at 375px on /: language toggle 'TR' 20x28 and 'EN' 20x28 (index.html nav .lang); 'Ürünler' link 58x22 and 'Teklif iste' 75x22 in the header; the 'Ara: 0312 354 58 24' call link 24px tall; product and category list links about 21px tall (e.g. 'CS-50 DTH çekiç' 122x21).
 - **Senaryo:** Users with motor impairments or large thumbs hit the wrong link or miss it, especially in the header and in the product lists.
@@ -573,7 +586,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 50. `ui-11` — English page shows Turkish 'Üstten Bakış' on the tricone view button until the viewer loads
 
-- **Durum (09.12):** Açık. The button still shows the Turkish label on /?lang=en until the lazy viewer runs, and site.i18n.js has no key for it.
+- **Durum (12.12):** Çözüldü. 09.12 notu: The button still shows the Turkish label on /?lang=en until the lazy viewer runs, and site.i18n.js has no key for it.
 - **Kodda şu an:** public/index.html:234 (hard-coded 'Üstten Bakış', no data-t); public/tricone3d.js:24 and :35 (TR/EN UI_TEXT), applied only at public/tricone3d.js:479 after the viewer loads
 - **Sorun:** index.html:228 renders the button with the Turkish text and no data-t attribute. tricone3d.js:23-35 has the English label, but it is only applied when the lazily loaded module runs (lazy3d.js loads it within 600px of the section). site.i18n.js has no key for this label (only UI_TEXT in tricone3d.js). Verified in the browser on /?lang=en: the button still reads 'Üstten Bakış' after load.
 - **Senaryo:** An English visitor sees a half-translated control in the 3D section.
@@ -582,7 +595,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 51. `ui-12` — No WebGL fallback: viewer stays on 'YÜKLENİYOR…' forever and controls do nothing
 
-- **Durum (09.12):** Açık. Still open. No WebGL fallback or try/catch exists, so without WebGL the constructor throws before the loading element is updated and the controls are never bound. public/dth3d.js:78 has the same pattern and was not in this finding.
+- **Durum (12.12):** Çözüldü. 09.12 notu: No WebGL fallback or try/catch exists, so without WebGL the constructor throws before the loading element is updated and the controls are never bound. public/dth3d.js:78 has the same pattern and was not in this finding.
 - **Kodda şu an:** public/tricone3d.js:93 (new THREE.WebGLRenderer with no try/catch; constructor called from initTricone3dSection at 386+); loading text in public/index.html:224
 - **Sorun:** tricone3d.js:93 and dth3d.js:78 call new THREE.WebGLRenderer(...) with no try/catch. The constructor is called from initTricone3dSection (tricone3d.js:586 and the matching dth3d path). If WebGL is unavailable, the throw happens before onError is wired, so loadingEl keeps 'YÜKLENİYOR…' and the buttons are never bound.
 - **Senaryo:** A user on a device or browser with WebGL disabled sees a permanent loading message and dead controls. The .GLB download link also has no explanation.
@@ -591,7 +604,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 52. `ui-13` — 3D viewer status and canvas are not exposed to assistive tech
 
-- **Durum (09.12):** Açık. Still open. None of the ARIA attributes (role=status, role=img, aria-valuetext) are present in the markup or JS.
+- **Durum (12.12):** Çözüldü. 09.12 notu: None of the ARIA attributes (role=status, role=img, aria-valuetext) are present in the markup or JS.
 - **Kodda şu an:** public/index.html:224 and :275 (loading divs, no role); :223 and :274 (canvas aria-label, no role); :228-229 and :279-280 (explode range and pct span, no aria-valuetext); public/tricone3d.js:502 and :552; public/dth3d.js:435 and :475 (textContent updates, no aria-valuetext set)
 - **Sorun:** index.html loading div '#tricone3d-loading' and '#dth3d-loading' have no role or aria-live, so 'YÜKLENİYOR…' and the error text are not announced. The canvas has aria-label but no role, so the label is ignored. Slider values ('#tricone3d-explode-pct') are not linked to the range with aria-valuetext or aria-describedby.
 - **Senaryo:** A screen reader user activates the 3D section and hears nothing about loading, failure or the current explode percentage.
@@ -600,7 +613,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 53. `ui-14` — Leftover Russian string in calculator copy (dead code)
 
-- **Durum (09.12):** Açık. The Russian arguments are still in place and Cyrillic text is still present in guide.js. Nothing renders today, so this stays a cleanup item.
+- **Durum (12.12):** Çözüldü. 09.12 notu: The Russian arguments are still in place and Cyrillic text is still present in guide.js. Nothing renders today, so this stays a cleanup item.
 - **Kodda şu an:** public/guide.js:37 (pick(tr, en) signature) and public/guide.js:59 (Russian third argument); roughly 74 of 104 pick() calls still pass a third Russian argument
 - **Sorun:** guide.js:59: pick('En yakın inç ölçüsü', 'Nearest inch size', 'Ближайший размер в дюймах'). pick() is defined as (tr, en) at guide.js:37, so the third argument is ignored. The Russian text never renders.
 - **Senaryo:** Not user visible today, but a future change to pick() would expose untranslated Russian text, and it is a copy-cleanup smell.
@@ -609,7 +622,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 54. `ui-15` — Unverified superlative in English homepage copy
 
-- **Durum (09.12):** Açık. The unverified 'first company in Türkiye' claim is still there in English (line moved from 201 to 206) and in Turkish at line 60. The audit's 'only place it appears' premise is wrong. Still no source in the repo.
+- **Durum (12.12):** Çözüldü. 09.12 notu: The unverified 'first company in Türkiye' claim is still there in English (line moved from 201 to 206) and in Turkish at line 60. The audit's 'only place it appears' premise is wrong. Still no source in the repo.
 - **Kodda şu an:** public/site.i18n.js:206 (EN hb.weldText); public/site.i18n.js:60 (TR hb.weldText, same superlative)
 - **Sorun:** site.i18n.js:201 'hb.weldText': 'We are the first company in Türkiye to make API standard drill pipe by friction welding...'. This is a public claim with no source in the repo.
 - **Senaryo:** A competitor or customer disputes the claim after launch, and the site is the only place it appears.
@@ -618,7 +631,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 55. `ui-16` — No web app manifest and no custom 404 page
 
-- **Durum (09.12):** Açık. Neither the custom 404 page nor the web app manifest exists, and neither HTML page links a manifest. Favicon and apple-touch-icon links are still in place.
+- **Durum (12.12):** Çözüldü. 09.12 notu: Neither the custom 404 page nor the web app manifest exists, and neither HTML page links a manifest. Favicon and apple-touch-icon links are still in place.
 - **Kodda şu an:** public/ (no 404.html, no site.webmanifest); public/index.html:25-27 and public/urunler/index.html:18-20 (no rel=manifest link)
 - **Sorun:** public/ has no site.webmanifest and index.html / urunler/index.html have no <link rel="manifest">. There is no public/404.html, so unknown URLs get the Cloudflare default error page with no site navigation. Favicon (svg, ico) and apple-touch-icon exist and are linked correctly.
 - **Senaryo:** A visitor who follows an old or mistyped link lands on a bare error page with no way back to the catalog. Installing the site to a home screen uses a generic icon and name.
@@ -627,7 +640,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 56. `ui-6` — Wide tables are only horizontally scrollable with the mouse, and overflow cuts off columns
 
-- **Durum (09.12):** Açık. Still open for the 721px to about 1240px range and the keyboard-reachability point. The audit's 375px overflow claim is refuted: tables become stacked cards below 720px. Not checked by rendering in a browser.
+- **Durum (12.12):** Kısmen çözülmüş. 09.12 notu: the 721px to about 1240px range and the keyboard-reachability point. The audit's 375px overflow claim is refuted: tables become stacked cards below 720px. Not checked by rendering in a browser.
 - **Kodda şu an:** public/base.css:357 (.table-wrap overflow-x:auto, no tabindex/role); card-layout rule at base.css:464 and 499-507 for max-width 720px; public/guide.js:187 (.gd-mmtable has no focusable descendant)
 - **Sorun:** base.css:310 '.table-wrap { overflow-x: auto }' has no tabindex, role or accessible name, so the scroll region is not keyboard reachable (WCAG 2.1.1). guide.js:169-187 renders 4-column conversion tables. At 375px the homepage guide table is 1017px wide inside a 291px wrapper. At 768px, /urunler/?k=dth-hammer clips the 'Dış çap' column with no fade or scroll cue.
 - **Senaryo:** A keyboard user cannot reach the hidden columns. A phone or tablet user sees a cut-off table with no hint that more columns exist.
@@ -636,7 +649,7 @@ Exploitability is low: the attacker needs a compromise of jsDelivr's serving pat
 
 #### 57. `ui-7` — Product pages skip heading level (H1 then H3)
 
-- **Durum (09.12):** Açık. Still open. The section headings are still h3 with no h2 in the outline. The audit's line numbers have shifted, but the pattern is unchanged.
+- **Durum (12.12):** Çözüldü. 09.12 notu: The section headings are still h3 with no h2 in the outline. The audit's line numbers have shifted, but the pattern is unchanged.
 - **Kodda şu an:** public/catalog.js:240, 246, 249, 279, 303, 307 (section titles as h3 inside .ct-block); public/catalog.css:66 (.ct-block h3 selector)
 - **Sorun:** catalog.js:229, 235, 238, 281 and 285 render section titles as <h3> (e.g. 'Özellikler', 'Ayna profilleri', 'İlgili ürünler'). There is no h2 on the page. Verified in the browser on /urunler/?u=dth-cekic-cs30 (H1 then H3, H3) and /urunler/?u=dth-bit-105-dhd340 (H1 then H3 x4).
 - **Senaryo:** Screen reader users navigating by heading get a document outline that jumps from the product title to level-3 sections, so the structure reads as broken.

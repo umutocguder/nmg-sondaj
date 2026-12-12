@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage } from './i18n.js?v=20261204c';
+import { getLanguage } from './i18n.js?v=20261212a';
 
 /* Technical reference: every technical page of the handbook as searchable tables and text, loaded per topic on demand. */
 
@@ -17,28 +17,27 @@ const IMAGE_PAGES = new Set([23, 41, 46, 58, 60, 62, 64, 65]);
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const TOPICS = [
-  { id: 'units', title: ['Birim dönüşümleri ve tablolar', 'Unit conversions and tables', 'Единицы измерения и таблицы'], pages: [6, 7] },
-  { id: 'pipes', title: ['Sondaj tijleri ve drill collar', 'Drill pipes and drill collars', 'Бурильные трубы и УБТ'], pages: [24, 25, 26, 27] },
-  { id: 'roller', title: ['Üç kafalı ve bıçaklı matkaplar, IADC kodları', 'Tricone and drag bits, IADC codes', 'Шарошечные и лопастные долота, коды IADC'], pages: [16, 17, 18, 19, 42] },
-  { id: 'pdc', title: ['PDC ve elmas matkaplar', 'PDC and diamond bits', 'Алмазные долота PDC'], pages: range(28, 34) },
-  { id: 'core', title: ['Karot, elmas takımlar ve yedek parçalar', 'Core and diamond tools and spares', 'Колонковый и алмазный инструмент'], pages: [11, 12, 13, 14, 15, 38] },
-  { id: 'dth', title: ['DTH çekiç ve bitler', 'DTH hammers and bits', 'Погружные пневмоударники и коронки'], pages: [20, 21, 22, 23, 44, 45, 46] },
-  { id: 'tools', title: ['Yardımcı ekipman, kimyasallar, pompa', 'Auxiliary equipment, chemicals, pump', 'Вспомогательное оборудование, химреагенты, насос'], pages: [8, 9, 10, 35, 36, 37, 39, 40, 41, 43] },
-  { id: 'faults', title: ['Çekiç arıza rehberi ve bakım', 'Hammer fault guide and maintenance', 'Руководство по неисправностям и обслуживанию'], pages: range(47, 66) }
+  { id: 'units', title: ['Birim dönüşümleri ve tablolar', 'Unit conversions and tables'], pages: [6, 7] },
+  { id: 'pipes', title: ['Sondaj tijleri ve drill collar', 'Drill pipes and drill collars'], pages: [24, 25, 26, 27] },
+  { id: 'roller', title: ['Üç kafalı ve bıçaklı matkaplar, IADC kodları', 'Tricone and drag bits, IADC codes'], pages: [16, 17, 18, 19, 42] },
+  { id: 'pdc', title: ['PDC ve elmas matkaplar', 'PDC and diamond bits'], pages: range(28, 34) },
+  { id: 'core', title: ['Karot, elmas takımlar ve yedek parçalar', 'Core and diamond tools and spares'], pages: [11, 12, 13, 14, 15, 38] },
+  { id: 'dth', title: ['DTH çekiç ve bitler', 'DTH hammers and bits'], pages: [20, 21, 22, 23, 44, 45, 46] },
+  { id: 'tools', title: ['Yardımcı ekipman, kimyasallar, pompa', 'Auxiliary equipment, chemicals, pump'], pages: [8, 9, 10, 35, 36, 37, 39, 40, 41, 43] },
+  { id: 'faults', title: ['Çekiç arıza rehberi ve bakım', 'Hammer fault guide and maintenance'], pages: range(47, 66) }
 ];
 
 const COPY = {
-  title: pick('Teknik referans', 'Technical reference', 'Технический справочник'),
+  title: pick('Teknik referans', 'Technical reference'),
   lede: pick(
     'Tablolar, ölçüler, standartlar, birim dönüşümleri, IADC kodları ve çekiç arıza rehberi. Güncel değerler için bizi arayın. Başlığa tıklayarak açın, arama kutusuyla tüm içerikte kelime arayın.',
-    'Tables, sizes, standards, unit conversions, IADC codes and the hammer fault guide. Call us for current values. Open a heading, or use the search box to find a word across everything.',
-    'Таблицы, размеры, стандарты, перевод единиц, коды IADC и руководство по неисправностям пневмоударников. Актуальные данные уточняйте по телефону. Откройте раздел или найдите слово через поиск.'
+    'Tables, sizes, standards, unit conversions, IADC codes and the hammer fault guide. Call us for current values. Open a heading, or use the search box to find a word across everything.'
   ),
-  search: pick('Tüm teknik içerikte ara', 'Search all technical content', 'Поиск по всему техническому содержимому'),
-  none: pick('Eşleşen içerik yok.', 'Nothing matches.', 'Совпадений нет.'),
-  image: pick('Şekli göster', 'Show the figure', 'Показать рисунок'),
-  loading: pick('Yükleniyor…', 'Loading…', 'Загрузка…'),
-  failed: pick('İçerik yüklenemedi.', 'Could not load the content.', 'Не удалось загрузить содержимое.')
+  search: pick('Tüm teknik içerikte ara', 'Search all technical content'),
+  none: pick('Eşleşen içerik yok.', 'Nothing matches.'),
+  image: pick('Şekli göster', 'Show the figure'),
+  loading: pick('Yükleniyor…', 'Loading…'),
+  failed: pick('İçerik yüklenemedi.', 'Could not load the content.')
 };
 
 const f = (o, k) => (lang === 'tr' ? o?.[`${k}_tr`] ?? o?.[`${k}_en`] : o?.[`${k}_${lang}`] ?? o?.[`${k}_tr`] ?? o?.[`${k}_en`]) ?? '';

@@ -52,8 +52,8 @@ test('Mandatory 11Hopem Project Blueprint files exist and are non-empty', () => 
     'README.md',
     '.gitignore',
     '.github/workflows/ci-cd.yml',
-    '_headers',
-    '_redirects'
+    'public/_headers',
+    'public/_redirects'
   ];
 
   for (const file of mandatoryFiles) {
@@ -62,6 +62,7 @@ test('Mandatory 11Hopem Project Blueprint files exist and are non-empty', () => 
     const stat = fs.statSync(fullPath);
     assert.equal(stat.size > 0, true, `Blueprint file is empty: ${file}`);
   }
+  assert.equal(fs.existsSync(path.join(ROOT_DIR, '_headers')), false, 'Pages serves public/_headers; root copy must not exist');
 });
 
 test('Brand files are 1:1 synchronized between assets/images and public', () => {

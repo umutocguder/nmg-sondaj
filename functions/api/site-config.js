@@ -7,13 +7,15 @@
 import { jsonResponse } from '../_lib/adminUtils.js';
 import { buildSiteConfigFromRows, ensureCmsSchema } from '../_lib/cmsUtils.js';
 
+const PUBLIC_CACHE = { 'Cache-Control': 'public, max-age=60' };
+
 /**
  * Serves the public site layout, custom sections, and text overrides from D1.
  */
 export async function onRequestGet(context) {
   const { env } = context;
   if (!env?.DB) {
-    return jsonResponse({ ok: true, ...buildSiteConfigFromRows([]) }, 200);
+    return jsonResponse({ ok: true, ...buildSiteConfigFromRows([]) }, 200, PUBLIC_CACHE);
   }
 
   const readConfig = async () => {
@@ -23,11 +25,11 @@ export async function onRequestGet(context) {
   };
 
   try {
-    return jsonResponse({ ok: true, ...(await readConfig()) }, 200);
+    return jsonResponse({ ok: true, ...(await readConfig()) }, 200, PUBLIC_CACHE);
   } catch {
     try {
       await ensureCmsSchema(env.DB);
-      return jsonResponse({ ok: true, ...(await readConfig()) }, 200);
+      return jsonResponse({ ok: true, ...(await readConfig()) }, 200, PUBLIC_CACHE);
     } catch {
       return jsonResponse({ ok: true, ...buildSiteConfigFromRows([]) }, 200);
     }

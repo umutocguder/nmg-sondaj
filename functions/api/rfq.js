@@ -7,9 +7,11 @@
 import { validateRfqRequest } from '../../src/lib/drillingEngine.js';
 import {
   checkRateLimit,
+  getSessionSecret,
   hasValidSameOrigin,
   hashClientIp,
   jsonResponse,
+  readBodyCapped,
   signSessionToken,
   timingSafeEqual,
   verifySessionToken
@@ -19,9 +21,13 @@ import { ensureCmsSchema } from '../_lib/cmsUtils.js';
 const MAX_RFQ_BODY_BYTES = 16 * 1024;
 const RFQ_MAX_PER_HOUR = 8;
 const RFQ_WINDOW_SEC = 60 * 60;
+const CHALLENGE_TOKEN_TTL_SEC = 4 * 60 * 60;
+const NONCE_RETENTION_SEC = CHALLENGE_TOKEN_TTL_SEC + 60 * 60;
+const EXTERNAL_TIMEOUT_MS = 5000;
 
-function getChallengeSecret(env) {
-  return String(env?.SESSION_SECRET || 'nmg-rfq-challenge-hmac-key');
+function deriveRfqKey(env, purpose) {
+  const secret = getSessionSecret(env);
+  return secret ? `${secret}:${purpose}` : '';
 }
 
 async function hashCaptchaAnswer(secret, nonce, answer) {
@@ -35,18 +41,21 @@ async function hashCaptchaAnswer(secret, nonce, answer) {
  */
 export async function onRequestGet(context) {
   const { env } = context;
+  const challengeKey = deriveRfqKey(env, 'rfq-challenge');
+  if (!challengeKey) {
+    return jsonResponse({ ok: false, error: 'RFQ security is not configured.' }, 503);
+  }
   const a = Math.floor(Math.random() * 12) + 3;
   const b = Math.floor(Math.random() * 12) + 2;
   const nonce = crypto.randomUUID().slice(0, 12);
-  const secret = getChallengeSecret(env);
-  const ansHash = await hashCaptchaAnswer(secret, nonce, String(a + b));
+  const ansHash = await hashCaptchaAnswer(challengeKey, nonce, String(a + b));
   const token = await signSessionToken(
     { purpose: 'rfq_captcha', nonce, ansHash },
-    secret
+    challengeKey
   );
   return jsonResponse({
     ok: true,
-    turnstileSiteKey: String(env?.TURNSTILE_SITE_KEY || ''),
+    turnstileSiteKey: String(env?.TURNSTILE_SECRET_KEY || '').trim() ? String(env?.TURNSTILE_SITE_KEY || '') : '',
     challenge: {
       token,
       questionText: `${a} + ${b} = ?`
@@ -62,12 +71,17 @@ export async function onRequestPost(context) {
   if (!hasValidSameOrigin(request)) {
     return jsonResponse({ ok: false, error: 'Forbidden origin.' }, 403);
   }
+  const challengeKey = deriveRfqKey(env, 'rfq-challenge');
+  const ipKey = deriveRfqKey(env, 'rfq-ip');
+  if (!challengeKey) {
+    return jsonResponse({ ok: false, error: 'RFQ security is not configured.' }, 503);
+  }
   if (!env?.DB) {
     return jsonResponse({ ok: false, error: 'RFQ storage is not configured.' }, 503);
   }
 
-  const rawText = await request.text();
-  if (rawText.length > MAX_RFQ_BODY_BYTES) {
+  const rawText = await readBodyCapped(request, MAX_RFQ_BODY_BYTES);
+  if (rawText === null) {
     return jsonResponse({ ok: false, error: 'Request payload is too large.' }, 413);
   }
 
@@ -80,7 +94,7 @@ export async function onRequestPost(context) {
 
   await ensureCmsSchema(env.DB);
 
-  const ipHash = await hashClientIp(request, getChallengeSecret(env));
+  const ipHash = await hashClientIp(request, ipKey);
   const rate = await checkRateLimit(env.DB, `rfq:${ipHash}`, RFQ_MAX_PER_HOUR, RFQ_WINDOW_SEC, RFQ_WINDOW_SEC, { increment: true });
   if (!rate.allowed) {
     return jsonResponse(
@@ -100,48 +114,58 @@ export async function onRequestPost(context) {
     if (!cfToken) {
       return jsonResponse({ ok: false, error: 'Human verification required.' }, 400);
     }
-    const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        secret: turnstileSecret,
-        response: cfToken,
-        remoteip: request.headers.get('CF-Connecting-IP') || undefined
-      })
-    });
-    const verifyJson = await verifyRes.json().catch(() => ({}));
+    let verifyJson;
+    try {
+      const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          secret: turnstileSecret,
+          response: cfToken,
+          remoteip: request.headers.get('CF-Connecting-IP') || undefined
+        }),
+        signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS)
+      });
+      verifyJson = await verifyRes.json().catch(() => ({}));
+    } catch {
+      return jsonResponse({ ok: false, error: 'Human verification is temporarily unavailable.' }, 503);
+    }
     if (!verifyJson?.success) {
       return jsonResponse({ ok: false, error: 'Turnstile verification failed.' }, 400);
     }
   } else {
-    const verifiedChallenge = await verifySessionToken(
-      String(body?.challengeToken || ''),
-      getChallengeSecret(env)
-    );
+    const verifiedChallenge = await verifySessionToken(String(body?.challengeToken || ''), challengeKey);
     if (!verifiedChallenge || verifiedChallenge.purpose !== 'rfq_captcha' || !verifiedChallenge.nonce) {
       return jsonResponse({ ok: false, error: 'CAPTCHA challenge expired or invalid.' }, 400);
     }
     const answer = String(body?.captchaAnswer || '').trim();
     const expectedHash = String(verifiedChallenge.ansHash || '');
-    const actualHash = await hashCaptchaAnswer(getChallengeSecret(env), String(verifiedChallenge.nonce), answer);
+    const actualHash = await hashCaptchaAnswer(challengeKey, String(verifiedChallenge.nonce), answer);
     if (!answer || !expectedHash || !timingSafeEqual(actualHash, expectedHash)) {
       return jsonResponse({ ok: false, error: 'Incorrect CAPTCHA answer.' }, 400);
     }
-    // Enforce single-use server nonce using login_rate_limits table if available
-    const nonceKey = `nonce:${String(verifiedChallenge.nonce).slice(0, 24)}`;
+
+    const nowSec = Math.floor(Date.now() / 1000);
     try {
-      const existingNonce = await env.DB.prepare('SELECT ip_hash FROM login_rate_limits WHERE ip_hash = ?')
-        .bind(nonceKey)
-        .first();
-      if (existingNonce) {
-        return jsonResponse({ ok: false, error: 'CAPTCHA challenge expired or invalid.' }, 400);
-      }
-      const nowSec = Math.floor(Date.now() / 1000);
-      await env.DB.prepare(
-        'INSERT INTO login_rate_limits (ip_hash, attempts, first_attempt_at, locked_until) VALUES (?, 1, ?, ?)'
-      ).bind(nonceKey, nowSec, nowSec + 600).run();
+      await env.DB.prepare(`
+        DELETE FROM login_rate_limits
+        WHERE (ip_hash LIKE 'nonce:%' AND first_attempt_at < ?1)
+           OR (ip_hash NOT LIKE 'nonce:%' AND first_attempt_at < ?2 AND locked_until <= ?3)
+      `).bind(nowSec - NONCE_RETENTION_SEC, nowSec - RFQ_WINDOW_SEC, nowSec).run();
+    } catch {}
+
+    const nonceKey = `nonce:${String(verifiedChallenge.nonce).slice(0, 24)}`;
+    let nonceInserted = false;
+    try {
+      const res = await env.DB.prepare(
+        'INSERT OR IGNORE INTO login_rate_limits (ip_hash, attempts, first_attempt_at, locked_until) VALUES (?, 1, ?, 0)'
+      ).bind(nonceKey, nowSec).run();
+      nonceInserted = Number(res?.meta?.changes) > 0;
     } catch {
-      // Allow mock DB tests that omit rate-limit table lookups
+      return jsonResponse({ ok: false, error: 'Verification is temporarily unavailable.' }, 503);
+    }
+    if (!nonceInserted) {
+      return jsonResponse({ ok: false, error: 'CAPTCHA challenge expired or invalid.' }, 400);
     }
   }
 
@@ -189,25 +213,27 @@ export async function onRequestPost(context) {
     .run();
 
   if (env?.RFQ_WEBHOOK_URL) {
-    try {
-      await fetch(String(env.RFQ_WEBHOOK_URL), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          rfq_code: rfqCode,
-          full_name: rec.full_name,
-          company_name: rec.company_name,
-          email: rec.email,
-          phone: rec.phone,
-          product_category: rec.product_category,
-          target_diameter_mm: rec.target_diameter_mm,
-          target_depth_meters: rec.target_depth_meters,
-          project_notes: rec.project_notes,
-          created_at: createdAt
-        })
-      });
-    } catch {
-      // Notification hook failure must not discard the stored RFQ lead
+    const notify = fetch(String(env.RFQ_WEBHOOK_URL), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        rfq_code: rfqCode,
+        full_name: rec.full_name,
+        company_name: rec.company_name,
+        email: rec.email,
+        phone: rec.phone,
+        product_category: rec.product_category,
+        target_diameter_mm: rec.target_diameter_mm,
+        target_depth_meters: rec.target_depth_meters,
+        project_notes: rec.project_notes,
+        created_at: createdAt
+      }),
+      signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS)
+    }).catch(() => {});
+    if (typeof context.waitUntil === 'function') {
+      context.waitUntil(notify);
+    } else {
+      await notify;
     }
   }
 

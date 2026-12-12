@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { HAMMER_PARTS } from './dth3d.data.js?v=20261204c';
-import { getLanguage } from './i18n.js?v=20261204c';
+import { getLanguage } from './i18n.js?v=20261212a';
 
 const UI_TEXT = {
   tr: {
@@ -156,7 +156,7 @@ class DthHammerViewer {
   _loadModel() {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); // models are meshopt-compressed
     loader.load(
-      '/models/dth-hammer.glb',
+      '/models/dth-hammer.glb?v=20261212a',
       (gltf) => {
         this.modelRoot = gltf.scene;
         this.scene.add(this.modelRoot);

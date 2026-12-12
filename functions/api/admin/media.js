@@ -14,22 +14,21 @@ import {
 } from '../../_lib/adminUtils.js';
 import { ensureCmsSchema } from '../../_lib/cmsUtils.js';
 
-// The admin panel resizes photos to 1800 px (thumbnail 480 px) before upload; videos must stay <= 25 MB.
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
-const MAX_SIDE = 2000;
-const MAX_THUMB_BYTES = 400 * 1024;
-const MAX_THUMB_SIDE = 600;
+const MAX_SIDE = 1800;
+const MAX_DERIVED_BYTES = 1024 * 1024;
+const MAX_MID_SIDE = 960;
+const MAX_THUMB_SIDE = 480;
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
-/** Reads an uploaded file and checks it is a real PNG/JPEG/WebP within the byte and pixel limits. */
 async function readImage(file, maxBytes, maxSide) {
-  if (!file || typeof file.arrayBuffer !== 'function') return { error: 'File field is required.' };
-  if (file.size <= 0 || file.size > maxBytes) return { error: `Image must be at most ${Math.round(maxBytes / 1024)} KB.` };
+  if (!file || typeof file.arrayBuffer !== 'function') return { error: 'File field is required.', status: 400 };
+  if (file.size <= 0 || file.size > maxBytes) return { error: `Image must be at most ${Math.round(maxBytes / 1024)} KB.`, status: 413 };
   const buffer = await file.arrayBuffer();
   const info = imageInfo(new Uint8Array(buffer));
-  if (!info) return { error: 'Only WebP, JPEG, and PNG images are allowed.' };
+  if (!info) return { error: 'Only WebP, JPEG, and PNG images are allowed.', status: 400 };
   if (!info.width || !info.height || info.width > maxSide || info.height > maxSide) {
-    return { error: `Image is ${info.width}×${info.height} px; the limit is ${maxSide} px per side.` };
+    return { error: `Image is ${info.width}×${info.height} px; the limit is ${maxSide} px per side.`, status: 422 };
   }
   return { buffer, info };
 }
@@ -108,8 +107,8 @@ export async function onRequestPost(context) {
     const key = `products/${productId}/${stamp}-${rand}.${vInfo.ext}`;
     const origName = String(file.name || `video.${vInfo.ext}`).slice(0, 120);
     const posterFile = form.get('poster');
-    const poster = posterFile ? await readImage(posterFile, MAX_THUMB_BYTES, 1280) : null;
-    if (poster?.error) return jsonResponse({ ok: false, error: `Poster: ${poster.error}` }, 400);
+    const poster = posterFile ? await readImage(posterFile, MAX_DERIVED_BYTES, 1280) : null;
+    if (poster?.error) return jsonResponse({ ok: false, error: `Poster: ${poster.error}` }, poster.status);
 
     await env.MEDIA_BUCKET.put(key, rawBuffer, {
       httpMetadata: { contentType: vInfo.type }
@@ -163,10 +162,13 @@ export async function onRequestPost(context) {
   }
 
   const main = await readImage(file, MAX_UPLOAD_BYTES, MAX_SIDE);
-  if (main.error) return jsonResponse({ ok: false, error: main.error }, 400);
+  if (main.error) return jsonResponse({ ok: false, error: main.error }, main.status);
+  const midFile = form.get('mid');
+  const mid = midFile ? await readImage(midFile, MAX_DERIVED_BYTES, MAX_MID_SIDE) : null;
+  if (mid?.error) return jsonResponse({ ok: false, error: `Mid: ${mid.error}` }, mid.status);
   const thumbFile = form.get('thumb');
-  const thumb = thumbFile ? await readImage(thumbFile, MAX_THUMB_BYTES, MAX_THUMB_SIDE) : null;
-  if (thumb?.error) return jsonResponse({ ok: false, error: `Thumbnail: ${thumb.error}` }, 400);
+  const thumb = thumbFile ? await readImage(thumbFile, MAX_DERIVED_BYTES, MAX_THUMB_SIDE) : null;
+  if (thumb?.error) return jsonResponse({ ok: false, error: `Thumbnail: ${thumb.error}` }, thumb.status);
   const { buffer, info } = main;
   const contentType = info.type;
   const ext = info.ext;
@@ -174,12 +176,15 @@ export async function onRequestPost(context) {
   const key = `products/${productId}/${stamp}-${rand}.${ext}`;
   const origName = String(file.name || `photo.${ext}`).slice(0, 120);
 
+  const midKey = mid ? key.replace(/(\.[a-z0-9]+)$/, '-m$1') : '';
   const thumbKey = thumb ? key.replace(/(\.[a-z0-9]+)$/, '-t$1') : '';
   await env.MEDIA_BUCKET.put(key, buffer, {
     httpMetadata: { contentType }
   });
+  if (mid) {
+    await env.MEDIA_BUCKET.put(midKey, mid.buffer, { httpMetadata: { contentType: mid.info.type } });
+  }
   if (thumb) {
-    // thumbnail key = main key with "-t" before the extension (the public site derives it the same way)
     await env.MEDIA_BUCKET.put(thumbKey, thumb.buffer, { httpMetadata: { contentType: thumb.info.type } });
   }
 
@@ -191,7 +196,7 @@ export async function onRequestPost(context) {
       .bind(key, origName, contentType, buffer.byteLength, productId, now)
       .run();
   } catch (err) {
-    await Promise.all([env.MEDIA_BUCKET.delete(key), thumbKey ? env.MEDIA_BUCKET.delete(thumbKey) : null].filter(Boolean));
+    await Promise.all([env.MEDIA_BUCKET.delete(key), midKey ? env.MEDIA_BUCKET.delete(midKey) : null, thumbKey ? env.MEDIA_BUCKET.delete(thumbKey) : null].filter(Boolean));
     console.error('media_assets image insert failed', err);
     return jsonResponse({ ok: false, error: 'Failed to store media metadata.' }, 500);
   }
@@ -265,11 +270,14 @@ export async function onRequestDelete(context) {
     }, 409);
   }
 
-  const deleteKeys = [...new Set([
+  const base = key.replace(/\.[a-z0-9]+$/i, '');
+  const ext = key.slice(base.length);
+  const deleteKeys = [
     key,
-    key.replace(/(\.[a-z0-9]+)$/, '-t$1'),
-    key.replace(/(\.[a-z0-9]+)$/, '-poster.webp')
-  ])].filter(Boolean);
+    `${base}-t${ext}`,
+    `${base}-m${ext}`,
+    ...['webp', 'jpg', 'png'].map((e) => `${base}-poster.${e}`)
+  ];
 
   try {
     await Promise.all(deleteKeys.map((k) => env.MEDIA_BUCKET.delete(k)));

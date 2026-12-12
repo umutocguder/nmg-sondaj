@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage } from './i18n.js?v=20261204c';
+import { getLanguage } from './i18n.js?v=20261212a';
 
 /**
  * Page strings for the borehole log site. Turkish lives in the HTML;
@@ -17,6 +17,7 @@ export const STRINGS = {
     'brand.header': 'NMG Sondaj · Ankara',
     'skip': 'İçeriğe geç',
     'nav.label': 'Bölümler',
+    'nav.menu': 'Menü',
     'nav.lang': 'Dil',
     'nav.groups': 'Ürün grupları',
     'nav.guide': 'Birim ve kodlar',
@@ -139,6 +140,7 @@ export const STRINGS = {
     'rfq.prefillItem': 'İlgilendiğim ürün: {name}. Teknik detay ve fiyat teklifi istiyorum.',
     'rfq.prefillSim': 'Simülatör: {formation} formasyon, {diameter} mm çap, {pressure} bar, {depth} m derinlik. Önerilen: {hammer}. Bu kuyu için teknik teklif istiyorum.',
     'rfq.captchaFailed': 'Güvenlik doğrulaması tutmadı. Yeni soruyla tekrar deneyin.',
+    'rfq.networkError': 'Bağlantı hatası oluştu. Lütfen tekrar deneyin.',
     'lith.soil': 'Örtü',
     'lith.soft': 'Kalker, marn',
     'lith.medium': 'Kireçtaşı, kumtaşı',
@@ -238,6 +240,7 @@ export const STRINGS = {
     'rfq.prefillItem': 'Product of interest: {name}. I would like technical details and a price quote.',
     'rfq.prefillSim': 'Simulator: {formation} formation, {diameter} mm hole, {pressure} bar, {depth} m depth. Suggested: {hammer}. Please quote for this well.',
     'rfq.captchaFailed': 'The security check did not match. Try again with the new question.',
+    'rfq.networkError': 'A connection error occurred. Please try again.',
     'log.lithShort': 'Lith.',
     'lith.soil': 'Overburden',
     'lith.soft': 'Chalk, marl',
@@ -248,6 +251,7 @@ export const STRINGS = {
     'meta.desc': 'NMG Sondaj manufactures DTH hammers, button bits, rock drilling and water well tools in Ankara since 1995.',
     'skip': 'Skip to content',
     'nav.label': 'Sections',
+    'nav.menu': 'Menu',
     'nav.lang': 'Language',
     'nav.groups': 'Product groups',
     'nav.plant': 'Plant',

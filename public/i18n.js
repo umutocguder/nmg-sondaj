@@ -37,7 +37,16 @@ const DICTIONARY = {
     'err.Full name must be at least 3 characters.': 'Ad soyad en az 3 karakter olmalı.',
     'err.Valid email address is required.': 'Geçerli bir e-posta adresi girin.',
     'err.Valid phone number is required (min 10 digits).': 'Geçerli bir telefon numarası girin (en az 10 hane).',
-    'err.KVKK data processing consent is required.': 'KVKK aydınlatma metnini onaylamanız gerekiyor.'
+    'err.KVKK data processing consent is required.': 'KVKK aydınlatma metnini onaylamanız gerekiyor.',
+    'err.Turnstile verification failed.': 'İnsan doğrulaması başarısız oldu. Lütfen tekrar deneyin.',
+    'err.Human verification required.': 'Lütfen insan doğrulama adımını tamamlayın.',
+    'err.Too many quote requests from your connection. Please wait before trying again.': 'Bağlantınızdan çok fazla talep geldi. Lütfen biraz bekleyip tekrar deneyin.',
+    'err.RFQ storage is not configured.': 'Teklif servisi şu an kullanılamıyor. Lütfen bizi arayın ya da e-posta gönderin.',
+    'err.RFQ security is not configured.': 'Teklif servisi şu an kullanılamıyor. Lütfen bizi arayın ya da e-posta gönderin.',
+    'err.Human verification is temporarily unavailable.': 'İnsan doğrulaması şu an yapılamıyor. Lütfen biraz sonra tekrar deneyin.',
+    'err.Verification is temporarily unavailable.': 'Doğrulama şu an yapılamıyor. Lütfen biraz sonra tekrar deneyin.',
+    'err.Request payload is too large.': 'Gönderilen bilgi çok uzun. Lütfen mesajı kısaltın.',
+    'err.Invalid JSON payload.': 'Form gönderilemedi. Sayfayı yenileyip tekrar deneyin.'
   },
 
   en: {
@@ -228,7 +237,12 @@ const DICTIONARY = {
     'err.Human verification required.': 'Please complete the human verification step.',
     'err.Too many quote requests from your connection. Please wait before trying again.': 'Too many requests from your connection. Please wait and try again.',
     'err.RFQ storage is not configured.': 'Quote service is temporarily unavailable. Please call or email us.',
-    'err.KVKK data processing consent is required.': 'Please accept the KVKK privacy notice to continue.'
+    'err.KVKK data processing consent is required.': 'Please accept the KVKK privacy notice to continue.',
+    'err.RFQ security is not configured.': 'Quote service is temporarily unavailable. Please call or email us.',
+    'err.Human verification is temporarily unavailable.': 'Human verification is unavailable right now. Please try again shortly.',
+    'err.Verification is temporarily unavailable.': 'Verification is unavailable right now. Please try again shortly.',
+    'err.Request payload is too large.': 'The submitted text is too long. Please shorten your message.',
+    'err.Invalid JSON payload.': 'The form could not be sent. Please reload the page and try again.'
   }
 };
 

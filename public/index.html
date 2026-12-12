@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="/recommend.css?v=20261204c" />
   <link rel="stylesheet" href="/tech.css?v=20261204c" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/base.css?v=20261210b" />
+  <link rel="stylesheet" href="/base.css?v=20261212a" />
   <link rel="stylesheet" href="/catalog.css?v=20261210b" />
   <link rel="stylesheet" href="/dth3d.css?v=20261210b" />
   <script type="importmap">
@@ -90,15 +90,14 @@
 </head>
 <body>
   <div class="site-bg-video" aria-hidden="true">
-    <video id="siteBgVideo" autoplay muted loop playsinline preload="metadata" disablepictureinpicture poster="/assets/media/bg-production-poster.jpg">
-      <source src="/assets/media/bg-production.mp4" type="video/mp4" />
-    </video>
+    <video id="siteBgVideo" muted loop playsinline preload="none" disablepictureinpicture data-src="/assets/media/bg-production-480.mp4" poster="/assets/media/bg-production-poster-640.jpg"></video>
   </div>
   <a class="skip" href="#giris" data-t="skip">İçeriğe geç</a>
   <header class="top">
     <a class="top-mark" href="#giris" aria-label="NMG Sondaj"><img src="/logo.svg" alt="NMG Sondaj" width="89" height="26" /></a>
     <div class="top-name" data-t="brand.header">NMG Sondaj · Ankara</div>
-    <nav class="sections" aria-label="Bölümler" data-t-attr="aria-label=nav.label">
+    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="sections" data-t-attr="aria-label=nav.menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></button>
+    <nav class="sections" id="sections" aria-label="Bölümler" data-t-attr="aria-label=nav.label">
       <a href="#gruplar" data-t="nav.groups">Ürün grupları</a>
       <a href="#tricone-3d" data-t="nav.tricone3d">3D Tricone</a>
       <a href="#dth-3d" data-t="nav.dth3d">3D DTH</a>
@@ -109,6 +108,7 @@
       <a href="#tesis" data-t="nav.plant">Tesis</a>
       <a href="#teklif-al" data-t="nav.quote">Teklif</a>
       <a href="#iletisim" data-t="nav.contact">İletişim</a>
+      <a class="nav-phone" href="tel:+903123545824" data-t="contact.hotline">0312 354 58 24</a>
     </nav>
     <nav class="lang lang-switch" aria-label="Dil" data-t-attr="aria-label=nav.lang">
       <a href="?lang=tr" hreflang="tr" data-lang="tr">TR</a>
@@ -372,7 +372,7 @@
               <div class="cell"><label class="field-label" for="rfqDiameter" data-t="rfq.diameter">Kuyu çapı (mm)</label><input id="rfqDiameter" type="number" inputmode="numeric" min="0" /></div>
               <div class="cell"><label class="field-label" for="rfqDepth" data-t="rfq.depth">Derinlik (m)</label><input id="rfqDepth" type="number" inputmode="numeric" min="0" /></div>
               <div class="cell cell-wide"><label class="field-label" for="rfqNotes" data-t="rfq.notes">Proje notları, saha jeolojisi, adet</label><textarea id="rfqNotes" rows="4" placeholder="Formasyon, teslim süresi, makine modeli…" data-t-attr="placeholder=rfq.notesPh"></textarea></div>
-              <div class="cell cell-wide">
+              <div class="cell cell-wide" id="rfqCaptchaRow">
                 <label class="field-label" for="rfqCaptchaAnswer" data-t="rfq.captcha">Güvenlik doğrulaması *</label>
                 <div class="captcha">
                   <span class="q" id="captchaQuestion" aria-live="polite">? + ? = ?</span>
@@ -382,6 +382,7 @@
                   <input id="rfqCaptchaAnswer" type="text" inputmode="numeric" placeholder="Cevap" aria-describedby="captchaQuestion" data-t-attr="placeholder=rfq.captchaPh" required />
                 </div>
               </div>
+              <div class="cell cell-wide" id="rfqTurnstile" hidden></div>
               <div class="cell cell-wide">
                 <label class="check"><input type="checkbox" id="rfqKvkk" required /><span data-t="rfq.kvkk">KVKK aydınlatma metnini okudum; kişisel verilerimin teklif süreci için işlenmesini onaylıyorum. *</span></label>
                 <details class="kvkk">
@@ -440,12 +441,12 @@
     </div>
   </footer>
 
-  <script type="module" src="/theme.js?v=20261210b"></script>
-  <script type="module" src="/site.js?v=20261204e"></script>
-  <script type="module" src="/site-cms.js?v=20261204g"></script>
-  <script type="module" src="/handbook.js?v=20261211a"></script>
+  <script type="module" src="/theme.js?v=20261212a"></script>
+  <script type="module" src="/site.js?v=20261212a"></script>
+  <script type="module" src="/site-cms.js?v=20261212a"></script>
+  <script type="module" src="/handbook.js?v=20261212a"></script>
   <script type="module" src="/recommend.js?v=20261204e"></script>
-  <script type="module" src="/tech.js?v=20261204c"></script>
-  <script type="module" src="/lazy3d.js?v=20261210b"></script>
+  <script type="module" src="/tech.js?v=20261212a"></script>
+  <script type="module" src="/lazy3d.js?v=20261212a"></script>
 </body>
 </html>

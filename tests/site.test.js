@@ -503,3 +503,16 @@ test('every page is dark-only', () => {
   }
   assert.equal(read('theme.js').includes('acik'), false);
 });
+
+test('background video loads only through the desktop gate and header menu is wired', () => {
+  for (const page of ['index.html', 'urunler/index.html']) {
+    const tag = read(page).match(/<video id="siteBgVideo"[^>]*>/)[0];
+    assert.match(tag, /preload="none"/, page);
+    assert.equal(/\bautoplay\b/.test(tag), false, page);
+    assert.equal(/\ssrc="/.test(tag), false, page);
+    assert.match(read(page), /id="navToggle"[^>]*aria-controls="sections"/, page);
+  }
+  assert.match(read('theme.js'), /bgVideoAllowed\(\)/);
+  assert.match(read('site-cms.js'), /bgVideoAllowed\(\)/);
+  assert.match(read('theme.js'), /initNavToggle\(\)/);
+});

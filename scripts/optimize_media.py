@@ -5,7 +5,7 @@ Copyright (c) 2026 11Hopem. All rights reserved.
 Licensed under 11Hopem Proprietary License.
 
 Media optimization utility for NMG Sondaj.
-Compresses product/homepage photos into WebP (+ -t.webp thumbnails) and transcodes
+Compresses product/homepage photos into WebP (+ -t.webp 320 px list thumbnails and -m.webp 960 px detail images) and transcodes
 videos into streaming-ready H.264 MP4 (+faststart) with lightweight WebP poster frames.
 
 Usage:
@@ -47,11 +47,24 @@ def probe_video(path: Path) -> dict:
         return {}
 
 
-def optimize_photo(src: Path, out_dir: Path, max_side: int = 1400, thumb_side: int = 480) -> dict:
+PHOTO_DERIVATIVES = (('-t', 320, 78), ('-m', 960, 80))
+
+
+def write_photo_derivatives(img: Image.Image, out_dir: Path, stem: str) -> dict:
+    outs = {}
+    for suffix, side, quality in PHOTO_DERIVATIVES:
+        out = out_dir / f'{stem}{suffix}.webp'
+        variant = img.copy()
+        variant.thumbnail((side, side), Image.Resampling.LANCZOS)
+        variant.save(out, format='WEBP', quality=quality, method=6)
+        outs[suffix] = out
+    return outs
+
+
+def optimize_photo(src: Path, out_dir: Path, max_side: int = 1400) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = src.stem
     main_out = out_dir / f'{stem}.webp'
-    thumb_out = out_dir / f'{stem}-t.webp'
 
     orig_bytes = src.stat().st_size
     with Image.open(src) as img:
@@ -63,18 +76,18 @@ def optimize_photo(src: Path, out_dir: Path, max_side: int = 1400, thumb_side: i
         main_img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
         main_img.save(main_out, format='WEBP', quality=82, method=6)
 
-        thumb_img = img.copy()
-        thumb_img.thumbnail((thumb_side, thumb_side), Image.Resampling.LANCZOS)
-        thumb_img.save(thumb_out, format='WEBP', quality=78, method=6)
+        derived = write_photo_derivatives(img, out_dir, stem)
 
     return {
         'type': 'photo',
         'source': str(src),
         'output': str(main_out),
-        'thumb': str(thumb_out),
+        'thumb': str(derived['-t']),
+        'mid': str(derived['-m']),
         'orig_bytes': orig_bytes,
         'out_bytes': main_out.stat().st_size,
-        'thumb_bytes': thumb_out.stat().st_size,
+        'thumb_bytes': derived['-t'].stat().st_size,
+        'mid_bytes': derived['-m'].stat().st_size,
     }
 
 
@@ -169,7 +182,7 @@ def main():
         ext = path.suffix.lower()
         if ext in PHOTO_EXTS:
             info = optimize_photo(path, out_dir, max_side=args.max_photo_side)
-            print(f"[PHOTO] {path.name}: {fmt_size(info['orig_bytes'])} -> {fmt_size(info['out_bytes'])} (+thumb {fmt_size(info['thumb_bytes'])}) -> {info['output']}")
+            print(f"[PHOTO] {path.name}: {fmt_size(info['orig_bytes'])} -> {fmt_size(info['out_bytes'])} (+thumb {fmt_size(info['thumb_bytes'])}, +mid {fmt_size(info['mid_bytes'])}) -> {info['output']}")
             processed += 1
         elif ext in VIDEO_EXTS:
             info = optimize_video(path, out_dir, max_width=args.max_width, crf=args.crf)

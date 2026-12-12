@@ -4,7 +4,7 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { STRINGS } from '../site.i18n.js?v=20261209a';
+import { STRINGS } from '../site.i18n.js?v=20261212a';
 import { CMS_TEXT_GROUPS } from './cms-fields.js?v=20261209a';
 
 function cleanHeroDefault(val) {
@@ -1226,12 +1226,12 @@ export function initCmsAdmin(ctx) {
   function renderBgVideoControls() {
     const cfg = state.bgVideo || {
       enabled: true,
-      url: '/assets/media/bg-production.mp4',
-      poster: '/assets/media/bg-production-poster.jpg',
+      url: '/assets/media/bg-production-480.mp4',
+      poster: '/assets/media/bg-production-poster-640.jpg',
       blurPx: 7
     };
     if ($('bgvid-enabled')) $('bgvid-enabled').checked = cfg.enabled !== false;
-    if ($('bgvid-url')) $('bgvid-url').value = cfg.url || '/assets/media/bg-production.mp4';
+    if ($('bgvid-url')) $('bgvid-url').value = cfg.url || '/assets/media/bg-production-480.mp4';
     if ($('bgvid-blur')) $('bgvid-blur').value = String(Number.isFinite(Number(cfg.blurPx)) ? cfg.blurPx : 7);
     updateBgVideoPreview();
   }

@@ -4,9 +4,9 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage } from './i18n.js?v=20261204c';
-import { applyPageTranslations, getEffectiveString } from './site.i18n.js?v=20261209a';
-import { loadSiteConfig } from './site-cms.js?v=20261204g';
+import { getLanguage } from './i18n.js?v=20261212a';
+import { applyPageTranslations, getEffectiveString } from './site.i18n.js?v=20261212a';
+import { loadSiteConfig } from './site-cms.js?v=20261212a';
 import { createGuide } from './guide.js?v=20261204h';
 
 /* Product catalog page: category list, full product tables, search, one detail view per product and the image gallery (?k=category, ?u=product, ?q=search, ?galeri=1). */
@@ -88,7 +88,7 @@ function carryParams() {
   });
 }
 
-const PRODUCT_ASSET_V = '20261207';
+const PRODUCT_ASSET_V = '20261212';
 const safeMediaSrc = (src) => {
   const s = String(src || '').replace(/[\t\r\n]/g, '').trim();
   if (!s || /["'<>\s\\]/.test(s) || s.startsWith('//')) return '';
@@ -105,7 +105,7 @@ const safeMediaSrc = (src) => {
 const thumb = (src) => {
   const s = safeMediaSrc(src);
   if (!s) return '';
-  if (s.startsWith('/api/media/')) return s.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 480 px thumbnail
+  if (s.startsWith('/api/media/')) return s.replace(/(\.[a-z0-9]+)$/i, '-t$1'); // uploaded photo -> its 320 px thumbnail
   if (s.startsWith('https://')) return s;
   if (s.startsWith('/assets/catalog/')) return `${s}-t.webp`;
   if (s.startsWith('/assets/products/')) {
@@ -120,6 +120,13 @@ const full = (src) => {
   if (s.startsWith('/api/media/') || s.startsWith('https://')) return s;
   const resolved = /\.(webp|png|jpe?g)$/i.test(s) ? s : `${s}.webp`;
   return s.startsWith('/assets/products/') ? `${resolved}?v=${PRODUCT_ASSET_V}` : resolved;
+};
+const mid = (src) => {
+  const s = safeMediaSrc(src);
+  if (!s) return '';
+  if (s.startsWith('/api/media/')) return s.replace(/(\.[a-z0-9]+)$/i, '-m$1');
+  if (s.startsWith('/assets/products/')) return `${s.replace(/(\.[a-z0-9]+)?$/i, '-m.webp')}?v=${PRODUCT_ASSET_V}`;
+  return full(s);
 };
 const catOf = (id) => DATA.cats.find((c) => c.id === id);
 
@@ -287,7 +294,7 @@ function viewProduct(p) {
   const prev = siblings[i - 1];
   const next = siblings[i + 1];
   const gallery = imgs.length ? `<div class="ct-gallery">
-      <button type="button" class="ct-main-img" data-i="0" aria-label="${esc(COPY.open)}"><img src="${esc(full(imgs[0]))}" alt="${esc(name)}" decoding="async" /></button>
+      <button type="button" class="ct-main-img" data-i="0" aria-label="${esc(COPY.open)}"><img src="${esc(mid(imgs[0]))}" alt="${esc(name)}" decoding="async" /></button>
       ${p.caps?.length ? `<p class="ct-cap">${esc(t(p.caps[0]))}</p>` : ''}
       ${imgs.length > 1 ? `<ul class="ct-thumbs">${imgs.map((s, k) => `<li><button type="button" data-i="${k}" aria-label="${esc(COPY.photo)} ${k + 1}"${k === 0 ? ' aria-current="true"' : ''}><img src="${esc(thumb(s))}" alt="" loading="lazy" decoding="async" /></button></li>`).join('')}</ul>` : ''}
     </div>` : '';
@@ -348,7 +355,7 @@ function wireGallery(p) {
   root.querySelectorAll('.ct-thumbs button').forEach((b) => b.addEventListener('click', () => {
     const k = Number(b.dataset.i);
     main.dataset.i = String(k);
-    main.querySelector('img').src = full(p.imgs[k]);
+    main.querySelector('img').src = mid(p.imgs[k]);
     const capEl = root.querySelector('.ct-cap');
     if (capEl && p.caps?.[k]) capEl.textContent = t(p.caps[k]);
     root.querySelectorAll('.ct-thumbs button').forEach((x) => x.toggleAttribute('aria-current', x === b));
@@ -412,7 +419,7 @@ root.addEventListener('submit', (e) => {
 window.addEventListener('popstate', route);
 
 async function loadLiveCatalog() {
-  for (const [endpoint, timeoutMs] of [['/api/catalog', 4500], ['/data/catalog.json', 6000]]) {
+  for (const [endpoint, timeoutMs] of [['/api/catalog', 2500], ['/data/catalog.json', 4000]]) {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), timeoutMs);
     try {

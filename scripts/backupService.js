@@ -20,7 +20,6 @@ const CRITICAL_FILES = [
   'CLAUDE.md',
   'WORKLOG.md',
   'README.md',
-  'vercel.json',
   '.gitignore',
   'assets/images/logo.svg',
   'src/lib/drillingEngine.js',

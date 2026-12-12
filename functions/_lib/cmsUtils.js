@@ -347,10 +347,12 @@ export function normalizeHomepageVideos(rawVideos = []) {
 
 export const DEFAULT_BG_VIDEO = {
   enabled: true,
-  url: '/assets/media/bg-production.mp4',
-  poster: '/assets/media/bg-production-poster.jpg',
+  url: '/assets/media/bg-production-480.mp4',
+  poster: '/assets/media/bg-production-poster-640.jpg',
   blurPx: 7
 };
+
+const LEGACY_BG_MEDIA = new Set(['/assets/media/bg-production.mp4', '/assets/media/bg-production-poster.jpg']);
 
 /**
  * Normalizes site-wide ambient background video configuration managed via CMS site_settings.
@@ -362,9 +364,10 @@ export function normalizeBgVideo(raw = {}) {
   const enabled = src.enabled !== false;
 
   const rawUrl = sanitizeSafeMediaUrl(src.url, 400);
-  const url = rawUrl || DEFAULT_BG_VIDEO.url;
+  const url = (LEGACY_BG_MEDIA.has(rawUrl) ? '' : rawUrl) || DEFAULT_BG_VIDEO.url;
 
-  const rawPoster = sanitizeSafeMediaUrl(src.poster, 400);
+  const rawPosterIn = sanitizeSafeMediaUrl(src.poster, 400);
+  const rawPoster = LEGACY_BG_MEDIA.has(rawPosterIn) ? '' : rawPosterIn;
   const poster = rawPoster
     ? rawPoster
     : url === DEFAULT_BG_VIDEO.url

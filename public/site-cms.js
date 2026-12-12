@@ -4,8 +4,8 @@
  * Licensed under 11Hopem Proprietary License.
  */
 
-import { getLanguage } from './i18n.js?v=20261204c';
-import { applyPageTranslations, getEffectiveString, sanitizeSafeHtml, setRuntimeTextOverrides } from './site.i18n.js?v=20261209a';
+import { getLanguage } from './i18n.js?v=20261212a';
+import { applyPageTranslations, getEffectiveString, sanitizeSafeHtml, setRuntimeTextOverrides } from './site.i18n.js?v=20261212a';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -16,25 +16,36 @@ let cachedConfigPromise = null;
  * Loads dynamic site layout and text overrides once per page load.
  * @returns {Promise<{ layout: { sections: Array<any>, customSections: Array<any> }, texts: Record<string, any> }>}
  */
+async function fetchSiteConfig() {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch('/api/site-config', { cache: 'default', signal: controller.signal });
+    if (!res.ok) throw new Error('Config HTTP error');
+    const data = await res.json();
+    return {
+      layout: data?.layout || { sections: [], customSections: [] },
+      texts: data?.texts && typeof data.texts === 'object' ? data.texts : {},
+      videos: Array.isArray(data?.videos) ? data.videos : [],
+      bgVideo: data?.bgVideo && typeof data.bgVideo === 'object' ? data.bgVideo : null
+    };
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 export function loadSiteConfig() {
   if (!cachedConfigPromise) {
     cachedConfigPromise = (async () => {
-      const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), 2000);
       try {
-        const res = await fetch('/api/site-config', { cache: 'no-store', signal: controller.signal });
-        if (!res.ok) throw new Error('Config HTTP error');
-        const data = await res.json();
-        return {
-          layout: data?.layout || { sections: [], customSections: [] },
-          texts: data?.texts && typeof data.texts === 'object' ? data.texts : {},
-          videos: Array.isArray(data?.videos) ? data.videos : [],
-          bgVideo: data?.bgVideo && typeof data.bgVideo === 'object' ? data.bgVideo : null
-        };
+        return await fetchSiteConfig();
       } catch {
-        return { layout: { sections: [], customSections: [] }, texts: {}, videos: [], bgVideo: null };
-      } finally {
-        window.clearTimeout(timer);
+        try {
+          return await fetchSiteConfig();
+        } catch {
+          cachedConfigPromise = null;
+          return { layout: { sections: [], customSections: [] }, texts: {}, videos: [], bgVideo: null };
+        }
       }
     })();
   }
@@ -329,8 +340,7 @@ export function applyBgVideoConfig(config) {
     && (u.startsWith('/assets/') || u.startsWith('/api/media/') || u.startsWith('https://'));
   const nextUrl = String(cfg.url || '').replace(/[\t\r\n]/g, '').trim();
   const safeUrl = isCleanUrl(nextUrl) ? nextUrl : '';
-  const sourceEl = video.querySelector('source');
-  const currentUrl = sourceEl?.getAttribute('src') || video.getAttribute('src') || '';
+  const currentUrl = video.getAttribute('src') || '';
 
   if (safeUrl && safeUrl !== currentUrl) {
     const nextPoster = String(cfg.poster || '').replace(/[\t\r\n]/g, '').trim();
@@ -339,16 +349,19 @@ export function applyBgVideoConfig(config) {
     } else {
       video.removeAttribute('poster');
     }
-    if (sourceEl) sourceEl.setAttribute('src', safeUrl);
+    if (!bgVideoAllowed()) return;
     video.src = safeUrl;
     video.load();
-    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduceMotion) {
-      video.muted = true;
-      const p = video.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    }
+    video.muted = true;
+    const p = video.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
   }
+}
+
+function bgVideoAllowed() {
+  return window.matchMedia('(min-width: 721px)').matches
+    && navigator.connection?.saveData !== true
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 async function hydrateSiteCms() {

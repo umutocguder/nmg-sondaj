@@ -26,19 +26,19 @@ async function loadBaseCatalog(request, env) {
   return res.json();
 }
 
-function sanitizeImageList(rawImgs) {
-  if (!Array.isArray(rawImgs)) return [];
-  const clean = [];
+function sanitizeImageList(rawImgs, rawCaps) {
+  const imgs = [];
+  const caps = [];
+  if (!Array.isArray(rawImgs)) return { imgs, caps };
   const seen = new Set();
-  for (const item of rawImgs) {
+  rawImgs.forEach((item, idx) => {
     const val = sanitizeSafeMediaUrl(item, 400);
-    if (!val) continue;
-    if (!seen.has(val)) {
-      seen.add(val);
-      clean.push(val);
-    }
-  }
-  return clean;
+    if (!val || seen.has(val)) return;
+    seen.add(val);
+    imgs.push(val);
+    caps.push(rawCaps[idx]);
+  });
+  return { imgs, caps };
 }
 
 /**
@@ -188,11 +188,10 @@ export async function onRequestPost(context) {
         ])
     : [];
 
-  const imgs = sanitizeImageList(body?.imgs);
   const rawCaps = Array.isArray(body?.caps) ? body.caps : [];
+  const { imgs, caps: alignedRawCaps } = sanitizeImageList(body?.imgs, rawCaps);
   const caps = imgs.length && rawCaps.some((c) => c && (typeof c === 'string' ? c.trim() : c.tr))
-    ? imgs.map((_, idx) => {
-        const cap = rawCaps[idx];
+    ? alignedRawCaps.map((cap) => {
         if (cap && typeof cap === 'object') {
           const tr = String(cap.tr || '').trim();
           const en = String(cap.en || '').trim() || tr;
@@ -303,7 +302,10 @@ export async function onRequestDelete(context) {
     return jsonResponse({ ok: false, error: 'Base products cannot be permanently deleted.' }, 400);
   }
   if (hard && !baseProduct) {
-    await env.DB.prepare('DELETE FROM catalog_products WHERE id = ?').bind(id).run();
+    const res = await env.DB.prepare('DELETE FROM catalog_products WHERE id = ?').bind(id).run();
+    if (res?.meta && Number(res.meta.changes) === 0) {
+      return jsonResponse({ ok: false, error: 'Product not found.' }, 404);
+    }
     await logAdminAudit(env, request, 'admin_product_hard_delete', { productId: id });
     return jsonResponse({ ok: true, id, deleted: 'hard' });
   }
