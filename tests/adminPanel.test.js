@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  requireAdmin,
   getSessionSecret,
   imageInfo,
   mergeCatalogWithOverrides,
@@ -50,6 +51,18 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
+
+function withAdminSession(db) {
+  return {
+    prepare(sql) {
+      if (sql.includes('FROM admin_sessions')) {
+        return { bind: (sid) => ({ first: async () => (sid === 'test-sid' ? { sid } : null) }) };
+      }
+      return db.prepare(sql);
+    }
+  };
+}
+
 test('Admin panel static files, noindex guard, and robots.txt rules exist', () => {
   const adminHtml = fs.readFileSync(path.join(ROOT_DIR, 'public/yonetim/index.html'), 'utf8');
   const robots = fs.readFileSync(path.join(ROOT_DIR, 'public/robots.txt'), 'utf8');
@@ -61,7 +74,7 @@ test('Admin panel static files, noindex guard, and robots.txt rules exist', () =
 
 test('Admin HMAC session tokens sign, verify, and reject tampered payloads', async () => {
   const secret = 'test-hmac-secret-nmg-2026';
-  const token = await signSessionToken({ role: 'admin' }, secret);
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
   const verified = await verifySessionToken(token, secret);
   assert.equal(verified?.role, 'admin');
 
@@ -220,7 +233,7 @@ test('R2 media endpoint rejects traversal and streams stored WebP objects', asyn
 
 test('Deleting a static product with trilingual object code succeeds without D1 type errors', async () => {
   const secret = 'test-hmac-secret-nmg-2026';
-  const token = await signSessionToken({ role: 'admin' }, secret);
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
   const trilingualCode = { tr: 'Yedek parça', en: 'Spare part' };
   const fakeCatalog = {
     cats: [{ id: 'core', name: { tr: 'Karot' }, count: 1 }],
@@ -286,7 +299,7 @@ test('Deleting a static product with trilingual object code succeeds without D1 
     env: {
       ADMIN_PASSWORD: 'correct-password-123',
       SESSION_SECRET: secret,
-      DB: fakeDb,
+      DB: withAdminSession(fakeDb),
       ASSETS: { fetch: async () => new Response(JSON.stringify(fakeCatalog), { status: 200 }) }
     },
     waitUntil: () => {}
@@ -312,7 +325,7 @@ test('Deleting a static product with trilingual object code succeeds without D1 
 
 test('Admin API allows creating and merging a catalog product without photos', async () => {
   const secret = 'test-hmac-secret-nmg-2026';
-  const token = await signSessionToken({ role: 'admin' }, secret);
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
   const fakeCatalog = {
     cats: [
       { id: 'dth-bit', name: { tr: 'DTH bitler' }, count: 0 }
@@ -376,7 +389,7 @@ test('Admin API allows creating and merging a catalog product without photos', a
     env: {
       ADMIN_PASSWORD: 'correct-password-123',
       SESSION_SECRET: secret,
-      DB: fakeDb,
+      DB: withAdminSession(fakeDb),
       ASSETS: { fetch: async () => new Response(JSON.stringify(fakeCatalog), { status: 200 }) }
     },
     waitUntil: () => {}
@@ -467,7 +480,7 @@ test('mergeCatalogWithOverrides reorders categories, adds custom categories, hid
 
 test('Admin site-config API updates section order, custom sections, and text overrides and serves them publicly', async () => {
   const secret = 'test-hmac-secret-nmg-2026';
-  const token = await signSessionToken({ role: 'admin' }, secret);
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
   const settingsStore = new Map();
 
   const fakeDb = {
@@ -522,7 +535,7 @@ test('Admin site-config API updates section order, custom sections, and text ove
         }
       })
     }),
-    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: fakeDb },
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: withAdminSession(fakeDb) },
     waitUntil: () => {}
   });
 
@@ -549,7 +562,7 @@ test('Admin site-config API updates section order, custom sections, and text ove
 
 test('Admin categories API creates custom category and toggles featured product', async () => {
   const secret = 'test-hmac-secret-nmg-2026';
-  const token = await signSessionToken({ role: 'admin' }, secret);
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
   const fakeCatalog = {
     cats: [{ id: 'dth-bit', name: { tr: 'DTH bitler' }, cols: [], count: 1 }],
     products: [{ id: 'b1', cat: 'dth-bit', name: { tr: 'Bit 1' }, imgs: [] }]
@@ -600,7 +613,7 @@ test('Admin categories API creates custom category and toggles featured product'
     env: {
       ADMIN_PASSWORD: 'correct-password-123',
       SESSION_SECRET: secret,
-      DB: fakeDb,
+      DB: withAdminSession(fakeDb),
       ASSETS: { fetch: async () => new Response(JSON.stringify(fakeCatalog), { status: 200 }) }
     },
     waitUntil: () => {}
@@ -618,7 +631,7 @@ test('Admin categories API creates custom category and toggles featured product'
     env: {
       ADMIN_PASSWORD: 'correct-password-123',
       SESSION_SECRET: secret,
-      DB: fakeDb,
+      DB: withAdminSession(fakeDb),
       ASSETS: { fetch: async () => new Response(JSON.stringify(fakeCatalog), { status: 200 }) }
     },
     waitUntil: () => {}
@@ -644,13 +657,13 @@ test('imageInfo reads the real type and pixel size from PNG, JPEG and WebP bytes
 
 test('Media upload stores only real images within the size limits, with the thumbnail beside the photo', async () => {
   const secret = 'test-hmac-secret-nmg-2026';
-  const token = await signSessionToken({ role: 'admin' }, secret);
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
   const put = [];
   const env = {
     ADMIN_PASSWORD: 'correct-password-123',
     SESSION_SECRET: secret,
     MEDIA_BUCKET: { put: async (key, body, opts) => put.push([key, opts.httpMetadata.contentType]) },
-    DB: { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) }
+    DB: withAdminSession({ prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) })
   };
   const upload = (files) => {
     const fd = new FormData();
@@ -695,13 +708,13 @@ test('videoInfo, video upload with poster, Range streaming, and homepage/product
   assert.equal(videoInfo(FIX('fake.svg')), null);
 
   const secret = 'test-hmac-secret-nmg-2026';
-  const token = await signSessionToken({ role: 'admin' }, secret);
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
   const put = [];
   const env = {
     ADMIN_PASSWORD: 'correct-password-123',
     SESSION_SECRET: secret,
     MEDIA_BUCKET: { put: async (key, body, opts) => put.push([key, opts.httpMetadata.contentType]) },
-    DB: { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) }
+    DB: withAdminSession({ prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) })
   };
 
   const fd = new FormData();
@@ -772,7 +785,7 @@ test('videoInfo, video upload with poster, Range streaming, and homepage/product
         ]
       })
     }),
-    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: cmsDb },
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: withAdminSession(cmsDb) },
     waitUntil: () => {}
   });
   assert.equal(cfgRes.status, 200);
@@ -783,7 +796,7 @@ test('videoInfo, video upload with poster, Range streaming, and homepage/product
 
 test('Admin background video and blur CMS config updates, clamps, serves publicly, and resets', async () => {
   const secret = 'test-hmac-secret-nmg-2026';
-  const token = await signSessionToken({ role: 'admin' }, secret);
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
   const store = new Map();
   const cmsDb = {
     prepare(sql) {
@@ -812,7 +825,7 @@ test('Admin background video and blur CMS config updates, clamps, serves publicl
         bgVideo: { enabled: true, url: '/api/media/products/bg/custom.mp4', blurPx: 14 }
       })
     }),
-    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: cmsDb },
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: withAdminSession(cmsDb) },
     waitUntil: () => {}
   });
   assert.equal(upd.status, 200);
@@ -832,7 +845,7 @@ test('Admin background video and blur CMS config updates, clamps, serves publicl
         bgVideo: { enabled: false, url: 'javascript:alert(1)', blurPx: 99 }
       })
     }),
-    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: cmsDb },
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: withAdminSession(cmsDb) },
     waitUntil: () => {}
   });
   assert.equal(clamped.status, 200);
@@ -847,7 +860,7 @@ test('Admin background video and blur CMS config updates, clamps, serves publicl
       headers: { 'Content-Type': 'application/json', Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` },
       body: JSON.stringify({ action: 'reset_bg_video' })
     }),
-    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: cmsDb },
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: withAdminSession(cmsDb) },
     waitUntil: () => {}
   });
   assert.equal(reset.status, 200);
@@ -862,7 +875,7 @@ test('Admin background video and blur CMS config updates, clamps, serves publicl
 
 test('Admin media DELETE calls R2 delete with individual string keys and removes D1 metadata', async () => {
   const secret = 'test-hmac-secret-nmg-2026';
-  const token = await signSessionToken({ role: 'admin' }, secret);
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
   const deletedKeys = [];
   const dbStatements = [];
 
@@ -895,7 +908,7 @@ test('Admin media DELETE calls R2 delete with individual string keys and removes
       ADMIN_PASSWORD: 'correct-password-123',
       SESSION_SECRET: secret,
       MEDIA_BUCKET: fakeBucket,
-      DB: fakeDb
+      DB: withAdminSession(fakeDb)
     },
     waitUntil: () => {}
   });
@@ -1026,7 +1039,7 @@ test('Security hardening: Origin CSRF check, HTTPS enforcement, rate limit, and 
 
 test('Correctness & XSS fixes: RFQ flow, product EN/related preservation, duplicate ID, category guard, media 409, sort order, URL/HTML sanitization', async () => {
   const secret = 'test-hmac-secret-nmg-2026';
-  const token = await signSessionToken({ role: 'admin' }, secret);
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
 
   // 1. Malformed percent encoding in media proxy returns 400 instead of 500
   const badMedia = await mediaGet({
@@ -1073,7 +1086,7 @@ test('Correctness & XSS fixes: RFQ flow, product EN/related preservation, duplic
       method: 'DELETE',
       headers: { Origin: 'https://sondaj.11hopem.com', Cookie: `nmg_admin=${encodeURIComponent(token)}` }
     }),
-    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: { prepare: () => ({}) }, MEDIA_BUCKET: { delete: async () => {} } }
+    env: { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: withAdminSession({ prepare: () => ({}) }), MEDIA_BUCKET: { delete: async () => {} } }
   });
   assert.equal(wildcardMedia.status, 400);
 
@@ -1145,7 +1158,7 @@ test('Correctness & XSS fixes: RFQ flow, product EN/related preservation, duplic
   const env = {
     ADMIN_PASSWORD: 'correct-password-123',
     SESSION_SECRET: secret,
-    DB: fakeDb,
+    DB: withAdminSession(fakeDb),
     MEDIA_BUCKET: { delete: async () => { throw new Error('Should not delete'); } },
     ASSETS: { fetch: async () => new Response(JSON.stringify(baseCatalog), { status: 200 }) }
   };
@@ -1277,7 +1290,7 @@ test('Correctness & XSS fixes: RFQ flow, product EN/related preservation, duplic
 
 test('Per-category custom product display order persists, serves via /api/catalog, and resets cleanly', async () => {
   const secret = 'test-hmac-secret-nmg-2026';
-  const token = await signSessionToken({ role: 'admin' }, secret);
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
   const fakeCatalog = {
     cats: [{ id: 'dth-bit', name: { tr: 'DTH bitler' }, cols: [], count: 3 }],
     products: [
@@ -1321,7 +1334,7 @@ test('Per-category custom product display order persists, serves via /api/catalo
   const env = {
     ADMIN_PASSWORD: 'correct-password-123',
     SESSION_SECRET: secret,
-    DB: fakeDb,
+    DB: withAdminSession(fakeDb),
     ASSETS: { fetch: async () => new Response(JSON.stringify(fakeCatalog), { status: 200 }) }
   };
 
@@ -1372,4 +1385,23 @@ test('Per-category custom product display order persists, serves via /api/catalo
   for (const id of ['adm-prod-sort-btn', 'adm-order-editor', 'adm-ord-size-asc', 'adm-ord-size-desc', 'adm-ord-save']) {
     assert.equal(adminHtml.includes(`id="${id}"`), true, `missing ${id}`);
   }
+});
+
+test('requireAdmin rejects signed tokens that are not live admin sessions', async () => {
+  const secret = 'test-hmac-secret-nmg-2026';
+  const env = { ADMIN_PASSWORD: 'correct-password-123', SESSION_SECRET: secret, DB: withAdminSession({ prepare: () => ({}) }) };
+  const call = async (payload) => {
+    const token = await signSessionToken(payload, secret);
+    const request = new Request('https://sondaj.11hopem.com/api/admin/products', { headers: { Cookie: `nmg_admin=${token}` } });
+    const res = await requireAdmin({ request, env });
+    return res.ok ? 200 : res.response.status;
+  };
+  assert.equal(await call({ purpose: 'rfq_captcha', nonce: 'n', ansHash: 'h' }), 401);
+  assert.equal(await call({ role: 'admin' }), 401);
+  assert.equal(await call({ role: 'admin', sid: 'revoked-sid' }), 401);
+  assert.equal(await call({ role: 'admin', sid: 'test-sid' }), 200);
+  const noDb = { ...env, DB: undefined };
+  const token = await signSessionToken({ role: 'admin', sid: 'test-sid' }, secret);
+  const res = await requireAdmin({ request: new Request('https://sondaj.11hopem.com/x', { headers: { Cookie: `nmg_admin=${token}` } }), env: noDb });
+  assert.equal(res.response.status, 503);
 });

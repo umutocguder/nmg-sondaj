@@ -19,7 +19,7 @@ import {
  */
 export async function onRequestPost(context) {
   const { request, env } = context;
-  if (request.headers.get('Origin') && !hasValidSameOrigin(request)) {
+  if (!hasValidSameOrigin(request)) {
     return jsonResponse({ ok: false, error: 'Forbidden origin.' }, 403);
   }
 

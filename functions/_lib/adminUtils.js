@@ -277,6 +277,31 @@ export function getSessionSecret(env) {
 }
 
 /**
+ * Resolves an admin cookie to a live session: valid signature, admin role, a session id, and an unexpired admin_sessions row.
+ * @param {Record<string, any>} env
+ * @param {string} token
+ * @param {string} secret
+ * @returns {Promise<{ session: Record<string, unknown> | null, error?: boolean }>}
+ */
+export async function loadAdminSession(env, token, secret) {
+  const session = await verifySessionToken(token, secret);
+  if (!session || session.role !== 'admin' || typeof session.sid !== 'string' || !session.sid) {
+    return { session: null };
+  }
+  if (!env?.DB || typeof env.DB.prepare !== 'function') return { session: null, error: true };
+  try {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const row = await env.DB.prepare(
+      'SELECT sid FROM admin_sessions WHERE sid = ? AND expires_at > ?'
+    ).bind(session.sid, nowSec).first();
+    return { session: row ? session : null };
+  } catch (err) {
+    console.error('Admin session verification failed', err);
+    return { session: null, error: true };
+  }
+}
+
+/**
  * Verifies that the request carries a valid, unrevoked admin session cookie and strict Origin on writes.
  * @param {{ request: Request, env: Record<string, any> }} context
  * @returns {Promise<{ ok: boolean, response?: Response, session?: Record<string, unknown> }>}
@@ -292,32 +317,19 @@ export async function requireAdmin(context) {
     };
   }
   const cookies = parseCookies(request);
-  const session = await verifySessionToken(cookies[COOKIE_NAME] || '', secret);
+  const check = await loadAdminSession(env, cookies[COOKIE_NAME] || '', secret);
+  if (check.error) {
+    return {
+      ok: false,
+      response: jsonResponse({ ok: false, error: 'Session verification unavailable.' }, 503)
+    };
+  }
+  const session = check.session;
   if (!session) {
     return {
       ok: false,
       response: jsonResponse({ ok: false, error: 'Unauthorized' }, 401)
     };
-  }
-  if (session.sid && env?.DB && typeof env.DB.prepare === 'function') {
-    try {
-      const nowSec = Math.floor(Date.now() / 1000);
-      const row = await env.DB.prepare(
-        'SELECT sid FROM admin_sessions WHERE sid = ? AND expires_at > ?'
-      ).bind(String(session.sid), nowSec).first();
-      if (!row) {
-        return {
-          ok: false,
-          response: jsonResponse({ ok: false, error: 'Session revoked or expired.' }, 401)
-        };
-      }
-    } catch (err) {
-      console.error('Admin session verification failed', err);
-      return {
-        ok: false,
-        response: jsonResponse({ ok: false, error: 'Session verification unavailable.' }, 503)
-      };
-    }
   }
   if (STATE_CHANGING_METHODS.has(String(request.method || 'GET').toUpperCase()) && !hasValidSameOrigin(request)) {
     return {
