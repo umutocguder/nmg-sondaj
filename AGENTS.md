@@ -17,8 +17,6 @@ Bu doküman, `nmg-sondaj` projesinin teknik mimarisini, mühendislik kuralların
 - **E-Posta**: `info@nmgsondaj.com.tr`
 - **GitHub Deposu**: `https://github.com/umutocguder/nmg-sondaj` (Private)
 - **Canlı Dağıtım**: `https://sondaj.11hopem.com` (Cloudflare Pages)
-- **Telif & İmza**: `Created by 11Hopem` • [https://11hopem.com](https://11hopem.com)
-
 ---
 
 ## 2. Mimari ve Teknoloji Yığını
@@ -39,16 +37,16 @@ Bu doküman, `nmg-sondaj` projesinin teknik mimarisini, mühendislik kuralların
 ---
 
 ## 3. Temel Geliştirme ve Kalite Kuralları
-1. **İki Dilli Standart (Madde 3)**:
+1. **İki Dilli Standart**:
    - Umut ile iletişim: **Türkçe**.
    - Kodlama katmanı: Değişkenler, fonksiyonlar, yorumlar, loglar, testler ve commit mesajları **istisnasız %100 İngilizce**.
-2. **Marka Logosu & Favicon Eşitliği (Madde 13)**:
+2. **Marka Logosu & Favicon Eşitliği**:
    - `assets/images/logo.svg`, `public/logo.svg`, `public/favicon.svg` ve `public/favicon.ico` birebir 1:1 özdeş ve senkronize tutulur.
-3. **Otomatik Testler (Madde 8)**:
+3. **Otomatik Testler**:
    - `tests/nmgSondaj.test.js` paketindeki tüm testler `%100` başarıyla geçmeden kod commit edilemez.
-4. **Git Dal Modeli (Madde 21)**:
-   - Geliştirmeler `dev` dalında yapılır, doğrulanır, `master` dalına aktarılır ve otomatik olarak GitHub ve Vercel'e pushlanır.
-5. **Telif Kalkanı (Madde 26)**:
+4. **Git Dal Modeli**:
+   - Geliştirmeler `dev` dalında yapılır, doğrulanır, `master` dalına aktarılır ve otomatik olarak GitHub'a push edilir; Cloudflare Pages `master`'ı yayınlar.
+5. **Telif Kalkanı**:
    - Yetkisiz üçüncü taraf içerik, metin veya rakip sitelerden kazınmış materyal barındırılamaz.
 
 ---
@@ -79,3 +77,7 @@ Siteye (ürün kartları, ana sayfa `#videolar` alanı, galeri veya `/yonetim/` 
 3. **Sıfır Ön-Yükleme (Zero Initial Video Bytes)**:
    - Sayfadaki `<video>` etiketlerinde daima `preload="none"` + `poster="..."` (veya oynat butonuna basılınca video yükleyen hafif kart) kullanılır; böylece kullanıcı oynat tuşuna basana kadar tarayıcı sıfır byte video indirir.
    - R2 akışı (`/api/media/[[key]].js`) HTTP `Range` (`206 Partial Content`, `Accept-Ranges: bytes`) destekler.
+
+## Ortak kurallar
+Dil, test, imza, dal, commit, yayın ve güvenlik kuralları bütün projelerde aynıdır: önce `/Users/umut/AGENTS.md` dosyasını oku.
+İş `dev` dalında yapılır, `master` yalnız yayınlanan sürümdür: `/Users/umut/ai-context/kurallar/git-ve-yayin.md`.
