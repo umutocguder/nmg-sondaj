@@ -516,3 +516,18 @@ test('background video loads only through the desktop gate and header menu is wi
   assert.match(read('site-cms.js'), /bgVideoAllowed\(\)/);
   assert.match(read('theme.js'), /initNavToggle\(\)/);
 });
+
+test('Meta Pixel base code is installed inside <head> on public pages and permitted by CSP', () => {
+  const pixelId = '1193174246977159';
+  for (const page of ['index.html', 'urunler/index.html', 'marka-sunumu/index.html', '404.html']) {
+    const html = read(page);
+    const head = html.slice(0, html.indexOf('</head>'));
+    assert.ok(head.includes(`fbq('init', '${pixelId}')`), `${page} missing Meta Pixel init in <head>`);
+    assert.ok(head.includes("fbq('track', 'PageView')"), `${page} missing Meta Pixel PageView in <head>`);
+    assert.ok(head.includes(`facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1`), `${page} missing Meta Pixel noscript`);
+  }
+  assert.equal(read('yonetim/index.html').includes(pixelId), false, 'admin panel should not load Meta Pixel');
+  const headers = read('_headers');
+  assert.match(headers, /script-src[^;]*https:\/\/connect\.facebook\.net/);
+  assert.match(headers, /connect-src[^;]*https:\/\/www\.facebook\.com/);
+});
