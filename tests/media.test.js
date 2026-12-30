@@ -22,7 +22,7 @@ const from = catalogSource.indexOf('const PRODUCT_ASSET_V');
 const to = catalogSource.indexOf('const catOf');
 const { thumb, mid, full } = new Function(`${catalogSource.slice(from, to)}\nreturn { thumb, mid, full };`)();
 
-const V = '20261212';
+const V = '20261230';
 
 test('catalog image helpers map product paths to list thumb, detail mid and full-size files', () => {
   assert.equal(thumb('/assets/products/a.webp'), `/assets/products/a-t.webp?v=${V}`);

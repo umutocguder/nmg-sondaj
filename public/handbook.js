@@ -30,7 +30,7 @@ function getCopy() {
 
 let COPY = getCopy();
 
-const PRODUCT_ASSET_V = '20261212';
+const PRODUCT_ASSET_V = '20261230';
 const HOME_VARIANTS = new Set(['friction-weld']);
 const SIZES = { 'friction-weld': [800, 480] };
 
