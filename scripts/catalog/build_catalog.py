@@ -345,7 +345,7 @@ for h in hammers:
     pr = next(p for p in P if p['id'] == h['id'])
     pr['related'] = [b['id'] for b in bits if h['lo'] <= b['mm'] <= h['hi']]
 
-# Photo-less DTH bits grouped by shank series (DHD340, DHD350, DHD360, DHD380, SD10, SD12)
+# Shank-grouped DTH bits (DHD340, DHD350, DHD360, DHD380, SD10, SD12) with studio photos where available
 SHANK_DTH_BITS = [
     ('DHD340', '4″', [105, 110, 115, 127, 140, 145]),
     ('DHD350', '5″', [127, 133, 140, 145, 152, 160, 165, 171, 178]),
@@ -354,23 +354,73 @@ SHANK_DTH_BITS = [
     ('SD10', '10″', [254, 270, 280, 295, 305, 311, 330, 340, 350, 375, 381, 393]),
     ('SD12', '12″', [302, 311, 350, 375, 381, 445]),
 ]
+SHANK_DTH_PHOTOS = {
+    'dth-bit-220-dhd380': 18,
+    'dth-bit-228-dhd380': 19,
+    'dth-bit-254-dhd380': 19,
+    'dth-bit-270-dhd380': 8,
+    'dth-bit-280-dhd380': 11,
+    'dth-bit-305-dhd380': 10,
+    'dth-bit-280-sd10': 10,
+    'dth-bit-330-sd10': 9,
+    'dth-bit-340-sd10': 10,
+    'dth-bit-393-sd10': 9,
+}
 K['shank'] = L('Şank tipi', 'Shank type', 'Тип хвостовика')
 for shank, cls, diameters in SHANK_DTH_BITS:
     shank_slug = shank.lower()
     for mm in diameters:
         pid = f'dth-bit-{mm}-{shank_slug}'
         rel = [h['id'] for h in hammers if h['lo'] <= mm <= h['hi']]
+        pcount = SHANK_DTH_PHOTOS.get(pid, 0)
+        pimgs = [f'p:{pid}-{i:02d}.webp' for i in range(1, pcount + 1)]
         add(pid, 'dth-bit',
             L(f'DTH bit {mm} mm ({shank})', f'DTH bit {mm} mm ({shank})', f'Коронка DTH {mm} мм ({shank})'),
-            imgs=[], code=f'{shank} · {mm} mm',
+            imgs=pimgs, code=f'{shank} · {mm} mm',
             cols={'size': '—', 'mm': str(mm), 'hammer': f'{shank} ({cls})', 'hammer_od': '—'},
-            text=[L(f'{mm} mm çaplı {shank} ({cls}) şanklı delik dibi (DTH) buton biti.',
-                    f'{mm} mm down-the-hole (DTH) button bit with {shank} ({cls}) shank.',
+            text=[L(f'{mm} mm çaplı {shank} ({cls}) şanklı delik dibi (DTH) buton biti.' + (f' {pcount} adet stüdyo detay fotoğrafı.' if pcount else ''),
+                    f'{mm} mm down-the-hole (DTH) button bit with {shank} ({cls}) shank.' + (f' Includes {pcount} studio detail photos.' if pcount else ''),
                     f'Штыревая коронка DTH {mm} мм с хвостовиком {shank} ({cls}).')],
             specs=[('dia', f'{mm} mm'), ('hammer', f'{shank} ({cls})'), ('shank', shank)],
             feats=[FACE_NAMES[k] for k in ('concave', 'flat', 'convex', 'step')],
             lists=[{'ref': 'dth-faces'}, {'ref': 'dth-inserts'}],
             related=rel)
+
+# Studio-photographed DTH hammer lineup and DTH bit series (Dec 2026 shoot)
+add('dth-hammer-gt-series', 'dth-hammer',
+    L('GT / GTX DTH çekiç serisi (GT30–GT100)', 'GT / GTX DTH hammer series (GT30–GT100)', 'Серия пневмоударников GT / GTX (GT30–GT100)'),
+    imgs=[f'p:dth-hammer-gt-series-{i:02d}.webp' for i in range(1, 9)],
+    code='GT30–GT100',
+    cols={'code': 'GT30–GT100', 'bitrange': '90–393 mm', 'od': '3″–10″', 'conn': 'API REG pin'},
+    text=[L('GT30, GT40, GT50, GTX60, GTX80 ve GT100 modellerinden oluşan yüksek performanslı DTH çekiç serisi. 8 adet stüdyo detay fotoğrafı.',
+            'High-performance DTH hammer lineup spanning GT30, GT40, GT50, GTX60, GTX80 and GT100 models. Includes 8 studio detail photos.',
+            'Линейка высокопроизводительных пневмоударников DTH: GT30, GT40, GT50, GTX60, GTX80 и GT100.')],
+    specs=[('model', 'GT30 · GT40 · GT50 · GTX60 · GTX80 · GT100'), ('bitrange', '90–393 mm'), ('conn', 'API REG pin')],
+    related=['dth-bit-4-dhd340-series', 'dth-bit-5-dhd350-series', 'dth-bit-6-dhd360-series'])
+
+BATCH_DEC30_DTH_SERIES = [
+    ('dth-bit-3-5-hammer', '3,5″', '3.5″', '90–105', '3.5″ DTH', '3.5″',
+     '3,5″ DTH hammer biti', '3.5″ DTH hammer bit', 'Коронка DTH 3.5″', 10),
+    ('dth-bit-4-dhd340-series', '4″', '4″', '105–145', 'DHD 340 (4″)', 'DHD340',
+     '4″ DHD 340 DTH bit serisi', '4″ DHD 340 DTH bit series', 'Серия коронок DTH 4″ DHD 340', 20),
+    ('dth-bit-5-dhd350-series', '5″', '5″', '127–178', 'DHD 350 (5″)', 'DHD350',
+     '5″ DHD 350 DTH bit serisi', '5″ DHD 350 DTH bit series', 'Серия коронок DTH 5″ DHD 350', 17),
+    ('dth-bit-6-dhd360-series', '6″', '6″', '152–225', 'DHD 360 (6″)', 'DHD360',
+     '6″ DHD 360 DTH bit serisi', '6″ DHD 360 DTH bit series', 'Серия коронок DTH 6″ DHD 360', 20),
+]
+for pid, inch_tr, inch_en, mm_rng, hlabel, shank_code, nm_tr, nm_en, nm_ru, count in BATCH_DEC30_DTH_SERIES:
+    add(pid, 'dth-bit',
+        L(nm_tr, nm_en, nm_ru),
+        imgs=[f'p:{pid}-{i:02d}.webp' for i in range(1, count + 1)],
+        code=f'{shank_code} · {inch_en}',
+        cols={'size': L(inch_tr, inch_en, inch_en), 'mm': mm_rng, 'hammer': hlabel, 'hammer_od': '—'},
+        text=[L(f'{nm_tr} ({mm_rng} mm çap aralığı). Yeşil perde arka planı temizlenmiş {count} adet stüdyo detay fotoğrafı.',
+                f'{nm_en} ({mm_rng} mm diameter range) with {count} studio-cutout detail photos.',
+                f'{nm_ru} (диапазон диаметров {mm_rng} мм), {count} студийных фотографий.')],
+        specs=[('range', f'{mm_rng} mm'), ('hammer', hlabel), ('shank', shank_code)],
+        feats=[FACE_NAMES[k] for k in ('concave', 'flat', 'convex', 'step')],
+        lists=[{'ref': 'dth-faces'}, {'ref': 'dth-inserts'}],
+        related=['dth-hammer-gt-series'])
 
 # ---------- Tricone ----------
 IADC_TABLES = [
@@ -497,20 +547,27 @@ BATCH_DEC07_TRICONES = [
     ('tricone-8-5-517', '8,5″', '215,9 mm', '215.9 mm', '517', '8,5″ 517', '8.5″ 517 Tricone Rock Bit', 'Трёхшарошечное долото 8.5″ 517', 27, []),
     ('tricone-8-5-hj-517g', '8,5″', '215,9 mm', '215.9 mm', '517G', '8,5″ HJ 517G', '8.5″ HJ 517G Tricone Rock Bit', 'Трёхшарошечное долото 8.5″ HJ 517G', 22, []),
     ('tricone-8-5-st-437', '8,5″', '215,9 mm', '215.9 mm', '437', '8,5″ ST 437', '8.5″ ST 437 Tricone Rock Bit', 'Трёхшарошечное долото 8.5″ ST 437', 22, []),
+    ('tricone-3-743', '3″', '76,2 mm', '76.2 mm', '743', '3″ 743', '3″ 743 Tricone Rock Bit', 'Трёхшарошечное долото 3″ 743', 13, []),
+    ('tricone-3-743-atlas-copco', '3″', '76,2 mm', '76.2 mm', '743', '3″ 743 ATLAS COPCO', '3″ 743 ATLAS COPCO Tricone Bit', 'Трёхшарошечное долото 3″ 743 ATLAS COPCO', 14, []),
+    ('tricone-3-12-623', '3 1/2″', '88,9 mm', '88.9 mm', '623', '3 1/2″ 623', '3 1/2″ 623 Tricone Rock Bit', 'Трёхшарошечное долото 3 1/2″ 623', 19, []),
+    ('tricone-3-23-623', '3 2/3″', '93,1 mm', '93.1 mm', '623', '3 2/3″ 623', '3 2/3″ 623 Tricone Rock Bit', 'Трёхшарошечное долото 3 2/3″ 623', 10, []),
+    ('tricone-3-621-glinik', '3″', '76,2 mm', '76.2 mm', '621', '3″ 621 GLİNİK', '3″ 621 GLINIK Tricone Rock Bit', 'Трёхшарошечное долото 3″ 621 GLINIK', 11, []),
+    ('tricone-46-mm', '46 mm', '46 mm', '46 mm', 'TCI', '46 mm mini TCI kaya matkabı', '46 mm mini TCI rock bit', 'Мини-долото TCI 46 мм', 7, []),
 ]
 for pid, inch, mm_tr, mm_en, iadc, nm_tr, nm_en, nm_ru, count, extra_imgs in BATCH_DEC07_TRICONES:
     inch_en = inch.replace(',', '.')
+    size_col = '46 mm' if inch == '46 mm' else L(f'{inch} ({mm_tr})', f'{inch_en} ({mm_en})', f'{inch_en} ({mm_en})')
     imgs = [f'p:{pid}-{i:02d}.webp' for i in range(1, count + 1)] + list(extra_imgs)
     total_photos = len(imgs)
     add(pid, 'tricone',
         L(nm_tr, nm_en, nm_ru),
         imgs=imgs,
-        code=f'IADC {iadc}',
-        cols={'size': L(f'{inch} ({mm_tr})', f'{inch_en} ({mm_en})', f'{inch_en} ({mm_en})'), 'iadc': iadc, 'conn': 'API REG pin'},
-        text=[L(f'{nm_tr} ({mm_tr}) TCI üç konili kaya matkabı. Yeşil perde arka planı temizlenmiş {total_photos} adet stüdyo detay fotoğrafı.',
-                f'{nm_en} ({mm_en}) tungsten carbide insert (TCI) three-cone rock bit with {total_photos} studio-cutout detail photos.',
+        code='TCI' if iadc == 'TCI' else f'IADC {iadc}',
+        cols={'size': size_col, 'iadc': iadc, 'conn': 'API REG pin'},
+        text=[L(f'{nm_tr} ({mm_tr}) TCI kaya matkabı. Yeşil perde arka planı temizlenmiş {total_photos} adet stüdyo detay fotoğrafı.',
+                f'{nm_en} ({mm_en}) tungsten carbide insert (TCI) rock bit with {total_photos} studio-cutout detail photos.',
                 f'{nm_ru} ({mm_en}) с твердосплавными вставками (TCI), {total_photos} студийных фотографий высокого разрешения.')],
-        specs=[('dia', L(f'{inch} ({mm_tr})', f'{inch_en} ({mm_en})', f'{inch_en} ({mm_en})')), ('iadc', iadc), ('std', 'API Spec 7-1')],
+        specs=[('dia', size_col), ('iadc', iadc), ('std', 'API Spec 7-1')],
         related=['uc-konili-karbur-gecmeli-matkap'])
 add('tek-konili-matkap', 'tricone', L('Tek kafalı (tek konili) matkap', 'Single bit (single cone)', 'Одношарошечное долото'), imgs=['h:rockbit-single'], code='Single cone',
     cols={'size': '—', 'iadc': '—', 'conn': 'API REG pin'},
@@ -578,6 +635,39 @@ for cap, im in [('124,0 D-363M-A11 (S233)', 'pdc-steel-d'), ('142,9 D-363M-A09 (
                 f'Steel body PDC bit, {dim}' + (' (pilot × pass-through diameter, bicentric type)' if bd else '') + f'. IADC fixed cutter code {code}.',
                 f'Долото PDC со стальным корпусом, {dim}' + (' (пилот × проходной диаметр, бицентричный тип)' if bd else '') + f'. Код IADC для долот с резцами {code}.')],
         specs=[('dia', dim), ('model', model), ('iadc', code)], related=['taramali-elmas-bit'] if bd else [])
+
+# Studio-photographed multi-blade PDC bits (Dec 2026 shoot)
+BATCH_DEC30_PDC = [
+    ('pdc-3-12-3-kanatli', '3 1/2″', '88,9 mm', '88.9 mm', 3, 11),
+    ('pdc-3-34-3-kanatli', '3 3/4″', '95,3 mm', '95.3 mm', 3, 12),
+    ('pdc-3-78-3-kanatli', '3 7/8″', '98,4 mm', '98.4 mm', 3, 8),
+    ('pdc-4-34-3-kanatli', '4 3/4″', '120,7 mm', '120.7 mm', 3, 10),
+    ('pdc-5-58-3-kanatli', '5 5/8″', '142,9 mm', '142.9 mm', 3, 11),
+    ('pdc-5-78-3-kanatli', '5 7/8″', '149,2 mm', '149.2 mm', 3, 6),
+    ('pdc-6-12-3-kanatli', '6 1/2″', '165,1 mm', '165.1 mm', 3, 10),
+    ('pdc-8-12-5-kanatli', '8 1/2″', '215,9 mm', '215.9 mm', 5, 7),
+    ('pdc-9-78-6-kanatli', '9 7/8″', '250,8 mm', '250.8 mm', 6, 11),
+    ('pdc-12-14-6-kanatli', '12 1/4″', '311,2 mm', '311.2 mm', 6, 13),
+]
+for pid, inch, mm_tr, mm_en, blades, count in BATCH_DEC30_PDC:
+    add(pid, 'pdc',
+        L(f'{inch} {blades} Kanatlı PDC Matkap', f'{inch} {blades}-Blade PDC Bit', f'Долото PDC {inch} ({blades} лопастей)'),
+        imgs=[f'p:{pid}-{i:02d}.webp' for i in range(1, count + 1)],
+        code=f'PDC {inch}',
+        cols={
+            'size': L(f'{inch} ({mm_tr})', f'{inch} ({mm_en})', f'{inch} ({mm_en})'),
+            'code': L(f'{blades} kanatlı PDC', f'{blades}-blade PDC', f'PDC ({blades} лопастей)'),
+            'feat': L(f'{blades} kanatlı PDC kesici yapı', f'{blades}-blade PDC cutter layout', f'{blades}-лопастная конструкция PDC'),
+        },
+        text=[L(f'{inch} ({mm_tr}) çapında {blades} kanatlı PDC elmas kesicili kaya matkabı. Yeşil perde arka planı temizlenmiş {count} adet stüdyo detay fotoğrafı.',
+                f'{inch} ({mm_en}) {blades}-blade fixed-cutter PDC rock bit with {count} studio-cutout detail photos.',
+                f'{blades}-лопастное долото PDC диаметром {inch} ({mm_en}), {count} студийных фотографий.')],
+        specs=[
+            ('dia', L(f'{inch} ({mm_tr})', f'{inch} ({mm_en})', f'{inch} ({mm_en})')),
+            ('type', L(f'{blades} kanatlı PDC', f'{blades}-blade PDC', f'PDC ({blades} лопастей)')),
+            ('std', 'API Spec 7-1'),
+        ],
+        related=['taramali-elmas-bit'])
 
 # ---------- Drag & special ----------
 DRAG_T = {'title': L('Çap ve sap standartları', 'Sizes and standard threads', 'Размеры и стандартные резьбы'),

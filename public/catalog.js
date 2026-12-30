@@ -88,7 +88,7 @@ function carryParams() {
   });
 }
 
-const PRODUCT_ASSET_V = '20261212';
+const PRODUCT_ASSET_V = '20261230';
 const safeMediaSrc = (src) => {
   const s = String(src || '').replace(/[\t\r\n]/g, '').trim();
   if (!s || /["'<>\s\\]/.test(s) || s.startsWith('//')) return '';

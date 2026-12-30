@@ -133,7 +133,7 @@ test('catalog: key handbook facts are present', () => {
   assert.equal(pipe.rows[0].at(-1), 'IEU');
 });
 
-test('catalog: all 55 shank-grouped DTH bits are present without photos', () => {
+test('catalog: all 55 shank-grouped DTH bits are present with expected studio photos', () => {
   const expected = {
     dhd340: [105, 110, 115, 127, 140, 145],
     dhd350: [127, 133, 140, 145, 152, 160, 165, 171, 178],
@@ -142,13 +142,47 @@ test('catalog: all 55 shank-grouped DTH bits are present without photos', () => 
     sd10: [254, 270, 280, 295, 305, 311, 330, 340, 350, 375, 381, 393],
     sd12: [302, 311, 350, 375, 381, 445]
   };
+  const studioPhotoCounts = {
+    'dth-bit-220-dhd380': 18,
+    'dth-bit-228-dhd380': 19,
+    'dth-bit-254-dhd380': 19,
+    'dth-bit-270-dhd380': 8,
+    'dth-bit-280-dhd380': 11,
+    'dth-bit-305-dhd380': 10,
+    'dth-bit-280-sd10': 10,
+    'dth-bit-330-sd10': 9,
+    'dth-bit-340-sd10': 10,
+    'dth-bit-393-sd10': 9
+  };
   for (const [shank, sizes] of Object.entries(expected)) {
     for (const mm of sizes) {
-      const item = catalog.products.find((x) => x.id === `dth-bit-${mm}-${shank}`);
-      assert.ok(item, `missing dth-bit-${mm}-${shank}`);
+      const id = `dth-bit-${mm}-${shank}`;
+      const item = catalog.products.find((x) => x.id === id);
+      assert.ok(item, `missing ${id}`);
       assert.equal(item.cat, 'dth-bit');
       assert.equal(item.cols.mm, String(mm));
-      assert.deepEqual(item.imgs, []);
+      const want = studioPhotoCounts[id] || 0;
+      assert.equal(item.imgs.length, want, `${id} expected ${want} photos`);
+    }
+  }
+});
+
+test('catalog: Dec 2026 Drive studio products exist with all 3 optimized WebP sizes', () => {
+  const added = [
+    'dth-hammer-gt-series',
+    'dth-bit-3-5-hammer', 'dth-bit-4-dhd340-series', 'dth-bit-5-dhd350-series', 'dth-bit-6-dhd360-series',
+    'tricone-3-743', 'tricone-3-743-atlas-copco', 'tricone-3-12-623', 'tricone-3-23-623', 'tricone-3-621-glinik', 'tricone-46-mm',
+    'pdc-3-12-3-kanatli', 'pdc-3-34-3-kanatli', 'pdc-3-78-3-kanatli', 'pdc-4-34-3-kanatli', 'pdc-5-58-3-kanatli',
+    'pdc-5-78-3-kanatli', 'pdc-6-12-3-kanatli', 'pdc-8-12-5-kanatli', 'pdc-9-78-6-kanatli', 'pdc-12-14-6-kanatli'
+  ];
+  for (const id of added) {
+    const item = catalog.products.find((x) => x.id === id);
+    assert.ok(item, `missing ${id}`);
+    assert.ok(item.imgs.length >= 6, `${id} has only ${item.imgs.length} photos`);
+    for (const src of item.imgs) {
+      assert.ok(fs.existsSync(path.join(PUB, src)), `missing main ${src}`);
+      assert.ok(fs.existsSync(path.join(PUB, src.replace(/\.webp$/, '-m.webp'))), `missing -m ${src}`);
+      assert.ok(fs.existsSync(path.join(PUB, src.replace(/\.webp$/, '-t.webp'))), `missing -t ${src}`);
     }
   }
 });
